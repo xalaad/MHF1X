@@ -1,0 +1,42 @@
+# Game data. None of this may be published.
+*.iso
+*.cso
+*.chd
+*.pbp
+*.bin
+*.BIN
+*.ovl
+*.ppst
+/dumps/
+/iso_files/
+/ppsspp/
+
+# Builds: attach the .xdelta file to a release instead
+/output/
+
+# The assembler, downloaded separately
+/tools/
+
+__pycache__/
+
+# The website: what npm and Next.js make
+node_modules/
+/web/.next/
+
+/web/next-env.d.ts
+*.tsbuildinfo
+
+# scripts/export_web.py: game data, pictures and music for the website
+/web/data/
+/web/public/game/
+
+# scripts/export_data.py: game data
+/dataset/
+
+# Tests and notes for them, only on the developer's computer
+/TESTING.md
+/web/test/
+/web/scripts/check-links.mjs
+
+# The host's settings
+.vercel

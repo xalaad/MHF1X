@@ -1,0 +1,276 @@
+; What to change to taste: limits, positions, sizes and timing.
+; The colours themselves are in data.asm.
+
+; The settings a new player starts with. Everything here can be changed in the game,
+; in the Options screen of the START menu; see settings.asm.
+DEFAULT_HP      equ 1               ; 0 off, 1 on
+DEFAULT_STATUS  equ 1
+DEFAULT_PARTS   equ 1
+DEFAULT_DAMAGE  equ 1
+DEFAULT_BUILDUP equ 1
+DEFAULT_BACKING equ 2               ; 0 off, 1 low, 2 mid, 3 high
+
+; Hitzone values where the raw damage number changes colour
+ZONE_FAIR       equ 25              ; under it: grey
+ZONE_GOOD       equ 45              ; under it: white; the game's own weak point limit
+ZONE_WEAK       equ 70              ; under it: gold; from it: orange
+
+DEFAULT_MEAL    equ 1
+DEFAULT_CATS    equ 1
+DEFAULT_SPOTS   equ 1
+DEFAULT_PARTY   equ 1
+DEFAULT_DROPS   equ 1
+DEFAULT_SHARP   equ 1
+DEFAULT_QUEST_TIME equ 1
+DEFAULT_SETS    equ 1
+DEFAULT_TREASURE equ 1
+DEFAULT_FARM    equ 1
+DEFAULT_GATHER  equ 1
+DEFAULT_SUPPLY  equ 1
+DEFAULT_CARVE   equ 1
+DEFAULT_ANGLE   equ 0               ; 0 the game's, 1 wide, 2 wider
+DEFAULT_HEIGHT  equ 1               ; 0 low, 1 the game's, 2 high
+DEFAULT_MAP_SIZE equ 0              ; 0 the game's, 1 medium, 2 small
+DEFAULT_RAW     equ 1
+DEFAULT_LINK    equ 1
+DEFAULT_SMOOTH  equ 0               ; 60 FPS
+DEFAULT_HALL    equ 1               ; 0 the game picks the online hall, 1 a list
+
+; The list of online Gathering Halls
+HALLS_WINDOW_X  equ 10
+HALLS_WINDOW_Y  equ 20
+HALLS_WINDOW_W  equ 336
+HALLS_WINDOW_H  equ 236
+HALLS_X         equ 66
+HALLS_Y         equ 66
+HALLS_COUNT_X   equ 250
+HALLS_KEYS_Y    equ 233
+HALLS_BAR_X     equ 34
+HALLS_BAR_W     equ 296
+PLAYERS_X       equ 352
+PLAYERS_W       equ 118
+
+; The mod's item boxes. In the village, it is the barrel at the end of the fence by the elder; its
+; place is reached from both sides of the fence. In the hall, it is the box of the player's house,
+; at the wall to the right of the shop's lady (6000, 4680). BOX_ is where circle opens it.
+BARREL_X        equ 10924.0
+BARREL_Z        equ 12568.0
+BARREL_TOP      equ 104.0
+BOX_VILLAGE_X   equ BARREL_X
+BOX_VILLAGE_Z   equ BARREL_Z
+BOX_VILLAGE_R   equ 150.0
+CHEST_HALL_X    equ 6021.0
+CHEST_HALL_Y    equ 31.0
+CHEST_HALL_Z    equ 5098.0
+CHEST_FACES_X   equ (-0.719)
+CHEST_FACES_Z   equ 0.695
+CHEST_SIZE      equ 0.7             ; 1 as in the house
+CHEST_UNIT      equ (256.0*CHEST_SIZE)
+BOX_HALL_X      equ 5985.0
+BOX_HALL_Z      equ 5130.0
+BOX_HALL_R      equ 95.0
+; The middles of the hall's two long tables
+TABLE_1_X       equ 4436.0
+TABLE_1_Z       equ 5300.0
+TABLE_2_X       equ 4911.0
+TABLE_2_Z       equ 5350.0
+LABEL_RANGE     equ 0x4945C100      ; float 900 x 900: from how far the names show
+LABEL_ABOVE     equ 35.0            ; from the top of a thing to its name
+TABLE_TOP       equ 120.0
+SPOTS_FRAMES    equ 3               ; how long they stay after the player was last updated
+
+; The box at the farm that opens its menu: beside the path, a step from where one arrives
+; (6500, 7650). The way out is around (6450, 7900).
+CHEST_FARM_X    equ 6690.0
+CHEST_FARM_Y    equ 0.0
+CHEST_FARM_Z    equ 7540.0
+FARM_FACES_X    equ (-0.86)
+FARM_FACES_Z    equ 0.51
+BOX_FARM_X      equ 6590.0
+BOX_FARM_Z      equ 7600.0
+BOX_FARM_R      equ 160.0
+; And another in the Gathering Hall, between the tables and the way in, open to the camera
+CHEST_FARM2_X   equ 5312.0
+CHEST_FARM2_Y   equ 34.9
+CHEST_FARM2_Z   equ 5477.0
+FARM2_FACES_X   equ (-0.28)
+FARM2_FACES_Z   equ 0.96
+BOX_FARM2_X     equ 5300.0
+BOX_FARM2_Z     equ 5515.0
+BOX_FARM2_R     equ 110.0
+
+; The true attack behind the game's: size, and how far from it
+RAW_SIZE        equ 10
+RAW_NARROW      equ 8               ; their width on the status pages, where the next column is near:
+STATUS_RIGHT    equ 360             ; it moves right for them, from 344 in quests
+CARD_RIGHT      equ 130             ; and from 124 in towns
+RAW_DX          equ 1
+RAW_DY          equ 3
+
+; Its window
+FARM_X          equ 20
+FARM_COLUMN     equ 150
+FARM_MANY_DX    equ 106
+FARM_Y          equ 48
+FARM_STEP       equ 14
+FARM_PAID_Y     equ 196
+FARM_TEXT_Y     equ 235
+FARM_KEYS_X     equ 396
+FARM_STATE_X    equ 132
+FARM_RIGHT_X    equ 372
+FARM_ROW        equ 21
+FARM_SAY_Y      equ 208
+
+; Percent from which a skill in the meal forecast is green, and yellow
+CHANCE_HIGH     equ 20
+CHANCE_FAIR     equ 8
+
+; Options screen
+WIN_X           equ 116
+WIN_Y           equ 34
+WIN_W           equ 352
+WIN_H           equ 224
+ROWS_X          equ 130
+ROWS_Y          equ 66
+ROWS_STEP       equ 22
+OPTION_LINE     equ 296             ; between the names and the options
+OPTION_CENTRE   equ 382
+KEYS_Y          equ 236             ; the buttons at the bottom
+
+; HP panel layout
+PANEL_X         equ 10
+PANEL_Y         equ 248             ; the lowest monster; the others go up from it
+PANEL_MAX       equ 3
+BAR_W           equ 104
+BAR_H           equ 3
+BAR_DY          equ 12
+ROW_H           equ 19
+STATUS_WRAP     equ 56              ; a status starting beyond this goes to a new line
+STATUS_ROW      equ 10
+
+; Dark see-through plate behind the panel: 0 (none) to 15 (solid)
+PLATE_LOW       equ 4
+PLATE_MID       equ 7
+PLATE_HIGH      equ 11
+PLATE_LEFT      equ 5               ; how far it starts left of the text
+PLATE_RIGHT     equ (PANEL_X + BAR_W + 7)
+
+; Health of the other hunters, to the right of their names
+PARTY_X         equ 101
+PARTY_Y         equ 76
+PARTY_STEP      equ 20
+PARTY_W         equ 60
+PARTY_BAR_DY    equ 11
+
+; The sharpness line. Colours are 0xAABBGGRR.
+SHARP_FLASH     equ 48              ; frames, after losing a colour
+SHARP_GLEAM     equ 20              ; frames, after sharpening
+SHARP_LOST      equ 0xFF28A0FF      ; amber
+SHARP_LOST_END  equ 0x2028A0FF
+SHARP_SPARKS    equ 14              ; frames, after each hit that takes some
+SPARKS          equ 5
+SPARK_FALL      equ 0.06
+SHARP_SHEEN     equ 24              ; frames, once in
+SHARP_SHEEN_EVERY equ 120
+SHEEN_HALF      equ 0.18            ; of the line
+POINT_GLOW      equ 0.16
+BLADE_X         equ 70.0            ; the inside of the game's blade
+BLADE_Y         equ 33.0
+BLADE_H         equ 5.0
+BLADE_W         equ 31.0
+BLADE_ROWS      equ 6
+LINE_X          equ 73.0            ; the line in it, clear of the hilt and the tip
+LINE_W          equ 21.0
+LINE_Y          equ 35.0
+LINE_H          equ 2.0
+
+; Breakable parts, to the right of the bar
+PARTS_X         equ 124
+PARTS_DY        equ 6               ; from the monster's y
+PARTS_GAP       equ 4               ; on each side of a separator
+
+; Floating numbers
+POP_LIFE        equ 34              ; frames
+
+; The time a quest took, on the screen that ends it
+RESULT_MONEY_Y  equ 132
+RESULT_TIME_Y   equ 148
+
+; The item sets
+SETS_X          equ 28
+SETS_STEP       equ 18
+SETS_Y          equ 57
+SET_ITEMS_X     equ 166
+SET_ITEMS_Y     equ 54
+SET_ITEMS_STEP  equ 14
+SET_COLUMN      equ 152
+SET_MANY_DX     equ 106
+SETS_HELP_X     equ 16
+SETS_HELP_Y     equ 208
+SETS_HELP_W     equ 448
+SETS_HELP_H     equ 50
+
+; The drop list, over the whole screen. Its list and its table have DROP_ROWS lines each.
+DROPS_X         equ 10
+DROPS_TABS_Y    equ 8
+DROPS_TABS_H    equ 28
+DROPS_TABS_W    equ 460
+DROPS_Y         equ 38
+DROPS_H         equ 190
+DROPS_LIST_W    equ 168
+DROPS_ITEMS_X   equ (DROPS_X + DROPS_LIST_W + 2)
+DROPS_ITEMS_W   equ (DROPS_TABS_W - DROPS_LIST_W - 2)
+DROPS_LIST_Y    equ (DROPS_Y + 12)
+DROPS_LIST_STEP equ 15
+DROPS_ROW_Y     equ (DROPS_Y + 45)
+DROPS_ROW_STEP  equ 13
+DROPS_ITEM_Y    equ (DROPS_Y + 42)      ; the first of up to 11 items
+DROP_ROWS       equ 11
+DROPS_PAGE_X    equ (DROPS_X + DROPS_TABS_W - 146)
+DROPS_MANY_DX   equ 104             ; from the item's name
+DROPS_BAR_DX    equ 134
+DROPS_BAR_W     equ 88
+DROPS_CHANCE_DX equ 230
+DROPS_KEYS_Y    equ 230
+DROPS_LAYER     equ 5               ; of the 6 for texts and windows: over everything
+; Percent from which an item is common, fair and uncommon; under the last it is rare
+DROP_COMMON     equ 30
+DROP_FAIR       equ 15
+DROP_UNCOMMON   equ 5
+; The hint with the button: over the quest's paper at the counter, under the START menu in quests
+DROPS_BACK_R    equ 6               ; behind its windows
+DROPS_BACK_G    equ 22
+DROPS_BACK_B    equ 20
+
+; Its Weakness tab: the numbers in the window of the items, the drawing under the list
+WEAK_X          equ (DROPS_ITEMS_X + 14)
+WEAK_BEST_Y     equ (DROPS_Y + 27)
+WEAK_WHEN_Y     equ (WEAK_BEST_Y + 13)
+WEAK_HEAD_Y     equ (DROPS_Y + 56)
+WEAK_ROW_DY     equ 15
+WEAK_ROW_STEP   equ 13
+WEAK_COLUMNS_X  equ (WEAK_X + 68)
+WEAK_STEP       equ 28
+WEAK_LEGEND_Y   equ (DROPS_Y + 167)
+WEAK_KIND_Y     equ (DROPS_Y + 74)
+STATUS_LIMIT_X  equ (WEAK_X + 80)   ; its other page, with poison, paralysis and sleep
+STATUS_RISE_X   equ (WEAK_X + 128)
+STATUS_MOST_X   equ (WEAK_X + 180)
+STATUS_LASTS_X  equ (WEAK_X + 226)
+STATUS_STEP     equ 20
+STATUS_EASY     equ 100             ; limits up to these have the colours most, much and some
+STATUS_FAIR     equ 150
+STATUS_HARD     equ 200
+PICTURE_X       equ (DROPS_X + 8)
+PICTURE_Y       equ (DROPS_Y + 88)
+
+DROPS_HINT_X    equ 306
+DROPS_HINT_Y    equ 243
+DROPS_HINT_QUEST_X equ 360
+DROPS_HINT_QUEST_Y equ 177
+DROPS_HINT_W    equ 96
+DROPS_HINT_H    equ 23
+WISH_HINT_X     equ DROPS_HINT_QUEST_X
+WISH_HINT_Y     equ (DROPS_HINT_QUEST_Y + 25)
+SMITH_HINT_X    equ 262             ; beside the money
+SMITH_HINT_Y    equ 1

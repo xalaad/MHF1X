@@ -1,0 +1,35 @@
+# Checks that the mod assembles, with blank files in place of the game's, and the website's code.
+name: check
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  assemble:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Get armips 0.11.0
+        shell: bash
+        run: |
+          curl -fsSL -o armips.7z https://github.com/Kingcom/armips/releases/download/v0.11.0/armips-v0.11.0-windows-x86.7z
+          echo "ead4c8282867255c9e47cd8855383422d82e31908721405a5b7191b95125262b *armips.7z" | sha256sum -c -
+          7z e armips.7z -otools/armips armips.exe -r
+      - run: python scripts/build_patch.py --check
+
+  website:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm run check

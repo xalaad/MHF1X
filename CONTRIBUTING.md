@@ -1,0 +1,111 @@
+# Contributing
+
+## Rules
+
+- **No game files**, in commits, issues or releases: no ISO, executable, overlay, memory dump,
+  savestate, event quest file or disassembly listing. Addresses and descriptions of structures are fine.
+- Don't copy code from mods without a license. SPEC.md, section 5, lists the ones we know.
+- Say how you found an address and whether you saw it work in the game or only inferred it.
+
+## Where things are
+
+| File in `asm/` | Contents |
+|---|---|
+| `main.asm` | the hooks, and the order of the other files |
+| `config.asm` | default settings, positions, limits |
+| `game.asm` | the game's addresses and structures |
+| `records.asm` | layouts of the mod's own tables |
+| `hud.asm` | the per-frame hook and shared drawing code |
+| `panel.asm` | name, HP bar, status buildup |
+| `parts.asm` | breakable parts |
+| `numbers.asm` | the hit hook and floating numbers |
+| `hall.asm` | the item boxes, the farm's boxes, and the kitchen in the Gathering Hall |
+| `online.asm` | tells the other players about new equipment and meals |
+| `lobby.asm` | the list of online halls: counting the hunters, searching again |
+| `players.asm` | the names of the players in the chosen hall |
+| `hunters.asm` | which hunters are drawn in an online hall |
+| `party.asm` | the health of the other hunters |
+| `sharpness.asm` | the sharpness line in the blade |
+| `result.asm` | the time a quest took |
+| `sets.asm` | the item sets |
+| `drops.asm` | the drop list, with the gathering places |
+| `weakness.asm` | the drop list's Weakness tab |
+| `smith.asm` | opens the materials screens at the smith and in quests; the wishlist |
+| `screens.asm`, `screens_draw.asm` | the materials screens: materials, wishlist, armor sets |
+| `smooth.asm` | 60 FPS: the pictures in between |
+| `search.asm` | the search for armor sets |
+| `settings.asm` | the Options screen, its tabs, and their file |
+| `settings_texts.asm` | the texts of the options, in gaps of the game's table of letters |
+| `play.asm` | gathering, supplies, carving time, camera, map size, true attack, PS2 bonuses |
+| `boxes.asm`, `boxes_boot.asm`, `boxes_lobby.asm` | the bigger item and equipment boxes |
+| `farm.asm`, `farm_menu.asm` | the farm's harvest, planting and menu |
+| `kitchen.asm` | the Meal Forecast: effects and skill chances |
+| `cats.asm` | the skills of a cat, in the kitchen and at the lady who hires them |
+| `fixes.asm` | repairs of the game's own bugs |
+| `events.asm` | the quest list's Event entry, and reading quests from the disc |
+| `data.asm` | variables, colours, statuses, texts |
+| `monsters.asm` | names, breakable parts and icons |
+
+## How the patch works
+
+`BOOT.BIN` on the disc is the decrypted executable. The build puts a patched copy in place of
+`EBOOT.BIN`: one `jal` in the HUD routine now goes to our code. That sits in the unused part of a table for Japanese letters,
+`MOD_START` in `asm/game.asm`; the build prints how much is free. New texts and small tables fit best in the gaps
+of the same table (`GAPS`), 320 bytes each.
+Screens that are only needed while they are open can stay on the disc: `screens.asm` is assembled to a file of its own,
+and read into the room of the event quest when it is opened. New screens should do the same.
+Others in the START menus, some in quests (`game_task.ovl`), one at the end of the hit calculation and one in the kitchen menu (`game_sub.ovl`) and some at the
+quest counter and on the cards of cats (`lobby_task.ovl`) do the same; the overlays are patched inside `DATA.BIN`.
+The event quests go into a gap of zeros between two files, and are read by sector.
+Nothing on the disc moves or changes size, because the game reads some sectors directly.
+The build stops if any other byte changes.
+
+## Adding a setting or a tab
+
+The steps are at the top of `asm/settings.asm`. Both are one more row in a table. Always add at the end, because the saved file goes by position.
+
+## Changing the website
+
+It is in `web/`: Next.js with an SQLite file. It needs Node.js 24 and, once, the game's data from your ISO:
+
+    pip install pillow numpy imageio-ffmpeg
+    python scripts/export_web.py your_game.iso
+    cd web
+    npm install
+    npm run dev
+
+- `src/app/`: the pages. `src/components/`: what they are made of. `src/lib/data/`: everything that reads the database, only for the server.
+- `scripts/site_db.py` (in the project's folder): the tables and their checks. `python scripts/export_web.py --data` makes only the database, in seconds.
+- `src/data/features.ts`: the texts and pictures of the features page. The README has the same facts: keep them in step.
+- `src/lib/kitchen.ts`: the chances of Felyne skills, the same as in `asm/kitchen.asm`. `src/lib/odds.ts`: the rolls of quest rewards. `src/lib/armor.ts`: the search for armor sets.
+- `src/lib/psp-save.ts`: opens the encrypted save. `src/lib/save.ts`: the hunter and the wishlist in it. `src/lib/kept.ts`: what the browser remembers. Never add a real save to the project.
+- `src/lib/labels.ts`: `rankOf` names the ranks (Village, GH Low, High and G Rank, ...) from a quest's counter and stars. Never show the drop level itself.
+- `src/components/pick.tsx` and `find.tsx`: the menu and the search field. Use them instead of `<select>` and `<input type="search">`.
+- `src/lib/viewer.ts`: the 3D view.
+- `src/lib/patcher.ts`: the patcher. Its result is the same as the build's, byte by byte.
+- Only components that react to the visitor are client components. They may only import types from `src/lib/data/`.
+
+Before a pull request: `npm run check` and `npm run build`, then look at the pages you changed with `npm start`.
+
+## Things that bite
+
+- `li reg, Label` is two instructions, so it can't go in a delay slot. The build checks this,
+  relying on labels being `CamelCase` and constants `UPPER_CASE`.
+- `equ` pastes text: put sums in brackets, or `A - B` goes wrong when B is `C + D`.
+- armips ignores case in names: a label `Pops` collides with a constant `POPS`.
+- Text is queued, at most 128 per layer. Leave room for the game's own.
+- armips has no `\n` in texts: write `"one", 10, "two", 0`.
+- A savestate brings back the code it was made with. After a rebuild, load the in-game save.
+
+## Before a pull request
+
+    python scripts/build_patch.py --check
+
+This needs armips but no ISO. Then build with your ISO, play a quest with the change, and say in
+the pull request what you tested and on what (PPSSPP version, or PSP model and firmware).
+
+## Releasing
+
+1. Change `VERSION` and run `python scripts/build_patch.py` with your ISO.
+2. Commit, including `web/public/patch/` and `web/src/data/patch.json`: the website uses them. Then build the website again.
+3. Attach the `.xdelta` file from `output/` to the release. Never attach an ISO.

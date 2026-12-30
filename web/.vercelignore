@@ -1,0 +1,4 @@
+test
+scripts/check-links.mjs
+*.tsbuildinfo
+.next-try

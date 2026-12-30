@@ -1,0 +1,608 @@
+; Addresses and structures of the game (ULUS-10084 only).
+
+ELF_BASE        equ 0x0880326C      ; RAM address of file offset 0 of BOOT.BIN
+OVL_BASE        equ 0x09A5AB80      ; game_sub.ovl
+TASK_BASE       equ 0x098D4F80      ; game_task.ovl, in quests
+
+; The game's table from JIS codes to Unicode, 0x088B2CB4, is zero for codes without a letter. The mod
+; is in the two longest runs of those. LetterOf (fixes.asm) keeps the game from looking there.
+MOD_START       equ 0x088C1510      ; codes 0x742E to 0xFFFD: code, data and the item box
+MOD_SIZE        equ 0x117A0
+EVENT_AREA      equ 0x088B2E80      ; codes 0xE6 to 0x2116: the event quest that was read last
+EVENT_AREA_SIZE equ 0x4070
+LETTERS         equ 0x088B2CB4
+HOOK_LETTER     equ 0x08818C04      ; (font, JIS code): v0 = Unicode, 0x3F when it has none
+
+; Game code
+Sprintf         equ 0x08810E9C      ; (out, format, ...)
+SetTextColour   equ 0x08871760      ; (font, colour)
+DrawText        equ 0x08871B50      ; (font, x, y, format, ...), without ~ codes
+DrawTextCodes   equ 0x088724F4      ; (font, format, ...), with them, at FONT_X and FONT_Y
+NewRect         equ 0x088326EC      ; (packet): starts the packet FillRect draws with
+AddPacket       equ 0x088325B0      ; (graphics, packet, layer)
+FillRect        equ 0x088324A0      ; (hud, x, y, w, h, r, g, b), opaque
+Project         equ 0x0881746C      ; (camera, out vec4, in vec4): screen x, y, depth
+DrawHudItemBar  equ 0x08819C74      ; (hud)
+AddStatusBuild  equ 0x09A71ED8      ; (target, attack)
+HOOK_HUD        equ 0x088198B8      ; jal DrawHudItemBar
+HOOK_HIT        equ 0x09A71D28      ; jal AddStatusBuild, at the end of the hit calculation
+
+; Options screens, one in the START menu of quests and one in that of towns
+MoveRow         equ 0x0882590C      ; (hud, u8 *cursor, buttons, rows): up and down
+DrawWindow      equ 0x088338E4      ; (hud, window, title, chosen row, alpha, 0)
+DrawArrows      equ 0x08833614      ; (hud, x, y, distance, r, g, b, alpha)
+GetText         equ 0x08846548      ; (texts, id)
+GetLobbyText    equ 0x098E92D8      ; (texts, id), in lobby_task.ovl
+PlaySound       equ 0x088692FC      ; (sounds, bank, id, 0, 0, 0, 0, 0)
+HOOK_QUEST_OPT_DRAW equ 0x08819DF8  ; jal to the game's screen
+HOOK_QUEST_OPT_INPUT equ 0x08826128 ; jal to its input
+HOOK_TOWN_OPT_DRAW_1 equ 0x08837884 ; jal to the game's screen
+HOOK_TOWN_OPT_DRAW_2 equ 0x0883796C
+HOOK_TOWN_OPT_INPUT equ 0x088384E8  ; andi v0, s0, 0x20; bnez v0, ...
+TOWN_INPUT_DONE equ 0x08838570
+HOOK_QUEST_ROW  equ 0x0881D4A4      ; jal GetText, for a row of the START menu
+HOOK_QUEST_HELP equ 0x08821A90      ; jal GetText
+HOOK_TOWN_ROW   equ 0x08837D70      ; jal GetLobbyText
+HOOK_TOWN_HELP  equ 0x08821AE0      ; jal GetLobbyText
+TEXT_QUEST_OPTIONS equ 0x20
+TEXT_QUEST_OPTIONS_HELP equ 0x436
+TEXT_TOWN_OPTIONS equ 0x1BE
+TEXT_TOWN_OPTIONS_HELP equ 0x1CC
+HOOK_HALL_OPTION equ 0x098E3A3C     ; lui v0; lw v0, hud; lb v0, 0x2D3(v0): AUTO or MANUAL
+
+; The game's bugs
+GetNetworkAddress equ 0x088B081C    ; (u8 *6 bytes), sceWlanGetEtherAddr
+HOOK_CARD       equ 0x08847E74      ; lbu v0, 0x295(a0), on updating the guild card
+HOOK_GARUGA     equ 0x099D70C0      ; lh v0, SAVE_GARUGA_HP(v0); bnez v0, GARUGA_CAME_BACK; nop
+GARUGA_CAME_BACK equ 0x099D70EC
+HOOK_PRESS      equ 0x098DC19C      ; beql v1, zero, ...; sw zero, 0x1108(a0)
+PRESS_REMEMBERED equ 0x098DC1C4
+
+; The kitchen (game_sub.ovl), in the village and the Gathering Hall
+HOOK_MEAL       equ 0x09A5C2D8      ; jal DrawBox, for the box of meal A; s3 = menu
+DrawBox         equ 0x08834048      ; (hud, box, text, alpha)
+MEAL_STAGE      equ 0x4C            ; 0 choosing the first food, 1 the second, 2 confirming
+MEAL_A          equ 0x50            ; the foods chosen, 0 to 14, or -1
+MEAL_B          equ 0x54
+MEAL_PAGE       equ 0x58            ; of 10 foods
+MEAL_CHEFS      equ 0x5C            ; chefs at work, less 1
+MEAL_ROW        equ 0x60
+MEAL_FOODS      equ 0x68            ; u32 x 15, the foods in the order of the list
+FoodGroups      equ 0x09AC8CD8      ; u8 [chefs][15]: meat, vegetable, fish, bran, oil, milk, drink
+FoodEffects     equ 0x09AC8D28      ; [chefs][28 pairs of groups]: twice u8 stat, s8 amount; u16 text
+ChefTastes      equ 0x09AC8700      ; s8 [taste][8], points per group
+ChefSkills      equ 0x09AC8840      ; [set]: u8 skill x 3, u8 row of SkillWeights x 3 (level 1-3, 4-6, 7-9)
+SkillWeights    equ 0x09AC8810      ; u8 x 3, percent
+TastePoints     equ 0x09AC9190      ; u16, by points
+LevelPoints     equ 0x09AC919E      ; u16, by level
+SkillTexts      equ 0x0891689C      ; u16 text id, by skill
+SAVE_CHEFS      equ 0x10B8          ; 5 of 16 bytes
+CHEF_SIZE       equ 16
+CHEF_STATE      equ 0               ; s8, 0 none, 3 at work
+CHEF_WORKING    equ 3
+CHEF_LEVEL      equ 3               ; s8, 1 to 9
+CHEF_EXP        equ 4               ; s16
+MEAL_EXP        equ 10              ; what each chef at work gains from a meal
+LevelExp        equ 0x09AC8C20      ; s16, experience needed, from level 1
+CHEF_TASTE      equ 6               ; s8
+CHEF_SKILLS     equ 7               ; s8, set
+
+; The cards of cats (lobby_task.ovl): in the kitchen's Felyne Shift, and at the lady who hires
+HOOK_KITCHEN_CAT equ 0x098D9B34     ; jal DrawCardBox; s5 = cat, laid out as at SAVE_CHEFS
+HOOK_LADY_CAT   equ 0x09930B4C      ; jal DrawCardBox; s0 = menu
+DrawCardBox     equ 0x08832B4C      ; (hud, x, y, w, h, alpha)
+LADY_ROW        equ 9               ; s8
+LADY_CATS       equ 0x14            ; 5 of 24 bytes: u32 fee, u32 state, cat
+LADY_CAT_STATE  equ 4
+LADY_CAT        equ 8
+LADY_NO_CAT     equ 2
+
+; Spots, where circle does something in a town, and the menu they open (lobby_task.ovl)
+HOOK_HINT_1     equ 0x08839C90      ; jal GetLobbyText, for the name of a seat at the top
+HOOK_HINT_2     equ 0x08839CC8
+HOOK_SPOT       equ 0x099049BC      ; jal FindSpot
+FindSpot        equ 0x0990A940      ; (player): sets PLAYER_SPOT
+SPOT_KINDS      equ 0x0993A7F8      ; code address per kind; s1 = menu, s3 = player
+SPOT_DONE       equ 0x0990A020
+SPOT_SIT        equ 0x09909BC8      ; the code for seats; 0x90(sp) = place, s2 = angle
+MENU_PTR        equ 0x09942138      ; its state is its first word
+PLAYER_ACTION   equ 0x2C9           ; u8
+HOOK_DRAW_SCENE equ 0x08870BD0      ; jal DrawScene, after the scene's update
+DrawScene       equ 0x088433CC      ; (lists)
+BeginList       equ 0x088439FC      ; (lists, layer): v0 = 0 if it cannot
+SetWorldMatrix  equ 0x088517A4      ; (lists, 4x4 floats): adds the camera; 16-byte aligned, also sp
+AddCommand      equ 0x08843000      ; (lists, GPU command)
+EndList         equ 0x08843A78      ; (lists)
+DEPTH_FAR       equ 65000
+LAYER_WORLD     equ 4               ; of the 20 drawing layers: 2 to 8 the world, from 9 the HUD's 6
+LAYER_HUD       equ 9
+LAYER_LABELS    equ 10
+HUD_START       equ 0x9A3           ; u8, a town's START menu is open
+QUESTION_PTR    equ 0x09AE1528      ; the window that asks, in game_sub.ovl; its first byte: open
+QUESTION_ROW    equ 4               ; u8, 0 left, 1 right
+QUESTION_TEXT   equ 0x14
+OpenQuestion    equ 0x09A5F438      ; (question, kind, text, size)
+RunQuestion     equ 0x09A5F6A8      ; once a frame: 1 left, 2 right
+HOOK_ANSWER_1   equ 0x09A5F220      ; jal GetText
+HOOK_ANSWER_2   equ 0x09A5F330
+PRESSED         equ 0x0897A6B8      ; the buttons pressed in this frame
+MENU_STATES     equ 0x09939FE8      ; code address per state; s0 = menu
+MENU_DONE       equ 0x098E8E58
+STATE_HALL_MEAL equ 0x1E            ; does nothing in the game, and is never set
+PLAYER_X        equ 0x230           ; float x, y, z
+PLAYER_SPOT     equ 0x534           ; spot or 0
+SAVE_ROOM       equ 0x4998          ; u8
+ROOM_HALL       equ 0x18
+ROOM_VILLAGE    equ 0x57
+SetUpKitchen    equ 0x09A5AEC0      ; these take the kitchen, *KITCHEN_PTR
+CountChefs      equ 0x09A5B5D8
+MealPrice       equ 0x09A5B618      ; (kitchen, chefs)
+StartMealMenu   equ 0x09A5BD78
+MealMenu        equ 0x09A5BDC0      ; once a frame: 1 chosen, -1 cancelled
+ConfirmMeal     equ 0x09A5C5A8      ; once a frame: 1 paid, -1 no
+HasChef         equ 0x09A5D2E0      ; (kitchen, n)
+ChefSucceeds    equ 0x09A5CD00      ; (kitchen, n), random
+MarkCook        equ 0x09A5B738      ; (kitchen, n)
+ClearCooks      equ 0x09A5B758
+ShowMessage     equ 0x08834A88      ; (hud, text)
+KITCHEN_PTR     equ 0x09AE14C0
+TEXT_NO_CHEFS   equ 0x09935220      ; u16 text ids
+TEXT_NO_MONEY   equ 0x0993521E
+SAVE_EATEN      equ 0x210           ; u8
+SAVE_KITCHEN    equ 0x10B0          ; u32, 0 without one
+SAVE_MONEY      equ 0x2BC
+
+; Kokoto Farm (game_sub.ovl and lobby_task.ovl)
+ROOM_FARM       equ 0x11
+SAVE_FARM       equ 0x4730          ; u8 levels: field, pier, mining, insects, mushrooms; then bits: 1 casting
+                                    ; machine, 2 mining bomb, 4 bug tree, 8 bee hive
+SAVE_ORE        equ 0x4736          ; u16 items, 0 when taken: 3 places of 4
+SAVE_INSECTS    equ 0x474E          ; the same
+SAVE_MUSHROOMS  equ 0x4766          ; 6 per level of the tree
+SAVE_HONEY      equ 0x478A          ; 5
+SAVE_CROPS      equ 0x4794          ; 3 ridges: u16 seed, u16 fertilizer, 12 items
+CROPS_GROWN     equ 4
+CROPS_SIZE      equ 0x1C
+FED_MOST        equ 2               ; of the fertilizer
+ITEM_DUNG       equ 54              ; counts 1
+ITEM_DROPPINGS  equ 55              ; counts 2
+SAVE_CASTS      equ 0x47E8          ; u8, how often one can still fish
+SAVE_REWARDS    equ 0x14A           ; what the functions below fill: u16 item, u16 1
+REWARDS         equ 32
+FARM_PTR        equ 0x09AE14F0
+HarvestCrops    equ 0x09A5EDA8      ; (pointer to the ridge's number)
+DrawTree        equ 0x09A5E8B8      ; (*FARM_PTR)
+DrawNet         equ 0x09A5EB70
+DrawBomb        equ 0x09A5E520
+TREE_PTR        equ 0x099427B8      ; the menus of the machines, where those three look
+TREE_HAMMER     equ 3               ; s8: 0 white, 1 black, 2 gold
+TREE_HIT        equ 4               ; s8, 0 to 3: 0, 3, 5 or 8 items, and perhaps one more
+TREE_GOLD       equ 2
+TREE_BEST       equ 3
+TREE_PRICE      equ 300
+NET_PTR         equ 0x099427C0
+NET_THROW       equ 8               ; s8, 0 to 3: 8, 5, 2 or 0
+ITEM_NET        equ 61
+NET_PRICE       equ 3
+BOMB_PTR        equ 0x099427C8
+BOMB_ITEM       equ 0x0A            ; u16
+DrawFish        equ 0x09AAC168      ; (fish): v0 = its kind
+FISH_PLACE      equ 0x24            ; u8, in the farm the place on the pier
+FishData        equ 0x09ADC820      ; 20 bytes per kind, starting with the item
+TestFlag        equ 0x08845434      ; (save, flag)
+SetFlag         equ 0x088453C0
+AddMoney        equ 0x088454C0      ; (save, how much)
+POUCH_PTR       equ 0x0897A2DC
+CountPouch      equ 0x0884C974      ; (pouch, item)
+ChangePouch     equ 0x0884C708      ; (pouch, item, how many)
+
+; The online Gathering Hall (BOOT.BIN and lobby_task.ovl)
+HOOK_LOOK       equ 0x098EB5A0      ; jal MakeLook, the last step of loading the changed player
+HOOK_LOADED     equ 0x098EB1C0      ; jal SendMessage, the last step of loading another player
+HOOK_RECEIVE    equ 0x0887F2C8      ; sltiu at, v1, 16; beqz at, RECEIVE_DONE; nop
+RECEIVE_KNOWN   equ 0x0887F2D4      ; v1 = type, under 16
+RECEIVE_DONE    equ 0x0887F74C
+MakeLook        equ 0x088471B0      ; (save)
+SendMessage     equ 0x08880864      ; (network, address or 0, type, data)
+SendToAll       equ 0x08891A84      ; (packet)
+IsOnline        equ 0x098E1368      ; (*ONLINE_PTR)
+FindMember      equ 0x098E2E70      ; (network, address): member or 0
+LoadPlayer      equ 0x098EACE8      ; (loader, slot, look): queues it
+CopyBytes       equ 0x0880E724      ; (to, from, size)
+ClearBytes      equ 0x0880EB40      ; (to, byte, size)
+CompareBytes    equ 0x0880E6A0      ; (a, b, size): 0 if the same
+ONLINE_PTR      equ 0x0897AB40
+NETWORK_PTR     equ 0x098598C4
+SCENE_PTR       equ 0x0985DD04
+SCENE_HUNTERS   equ 0x4C            ; network addresses of the 4 hunters drawn, 8 bytes apart
+LOADER_PTR      equ 0x09942690
+NETWORK_STATE   equ 0xC61           ; u8: 2 in the hall, 3 in a quest that waits, 4 and 5 leaving
+NETWORK_IN_HALL equ 2
+MEMBERS         equ 0x2BC           ; everybody in the hall
+MEMBER_COUNT    equ 0x873           ; s8
+MEMBER_SIZE     equ 0x68            ; starts with the network address
+MEMBER_PARTY    equ 0x58            ; address of the one who posted the quest, or 0
+MEMBER_STATE    equ 0x5F            ; u8: 1 in the hall, then as NETWORK_STATE
+MEMBER_LEAVING  equ 5
+HOOK_SHOW       equ 0x098E2B30      ; jal ShowParty, for the hunters to draw in a hall
+ShowParty       equ 0x0887DA00      ; (network, addresses): bits of the new ones
+MEMBER_LOOK     equ 0x20
+SAVE_LOOK       equ 0x38
+
+; The list of online halls (lobby_task.ovl), and the PSP's ad hoc functions
+HOOK_HALLS_INPUT equ 0x098E3A64     ; lui v0; lw v1, REPEATED
+HOOK_HALL_ROW   equ 0x098E7810      ; jal DrawText
+HOOK_HALLS_WINDOW equ 0x098E7704    ; li a1, x; a2, y; a3, width; t0, height
+HALLS_LAYOUT    equ 0x09933020      ; s16 title x, y; rows x, y; their step; arrow x
+REPEATED        equ 0x0897A6C0      ; the buttons pressed, again and again while held
+FOUND_HALLS     equ 0x09876778      ; name, open. The copy at *NETWORK_PTR + 0x7C is made too early
+HALLS           equ 10
+HALL_SIZE       equ 16
+HALL_OPEN       equ 12              ; u8, found by the search
+ADHOC_PTR       equ 0x0986DD14
+ADHOC_EVENTS    equ 0x0986BAA8      ; set by the game's handler
+ADHOC_JOINED    equ 2
+ADHOC_LEFT      equ 4
+CloseNetwork    equ 0x0887D738      ; (*NETWORK_PTR)
+CloseAdhoc      equ 0x0888EC94      ; (*ADHOC_PTR)
+CountOnline     equ 0x098E3338      ; (*ONLINE_PTR, 0 one more, 1 one less)
+MENU_STATE      equ 0x18
+MENU_CURSOR     equ 0x35            ; s8
+STATE_SEARCH    equ 0xC             ; waits for the end of CloseAdhoc, then starts over
+PEER_SIZE       equ 0x98
+ADHOC_IMPORT    equ 0x088B0A54      ; sceNetAdhocctl: name, version, u16 5, u16 count, ids, code
+ADHOC_STUBS     equ 0x088B0574      ; 8 functions of 8 bytes
+AdhocLeave      equ 0x088B0584
+AdhocPeers      equ 0x088B05A4      ; (size, list or 0)
+
+; The save, and the copies of its options in the HUD object
+SAVE_PTR        equ 0x08923AC0
+SAVE_ADDRESS    equ 0x4710          ; 6 bytes
+SAVE_GARUGA_PARTS equ 0x4718        ; u32, broken parts
+SAVE_GARUGA_HP  equ 0x471C          ; s16
+SAVE_TARGETING  equ 0x492C          ; u8
+SAVE_CAMERA_TYPE equ 0x492D
+SAVE_CAMERA     equ 0x492F
+HUD_GAME_HUD    equ 0x2AC           ; u8, 1 = off
+HUD_MAP         equ 0x2AD
+HUD_TARGETING   equ 0x2AE
+HUD_CAMERA_TYPE equ 0x2AF
+HUD_CAMERA      equ 0x2B0
+SOUNDS_PTR      equ 0x0897A728
+MENU_ROWS       equ 6
+BUTTON_START    equ 8
+BUTTON_L        equ 0x100
+BUTTON_R        equ 0x200
+BUTTON_X        equ 0x4000
+BUTTON_SQUARE   equ 0x8000
+BUTTON_TRIANGLE equ 0x1000
+BUTTON_UP       equ 0x10
+BUTTON_DOWN     equ 0x40
+BUTTON_CIRCLE   equ 0x2000
+BUTTON_LEFT     equ 0x80
+BUTTON_RIGHT    equ 0x20
+BUTTON_SIDES    equ 0xA0            ; right 0x20, left 0x80
+
+; Files
+IoWrite         equ 0x088AFFBC
+IoRead          equ 0x088AFFD4
+DcacheWriteback equ 0x088B020C      ; (address, size): so that the GPU sees it
+IoClose         equ 0x088AFFEC
+IoOpen          equ 0x088B0004      ; (path, flags, mode)
+IoLseek         equ 0x088B000C      ; (file, 64-bit offset in a2 and a3, from t0)
+
+; Game data
+FONT_PTR        equ 0x0897AB48
+CAMERA_PTR      equ 0x08922A84
+MONSTER_LIST    equ 0x09A53F70      ; 20 pointers, 0 = empty slot
+MONSTER_SLOTS   equ 20
+MONSTER_HITZONE equ 0x099FF1D8      ; pointer in each 400-byte record per ID
+MONSTER_STATS   equ 0x099FF208
+STATS_TAIL_CUT  equ 4               ; u8, nonzero if the tail can be cut
+STATS_LARGE     equ 7               ; u8, nonzero for large monsters
+STATS_PART_HEALTH equ 0x50          ; pointer to s16 x 9
+BASE_IDS        equ 0x0890A9E4      ; pointer per ID to the ID it is a variant of (u8)
+MAX_ID          equ 51
+ID_ITEM_TAKER   equ 48              ; borrows Basarios' name and data, but is not hunted
+ID_FATALIS_2    equ 36
+
+GRAPHICS_PTR    equ 0x0897A2D0
+GRAPHICS_NEXT   equ 0x198           ; + 0x80000: the free part of the buffer. +4: which of the two
+LinkPacket      equ 0x088498CC      ; (graphics, its commands, how many, layer)
+SharpLimits     equ 0x0890A6D0      ; pointer per kind of weapon to [row]: s16 x 6, up to where a colour goes
+WeaponSharpness equ 0x088FE19E      ; u8 in each 20 bytes: the row
+HUNTERS_PTR     equ 0x098D4EC4
+GetHunter       equ 0x088162A4      ; (hunters, place 0 to 3): or 0
+SAVE_OWN_PLACE  equ 0x28            ; u8
+SAVE_PLACE_USED equ 0x2C            ; u8, each 44 bytes
+QUEST_PTR       equ 0x0897A6E4
+QUEST_BREAKS    equ 0x140           ; bits, set by a monster when a part really breaks
+
+HUD_HUNTER      equ 0x230
+HUD_LAYER       equ 0x234           ; u8
+HUD_TIME_LEFT   equ 0x248           ; frames, 30 a second
+HUD_TIME_ALL    equ 0x24C
+HUD_HIDDEN      equ 0x2AB           ; u8, the game's displays are off
+HUD_FLAGS       equ 0x2B4           ; u32
+HUD_SHOW_HELP   equ 4
+UNIT_ID         equ 0x210
+UNIT_TYPE       equ 0x211           ; u8, 0 = hunter
+UNIT_AREA       equ 0x2CA
+UNIT_HP         equ 0x312
+UNIT_PART_HITS  equ 0x3D4           ; s16 x 8, damage per part so far this frame
+UNIT_DAMAGE_MUL equ 0x3A4           ; float
+UNIT_MAX_HP     equ 0x43C
+UNIT_ZONE_SET   equ 0x4A1           ; s8, which hitzone table is in use
+UNIT_PART_LEVEL equ 0x4DC           ; s8 and u16 bits: extra part health in some quests
+UNIT_PART_BONUS equ 0x586
+UNIT_TAIL_IS_CUT equ 0x58D          ; s8
+UNIT_HORNS_LOST equ 0x76A           ; u8, only Diablos and Monoblos
+UNIT_HAS_CREST  equ 0x79B           ; u8, only Yian Kut-Ku (ears) and Gypceros
+PART_ACTIVE     equ 0x590           ; 9 parts of 8 bytes: u8 in use,
+PART_LEFT       equ 0x594           ;   s16 health left before the next flinch,
+PART_COUNT      equ 0x596           ;   u8 times it ran out
+TAIL_CUT_PART   equ 8               ; the part that only cutting damage to the tail wears down
+UNIT_STATUS_ON  equ 0x53E           ; u8, statuses in effect
+HUNTER_WEAPON   equ 0x50A           ; u16, in WeaponSharpness
+HUNTER_SHARP    equ 0x10F4          ; s16, then the weapon's maximum
+HUNTER_SHARP_MAX equ 0x10F6
+HUNTER_CUT      equ 0x10F1          ; u8, how much of the weapon is cutting
+HUNTER_IMPACT   equ 0x10F2          ; u8, how much of it is impact
+
+ATK_ELEMENT     equ 0x25            ; u8: 1 sleep 2 poison 4 paralysis 8 tranquilizer
+                                    ;     10 fire 20 water 40 thunder 80 dragon
+ATK_ELEMENT_VAL equ 0x26            ; u8
+ATK_FLAGS       equ 0xC0            ; u16
+ATK_IS_SHOT     equ 0x08
+ATK_IS_MELEE    equ 0x40
+
+FONT_X          equ 0x120           ; s16, then y
+FONT_Y          equ 0x122
+FONT_STYLE      equ 0x12C           ; u8 width, u8 height, u8 colour, u8 layer
+FONT_LAYER      equ 0x12F
+FONT_COUNTS     equ 0x134           ; u8 per layer, texts queued (128 at most)
+FONT_LINE       equ 0x15F
+FONT_PEN        equ 0x126           ; s16 x, y of the next letter
+FONT_QUEUES     equ 0x140           ; per layer: s16 x, y, u8 w, h, colour, line, u16 letters pointer
+FONT_NOW        equ 0x15D           ; u8, the layer being drawn
+LetterWidth     equ 0x08874720      ; (font, letter): 1 if it is half as wide
+DrawLetter      equ 0x08873900      ; (font, letter, LetterWidth, queued text): one packet at the pen
+LetterStep      equ 0x08874E30      ; (font, letter, LetterWidth, w): u8 to the next
+FONT_PALETTE    equ 0x168           ; RGBA per colour; 20-31 are unused by the game
+
+; Text colours. 0-19 are the game's own; the others are set from CustomColours.
+C_WHITE         equ 0
+C_BLACK         equ 1
+C_YELLOW        equ 5
+C_GREY          equ 10
+C_RED           equ 2
+C_ORANGE        equ 11
+C_GREEN         equ 3
+C_SKY           equ 4
+C_LIGHT         equ 9
+C_CUSTOM        equ 20
+C_POOR          equ 20
+C_GOOD          equ 21
+C_WEAK          equ 22
+C_FIRE          equ 23
+C_WATER         equ 24
+C_THUNDER       equ 25
+C_DRAGON        equ 26
+C_SLEEP         equ 27
+C_POISON        equ 28
+C_PARALYSIS     equ 29
+C_TRANQ         equ 30
+C_PART          equ 31
+CUSTOM_COLOURS  equ 12
+
+; Quest counter (lobby_task.ovl). The Japanese version's Event page is still in the code,
+; but its list never offers it.
+LOBBY_BASE      equ 0x098D4F80
+HOOK_EVENT_ROWS_1 equ 0x098EE7E8    ; jal CountStars, for the cursor's range
+HOOK_EVENT_ROWS_2 equ 0x098EE810
+HOOK_EVENT_DRAW equ 0x098F24DC      ; the end of the function that draws the list
+EVENT_DRAW_DONE equ 0x098F24E4
+HOOK_EVENT_LOAD equ 0x098EDFB0      ; jal: has the save with the downloaded quests been read?
+HOOK_EVENT_SLOT equ 0x098EE000      ; jal: (page, slot) quest header or 0
+EVENT_SLOTS     equ 0x098EE024      ; slti v0, s3, 3
+HOOK_EVENT_FIND equ 0x098EF190      ; (page, quest ID): quest header or 0
+CountStars      equ 0x098EE850      ; (page): the quest levels it lists
+DrawTexture     equ 0x08831510      ; (textures, x, y, w, h, id)
+DrawTextureTint equ 0x08831760      ; (textures, x, y, r, g, b, a, id)
+CentreText      equ 0x08847488      ; (texts, text, x, size): the x to start at
+DrawTextShadow  equ 0x08871DCC      ; (font, x, y, 1, colour, text)
+HUD_PTR         equ 0x08923A8C
+TEXTS_PTR       equ 0x08923AC0
+PAGE_CURSOR     equ 0x62            ; s16
+PAGE_KIND       equ 0x69            ; s8: 0 village, 1 and 2 the Gathering Hall's girls, 3 events
+PAGE_SLOT       equ 0x7C            ; the slot of the quest shown
+
+; The end of a quest, and the screen after it
+QuestEnded      equ 0x08859FA8      ; (quest, 1): 0 while it goes on
+ResultLine      equ 0x08863C00      ; (screen, y, text): in the middle
+HOOK_RESULT_1   equ 0x08861944      ; jal ResultLine, for the total, on each kind of screen
+HOOK_RESULT_2   equ 0x088621FC
+HOOK_RESULT_3   equ 0x08864658
+HOOK_RESULT_4   equ 0x08865160
+
+; The item box (lobby_task.ovl)
+SAVE_BOX        equ 0x49A8          ; BOX_MOST places: u16 item, s16 how many. See boxes.asm
+SAVE_POUCH      equ 0xEE0           ; 20 of them
+BoxSlots        equ 0x0884621C      ; (save): 300, 400 or 500, of items and of equipment
+BOX_MOST        equ 500
+OLD_PLACES      equ 300             ; as many as the unmodded game has
+MORE_PLACES     equ (BOX_MOST - OLD_PLACES)
+SAVE_SLOT       equ 0x288           ; from here the save is a character, as in the file
+BOX_FROM_SLOT   equ (SAVE_BOX - SAVE_SLOT)
+SLOT_NAME       equ 0x1C            ; from SAVE_SLOT, in memory and in the file
+SLOT_ITEMS      equ 0x780           ; the items in the file; in memory equipment from place 300
+SLOT_MORE       equ 0x46A0          ; in the file: BOX_MARK with the name, then the other places
+SLOT_MORE_GEAR  equ (SLOT_MORE + 4)
+SLOT_MORE_ITEMS equ (SLOT_MORE_GEAR + MORE_PLACES*6)
+BOX_MARK        equ 0x3158424D
+HOOK_PAGES      equ 0x08846210      ; addiu: 1 page without the books
+HOOK_SLOTS      equ 0x08846230      ; addiu: the same
+HOOK_LAST_PAGE  equ 0x0884629C      ; andi: a0 = the last page when turning them, 0 without the books
+HOOK_SAVE_1     equ 0x0889B960      ; jal CopyBytes, of a character to the file
+HOOK_SAVE_2     equ 0x0889C3D4
+HOOK_LOAD_1     equ 0x0889CDE8      ; jal CopyBytes, of a character from the file
+HOOK_LOAD_2     equ 0x0889D028
+HOOK_CLEAR      equ 0x08845230      ; jal ClearBytes, of the character when the game starts
+HOOK_NEW        equ 0x08848E74      ; jr ra, of a function that only a new character needs
+HOOK_HUD_1      equ 0x0887BF4C      ; lui, ori, addu: a0 = the HUD object
+HOOK_HUD_2      equ 0x0887CD3C      ; lui, ori, jal, addu
+HudSetup        equ 0x08818F40      ; (hud)
+HUD_SIZE        equ 0xA08
+HOOK_SORT       equ 0x0992AD34      ; jal ClearBytes
+SORT_LIST       equ 0x64
+HOOK_TREASURE   equ 0x09908E80      ; jal IsOnline, when Treshi is asked for a quest
+GetItemName     equ 0x08846554      ; (texts, item)
+PouchToHunter   equ 0x088AA8FC      ; (hunter): from the save
+CountHunterItems equ 0x088AA914     ; (hunter)
+ItemData        equ 0x0890B454      ; 20 bytes per item
+ITEM_STACK      equ 3               ; u8, the most in one place
+ITEMS           equ 670
+BOX_MENU        equ 0x09939738      ; its window, in the format of OptionsWindow
+BOX_KEYS_Y      equ 0x2A            ; from BOX_MENU: s16, where the strip with Rotate and Menu OFF is
+BOX_MENU_ROWS   equ 0x09935398      ; u16 text ids
+TEXT_SETS       equ 0x7FF0          ; not one of the game's
+HOOK_BOX_MENU   equ 0x09925190      ; jal MoveRow
+HOOK_BOX_INPUT  equ 0x099252BC      ; what follows if the row is none of the five; s2 = menu, s0 = buttons
+BOX_INPUT_DONE  equ 0x0992530C
+HOOK_BOX_DRAW   equ 0x0992929C      ; the same
+BOX_DRAW_DONE   equ 0x099292EC
+HOOK_BOX_TEXT   equ 0x08833C60      ; jal GetLobbyText, for the rows of a window
+SOUND_TAB       equ 0x11
+SOUND_OK        equ 0x13
+SOUND_BACK      equ 0x14
+SOUND_NO        equ 0x15
+SOUND_ITEM      equ 0x2C
+STAR_LAYOUTS    equ 0x099331A0      ; 72 bytes per PAGE_KIND: 6 x (s16 x, y, w, h, s32 step)
+QUEST_ID        equ 0x1E            ; u16 in a quest's header
+
+; The drop list
+HOOK_PAGE_INPUT equ 0x098ED838      ; jal QuestPageInput
+QuestPageInput  equ 0x098EF2A8      ; (page): 0 accepted, 2 nothing, 3 back
+HOOK_PAGE_DRAW  equ 0x098EE0DC      ; jal DrawQuestPage
+DrawQuestPage   equ 0x098F1D98      ; (page)
+PAGE_QUEST      equ 0x58            ; u16, the ID of the quest shown
+PAGE_STEP       equ 0x67            ; s8: 0 opening, 1 open, 2 a message over it
+GetButtons      equ 0x08845468      ; (save): pressed, and up to right again while held
+HOOK_QUEST_MENU equ 0x08819858      ; jal QuestMenuInput
+QuestMenuInput  equ 0x088255E4      ; (hud, buttons)
+HUD_MENU        equ 0x22D           ; u8, 1 = the START menu is open in a quest
+HUD_MENU_DEPTH  equ 0x26C           ; u8, 0 = its list
+QUEST_FILE      equ 0x08973AD0      ; the file of the quest that was accepted
+QUEST_FILE_PTR  equ 0x64            ; in the quest
+QUEST_MOST      equ 0x6800
+FILE_PLACES     equ 0x20            ; per room: gathering places, or 0. 24 bytes each: float x, y, z, how near,
+                                    ; u16 drop table, u16 uses, u16 kind (3 mining, 4 bugs), u16 0; ends with -1.0
+FILE_PLACE      equ 0x50            ; the map
+MapRooms        equ 0x09ACF970      ; per map: how many areas, pointer to their rooms; the first is the camp
+PLACE_ENDLESS   equ 255
+FILE_REWARDS    equ 0x0C            ; offsets in it: list of u16 when, u16 0, u32 table
+FILE_SMALL      equ 0x14            ; list of areas: u32 area, u32 0, u32, u32 monsters
+FILE_LARGE      equ 0x18            ; u32 x 3, u32 monsters
+FILE_LEVEL      equ 0x36            ; u8, which tables its monsters use
+SPAWN_SIZE      equ 60              ; a monster of the lists: u32 ID, ...
+DROP_LAST_ID    equ 50
+DropTables      equ 0x09ACD5B0      ; pointers to pairs of u16 chance, item
+MonsterCarves   equ 0x09ACF0F8      ; by level, by ID: u16 table, u8 carves, ... of 12 bytes; body, tail
+
+; play.asm
+HOOK_GATHER     equ 0x098FA2BC      ; jal CirclePressed (game_task.ovl)
+CirclePressed   equ 0x098F1508      ; (hunter, buttons)
+HUNTER_HELD     equ 0x4A0           ; buttons, and those just pressed at 0x4A4
+HOOK_SUPPLY     equ 0x0882CF08      ; jal StartSupply
+StartSupply     equ 0x0882CECC      ; (?, hunter)
+HUNTER_WAIT     equ 0x53E           ; u8 frames
+HOOK_CARVE      equ 0x0885A864      ; jal GetText
+QUEST_TIMER     equ 0x10            ; s32 frames until the end
+GOAL_HUNT       equ 2               ; the kind of a goal: slay or repel a monster
+CARVE_FRAMES    equ 2250            ; 75 seconds; the game gives 1800
+HOOK_CAMERA     equ 0x08816218      ; li v1, 3; sb v1, CAMERA_HEIGHT(s0)
+CAMERA_HEIGHT   equ 0x14
+HOOK_ANGLE_1    equ 0x08816038      ; v0 = a float: the angle, in radians
+HOOK_ANGLE_2    equ 0x088161D4
+HOOK_ANGLE_3    equ 0x088162E8
+HOOK_ANGLE_4    equ 0x0886AD48      ; and another if the camera is at the top
+HOOK_ANGLE_5    equ 0x0886D2D8
+HOOK_MAP        equ 0x0881D618      ; jal DrawMap
+DrawMap         equ 0x0881EF34      ; (hud, x, y, 1; f12 = size)
+ATTACK_FACTORS  equ 0x088F1D1C      ; u32 percent for each kind of weapon
+HOOK_ATTACK_1   equ 0x088285C0      ; jal DrawText: a bowgun in a window
+HOOK_ATTACK_2   equ 0x08828968      ; another weapon
+HOOK_ATTACK_3   equ 0x08824760      ; the hunter's status
+HOOK_ATTACK_4   equ 0x0992E720      ; the same in towns (lobby_task.ovl)
+STATUS_LAYOUT   equ 0x088F0156      ; u16 x of the resistances' names
+CARD_LAYOUT     equ 0x09939A58      ; u16 the same, from the left column (lobby_task.ovl)
+HOOK_LINK       equ 0x08848DD4      ; jr ra
+SAVE_LINK       equ 0x4728          ; bits
+LINK_GIFT       equ 0x2
+LINK_GEAR_1     equ 0x20
+LINK_GEAR_2     equ 0x40
+LINK_GEAR_3     equ 0x80
+LINK_FARM       equ 0x700
+LINK_COOK       equ 0x800
+LINK_SHOP       equ 0x1000
+SAVE_LINKS      equ 0x4724          ; how many links there were
+QuestDone       equ 0x088456A0      ; (save, quest ID)
+QUEST_GEAR_2    equ 10501           ; Horn of the Monoblos
+QUEST_GEAR_3    equ 3002            ; A Giant Dragon Invades!
+RANDOM_PTR      equ 0x0897AB40
+Random          equ 0x08870F00      ; (*RANDOM_PTR, 1): u16
+; The smith (lobby_task.ovl), and its card (BOOT.BIN)
+HOOK_MAKE_INPUT equ 0x0990169C      ; jal MakeListInput
+HOOK_UPGRADE_INPUT equ 0x09901774   ; jal UpgradeListInput
+MakeListInput   equ 0x099024A0      ; (menu): 0 chosen, 2 nothing, 3 back
+UpgradeListInput equ 0x099033E8
+; Frames and pictures (smooth.asm)
+HOOK_PIC_SHOW equ 0x08849350      ; jal ShowPicture
+HOOK_PIC_CLEAR equ 0x08849464      ; jal GeListEnQueue
+HOOK_PIC_START equ 0x08849374      ; jal StartList
+HOOK_PIC_FINISH equ 0x088499BC      ; in the function called when a list is finished
+HOOK_PIC_REFRESH equ 0x088493A0      ; the handler of the refresh interrupt
+SMOOTH_REFRESH_DONE equ 0x088493A8
+GFX_PTR         equ 0x0897A2D0
+GFX_LIST        equ 4               ; the list that is being filled, 0 or 1
+GFX_END         equ 0x80198         ; behind both lists
+CLEAR_LISTS     equ 0x0890AFFC      ; choose and clear a picture buffer; 48 bytes each
+FRAME_DONE      equ 0x0897A2D5      ; u8, 1 = the graphics chip has finished
+REFRESHES       equ 0x0897A2D8      ; since the last frame
+ShowPicture     equ 0x088494AC      ; (object): the buffer of its list
+StartList       equ 0x08849978      ; (object): draws the finished list, FRAME_DONE afterwards
+GeListEnQueue   equ 0x088B0304      ; (list, stall, callback, options)
+
+; A record: 64 bytes
+M_KEY           equ 0               ; what is drawn next: the same thing has the same one in every frame
+M_AT            equ 4               ; where the 12 numbers are in the list
+M_COMMAND       equ 8               ; the command that starts the matrix
+M_NUMBERS       equ 16              ; 12 commands with a float's upper 24 bits
+M_SIZE          equ 64
+ROOM_AT         equ 0x198 + 0x30000 ; in the graphics object, + list * 0x40000
+ROOM_MOST       equ 1000
+MATCH_WINDOW    equ 48
+REST            equ 90              ; frames without it after one that took too long
+
+HOOK_SMITH_DRAW equ 0x0883AC80      ; jal DrawSmithCard
+DrawSmithCard   equ 0x0883E118      ; (hud)
+GetPieceName    equ 0x0884DB44      ; (?, kind, ID)
+GetPiecePrice   equ 0x0884DD44      ; (?, kind, ID): the smith takes half
+CREATE_WEAPON   equ 0x088FA44C      ; 24 bytes: u8 kind, 1, u16 ID, 4 x (u16 item, how many); ends with 0xFF
+CREATE_ARMOR    equ 0x088F2604
+UPGRADES        equ 0x088FB874      ; 24 bytes per melee weapon: 3 x (u16 item, how many), what it can become
+SAVE_GEAR       equ 0x300           ; the equipment box: 500 places of u8, u8 kind, u16 ID, u16
+SAVE_FEMALE     equ 0x289           ; u8
+HUNTER_ITEMS    equ 0x5AA           ; the pouch in quests, as SAVE_POUCH
+ARMOR_SIZE      equ 28
+ARMOR_USE       equ 2               ; u8: 1 male, 2 female, 4 melee weapons, 8 bowguns
+ARMOR_RARITY    equ 3               ; u8, less 1
+ARMOR_DEFENSE   equ 8               ; u8
+ARMOR_SKILLS    equ 16              ; 5 x (u8 tree, s8 points)
+SKILL_TREES     equ 0x0891DAC0      ; 16 bytes: u16 tree, 6 x (s8 points, u8 skill)
+TEXT_SKILLS     equ 752
+TREE_TORSO_INC  equ 43              ; the chest's points count once more
+DcacheWritebackAll equ 0x088B01E4
+IcacheInvalidateAll equ 0x088B01F4
+GAPS            equ 0x088B6FB4      ; the first gap of the table of letters (settings_texts.asm), one every 512 bytes
+GAP_SIZE        equ 320

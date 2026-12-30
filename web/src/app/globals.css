@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+/* The colours of the game's own menus: woven dark green in a jade frame, on the brown cloth of its disc artwork. */
+@theme {
+  --font-carved: var(--font-metamorphous), Georgia, serif;
+  --font-body: var(--font-alegreya), "Gill Sans", "Trebuchet MS", sans-serif;
+  --breakpoint-xs: 26rem;
+  --color-hide: #1b110b;
+  --color-weave: #0f211c;
+  --color-weave-light: #1b352c;
+  --color-jade: #7cc36a;
+  --color-pick: #14893a;
+  --color-slate: #465552;
+  --color-bone: #f4efdf;
+  --color-dust: #cbbfa6;
+  --color-note: #f0e35a;
+  --color-ember: #f0a35c;
+  --color-leather: #54342a;
+  /* How much a hitzone takes, as in the mod */
+  --color-little: #9fb0cf;
+  --color-some: #f8f4e4;
+  --color-much: #ffd642;
+  --color-most: #ff8a4c;
+}
+
+@property --held { syntax: "<percentage>"; inherits: false; initial-value: 70%; }
+
+@layer base {
+  html { scroll-behavior: smooth; background: var(--color-hide); }
+  body {
+    min-height: 100dvh;
+    color: var(--color-bone);
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    font-variant-numeric: lining-nums;
+    background: linear-gradient(#1b110bb8, #1b110be6 60rem), var(--cloth) top center / 26rem;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  button, select, summary { cursor: pointer; }
+  /* Scrollbars like the game's: a jade grip in a dark groove */
+  @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: #5f9a55 #0a1613; } }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  @media (pointer: coarse) { ::-webkit-scrollbar { width: 7px; height: 7px; } ::-webkit-scrollbar-thumb { border-width: 1px !important; } }
+  ::-webkit-scrollbar-track { background: linear-gradient(90deg, #050d0b, #13251f 50%, #050d0b); }
+  ::-webkit-scrollbar-track:horizontal { background: linear-gradient(#050d0b, #13251f 50%, #050d0b); }
+  ::-webkit-scrollbar-thumb { min-height: 48px; border: 2px solid #0a1613; background: radial-gradient(circle at 50% 50%, #e8f7c8 0 1.5px, transparent 2px), linear-gradient(90deg, #3d6b3a, #8fd07a 45%, #35602f); }
+  ::-webkit-scrollbar-thumb:horizontal { background: radial-gradient(circle at 50% 50%, #e8f7c8 0 1.5px, transparent 2px), linear-gradient(#8fd07a, #35602f); }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--color-note); background-blend-mode: screen; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+  summary { list-style: none; display: flex; align-items: center; gap: .5rem; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ""; flex: none; border: 6px solid transparent; border-left: 9px solid var(--color-jade); border-right: 0; transition: rotate .15s; }
+  details[open] > summary::before { rotate: 90deg; }
+  :focus-visible { outline: 3px solid var(--color-note); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .panel {
+    border: 14px solid transparent;
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' shape-rendering='crispEdges'%3E%3Cpath fill='%230f211c' stroke='%23081310' stroke-width='4' d='M12 5h24v7h7v24h-7v7H12v-7H5V12h7z'/%3E%3Cpath fill='none' stroke='%237cc36a' stroke-width='2' d='M12 5h24v7h7v24h-7v7H12v-7H5V12h7z'/%3E%3C/svg%3E") 14;
+    background:
+      repeating-linear-gradient(45deg, #ffffff09 0 2px, transparent 2px 6px),
+      repeating-linear-gradient(-45deg, #00000038 0 2px, transparent 2px 6px),
+      var(--color-weave);
+    background-clip: padding-box;
+  }
+  .bar-title {
+    padding: .25rem .75rem;
+    font-weight: 700;
+    background: linear-gradient(#5d6e6a, var(--color-slate) 50%, #36433f);
+    border-bottom: 1px solid #9fb3ad;
+  }
+
+  /* A quest, as it hangs at the counter: worn leather with a wax seal */
+  .quest-card {
+    position: relative;
+    background:
+      radial-gradient(ellipse at 40% 20%, #7a5243 0, transparent 70%),
+      repeating-linear-gradient(8deg, #0000001f 0 2px, transparent 2px 7px),
+      var(--color-leather);
+    box-shadow: inset 0 0 3rem #0008, 0 .75rem 2rem #0009;
+    clip-path: polygon(0 1%, 4% 0, 31% .6%, 62% 0, 97% .8%, 100% 2%, 99.4% 34%, 100% 71%, 99.2% 98%, 96% 100%, 55% 99.3%, 22% 100%, 1.5% 99%, 0 96%, .7% 55%);
+  }
+
+
+  /* Where a monster, a weapon or a hunter stands */
+  .stage { background: radial-gradient(ellipse 60% 16% at 50% 80%, #0009, transparent), radial-gradient(ellipse at 50% 45%, #3c6353, #172b24 55%, #0b1814 90%); border-bottom: 3px solid var(--color-jade); }
+  .lair { background: radial-gradient(ellipse at 50% 38%, #345748, #14261f 70%); border-bottom: 3px solid var(--color-slate); }
+  .lair:hover, .lair:focus-visible { border-color: var(--color-note); background: radial-gradient(ellipse at 50% 38%, #47755f, #1a3229 75%); }
+
+  /* A place on the rack, or for a hunter in a set: the rarity is the light behind it */
+  .hook { background: radial-gradient(ellipse at 50% 36%, color-mix(in oklab, var(--rarity) 30%, #10201b), #0b1814 72%); border-bottom: 3px solid color-mix(in oklab, var(--rarity) 60%, #0b1814); }
+  .hook:hover, .hook:focus-visible { background: radial-gradient(ellipse at 50% 36%, color-mix(in oklab, var(--rarity) 52%, #10201b), #14261f 75%); border-color: var(--rarity); }
+  .hook[aria-current=page], .hook[aria-pressed=true] { outline: 3px solid var(--color-note); outline-offset: -3px; border-color: var(--color-note); }
+
+  /* The page of one weapon, lit by its rarity */
+  .forge { background: radial-gradient(ellipse 42% 60% at 50% 48%, color-mix(in oklab, var(--rarity) 42%, #14261f), transparent), radial-gradient(ellipse 36% 10% at 50% 88%, #000b, transparent), linear-gradient(#10201bf0, #0b1814); border-bottom: 3px solid var(--rarity); }
+
+  /* What a skill would add to a blade: its colour under grey stripes */
+  .with-skill { background-image: repeating-linear-gradient(-55deg, #8b8b8bd9 0 3px, #3a3a3ad9 3px 6px); }
+
+  /* A weapon on the board of upgrades */
+  .knot { display: grid; justify-items: center; background: radial-gradient(circle at 50% 40%, color-mix(in oklab, var(--rarity) 34%, #10201b), #0b1814 75%); border: 1px solid color-mix(in oklab, var(--rarity) 45%, #0b1814); }
+  .knot:hover, .knot:focus-visible, .knot.lit-way { border-color: var(--color-note); box-shadow: 0 0 0 1px var(--color-note); }
+  .knot:hover { z-index: 1; background: radial-gradient(circle at 50% 40%, color-mix(in oklab, var(--rarity) 65%, #10201b), #14261f 80%); }
+  .knot.off { opacity: .18; }
+
+  /* The ground of the walk past the monsters, with a mark every 5 m */
+  .line-up { padding-top: 4rem; background: linear-gradient(transparent, #1f3a30) bottom 4rem left 0 / 100% 60% no-repeat; }
+  .line-up > div > span:last-child { border-top: 3px solid var(--color-jade); width: calc(100% + 2.5rem); }
+
+  /* A reward, turned over like in the game's result screen. A rare one shines */
+  .loot { background: linear-gradient(#22443a, #0c1b16); border: 1px solid var(--rarity); animation: turn-over .28s cubic-bezier(.2, .8, .3, 1) backwards; }
+  .loot.rare { border: 2px solid var(--color-note); box-shadow: 0 0 1.2rem #f0e35a66; background: linear-gradient(#5b5220, #1d1f10); }
+
+  .button:disabled { opacity: .5; cursor: default; }
+  .button {
+    display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: .5rem;
+    padding: .5rem 1.5rem;
+    font-weight: 700; text-align: center;
+    color: #fff;
+    background: linear-gradient(#24b152, var(--color-pick) 45%, #0c6329);
+    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  }
+  .button:hover { background: linear-gradient(#36c765, #189f45 45%, #0f7532); }
+  .button.quiet { background: linear-gradient(#5d6e6a, var(--color-slate) 45%, #36433f); }
+  .button.quiet:hover { background: linear-gradient(#71847f, #566763 45%, #42514d); }
+  .button:focus-visible { outline-offset: -5px; }
+
+  /* A line of a menu. The chosen one lights up green, like the game's cursor. */
+  .row { display: flex; width: 100%; min-height: 2.75rem; align-items: center; gap: .75rem; padding: .25rem .75rem; text-align: left; }
+  .row:hover { background: #ffffff14; }
+  .row:focus-visible { outline-offset: -3px; }
+  .row[aria-current=page], .row[aria-selected=true], .row[aria-pressed=true], .lit {
+    color: #fff;
+    background: linear-gradient(90deg, var(--color-pick), #14893a99);
+  }
+
+  /* A search field: a slot in the wood that lights up */
+  .find { display: flex; min-height: 2.75rem; width: 100%; align-items: center; gap: .5rem; padding: 0 .75rem; color: var(--color-jade); background: linear-gradient(#050d0b, #0d1d18); border: 1px solid #5d7a6f; border-bottom: 3px solid var(--color-jade); cursor: text; }
+  .find:hover { background: linear-gradient(#0a1814, #14291f); }
+  .find:focus-within { color: var(--color-note); border-color: var(--color-note); box-shadow: 0 0 1rem #f0e35a33; }
+  .find input { width: 100%; min-width: 0; min-height: 2.5rem; color: var(--color-bone); background: none; outline: none; }
+  .find input::placeholder { color: #a9b8b0; }
+
+  /* A menu that opens over the page, with the game's green cursor */
+  .pick { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .5rem; padding: .25rem .75rem; color: var(--color-bone); background: linear-gradient(#2b4a40, #14261f); border: 1px solid #5d7a6f; border-bottom: 3px solid var(--color-jade); }
+  .pick:hover { background: linear-gradient(#376053, #1a3229); }
+  .pick[aria-expanded=true] { border-color: var(--color-note); }
+  .pick-arrow { flex: none; border: 6px solid transparent; border-top: 8px solid var(--color-note); border-bottom: 0; transition: rotate .15s; }
+  .pick[aria-expanded=true] .pick-arrow { rotate: 180deg; }
+  .pick-menu { position: fixed; inset: auto; top: var(--top); bottom: var(--bottom); left: var(--left); width: var(--width); max-height: var(--most); margin: 0; padding: 0; color: inherit; background: repeating-linear-gradient(45deg, #ffffff09 0 2px, transparent 2px 6px), var(--color-weave); border: 2px solid var(--color-jade); box-shadow: 0 .75rem 2rem #000c; }
+  .pick-menu:popover-open { display: flex; flex-direction: column; overflow: hidden; animation: unroll .14s ease-out; }
+  .pick-option { display: flex; min-height: 2.75rem; align-items: center; gap: .6rem; padding: .25rem .75rem; cursor: pointer; }
+  .pick-option[aria-selected=true] { color: var(--color-note); }
+  .pick-option[data-at] { color: #fff; background: linear-gradient(90deg, var(--color-pick), #14893a88); }
+
+  /* The seals of the ranks */
+  .rank-village { --rank: #8fd07a; } .rank-low { --rank: #6fb4e8; } .rank-high { --rank: #f0a35c; } .rank-g { --rank: #ff7a7a; }
+  .rank-event { --rank: #d9a2f0; } .rank-treasure { --rank: #f0e35a; } .rank-training { --rank: #b5c0ba; } .rank-all { --rank: #e8e2d0; } .rank-stars { --rank: var(--color-note); }
+  .rank { display: inline-block; padding: 0 .4rem; font-size: 1rem; line-height: 1.35; font-weight: 700; white-space: nowrap; color: var(--rank); background: color-mix(in oklab, var(--rank) 18%, #0b1814); border-left: 3px solid var(--rank); }
+  .rank-head { width: 100%; min-height: 2.75rem; padding: .1rem .15rem; font-size: clamp(.75rem, 23cqw, 1rem); line-height: 1.05; font-weight: 700; color: var(--rank); border-top: 3px solid var(--rank); background: color-mix(in oklab, var(--rank) 12%, #0b1814); }
+  .rank-head:hover { background: color-mix(in oklab, var(--rank) 28%, #0b1814); }
+  .rank-head[aria-pressed=true] { color: #10150f; background: var(--rank); }
+  .rank-head:disabled { opacity: .35; }
+  /* The board of a rank and its stars: stays in sight while its quests go by */
+  .shelf { position: sticky; top: 0; z-index: 2; display: flex; min-height: 2.1rem; align-items: center; gap: .6rem; cursor: pointer; list-style: none; padding: 0 .7rem; font-weight: 700; color: var(--rank); background: color-mix(in oklab, var(--rank) 16%, #0b1814); border-left: 4px solid var(--rank); }
+  .shelf::before { content: ""; width: .5rem; height: .5rem; rotate: -45deg; border: solid; border-width: 0 2px 2px 0; transition: rotate .15s; }
+  details[open] > .shelf::before { rotate: 45deg; }
+  @media (width < 64rem) { .shelf { top: 3.5rem; min-height: 2.75rem; margin-bottom: 2px; } }
+  .quest-card[aria-current=true] { box-shadow: inset 0 0 0 3px var(--color-note), inset 0 0 3rem #0008; }
+  a.quest-card:hover { filter: brightness(1.18); }
+
+  /* A drop table as one bar, each item with its share */
+  .share { display: flex; height: .75rem; gap: 1px; margin-block: .25rem; }
+  .share > span { flex-basis: 0; min-width: 2px; background: var(--rarity, #2c3b36); opacity: .75; }
+  .share > .on { opacity: 1; box-shadow: 0 0 0 2px var(--color-note); }
+  .gem { flex: none; width: .6rem; height: .6rem; rotate: 45deg; background: var(--rarity, #6d7a75); box-shadow: inset -2px -2px 0 #0005; }
+
+  /* The kitchen */
+  .food { display: grid; min-height: 5.25rem; padding: .25rem 0; place-items: center; align-content: center; gap: .1rem; line-height: 1.1; background: radial-gradient(#2c4a40, #0b1814 80%); border-bottom: 3px solid var(--color-slate); transition: translate .12s; }
+  .food:hover { translate: 0 -3px; border-color: var(--color-jade); }
+  .food[aria-pressed=true] { border-color: var(--color-note); background: radial-gradient(#4d6b3f, #14261f 80%); }
+  .table-top { background: repeating-linear-gradient(2deg, #0000 0 9px, #0003 9px 11px), linear-gradient(#8a5a37, #5c3820); border-block: 3px solid #3a2213; }
+  .table-top p { text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+  .table-top .text-dust { color: var(--color-bone); }
+  .plate { display: grid; width: 4.25rem; height: 4.25rem; flex: none; place-items: center; border-radius: 50%; background: radial-gradient(#5b4a3a 52%, #d8cbb0 54% 62%, #a8987a 64%); box-shadow: 0 4px 8px #0008; }
+  .plate:not(:disabled):hover { filter: brightness(1.12); }
+  /* A skill in the forecast: its bar lies behind the name, as in the mod */
+  .forecast { position: relative; display: flex; min-height: 1.9rem; align-items: center; justify-content: space-between; gap: .5rem; padding: 0 .4rem; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .forecast > span { position: absolute; inset: 2px 0; z-index: -1; background: linear-gradient(90deg, #14893a, #2f8a4a99); transform-origin: left; transition: scale .18s; }
+  .forecast.wanted { outline: 2px solid var(--color-note); outline-offset: -1px; }
+  ul:has(> .forecast), .forecast { isolation: isolate; }
+
+  .served { animation: served .22s cubic-bezier(.2, .8, .3, 1.3); }
+
+  .link { text-decoration: underline; text-decoration-color: #7cc36a99; text-underline-offset: .2em; }
+  .link:hover { text-decoration-color: currentColor; }
+
+  /* A square button in the header or on a picture */
+  .tool { display: inline-grid; min-width: 2.75rem; height: 2.75rem; place-items: center; color: var(--color-dust); }
+  .tool:hover, .tool[aria-pressed=true] { color: var(--color-note); }
+
+  /* One of a few choices side by side */
+  .choice { min-height: 2.75rem; padding: .25rem .9rem; white-space: nowrap; color: var(--color-dust); border: 1px solid var(--color-slate); background: #07120fcc; }
+  .choice + .choice { margin-left: -1px; }
+  .choice:hover { color: #fff; }
+  .choice[aria-pressed=true], .choice[aria-current=page] { color: #fff; font-weight: 700; background: linear-gradient(#24b152, var(--color-pick) 45%, #0c6329); }
+
+  .chance { height: .375rem; background: #050d0b; }
+  .chance > span { display: block; height: 100%; background: currentColor; }
+
+  .gear-picture { position: relative; display: inline-grid; flex: none; place-items: center; color: var(--rarity); background: radial-gradient(#2c4a40, #0b1814 75%); border: 1px solid var(--rarity); }
+  .gear-picture img { width: 100%; height: 100%; object-fit: contain; }
+  .rarity-1, .rarity-2 { --rarity: #a9b3ae; }
+  .rarity-3 { --rarity: #8fc97b; }
+  .rarity-4 { --rarity: #6fb4e8; }
+  .rarity-5 { --rarity: #b99cf0; }
+  .rarity-6 { --rarity: #f0a35c; }
+  .rarity-7 { --rarity: #ff7a7a; }
+
+  /* What slides over the page: from below on phones, from the side on wide screens */
+  .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 88dvh; margin: 0; overflow-y: auto; overscroll-behavior: contain; color: inherit; background-color: var(--color-weave); }
+  .sheet::backdrop { background: #060302b8; }
+  .sheet[open] { animation: sheet-up .22s cubic-bezier(.2, .8, .3, 1); }
+
+  .shimmer { display: block; background: linear-gradient(100deg, #20382f 35%, #33564a 50%, #20382f 65%) 0 0 / 300% 100%; animation: shimmer 1.3s linear infinite; }
+
+  /* The features' little scenes */
+  .fps-track { position: relative; display: block; border-bottom: 2px solid var(--color-slate); }
+  .fps-track::after { content: ""; position: absolute; right: 0; bottom: .15em; width: .8em; height: .8em; rotate: 45deg; background: currentColor; animation: run 1.6s linear infinite alternate; }
+  .fps-30::after { animation-timing-function: steps(12); }
+  .hold { background: conic-gradient(var(--color-note) var(--held), #22372f 0); animation: hold 2.4s linear infinite; }
+
+  .steps { background: repeating-linear-gradient(90deg, transparent 0 11px, var(--color-slate) 11px 13px, transparent 13px 14px); }
+
+  .carved { font-family: var(--font-carved); text-shadow: 0 2px 0 #000, 0 0 1.5rem #0009; }
+  .numbers { font-variant-numeric: lining-nums tabular-nums; }
+}
+
+@utility scroll-row {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+@media (width >= 64rem) {
+  .sheet.from-side { inset: 0 0 0 auto; width: 30rem; height: 100dvh; max-height: none; }
+  .sheet.from-side[open] { animation-name: sheet-in; }
+}
+
+@keyframes sheet-up { from { transform: translateY(40%); opacity: 0; } }
+@keyframes sheet-in { from { transform: translateX(40%); opacity: 0; } }
+@keyframes turn-over { from { transform: rotateY(80deg) scale(.9); opacity: 0; } }
+@keyframes unroll { from { clip-path: inset(0 0 100%); } }
+@keyframes served { from { transform: translateY(-1.5rem) scale(.6); opacity: 0; } }
+@keyframes run { from { translate: -78cqw 0; } }
+@keyframes hold { from { --held: 0%; } to { --held: 100%; } }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,345 @@
+<div align="center">
+
+# MHF1X
+
+**Monster Hunter Freedom, with everything the game never told you**
+
+A free mod for Monster Hunter Freedom 1 (PSP, USA, ULUS-10084), and a complete guide to the game
+
+[![Website](https://img.shields.io/badge/website-mhf1x.vercel.app-24b152?style=for-the-badge)](https://mhf1x.vercel.app)
+[![Version](https://img.shields.io/badge/version-1.20.0-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/patcher/)
+[![License](https://img.shields.io/badge/license-MIT-7a5243?style=for-the-badge)](LICENSE)
+
+[**Patch your game**](https://mhf1x.vercel.app/patcher/) · [Monsters](https://mhf1x.vercel.app/monsters/) · [Quests](https://mhf1x.vercel.app/quests/) · [Weapons](https://mhf1x.vercel.app/weapons/) · [Armor](https://mhf1x.vercel.app/armor/) · [Items](https://mhf1x.vercel.app/items/) · [Kitchen](https://mhf1x.vercel.app/kitchen/)
+
+</div>
+
+[![The title page of the website](docs/site-home.jpg)](https://mhf1x.vercel.app)
+
+**The mod** is built into the game itself: no cheat codes, no plugins. Patch your ISO once and play it in PPSSPP. Almost
+everything can be switched off in the game.
+
+- Monster HP, breakable parts, status buildup and damage numbers in the hunt
+- Every drop, reward and weakness with its real chance, right at the quest counter
+- Materials, a wishlist and an armor set search at the smith
+- Bigger boxes, item sets, a one-press farm, and the kitchen's skill chances
+- The 19 event quests of the Japanese version, in English, and treasure hunts offline
+- A list of online halls that shows who is there, and fixes for three of the game's own bugs
+
+**The website** is a guide with the game's own numbers: 265 quests, 45 monsters to turn in 3D, 667 items, 488 weapons with
+their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in your browser.
+
+| | |
+|---|---|
+| ![All monsters by their kind](docs/site-monsters.jpg) | ![The quest board](docs/site-quests.jpg) |
+| Monsters by kind and by what they are weak to, or side by side in their real size | Every quest in one list, by rank, stars, monster and place, with all that the chosen one gives at the side |
+| ![Hitzones of Rathalos on the website](docs/site-monster.jpg) | ![A quest with its rewards on the website](docs/site-quest.jpg) |
+| Turn a monster and touch a part to see how much it takes, and every drop with its chance in each rank | Every quest with its rewards, drops, gathering points and supplies |
+| ![A weapon in 3D with its sharpness, its materials and its upgrades](docs/site-weapon.jpg) | ![A hunter in armor with the skills of the set](docs/site-armor.jpg) |
+| Each weapon on one screen: 3D, sharpness with what Sharpness +1 adds, every step to it and the best quests for its materials | Dress the hunter, see what every piece needs, and mix pieces of all sets for up to three skills |
+| ![All great swords on one board, joined by their upgrades](docs/site-board.jpg) | ![The page of a hunter with a wishlist](docs/site-hunter.jpg) |
+| All weapons of a class on one board. Point at one to see its materials | Load your save to see your hunter, what the smith can make from your box, and which quests to do for your wishlist |
+| ![The menu by its real names, the cats, and the chance of each skill at the side](docs/site-kitchen.jpg) | |
+| Put two foods on the table to see their effect. Your own cats come from your save, or try some that know the skill you want | |
+
+## Quick guide
+
+1. Get an ISO of your own disc: USA, ULUS-10084, unmodified. [Details](#install)
+2. Open the [patcher](https://mhf1x.vercel.app/patcher/), choose the ISO, and save the new one.
+3. Open the new ISO in PPSSPP and load your save **in the game**, not a savestate.
+4. In the village, press START and choose **MHF1X Options** to pick what you want to see.
+5. Press triangle on a quest at the counter for its drops, and on a weapon at the smith for its materials.
+
+## Contents
+
+- [In a hunt](#in-a-hunt): monster HP, breakable parts, damage numbers, sharpness, party health
+- [Drop list](#drop-list): rewards, drops, gathering and weaknesses of every quest, with chances
+- [Materials, wishlist and armor sets](#materials-wishlist-and-armor-sets): where to get what a piece needs
+- [In town](#in-town): bigger boxes, item sets, farm menu, meal and Felyne skills, item box and kitchen where you need them
+- [60 FPS](#60-fps), [quests](#quests), [online](#online), [bug fixes](#bug-fixes) and [options](#options)
+- [Install](#install) and [problems](#problems)
+- [The website](#the-website), [building the mod](#build) and [the project's files](#files)
+
+## In a hunt
+
+![The HP panel with three monsters](web/public/screens/hud.png)
+
+*The HP panel, staged with test monsters to show every kind of icon.*
+
+- **HP panel**: name, HP and bar of up to three large monsters in your area.
+- **Status buildup**: poison, paralysis, sleep and tranquilizer, in percent.
+- **Breakable parts**: an icon per part with the damage left until it breaks. Broken parts turn dark. For the tail,
+  only cutting damage counts.
+- **Damage numbers** on every hit, coloured by how good the hitzone is, with separate numbers for elemental damage
+  and status. Online, you see only your own.
+- **Party health**: the health of the other hunters beside their names in an online quest. The game sends it anyway,
+  so it works for hunters without the mod too.
+- **Quest time**: how long the quest took, under the reward money at its end.
+- **Hold to gather**: hold circle to keep gathering or carving, instead of pressing it for each item. Square stands up.
+- **Fast supplies**: no wait after each item from the supply box.
+- **Longer carving**: 75 seconds instead of 60 after Lao-Shan Lung and Fatalis. Only alone: in an online quest the
+  others' games end it after 60.
+- **Camera and map**: a wider view (58 or 65 degrees instead of 50), the camera's height when a quest starts, and a
+  smaller map. These are as in the original until you change them.
+
+| Number | Meaning |
+|---|---|
+| grey, white, gold, orange | raw damage on a hitzone under 25, 25-44, 45-69, 70 and up |
+| red, blue, pale yellow, pink | fire, water, thunder, dragon |
+| `+n` in purple, yellow, light blue, green | poison, paralysis, sleep, tranquilizer |
+
+**Sharpness bar**: a line in the blade beside the clock gets shorter with each hit. When it runs out, the blade
+flashes and drops to the next color.
+
+![The blade at different sharpness](web/public/screens/sharpness.png)
+
+## Drop list
+
+Press triangle on a quest at the counter, or open it from the START menu during a quest.
+
+![A quest at the counter with the Drops button](web/public/screens/quest-card.png)
+
+L and R change the tab. If the list on the left has more than 11 rows, square turns the page.
+
+**Rewards** shows what the quest gives, for finishing it and for each broken part. The yellow line names the item you
+always get; the chances are for the others. In a treasure hunt, each points row you reach pays out. Three village
+quests also have a gift that the Village Chief gives once, when you talk to them afterwards:
+
+![The gift of the Village Chief](web/public/screens/chief-gift.png)
+
+![The points rows of a treasure hunt, on two pages](web/public/screens/treasure-rewards.png)
+
+**Large drops** and **Small drops** show what carving gives, with the tail on its own.
+
+![Drops of a large monster](web/public/screens/large-drops.png)
+
+**Gathering** shows what each area of the map gives, how many places there are and how often each can be used.
+Left and right go to the next area.
+
+![Gathering places of an area](web/public/screens/gathering.png)
+
+**Weakness** shows how much each part of a large monster takes from every kind of damage, and its best element. The
+drawing is colored by the chosen kind; left and right change it. Square shows how well poison, paralysis and sleep
+work, and whether the monster can be captured.
+
+![Weakness of a monster](web/public/screens/weakness.png)
+
+The 18 drawings, colored by cutting damage: grey takes little, white some, gold much, orange most.
+
+![The drawings of all monsters](web/public/screens/monsters.png)
+
+## Materials, wishlist and armor sets
+
+Press triangle on a weapon or a piece of armor at the smith, in the lists to create and to upgrade. In a quest,
+press square in the START menu. L and R change the tab.
+
+**Materials** lists what the piece needs and how many you have, in the box and the pouch together. Beside it is where
+to get the chosen one: monsters to carve or break, quests that give it, areas to gather in, and what to combine, the
+best chance first. The word in brackets is the level of the quests. Square puts the piece on the wishlist.
+
+**Wishlist** keeps up to 10 pieces, green when you have everything for them. Its first line adds up all that is
+missing. X shows where to get it. The list is in a file of its own on the memory stick, for all your characters.
+
+**Armor sets** finds the sets with the best defense that have up to three skills you choose, for blademasters or
+gunners, up to a rarity, and if you like only from pieces that you have or can make now. For each of up to 20 sets
+it shows all its skills, the bad ones too. Square puts the pieces you lack on the wishlist.
+
+The Drop List option switches these screens too.
+
+## In town
+
+- **Bigger boxes**: the item box and the equipment box have three pages instead of one, and each of the two books adds
+  another, up to 500 places. A save still opens in the original game, which shows the first 300.
+- **Item sets**: five sets for your pouch in the menu of the item box, to register and load.
+- **Item box and kitchen where you need them**: the barrel at the fence beside the village elder, and the box of your
+  house beside the shop in the Gathering Hall. At the hall's tables, circle asks whether to sit or to order a meal.
+
+  ![The barrel beside the elder is an item box](web/public/screens/village-box.png)
+
+  ![A table in the Gathering Hall](web/public/screens/hall-table.png)
+
+- **Kokoto Farm menu**: the item box at the farm's entrance runs the whole farm, and so does another in the Gathering
+  Hall, between the tables and the quest board.
+  - *Harvest All* collects everything that is ready into your item box: ore, insects, mushrooms, honey, crops, all your
+    casts for fish, and the three machines. A report lists what you got and what it cost.
+  - *Fields*: choose a seed with left and right, plant with cross, fertilize with square, or do both for all fields
+    with triangle.
+  - *Machines*: the bug tree (300z), the casting machine (3 Nets) and the mining bomb (your best Barrel Bomb). Cross
+    switches one off or on for Harvest All. One you can't pay for is skipped.
+  - Seeds, fertilizer, Nets and bombs come from the item box first, then from your pouch.
+- **Felyne Skills**: the three skills of each cat, coloured by rarity, with their chances at level 1, 4 and 7. Shown
+  when you hire or dismiss cats, and in the kitchen's Felyne Shift.
+- **True attack**: behind the attack of a weapon, in brackets, the one the game calculates with: a Great Sword's 288 is
+  really (60), and a Sword and Shield's 84 is (60) too. In the weapon's window and on the status pages.
+- **PS2 bonuses**: what the original only unlocked by a link to the PlayStation 2 game. More equipment to craft in three
+  steps (at once, after "Horn of the Monoblos", after the 5-star "A Giant Dragon Invades!"), the farm's extras, and by
+  luck after a quest: more items in the shop, a wandering chef, a gift from the old lady.
+- **Meal Forecast**: while you order at the Felyne Kitchen, a box shows what the two foods do (health, stamina, attack,
+  defense) and which Felyne skills they can bring, each with its chance.
+
+![The Meal Forecast in the kitchen](web/public/screens/meal.png)
+
+## 60 FPS
+
+An option, off at first, and still a test. The game runs at 30 frames a second, and everything in it counts those
+frames. So the mod leaves them alone and draws one picture between every two, with everything halfway. Movement and
+camera get smooth; speed, hits, timers and online play stay the same. It costs up to 1/60 of a second more delay and twice
+the drawing work, and goes back to 30 by itself when that takes too long.
+
+## Quests
+
+- **Treasure hunts offline**: Treshi in the Gathering Hall offers all five without a connection too, once your story
+  has reached them.
+
+  ![A treasure hunt at Treshi, without a connection](web/public/screens/treasure-card.png)
+
+- **Event quests**: the 19 quests the Japanese version offered as downloads, on the Gathering Hall's quest list, with
+  new English texts.
+
+## Online
+
+- **List of online halls**: going online shows all ten halls with the number of hunters in each, and beside them the
+  players in the chosen hall, by the name set in their PSP or emulator. The cursor starts on the first hall with
+  somebody in it, and triangle searches again.
+- **See the others in the hall**: up to three other hunters are drawn as soon as they are there, also those without
+  the mod. The original game shows only the ones in your own quest. A hall takes 10 hunters.
+- **New equipment**: change it at the hall's item box, and others with this mod see it at once. Without the mod, their
+  game ignores the message and keeps your old look.
+
+## Bug fixes
+
+- Triangle and circle are no longer ignored when you tap them for exactly two frames.
+- Yian Garuga no longer arrives dead in "The Rage of Yian Garuga" and "Revenge of the Garuga". A save that already has
+  this problem is repaired the next time you take the quest.
+- Friendship keeps growing with the same hunter on another PSP or emulator. Friends have to exchange Guild Cards again
+  once, because their old card still has the old address.
+
+## Options
+
+START, **MHF1X Options**, the same in towns and in quests. Your choices are kept.
+
+![MHF1X Options in the START menu](web/public/screens/start-menu.png)
+
+![MHF1X Options](web/public/screens/options.png)
+
+| Tab | Option | At first |
+|---|---|---|
+| HUD | Monster HP, Ailments, Breakable parts, Damage numbers, Ailment numbers | On |
+| HUD | Panel background: Off, Low, Mid, High | Mid |
+| Hunt | Party Health, Drop List, Sharpness Bar, Quest Time, Item Sets, Treasure Hunts | On |
+| Play | Hold to Gather, Fast Supplies, Longer Carving | On |
+| View | 60 FPS (test) | Off |
+| View | View Angle: Normal, Wide, Wider | Normal |
+| View | Camera Height: Low, Normal, High | Normal |
+| View | Map Size: Normal, Medium, Small | Normal |
+| Game | Status Display, Map Display, Targeting, Camera Type, Camera Settings | the game's own options |
+| Game | True Attack | On |
+| Town | Online Gathering Hall: Manual shows the list of halls, Auto lets the game pick one | Manual |
+| Town | Meal Forecast, Felyne Skills, Item Box and Kitchen, Farm Menu, PS2 Bonuses | On |
+
+## Install
+
+You need your own copy of the game as an ISO: ULUS-10084, version 1.01,
+MD5 `7c29d81c4fc05002527ffe7dc95b2ba0`. This project contains no ISO; please don't ask for one.
+
+The European (ULES-00318) and Japanese (ULJM-05066) versions don't work: the mod is tied to
+exact addresses in the USA version.
+
+**On the website:** open the [patcher](https://mhf1x.vercel.app/patcher/), choose your ISO and save the result. Everything happens on your device;
+nothing is uploaded.
+
+![The patcher after a successful check](docs/site-patcher.jpg)
+
+**xdelta:** or apply [`mhf1x.xdelta`](web/public/patch/mhf1x.xdelta) with any xdelta3 tool:
+
+    xdelta3 -d -s your_game.iso mhf1x.xdelta MHF1X.iso
+
+Then play the new ISO with your usual save.
+
+- **Load the in-game save, not an old savestate.** A savestate contains the game's code, so
+  one made without the mod turns the mod off.
+- Tested on PPSSPP for Windows. PPSSPP on Android should work the same. A real PSP needs
+  custom firmware, because the patched executable is not signed. Neither has been tested.
+
+## Problems
+
+| What happens | What to do |
+|---|---|
+| The patcher refuses the file | It says why: a compressed copy (CSO, CHD), another version, or an ISO that is already patched. It needs the original |
+| The mod is not there | You loaded a savestate from before. Load your save in the game |
+| The options are back to the start | They are in a file on the memory stick, beside your saves. Use the same PPSSPP folder |
+| 60 FPS stutters | Switch it off in the View tab. It is still a test |
+| You want the original back | Play your original ISO. The save works in both |
+
+## The website
+
+![The website on a phone](docs/site-phone.jpg)
+
+**Your hunter:** open the [hunter page](https://mhf1x.vercel.app/hunter/) and choose the folder `PSP/SAVEDATA` of your PPSSPP, or only `ULUS10084/MHPSP.BIN`.
+The wishlist of the mod is `MHF1XWSH.BIN` in the same folder. The browser reads both and sends them nowhere. The kitchen page then
+has your own cats. The save is
+never changed.
+
+It is made with Next.js. The game's data is in one SQLite file, `web/data/mhf1.db`, which `scripts/export_web.py` makes
+from your own ISO together with the 3D models, pictures and music. None of that is in this repository. The script checks
+the data before it replaces the old file: every link, every chance adding up to 100%, and the number of everything. You need Node.js 24 and Python 3.11 or newer.
+
+    pip install pillow numpy imageio-ffmpeg
+    python scripts/export_web.py your_game.iso
+    cd web
+    npm install
+    npm run dev
+
+For the finished site, set the address it will have. It needs a host that runs Node.js 24, not only one for files:
+
+    SITE_URL=https://your.site npm run build
+    npm start
+
+In PowerShell: `$env:SITE_URL="https://your.site"; npm run build`. Search engines need the right address.
+
+On Vercel the address is known. Deploy from `web/` on the computer that has the data, because the repository does not have it:
+
+    vercel deploy --prod
+
+On your own computer, `/control/` makes the data again from the ISO, shows the checks and lets you look into every table.
+It is there with `npm run dev`, or with `CONTROL=1`, and never under a public address.
+
+## Build
+
+You need Python 3.11 or newer and [armips](https://github.com/Kingcom/armips) 0.11.0, on the
+PATH or in `tools/armips/`.
+
+    python scripts/build_patch.py your_game.iso
+
+It also needs the 19 event quests as `quests/60001.bin` to `60019.bin`, which are not in the repository.
+
+This makes an ISO to play and an xdelta patch to share in `output/`, and updates the patch of the
+website (`web/public/patch/`). Never share the ISO. The version number is in `VERSION`.
+
+Default settings, positions and colour limits are set in `asm/config.asm`.
+
+## Files
+
+- `asm/`: the mod, in MIPS assembly.
+- `scripts/build_patch.py`: assembles it and patches a copy of the ISO.
+- `web/`: the website. `web/public/screens/`: the captures of the game on it and on this page.
+- `scripts/export_web.py`: makes the website's data, models, pictures and music from your ISO. `scripts/site_db.py`: its
+  database and the checks. `scripts/models.py` and `scripts/pictures.py`: the game's 3D models and pictures of them.
+- `scripts/chest.py`: reads the item box of your house from your disc, for the Gathering Hall.
+- `scripts/events.py`: the event quests' English texts.
+- `scripts/export_data.py`: writes quests, rewards, drops, items, weapons with their upgrade paths, armor
+  and skills from your ISO as JSON files to `dataset/`. They are game data, so they are not in the repository.
+- `scripts/gamedata.py`: reads those tables. `scripts/drops.py`: where the quests are on the disc.
+- `scripts/materials.py`: where every item comes from, for the Materials screen.
+- `scripts/weakness.py`: the damage each part of a monster takes, and its drawing, made from the models on your disc.
+- `SPEC.md`: the game's addresses and structures, and the known limits, with the changes of every version.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to help.
+
+## Author and license
+
+Made by [Alaa El-Daour](https://github.com/xalaad).
+
+MIT for the mod's and the website's code, see [LICENSE](LICENSE). The game, its data, artwork and music belong to Capcom.
+Not affiliated with or endorsed by Capcom. Monster Hunter is a
+trademark of Capcom.
