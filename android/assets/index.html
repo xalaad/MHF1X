@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' file:">
+<title>MHX</title>
+<style>
+@font-face { font-family: Carved; src: url(Metamorphous.ttf); }
+@font-face { font-family: Body; src: url(AlegreyaSans-Regular.ttf); }
+@font-face { font-family: Body; src: url(AlegreyaSans-Bold.ttf); font-weight: 700; }
+:root { --bone: #f4ead2; --dust: #cbbfa6; --jade: #8fe07a; --amber: #ffe04a; --gold: #e8b04b; --bad: #ff9a57;
+  --scales: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke='%23000' stroke-opacity='.28' stroke-width='1.5'%3E%3Cpath d='M0 0a16 16 0 0 0 32 0M-16 16a16 16 0 0 0 32 0M16 16a16 16 0 0 0 32 0'/%3E%3C/svg%3E");
+  --leather: var(--scales), linear-gradient(#5b3823, #3a2416); --hide: var(--scales), linear-gradient(#1b3321, #122517); }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; font: 17px/1.35 Body, sans-serif; color: var(--bone); background: linear-gradient(#4a2d1b, #2a1a0f 40%, #13231a); user-select: none; overflow: hidden; }
+button, input { font: inherit; color: inherit; border: 0; background: none; text-align: left; border-radius: 0; }
+button { transition: scale .12s, filter .12s; } button:active { filter: brightness(1.2); scale: .97; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
+h1, h2 { font: 400 23px/1.2 Carved, serif; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+small, .dim { color: var(--dust); font-size: 15px; }
+.row { display: flex; align-items: center; gap: 10px; } .grow { flex: 1; min-width: 0; }
+.cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jade { color: var(--jade); } .amber { color: var(--amber); } .bad { color: var(--bad); }
+header { display: flex; align-items: center; background: var(--leather); border-bottom: 2px solid #3fae5a; height: 52px; }
+.banner { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 28px 0 10px; font: 22px Carved, serif; color: #f0d090; background: var(--scales), linear-gradient(100deg, #1f6a33, #0d2f18); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+.banner img { width: 34px; }
+header .state { flex: 1; text-align: right; padding: 0 14px; }
+main { flex: 1; overflow-y: auto; padding: 14px; } main > * + * { margin-top: 14px; }
+nav { display: flex; background: var(--leather); border-top: 2px solid #0a170c; }
+nav button svg { transition: translate .2s, scale .2s; } nav [aria-selected=true] svg { translate: 0 -1px; scale: 1.12; }
+nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 0 6px; font-size: 14px; border-bottom: 4px solid transparent; position: relative; }
+nav [aria-selected=true] { background: linear-gradient(#1f9c3f, #0e5f23); border-color: var(--amber); font-weight: 700; }
+nav i { position: absolute; top: 4px; left: 50%; margin-left: 12px; font: 700 12px/17px Body; min-width: 17px; padding: 0 4px; text-align: center; background: var(--amber); color: #1a1205; border-radius: 9px; }
+.panel { background: var(--hide); border: 2px solid #3f8f55; padding: 12px 14px; } .panel > * + * { margin-top: 10px; }
+.panel.brown { background: var(--leather); border-color: #8a6243; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 6px 16px; font-weight: 700; background: linear-gradient(#5b3823, #3a2416); border: 1px solid #a8774f; clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); }
+.btn.go { background: linear-gradient(#24b152, #0e6b28); border-color: #7fe09a; color: #fff; }
+.btn.wide { display: flex; width: 100%; }
+.btn.big { min-height: 60px; font: 27px Carved, serif; } .stay { position: sticky; bottom: 0; z-index: 1; } main:has(.stay) { padding-bottom: 8px; }
+.btn.big:not(:disabled) { background: linear-gradient(105deg, transparent 44%, #ffffff55 50%, transparent 56%) no-repeat 180% 0 / 250% 100%, linear-gradient(#24b152, #0e6b28); animation: shine 4s 1s ease-in-out infinite; animation-name: shine2; }
+@keyframes shine2 { 0%, 60% { background-position: 180% 0, 0 0; } 100% { background-position: -80% 0, 0 0; } }
+.btn:disabled { filter: saturate(.25) brightness(.75); }
+.field { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 6px 12px; background: #140c07; border: 1px solid #6b7f55; } input.field { user-select: text; }
+.stages { display: flex; gap: 10px; margin: 0 -14px; padding: 0 9%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .stages::-webkit-scrollbar { display: none; }
+.stage { position: relative; flex: 0 0 100%; scroll-snap-align: center; border: 2px solid #8a6243; overflow: hidden; background: #140c07; transition: scale .25s, border-color .25s, filter .25s; scale: .94; filter: brightness(.55); }
+.stage[aria-current=true] { scale: 1; border-color: var(--gold); filter: none; }
+.stage[aria-current=true]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, #fff5d040 50%, transparent 58%) no-repeat 180% 0 / 250% 100%; animation: shine 5s ease-in-out infinite; pointer-events: none; }
+@keyframes shine { 0%, 60% { background-position: 180% 0; } 100% { background-position: -80% 0; } }
+.stage img { display: block; width: 100%; aspect-ratio: 480/272; object-fit: cover; }
+.stage div { padding: 7px 12px; background: var(--leather); border-top: 2px solid var(--gold); }
+.games { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.games button { transition: translate .2s, border-color .2s; padding: 0; background: var(--leather); border: 2px solid #8a6243; font-size: 14px; font-weight: 700; overflow: hidden; text-align: center; }
+.games img { display: block; width: 100%; aspect-ratio: 480/300; object-fit: cover; } .games .away img { filter: brightness(.6); }
+.games span { display: block; padding: 4px 2px; }
+.games [aria-pressed=true] { translate: 0 -3px; border-color: var(--amber); background: linear-gradient(#1f9c3f, #0e5f23); }
+.server { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px; background: var(--hide); border: 1px solid #2f5a3a; border-left: 4px solid #3f8f55; }
+.server.has { background: var(--leather); border-color: #7a5538; border-left-color: var(--jade); } .server.mine { border-color: var(--amber); }
+.server b.n { font-size: 24px; line-height: 1; min-width: 26px; text-align: center; }
+.list > * + * { margin-top: 8px; }
+.hall { border-top: 1px solid #ffffff1f; padding-top: 8px; }
+.slots { display: flex; gap: 3px; margin: 5px 0; } .slots i { width: 13px; height: 12px; background: #2b4a33; } .slots i { transition: background .4s; } .slots i.on { background: var(--jade); }
+.who { display: flex; flex-wrap: wrap; gap: 6px; } .who span { background: #4a2c1a; padding: 1px 9px; }
+.switch { position: relative; width: 62px; height: 34px; background: #140c07; border: 1px solid #6b7f55; flex: none; } .switch::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 26px; background: var(--dust); transition: translate .15s; }
+.switch[aria-checked=true] { background: #15803a; border-color: #7fe09a; } .switch[aria-checked=true]::after { translate: 28px; background: #fff; }
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .links .btn { padding: 6px 8px; }
+.ip { font: 700 21px Body; letter-spacing: .02em; }
+.step { display: flex; gap: 12px; align-items: center; } .step > b { font: 20px Carved; width: 34px; height: 34px; line-height: 34px; text-align: center; background: #15803a; flex: none; }
+#shade { position: fixed; inset: 0; background: #000a; display: flex; align-items: flex-end; justify-content: center; } #shade[hidden] { display: none; } #shade { animation: fade .18s; } @keyframes fade { from { opacity: 0; } }
+#sheet { width: 100%; max-width: 560px; max-height: 84%; overflow-y: auto; background: var(--hide); background-color: #122517; border-top: 3px solid var(--jade); padding: 14px; animation: rise .26s cubic-bezier(.2, .9, .3, 1); } @keyframes rise { from { transform: translateY(100%); } }
+#sheet::before { content: ""; display: block; width: 44px; height: 4px; margin: -4px auto 10px; background: #ffffff55; } #sheet > * + * { margin-top: 12px; }
+.pick { display: flex; width: 100%; min-height: 52px; align-items: center; padding: 6px 12px; background: var(--leather); border: 1px solid #7a5538; } .pick[aria-pressed=true] { background: linear-gradient(#1f9c3f, #0e5f23); border-color: var(--amber); }
+#note { position: fixed; left: 12px; right: 12px; bottom: 82px; padding: 12px 14px; background: #1d5a31; border: 2px solid var(--jade); font-weight: 700; box-shadow: 0 6px 20px #000a; } #note.bad { background: #5d2c12; border-color: var(--bad); color: var(--bone); } #note[hidden] { display: none; } #note { animation: pop .25s cubic-bezier(.2, .9, .3, 1.2); } @keyframes pop { from { transform: translateY(30px); opacity: 0; } }
+.live::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--jade); animation: beat 1.6s infinite; } @keyframes beat { 50% { opacity: .3; } }
+#embers { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; } #embers i { position: absolute; bottom: -8px; width: 4px; height: 4px; border-radius: 50%; background: #ffb45e; animation: ember linear infinite; }
+@keyframes ember { 0% { transform: none; opacity: 0; } 15% { opacity: .75; } 100% { transform: translate(40px, -90vh); opacity: 0; } }
+#depart { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: #0b120c; font: 28px Carved, serif; text-align: center; animation: fade .2s; } #depart[hidden] { display: none; } #depart img { width: min(86vw, 480px); border: 2px solid var(--gold); animation: near 2.6s ease-out both; } @keyframes near { from { transform: scale(.8); } }
+@media (min-width: 640px) and (orientation: landscape) {
+  body { display: grid; grid-template: 52px minmax(0, 1fr) / 88px minmax(0, 1fr); } header { grid-column: 1 / 3; }
+  nav { grid-area: 2 / 1; flex-direction: column; border-top: 0; border-right: 2px solid #0a170c; } nav button { flex: 1; justify-content: center; border-bottom: 0; border-left: 4px solid transparent; } main { grid-area: 2 / 2; }
+  .play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; } .play .stages { margin: 0; } .play > div > * + * { margin-top: 12px; }
+  #note { left: 100px; bottom: 12px; } #sheet { max-height: 100%; }
+}
+@media (orientation: portrait) { .play > * + * { margin-top: 14px; } .play > div > * + * { margin-top: 12px; } }
+@media (min-width: 640px) { .list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .list > * + * { margin-top: 0; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } #embers { display: none; } }
+</style>
+</head>
+<body>
+<div id="embers" aria-hidden="true"></div>
+<header><div class="banner"><img src="icon.png" alt="">MHX</div><div class="state dim" id="state"></div></header>
+<main id="main"></main>
+<nav id="nav" role="tablist"></nav>
+<div id="shade" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="note" role="status" hidden></div>
+<div id="depart" hidden></div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const ICONS = {
+  play: "M7 4l13 8-13 8z", online: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18", near: "M4 9a12 12 0 0 1 16 0M7 13a7.500 7.500 0 0 1 10 0M12 18h.01",
+  set: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4", down: "M6 9l6 6 6-6", copy: "M8 8h12v12H8zM16 8V4H4v12h4", fresh: "M20 11a8 8 0 1 0-1 5M20 5v6h-6", folder: "M3 6h6l2 2h10v11H3z", plus: "M12 5v14M5 12h14", code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16", flag: "M5 21V4h13l-3 4 3 4H5" };
+const TABS = [["play", "Play"], ["online", "Online"], ["near", "Nearby"], ["set", "Settings"]];
+let s = null, tab = "play", last = "", name = null, onShade = null;
+const send = (what, more) => MHX.send(JSON.stringify({ do: what, ...more }));
+
+/** An element. Texts are only ever set as text. */
+function h(tag, props, ...inside) {
+  const [kind, ...classes] = tag.split("."), e = document.createElement(kind || "div");
+  if (classes.length) e.className = classes.join(" ");
+  if (kind === "button") e.type = "button";
+  for (const [k, v] of Object.entries(props || {})) if (k === "on") e.onclick = v; else if (k === "disabled") e.disabled = v; else if (v !== null && v !== undefined) e.setAttribute(k, v);
+  e.append(...inside.flat().filter((x) => x !== null && x !== undefined && x !== false));
+  return e;
+}
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICONS[name]); svg.append(p); return svg;
+}
+/** Makes the drawn elements like the new ones and leaves alone what is the same: no flicker, and a tap or a scroll goes on. */
+function morph(to, kids) {
+  kids.forEach((b, i) => {
+    const a = to.childNodes[i];
+    if (!a) { to.append(b); return; }
+    if (a === b) return;
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
+    if (a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; }
+    for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+    for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+    for (const does of ["onclick", "oninput", "onkeydown", "onscroll"]) a[does] = b[does];
+    if ("disabled" in b) a.disabled = b.disabled;
+    if (a.nodeName === "INPUT") { if (a !== document.activeElement) a.value = b.value; return; }
+    morph(a, [...b.childNodes]);
+  });
+  while (to.childNodes.length > kids.length) to.lastChild.remove();
+}
+const many = (n, what) => `${n} ${what}${n === 1 ? "" : "s"}`;
+const game = () => s.games.find((g) => g.key === s.game);
+const halls = (o, key = s.game) => o.halls[key] || [];
+const count = (o, key) => halls(o, key).reduce((n, x) => n + x.count, 0);
+const isMe = () => s.server === "self";
+const chosen = () => s.servers.find((o) => o.host === s.server);
+const ping = (o) => o.ms < 0 ? h("small.bad", null, "No answer") : h("small", { class: o.ms < 120 ? "jade" : o.ms < 250 ? "amber" : "bad" }, o.ms + " ms");
+const cover = (g) => g.key + ".jpg";
+
+function hall(x) {
+  return h("div.hall", null, h("div.row", null, h("b.grow", null, x.name || "Private hall"), h("b.jade", null, String(x.count))),
+    h("div.slots", { "aria-hidden": "true" }, Array.from({ length: 10 }, (_, i) => h(i < x.count ? "i.on" : "i"))),
+    x.hunters.length ? h("div.who", null, x.hunters.map((n) => h("span", null, n))) : null);
+}
+function hallsOf(o) {
+  const all = halls(o).filter((x) => x.name !== "Not in a hall").sort((a, b) => b.count - a.count);
+  return all.length ? all.slice(0, 30).map(hall) : [h("p.dim", null, `Nobody plays ${game().name} here right now.`)];
+}
+
+function serverRow(o) {
+  const n = count(o);
+  return h(`button.server${n ? ".has" : ""}${o.host === s.server ? ".mine" : ""}`, { on: () => openServer(o.host) },
+    h("div.grow", null, h("div.cut", null, h("b", null, o.name)), h("div.row", null, ping(o), h("small.cut", null, o.local ? o.host : o.place))),
+    o.host === s.server ? h("small.amber", null, "Yours") : null, h(`b.n${n ? ".jade" : ".dim"}`, { "aria-label": many(n, "hunter") }, String(n)));
+}
+const order = (list) => [...list].sort((a, b) => (b.ms >= 0) - (a.ms >= 0) || count(b) - count(a) || b.custom - a.custom || a.ms - b.ms);
+
+function openServer(host) {
+  const draw = () => {
+    const o = s.servers.find((x) => x.host === host);
+    if (!o) return [h("p", null, "This server is gone."), h("button.btn.wide", { on: shut }, "Close")];
+    const others = s.games.filter((g) => g.key !== s.game && count(o, g.key));
+    return [h("div.row", null, h("div.grow", null, h("h2", null, o.name), h("div.row", null, ping(o), h("small.cut", null, o.host))), h("b.jade", null, many(count(o), "hunter"))),
+      ...hallsOf(o), others.length ? h("p.dim", null, "Also here: " + others.map((g) => `${g.name} ${count(o, g.key)}`).join(", ")) : null,
+      h("button.btn.go.wide", { disabled: o.ms < 0, on: () => { send("server", { value: o.host }); shut(); go("play"); } }, o.host === s.server ? "This is your server" : "Play on this server"),
+      h("div.row", null, o.custom ? h("button.btn.grow", { on: () => { send("remove", { value: o.host }); shut(); } }, "Remove") : null, h("button.btn.grow", { on: shut }, "Close"))].filter(Boolean);
+  };
+  open(draw);
+}
+function open(draw) { onShade = draw; $("shade").hidden = true; $("sheet").replaceChildren(...draw()); $("sheet").scrollTop = 0; $("shade").hidden = false; }
+function shut() { onShade = null; $("shade").hidden = true; }
+$("shade").onclick = (e) => { if (e.target === $("shade")) shut(); };
+
+function choose(title, list, now, pick) {
+  open(() => [h("h2", null, title), ...list.map(([value, text, more]) => h("button.pick", { "aria-pressed": String(value === now), on: () => { shut(); pick(value); } }, h("span.grow", null, h("b", null, text), more ? h("small", null, "  " + more) : null))), h("button.btn.wide", { on: shut }, "Close")]);
+}
+
+const online = (key) => { const n = s.servers.reduce((all, x) => all + count(x, key), 0); return h(n ? "small.jade.live" : "small", null, n ? many(n, "hunter") : s.asking ? "Looking…" : "Nobody online"); };
+/** The game in the middle of the row of pictures is the chosen one. */
+function pick(key) { if (key !== s.game) { s.game = key; send("game", { value: key }); redraw(); } center(true); }
+function swiped() {
+  const row = $("stages"); if (!row) return;
+  const middle = row.scrollLeft + row.clientWidth / 2, far = (e) => Math.abs(e.offsetLeft - row.offsetLeft + e.offsetWidth / 2 - middle);
+  const i = [...row.children].reduce((best, e, n, all) => far(e) < far(all[best]) ? n : best, 0);
+  if (s.games[i].key !== s.game) { s.game = s.games[i].key; send("game", { value: s.game }); redraw(); }
+}
+function center(smooth) { const row = $("stages"), e = row?.children[s.games.findIndex((g) => g.key === s.game)]; if (e) row.scrollTo({ left: e.offsetLeft - row.offsetLeft - (row.clientWidth - e.offsetWidth) / 2, behavior: smooth ? "smooth" : "instant" }); }
+const nameOk = (v) => /^[A-Za-z0-9_-]{3,16}$/.test(v);
+const PAGES = {
+  play() {
+    const g = game(), o = chosen(), copy = g.copies.find((c) => c.uri === g.copy);
+    const steps = [
+      s.ppsspp ? null : ["Get PPSSPP", "The PSP for your phone. It is free.", "Get it", () => send("ppsspp")],
+      s.settings ? null : ["Open PPSSPP's folder", "The one you chose in PPSSPP, with PSP inside. MHX sets your name and server there.", "Open", () => send("folder")],
+      copy ? null : ["Open the folder with your games", `${g.title}, as ISO, CSO or CHD.`, "Open", () => send("folder")] ].filter(Boolean);
+    const now = name ?? s.name, fine = nameOk(now);
+    const field = h("input.field", { id: "name", value: now, maxlength: 16, placeholder: "Your hunter's name", "aria-label": "Your hunter's name", autocomplete: "off", autocapitalize: "words", spellcheck: "false", enterkeyhint: "done" });
+    field.oninput = (e) => { name = e.target.value; send("name", { value: name }); redraw(); };
+    field.onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
+    const stages = h("div.stages", { id: "stages", "aria-label": "Swipe to choose a game" }, s.games.map((x) => h("div.stage", { "aria-current": String(x.key === s.game) }, h("img", { src: x.cover || cover(x), alt: "" }), h("div.row", null, h("b.grow.cut", null, x.title), online(x.key)))));
+    stages.onscroll = () => { clearTimeout(stages.timer); stages.timer = setTimeout(swiped, 130); };
+    return [h("div.play", null,
+      h("div", null,
+        stages,
+        h("div.games", { role: "group", "aria-label": "Games" }, s.games.map((x) => h(`button${x.copies.length ? "" : ".away"}`, { "aria-pressed": String(x.key === s.game), "aria-label": x.title, on: () => pick(x.key) }, h("img", { src: cover(x), alt: "" }), h("span.cut", null, x.name.replace("Freedom Unite", "Unite"))))),
+        g.copies.length > 1 ? h("button.field", { on: () => choose("Version", g.copies.map((c) => [c.uri, c.title, c.file]), g.copy, (value) => send("copy", { value })) }, h("span.grow.cut", null, h("b", null, copy.title), h("small", null, "  " + copy.file)), icon("down")) : null),
+      h("div", null,
+        steps.length ? h("div.panel.brown", null, h("h2", null, "Before the first hunt"), steps.map(([a, b, c, f], i) => h("div.step", null, h("b", null, String(i + 1)), h("div.grow", null, h("b", null, a), h("br"), h("small", null, b)), h("button.btn", { on: f }, c)))) : null,
+        h("div.panel", null, h("h2", null, "Hunter"), field, h("small.bad", null, !now || fine ? "" : "3 to 16 letters, digits, - or _"), h("h2", null, "Server"),
+          h("button.field", { on: () => go("online") }, h("span.grow.cut", null, h("b", null, isMe() ? "This phone" : o ? o.name : s.server || "Choose a server"), o ? h("small", null, "  " + (o.ms < 0 ? "no answer" : many(count(o), "hunter"))) : null), icon("down")),
+          o ? hallsOf(o).slice(0, 2) : isMe() ? h("p.dim", null, s.hosting ? `${many(s.people.length, "hunter")} on your server` : "Your server is off. Switch it on under Nearby.") : null),
+        h("button.btn.go.wide.big.stay", { disabled: steps.length > 0 || !fine || !s.server, on: () => send("play") }, icon("play"), "Play")))];
+  },
+  online() {
+    const around = s.servers.filter((o) => o.local), all = order(s.servers.filter((o) => !o.local)), up = all.filter((o) => o.ms >= 0), n = up.reduce((x, o) => x + count(o), 0);
+    return [h("div.row", null, h("h1.grow", null, `${game().name}: ${many(n, "hunter")}`), h("button.btn", { "aria-label": "Refresh", on: () => send("refresh") }, icon("fresh"))),
+      around.length ? h("div.list", null, order(around).map(serverRow)) : null,
+      up.length ? h("div.list", null, up.map(serverRow)) : h("p.dim", null, s.asking ? "Asking the servers…" : "No server answers. Is this phone online?"),
+      h("button.btn.wide", { on: add }, icon("plus"), "Add a server"),
+      all.length > up.length ? h("p.dim", null, "Without an answer: " + all.filter((o) => o.ms < 0).map((o) => o.name).join(", ")) : null];
+  },
+  near() {
+    const around = s.servers.filter((o) => o.local);
+    return [h("div.panel", null, h("div.row", null, h("div.grow", null, h("h2", null, "Your phone as the server"), h("small", null, "For hunters in your Wi-Fi or on your hotspot. No PC needed.")), h("button.switch", { role: "switch", "aria-checked": String(s.hosting), "aria-label": "Your phone as the server", on: () => { send("host", { on: !s.hosting }); if (!s.hosting) send("server", { value: "self" }); } })),
+        s.problem ? h("p.bad", null, s.problem) : null,
+        s.networks.length ? s.networks.map((n) => h("div.row.hall", null, h("div.grow", null, h("small", null, n.name), h("div.ip", null, n.ip)), s.hosting ? h("small", { class: n.open ? "jade" : "bad" }, n.open ? "Open" : "Closed") : null, h("button.btn", { "aria-label": "Copy " + n.ip, on: () => { send("clip", { value: n.ip }); show("note", { text: n.ip + " copied. Others enter it as their server.", bad: false }); } }, icon("copy")))) : h("p", null, "This phone is in no network. Join a Wi-Fi, or switch the hotspot on and let the others join it."),
+        h("button.btn.wide", { on: () => send("hotspot") }, icon("near"), "Wi-Fi and hotspot")),
+      s.hosting ? h("div.panel", null, h("h2", null, `On your server: ${s.people.length}`), s.people.length ? s.people.map((p) => h("div.row.hall", null, h("b.grow", null, p.name), h("small", null, [p.game, p.hall].filter(Boolean).join(", ")))) : h("p.dim", null, "Nobody yet. The others find this phone in MHX under Nearby, or enter the address above.")) : null,
+      h("div.row", null, h("h2.grow", null, "Around you"), h("button.btn", { "aria-label": "Search again", on: () => send("refresh") }, icon("fresh"))),
+      around.length ? h("div.list", null, order(around).map(serverRow)) : h("p.dim", null, s.searching ? "Searching your network…" : "No other server in your network. Phones and PCs with MHX or PPSSPP's own server show up here.")];
+  },
+  set() {
+    return [h("div.panel", null, h("h1", null, "Folders"), s.folders.length ? s.folders.map((f) => h("div.row.hall", null, icon("folder"), h("span.grow.cut", null, f.name), h("button.btn", { on: () => send("forget", { value: f.uri }) }, "Remove"))) : h("p.dim", null, "None yet."),
+        h("button.btn.wide", { on: () => send("folder") }, icon("plus"), "Open a folder"),
+        h("p", null, "PPSSPP's settings: ", s.settings ? h("b.jade", null, "found") : h("b.bad", null, "not found")),
+        s.settings ? null : h("p.dim", null, "If PPSSPP keeps its files to itself, open PPSSPP, Settings, System, and choose a folder for its memory stick. Then open that folder here.")),
+      h("div.panel.brown", null, h("h2", null, "What MHX changes"), h("p", null, "Your name and the server in ppsspp.ini, nothing else. The first time it keeps a copy beside it, ppsspp.ini.before-mhx."),
+        h("button.btn.wide", { on: () => send("info") }, "PPSSPP's page in Android")),
+      h("div.panel", null, h("div.row", null, h("img", { src: "icon.png", alt: "", width: 64 }), h("div.grow", null, h("h1", null, "MHX"), h("div", null, "Made by ", h("b.amber", null, "Aoratos")), h("small", null, "Version " + s.version))),
+        h("div.links", null, [["github", "GitHub", "code"], ["news", "New versions", "down"], ["problem", "Report a problem", "flag"], ["site", "Website", "online"]].map(([to, text, sign]) => h("button.btn", { on: () => send(to) }, icon(sign), text))),
+        h("p.dim", null, "Free and open, MIT License. Made by fans, with no connection to Capcom. The titles of the games belong to Capcom."))];
+  },
+};
+
+function add() {
+  const field = h("input.field", { placeholder: "play.example.com", "aria-label": "Address of the server", autocomplete: "off", autocapitalize: "none", spellcheck: "false", inputmode: "url" });
+  const all = [h("h2", null, "Add a server"), h("p", null, "Its address, as a name or as numbers. MHX checks that it answers and looks for its list of hunters."), field,
+    h("button.btn.go.wide", { on: () => { if (field.value.trim()) { send("add", { value: field.value }); show("note", { text: "Asking " + field.value.trim() + "…", bad: false }); shut(); } } }, "Check and add"), h("button.btn.wide", { on: shut }, "Close")];
+  open(() => all);
+  field.focus();
+}
+
+// A new drawing under a finger would swallow the tap
+let held = false;
+const release = () => setTimeout(() => { held = false; draw(); }, 80);
+document.addEventListener("pointerdown", () => { held = true; }, true);
+document.addEventListener("pointerup", release, true);
+document.addEventListener("pointercancel", release, true);
+
+let slid = null;
+function go(to) {
+  const step = TABS.findIndex(([k]) => k === to) - TABS.findIndex(([k]) => k === tab);
+  tab = to; slid = step; redraw();
+}
+function redraw() { last = ""; held = false; draw(); }
+function draw() {
+  if (!s || held) return;
+  const now = JSON.stringify([tab, s]);
+  if (now === last) return;
+  last = now;
+  if (onShade) morph($("sheet"), onShade());
+  const near = s.servers.filter((o) => o.local).length, first = !$("main").firstChild;
+  morph($("nav"), TABS.map(([key, text]) => h("button", { role: "tab", "aria-selected": String(tab === key), on: () => { if (tab !== key) go(key); } }, icon(key), text, key === "near" && near ? h("i", null, String(near)) : null)));
+  morph($("state"), [h(s.hosting ? "span.jade.live" : "span", null, s.hosting ? "Your server is on" : s.asking || s.searching ? "Looking…" : "")]);
+  const page = PAGES[tab]().filter(Boolean), main = $("main");
+  if (slid === null && !first) { morph(main, page); return; }
+  main.replaceChildren(...page);
+  main.scrollTop = 0;
+  center(false);
+  if (slid && !matchMedia("(prefers-reduced-motion: reduce)").matches) main.animate([{ transform: `translateX(${Math.sign(slid) * 40}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 220, easing: "cubic-bezier(.2,.9,.3,1)" });
+  slid = null;
+}
+addEventListener("resize", () => center(false));
+
+// A swipe to the side goes to the next page, except over the row of games
+let from = null;
+$("main").addEventListener("touchstart", (e) => { from = e.touches.length > 1 || e.target.closest(".stages, input") ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+$("main").addEventListener("touchend", (e) => {
+  if (!from) return;
+  const x = e.changedTouches[0].clientX - from[0], y = e.changedTouches[0].clientY - from[1], to = TABS[TABS.findIndex(([k]) => k === tab) - Math.sign(x)];
+  from = null;
+  if (Math.abs(x) > 80 && Math.abs(x) > 2.5 * Math.abs(y) && to) go(to[0]);
+}, { passive: true });
+document.addEventListener("click", (e) => { if (e.target.closest("button")) send("tick"); }, true);
+for (let i = 0; i < 9; i++) { const e = h("i"); e.style.cssText = `left:${(i * 37 + 9) % 100}%;animation-duration:${9 + i % 4 * 3}s;animation-delay:-${i * 2.3}s`; $("embers").append(e); }
+
+/** From the app: "state", "note", or "close" before PPSSPP's settings change. */
+function show(what, value) {
+  if (what === "state") { s = value; draw(); return; }
+  if (what === "note") { const n = $("note"); n.textContent = value.text; n.className = value.bad ? "bad" : ""; n.hidden = false; clearTimeout(show.timer); show.timer = setTimeout(() => { n.hidden = true; }, value.bad ? 7000 : 4000); return; }
+  if (what === "depart") { const d = $("depart"); d.replaceChildren(h("img", { src: game().cover || cover(game()), alt: "" }), "Departing…"); d.hidden = false; setTimeout(() => { d.hidden = true; }, 3500); return; }
+  open(() => [h("h2", null, "Close PPSSPP first"), h("p", null, "Name or server are new, and PPSSPP reads them only when it starts. If it is open, swipe it away from your recent apps, or stop it on its page."),
+    h("button.btn.wide", { on: () => send("info") }, "PPSSPP's page: Force stop"),
+    h("button.btn.go.wide", { on: () => { shut(); send("play", { closed: true }); } }, icon("play"), "It is closed: play")]);
+}
+/** The phone's back button. true = there was something to go back from. */
+function back() { if (onShade) { shut(); return true; } if (tab !== "play") { go("play"); return true; } return false; }
+$("note").onclick = () => { $("note").hidden = true; };
+</script>
+</body>
+</html>

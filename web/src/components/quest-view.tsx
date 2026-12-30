@@ -8,6 +8,7 @@ import { monsterPicture } from "@/lib/paths";
 import { asset } from "@/lib/site";
 import { Choices } from "./choices";
 import { DropList } from "./drop-list";
+import { ItemIcon } from "./item-icon";
 import { ItemLink } from "./item-link";
 import { RankMark } from "./rank-mark";
 import { Roller } from "./roller";
@@ -58,7 +59,7 @@ export function QuestSide({ quest, onOpen }: { quest: QuestDetails; onOpen: (slu
 
 const QuestRank = ({ quest, className = "" }: { quest: QuestDetails; className?: string }) => (
   <p className={`flex flex-wrap items-center gap-2 font-bold text-note ${className}`}>
-    <RankMark rank={rankOf(quest)} /><span role="img" aria-label={plural(quest.stars, "star")}>{"★".repeat(quest.stars)}</span>
+    <RankMark rank={rankOf(quest)} stars={quest.stars} />
     {dropsLike(quest) && <span className="text-base font-normal text-ember">Gives {dropsLike(quest)}</span>}
   </p>
 );
@@ -74,7 +75,7 @@ function QuestFacts({ quest, onOpen }: { quest: QuestDetails; onOpen?: (slug: st
       {twin && (
         <div className="contents">
           <dt className="text-ember">Also in</dt>
-          <dd className="col-span-3">{RANKS[rankOf(twin)]} {twin.stars}★, as <Link href={`/quests/${twin.slug}/`} prefetch={false} className="link" onClick={(e) => {
+          <dd className="col-span-3"><RankMark rank={rankOf(twin)} stars={twin.stars} /> as <Link href={`/quests/${twin.slug}/`} prefetch={false} className="link" onClick={(e) => {
             if (!onOpen || e.ctrlKey || e.metaKey || e.shiftKey) return;
             e.preventDefault();
             onOpen(twin.slug);
@@ -184,7 +185,7 @@ function Supplies({ quest }: { quest: QuestDetails }) {
     <ul className="grid gap-x-8 sm:grid-cols-2">
       {quest.supplies.map(({ count, ...item }, i) => (
         <li key={i} className="flex min-h-11 items-center justify-between border-b border-weave-light">
-          <ItemLink item={item} />
+          <span className="flex items-center gap-2.5"><ItemIcon item={item} /><ItemLink item={item} className="hover:text-note hover:underline" /></span>
           <span className="numbers font-bold">×{count}</span>
         </li>
       ))}

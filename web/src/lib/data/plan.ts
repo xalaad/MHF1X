@@ -11,7 +11,7 @@ const LEAST = 1; // percent: below this a source is no help
  * (a carve, a broken part, a reward or a gathering point), so the numbers are the chances the game rolls with.
  */
 export function planFor(wanted: { id: number; count: number }[]): HuntPlan {
-  const items = new Map(all<ItemName>(`SELECT id, slug, name, rarity FROM items WHERE id IN (${wanted.map(() => "?").join()})`, ...wanted.map((w) => w.id)).map((i) => [i.id, i]));
+  const items = new Map(all<ItemName>(`SELECT id, slug, name, rarity, icon, tint FROM items WHERE id IN (${wanted.map(() => "?").join()})`, ...wanted.map((w) => w.id)).map((i) => [i.id, i]));
   const needs = wanted.filter((w) => items.has(w.id)).map((w): Cost => ({ item: items.get(w.id)!, count: w.count }));
   const quests = new Map<number, Map<number, { chance: number; how: string }>>();
   for (const { item } of needs) {

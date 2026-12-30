@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { capital } from "@/lib/labels";
 
 const COLOURS: Record<string, string> = {
-  fire: "text-[#ff8a6a]", water: "text-[#7db7ff]", thunder: "text-[#fff08a]", dragon: "text-[#ff9ac8]",
-  poison: "text-[#d09aff]", paralysis: "text-[#ffe14a]", sleep: "text-[#9fd8ff]",
+  fire: "text-[#ff8a6a]", water: "text-[#7fd6c0]", thunder: "text-[#fff08a]", dragon: "text-[#ff9ac8]",
+  poison: "text-[#e79ac0]", paralysis: "text-[#ffe14a]", sleep: "text-[#b8e0b0]",
 };
-const SHARPNESS = ["#c8342c", "#e07a2e", "#e8d23a", "#46b84a", "#4a7fe0", "#e8e8e8"];
+export const SHARPNESS = ["#c8342c", "#e07a2e", "#e8d23a", "#46b84a", "#4a7fe0", "#e8e8e8"];
 const LONGEST = 400; // points, the end of the bar in the game
 const NAMES = ["red", "orange", "yellow", "green", "blue", "white"];
 

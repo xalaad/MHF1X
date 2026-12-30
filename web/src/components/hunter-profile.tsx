@@ -17,6 +17,7 @@ import { NeedList } from "./costs";
 import { hint } from "./hint";
 import { HuntPlanner } from "./hunt-plan";
 import { HunterView } from "./hunter-view";
+import { ItemIcon } from "./item-icon";
 import { ItemLink } from "./item-link";
 import { type Items, PiecesHint, wornOf } from "./piece-card";
 import { GearPicture } from "./picture";
@@ -235,7 +236,7 @@ function Box({ hunter, items }: { hunter: Hunter; items: Items }) {
     <>
       <div className="mb-2 flex items-center gap-3"><Find label="Find an item" value={text} onChange={setText} placeholder="Find an item" className="max-w-60" /><p className="text-base text-dust">{plural(list.length, "kind")} in your box and pouch</p></div>
       <ul className="gap-6 sm:columns-2 xl:columns-3">
-        {list.map(({ item, count }) => <li key={item.id} className="flex min-h-8 break-inside-avoid items-center justify-between gap-3 border-b border-weave-light leading-tight"><ItemLink item={item} /><strong className="numbers">{count}</strong></li>)}
+        {list.map(({ item, count }) => <li key={item.id} className="flex min-h-11 break-inside-avoid items-center justify-between gap-3 border-b border-weave-light leading-tight"><span className="flex items-center gap-2.5"><ItemIcon item={item} /><ItemLink item={item} className="hover:text-note hover:underline" /></span><strong className="numbers">{count}</strong></li>)}
       </ul>
     </>
   );

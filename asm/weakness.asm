@@ -691,11 +691,9 @@ WeakPalette:    .fill 7*4
 .align 64
 WeakPicture:    .fill PICTURE_SIZE
 .definelabel BoxCopy, WeakPicture   ; the item box borrows this room, and clears WeakShown
-; Behind it, what sets.asm, farm.asm and players.asm only need for a moment
+; Behind it, what sets.asm and farm.asm only need for a moment
 .definelabel SetsIn, WeakPicture + BOX_MOST*4
 .definelabel PouchLeft, WeakPicture + BOX_MOST*4 + 4 + SET_TOTAL*SET_BYTES
 .definelabel PouchNew, WeakPicture + BOX_MOST*4 + 4 + (SET_TOTAL + 1)*SET_BYTES
 .definelabel FarmGot, WeakPicture + BOX_MOST*4 + 4 + (SET_TOTAL + 2)*SET_BYTES      ; u16 item, u16 how many; then FARM_..._AT
-                                    ; and 1,200 bytes, for the list of halls
-.definelabel PlayerNames, WeakPicture + BOX_MOST*4 + 4 + (SET_TOTAL + 2)*SET_BYTES + FARM_BYTES
 WeakData:       .fill WEAK_DATA_SIZE

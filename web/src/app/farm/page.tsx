@@ -1,4 +1,5 @@
 import { FarmMenu } from "@/components/farm-menu";
+import { ItemIcon } from "@/components/item-icon";
 import { ItemLink } from "@/components/item-link";
 import { PageHead } from "@/components/page-head";
 import { Section } from "@/components/section";
@@ -26,7 +27,7 @@ export default function FarmPage() {
       <FarmMenu seeds={named(SEEDS)} dung={named(FERTILIZER).map((i) => i.name).join(" or ")} bombs={BOMBS.map(([id, gives]) => ({ ...items.get(id)!, gives })).reverse()} />
       <div className="grid gap-x-8 md:grid-cols-2">
         <Section title="What you can plant">
-          <ul className="grid grid-cols-2 bg-weave/80">{named(SEEDS).map((item) => <li key={item.id}><ItemLink item={item} className="row" /></li>)}</ul>
+          <ul className="grid grid-cols-2 bg-weave/80">{named(SEEDS).map((item) => <li key={item.id}><ItemLink item={item} className="row"><ItemIcon item={item} />{item.name}</ItemLink></li>)}</ul>
         </Section>
         <Section title="Good to know">
           <ul className="list-disc space-y-2 pl-5 marker:text-jade">

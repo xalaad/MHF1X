@@ -1,7 +1,7 @@
 import type { Counter, Level, Part, Rank, SpotKind } from "./types";
 
 export const RANKS: Record<Rank, string> = {
-  village: "Village", low: "GH Low Rank", high: "GH High Rank", g: "GH G Rank", event: "Event", treasure: "Treasure Hunt", training: "Training",
+  village: "Village", low: "Low Rank", high: "High Rank", g: "G Rank", event: "Event", treasure: "Treasure Hunt", training: "Training",
 };
 export const RANK_ORDER = Object.keys(RANKS) as Rank[];
 export const RANK_TEXT: Record<Rank, string> = {
@@ -13,7 +13,7 @@ export const RANK_TEXT: Record<Rank, string> = {
 export const HALL_OF: Partial<Record<Level, Rank>> = { low: "low", middle: "high", high: "g" };
 
 /** How far a hunter must be for an item: where its easiest source is. */
-export const STAGES = ["Village quests", "GH Low Rank and training", "GH High Rank and Village 6★", "GH G Rank"];
+export const STAGES = ["Village quests", "Low Rank and training", "High Rank and Village 6★", "G Rank"];
 export const stageOf = ({ counter, stars, level }: { counter: Counter; stars: number; level: Level }): number =>
   counter === "hall" ? (stars < 4 ? 1 : stars < 6 ? 2 : 3) : counter === "training" || counter === "treasure" ? 1
     : counter === "village" ? (stars < 6 ? 0 : 2) : level === "low" ? 1 : level === "middle" ? 2 : 3;
@@ -28,7 +28,7 @@ export const dropRank = (counter: Counter, level: Level): Rank => (counter === "
 
 /** The hall's rank whose drops a quest has, where that is not plain from its own. */
 export const dropsLike = ({ counter, stars, level }: Listed) =>
-  HALL_OF[level] && (counter === "event" || (counter === "village" && level !== "low") || (counter === "hall" && HALL_OF[level] !== rankOf({ counter, stars, level }))) ? `${RANKS[HALL_OF[level]].slice(3)} drops` : null;
+  HALL_OF[level] && (counter === "event" || (counter === "village" && level !== "low") || (counter === "hall" && HALL_OF[level] !== rankOf({ counter, stars, level }))) ? `${RANKS[HALL_OF[level]]} drops` : null;
 
 /** Ranks in order. An event with the drops of a rank that is there already adds nothing. */
 export function ranksOf(quests: { counter: Counter; level: Level }[]): Rank[] {
@@ -90,3 +90,13 @@ export function grade(damage: number, kind: number): Grade {
   const limits = kind < 3 ? [25, 45, 70] : [10, 20, 30];
   return GRADES[limits.filter((limit) => damage >= limit).length];
 }
+
+/** The kinds of items, by the game's own icons. */
+const GROUPS: [string, number[]][] = [
+  ["Fish and meat", [3, 5]], ["Plants, mushrooms and seeds", [12, 15, 18, 28]],
+  ["Bugs", [20, 32]], ["Ore and gems", [27, 1]], ["Bones, shells and scales", [9, 10, 23]], ["Hides", [14]], ["Fangs, claws and horns", [31]],
+  ["Eggs", [25]], ["Coins and tickets", [34, 37]], ["Books", [36]],
+];
+export const itemGroup = ({ kind, icon }: { kind: number; icon: number }): string =>
+  kind === 2 ? "Ammunition" : kind === 1 ? "Used in the hunt" : GROUPS.find(([, icons]) => icons.includes(icon))?.[0] ?? "Other";
+export const ITEM_GROUPS = ["Used in the hunt", "Ammunition", ...GROUPS.map(([name]) => name), "Other"];

@@ -8,7 +8,9 @@ import type { HuntPlan } from "@/lib/types";
 import { useAnswer } from "@/lib/use-answer";
 import { BestQuests, planPath } from "./best-quests";
 import { Icon } from "./icons";
+import { ItemIcon } from "./item-icon";
 import { ItemLink } from "./item-link";
+import { RankMark } from "./rank-mark";
 import { GearPicture } from "./picture";
 import { Failed, ListShimmer } from "./states";
 
@@ -61,13 +63,14 @@ export function HuntPlanner() {
             {all.data.needs.map(({ item, count, best }) => {
               const enough = ready.has(item.id);
               return (
-                <li key={item.id} className="flex min-h-12 items-center border-b border-weave-light">
+                <li key={item.id} className="flex min-h-12 items-center border-b border-weave-light py-1.5">
                   <button type="button" role="checkbox" aria-checked={enough} disabled={owned(item.id) >= count} aria-label={`I have ${item.name}`} onClick={() => toggleHave(item.id)} className="tool">
                     <span className={`grid size-6 place-items-center border ${enough ? "border-jade bg-pick text-white" : "border-dust"}`}>{enough && <Icon name="check" className="size-4" />}</span>
                   </button>
-                  <span className={`min-w-0 flex-1 leading-tight ${enough ? "text-dust" : ""}`}>
+                  <ItemIcon item={item} />
+                  <span className={`min-w-0 flex-1 px-2.5 leading-tight ${enough ? "text-dust" : ""}`}>
                     <ItemLink item={item} />
-                    {best && !enough && <span className="block truncate text-base text-dust">{best.title}{best.chance !== null && `, ${best.chance}%`}</span>}
+                    {best && !enough && <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-dust"><span>{best.title}{best.chance !== null && <strong className="numbers ml-1.5 text-much">{best.chance}%</strong>}</span>{best.ranks.map((rank) => <RankMark key={rank} rank={rank} stars={best.stars} />)}</span>}
                   </span>
                   <strong className={`numbers pr-3 ${box ? (enough ? "text-jade" : "text-most") : ""}`}>{box ? `${owned(item.id)}/${count}` : `×${count}`}</strong>
                 </li>

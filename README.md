@@ -7,10 +7,10 @@
 A free mod for Monster Hunter Freedom 1 (PSP, USA, ULUS-10084), and a complete guide to the game
 
 [![Website](https://img.shields.io/badge/website-mhf1x.vercel.app-24b152?style=for-the-badge)](https://mhf1x.vercel.app)
-[![Version](https://img.shields.io/badge/version-1.20.2-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
+[![Version](https://img.shields.io/badge/version-1.21.5-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
 [![License](https://img.shields.io/badge/license-MIT-7a5243?style=for-the-badge)](LICENSE)
 
-[**Patch your game**](https://mhf1x.vercel.app/patcher/) · [Monsters](https://mhf1x.vercel.app/monsters/) · [Quests](https://mhf1x.vercel.app/quests/) · [Weapons](https://mhf1x.vercel.app/weapons/) · [Armor](https://mhf1x.vercel.app/armor/) · [Items](https://mhf1x.vercel.app/items/) · [Kitchen](https://mhf1x.vercel.app/kitchen/) · [Changelog](https://mhf1x.vercel.app/changelog/) · [Releases](https://github.com/xalaad/MHF1X/releases)
+[**Patch your game**](https://mhf1x.vercel.app/patcher/) · [**MHX Connect for Android**](https://mhf1x.vercel.app/download/MHX.apk) · [**for Windows**](https://mhf1x.vercel.app/download/MHX.zip) · [Monsters](https://mhf1x.vercel.app/monsters/) · [Quests](https://mhf1x.vercel.app/quests/) · [Weapons](https://mhf1x.vercel.app/weapons/) · [Armor](https://mhf1x.vercel.app/armor/) · [Items](https://mhf1x.vercel.app/items/) · [Kitchen](https://mhf1x.vercel.app/kitchen/) · [Changelog](https://mhf1x.vercel.app/changelog/) · [Releases](https://github.com/xalaad/MHF1X/releases)
 
 </div>
 
@@ -21,10 +21,16 @@ everything can be switched off in the game.
 
 - Monster HP, breakable parts, status buildup and damage numbers in the hunt
 - Every drop, reward and weakness with its real chance, right at the quest counter
-- Materials, a wishlist and an armor set search at the smith
+- [At the smith](#materials-wishlist-and-armor-sets), triangle opens three new screens, also in a quest:
+  - **Materials**: what a piece needs, what you have, and the best place to get the rest
+  - **Wishlist**: up to 10 pieces, with everything that is missing added up
+  - **Armor sets**: a search for the best sets with up to three skills, if you like only from what you can make now
 - Bigger boxes, item sets, a one-press farm, and the kitchen's skill chances
 - The 19 event quests of the Japanese version, in English, and treasure hunts offline
-- A list of online halls that shows who is there, and fixes for three of the game's own bugs
+- An online screen with halls, worlds and servers and who is there, and fixes for three of the game's own bugs
+
+**[MHX Connect](#mhx-connect)** is an app for Android and Windows for playing together: it shows who is on which server, runs a server for your own
+network, and starts the game.
 
 **The website** is a guide with the game's own numbers: 265 quests, 45 monsters to turn in 3D, 667 items, 488 weapons with
 their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in your browser.
@@ -39,8 +45,16 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 | Each weapon on one screen: 3D, sharpness with what Sharpness +1 adds, every step to it and the best quests for its materials | Dress the hunter, see what every piece needs, and mix pieces of all sets for up to three skills |
 | ![All great swords on one board, joined by their upgrades](docs/site-board.jpg) | ![The page of a hunter with a wishlist](docs/site-hunter.jpg) |
 | All weapons of a class on one board. Point at one to see its materials | Load your save to see your hunter, what the smith can make from your box, and which quests to do for your wishlist |
-| ![The menu by its real names, the cats, and the chance of each skill at the side](docs/site-kitchen.jpg) | |
-| Put two foods on the table to see their effect. Your own cats come from your save, or try some that know the skill you want | |
+| ![Guard +1 mixed from pieces of all sets](docs/site-skill.jpg) | ![An item with its effect and every place to get it](docs/site-items.jpg) |
+| Name up to three skills, and see the sets that bring them, the easiest to make first | Every item with its effect in numbers, all places to get it and what it is used for |
+| ![The menu by its real names, the cats, the chance of each skill, and what all 28 Felyne skills do](docs/site-kitchen.jpg) | ![Each server with its worlds and halls](docs/site-hall.jpg) |
+| Put two foods on the table to see their effect. Your own cats come from your save, or try some that know the skill you want | Who is online now, on which server and in which hall. Add your own server too |
+| ![The menu with all ranks and stars](docs/site-menu.jpg) | ![The farm with its fields and machines](docs/site-farm.jpg) |
+| Every rank and star is one click away | Try the farm menu of the mod, and see what to plant |
+| ![The best features by kind, on the home page](docs/site-show.jpg) | ![All features of the mod](docs/site-features.jpg) |
+| The best features by kind, on the home page | All 44 features of the mod and of MHX Connect in seven groups, each with a picture or a drawing |
+| ![The page of MHX](docs/site-mhx.jpg) | ![Going online in the game](web/public/screens/online-servers.png) |
+| MHX, to play every Monster Hunter of the PSP together | The list of servers in the game itself |
 
 ## Quick guide
 
@@ -50,13 +64,12 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 4. In the village, press START and choose **MHF1X Options** to pick what you want to see.
 5. Press triangle on a quest at the counter for its drops, and on a weapon at the smith for its materials.
 
-## What is new in 1.20.2
+## What is new in 1.21.5
 
-- Triangle at the smith always shows the [materials](#materials-wishlist-and-armor-sets) at once. Before, it could open an
-  invisible screen that took every button until you pressed circle.
-- Very short taps and quick double presses are [no longer lost](#bug-fixes), in menus and in hunts.
-- Triangle works in the shop for ready-made weapons and armor too, with its hint in the card of the piece.
-- The armor set search suggests only what the smith really makes, or what you have.
+- Going online opens [one screen](#online): choose a server that answers, then a world and a hall with everybody's name.
+- Five worlds of ten halls: Public, Low Rank, High Rank, Events, and Private with a five-letter code for your friends.
+- Another server? A card shows the one address to enter in PPSSPP, and joins by itself when you come back.
+- A search for a server in your own Wi-Fi, and help that checks your connection and says what to do.
 
 All versions: [on the website](https://mhf1x.vercel.app/changelog/), in [CHANGELOG.md](CHANGELOG.md), or as a
 [feed](https://mhf1x.vercel.app/changelog/feed.xml). To update, patch your original ISO again.
@@ -67,7 +80,7 @@ All versions: [on the website](https://mhf1x.vercel.app/changelog/), in [CHANGEL
 - [Drop list](#drop-list): rewards, drops, gathering and weaknesses of every quest, with chances
 - [Materials, wishlist and armor sets](#materials-wishlist-and-armor-sets): where to get what a piece needs
 - [In town](#in-town): bigger boxes, item sets, farm menu, meal and Felyne skills, item box and kitchen where you need them
-- [60 FPS](#60-fps), [quests](#quests), [online](#online), [bug fixes](#bug-fixes) and [options](#options)
+- [60 FPS](#60-fps), [quests](#quests), [online](#online), [MHX Connect](#mhx-connect), [bug fixes](#bug-fixes) and [options](#options)
 - [Install](#install) and [problems](#problems)
 - [The website](#the-website), [building the mod](#build) and [the project's files](#files)
 
@@ -145,6 +158,12 @@ Press triangle on a weapon or a piece of armor at the smith, in the lists to cre
 shop that sells them ready-made. In a quest,
 press square in the START menu. L and R change the tab.
 
+| Screen | Opens with | Then |
+|---|---|---|
+| Materials | triangle on a piece at the smith or in the shop | square puts the piece on the wishlist |
+| Wishlist | L or R from there | X shows where to get what is missing |
+| Armor sets | L or R from there | choose up to three skills, then search |
+
 **Materials** lists what the piece needs and how many you have, in the box and the pouch together. Beside it is where
 to get the chosen one: monsters to carve or break, quests that give it, areas to gather in, and what to combine, the
 best chance first. The word in brackets is the level of the quests. Square puts the piece on the wishlist.
@@ -156,7 +175,17 @@ missing. X shows where to get it. The list is in a file of its own on the memory
 gunners, up to a rarity. It uses what the smith makes and what you have, or if you like only what you can make now. For each of up to 20 sets
 it shows all its skills, the bad ones too. Square puts the pieces you lack on the wishlist.
 
+![Armor sets for Sharpness +1: what you have is green, what can be made is white](web/public/screens/armor-sets.png)
+
 The Drop List option switches these screens too.
+
+The website does the same, with your save if you like: [mix a set by skill](https://mhf1x.vercel.app/armor/) and
+[keep a wishlist](https://mhf1x.vercel.app/hunter/) with the best quests for it.
+
+| | |
+|---|---|
+| ![Sets for a skill, with the pieces that bring it](docs/site-skill.jpg) | ![A wishlist with the best quests for its materials](docs/site-hunter.jpg) |
+| Sets for the skills you want, by where their materials come from | A wishlist, what it needs, and which quests to do first |
 
 ## In town
 
@@ -210,13 +239,83 @@ the drawing work, and goes back to 30 by itself when that takes too long.
 
 ## Online
 
-- **List of online halls**: going online shows all ten halls with the number of hunters in each, and beside them the
-  players in the chosen hall, by the name set in their PSP or emulator. The cursor starts on the first hall with
-  somebody in it, and triangle searches again.
+![The servers that answer, with their hunters in each world](web/public/screens/online-servers.png)
+
+- **Servers**: only servers that answer, with their connection and the hunters in each world. The yellow mark is
+  the one PPSSPP uses. It looks for a server in your Wi-Fi by itself and shows it in blue; square looks again.
+- **Halls**: left and right change the world, and each hall shows its hunters as lights, with their names beside.
+  Public is the game's own world, where players without the mod are too. Low Rank, High Rank and Events are for players
+  with it, by what they like to hunt; nothing checks that. Private is only for friends with your code.
+- **Another server**: a game cannot change PPSSPP's server, so a card shows the address to enter there. It notices the
+  change by itself and opens the hall.
+- **MHX Connect**: [the app](#mhx-connect) for Android and Windows shows the servers beside the game, runs one for your
+  own network, and starts the game.
+- **Who is online**: the website's [Gathering Hall](https://mhf1x.vercel.app/gathering-hall/) shows the same servers and halls live.
+- **Help**: checks this device and your server, and has short steps for playing online, in one Wi-Fi, or without internet.
+- To count hunters, the screen asks these servers directly, as a visitor named MHF1X, and visits each open hall for a
+  moment. It looks up their addresses at 1.1.1.1 or 8.8.8.8.
 - **See the others in the hall**: up to three other hunters are drawn as soon as they are there, also those without
   the mod. The original game shows only the ones in your own quest. A hall takes 10 hunters.
 - **New equipment**: change it at the hall's item box, and others with this mod see it at once. Without the mod, their
   game ignores the message and keeps your old look.
+
+## MHX Connect
+
+A free app for every Monster Hunter on the PSP, played together on PPSSPP: Freedom, Freedom 2, Freedom Unite and
+Portable 3rd. Made by Aoratos.
+
+| [**Download for Android**](https://mhf1x.vercel.app/download/MHX.apk) | [**Download for Windows**](https://mhf1x.vercel.app/download/MHX.zip) |
+|---|---|
+| Android 8 or newer. Works alone, without a PC | Windows 10 and 11. Unpack it and start `MHX.exe` |
+
+### On Android
+
+| ![Swipe to a game and press Play](web/public/screens/mhx-phone-play.jpg) | ![All servers with their hunters](web/public/screens/mhx-phone-online.jpg) | ![The halls of a server](web/public/screens/mhx-phone-halls.jpg) | ![The phone as the server](web/public/screens/mhx-phone-server.jpg) |
+|---|---|---|---|
+| **Play**: swipe to your game | **Online**: every server, those around you first | **Halls**: who is where, by name | **Nearby**: your phone as the server |
+
+1. Open `MHX.apk`. Android asks once if your browser may install apps, and Play Protect may warn, because it is not from
+   a store.
+2. Open PPSSPP's folder and the one with your games. PPSSPP has to keep its files in a folder you chose: its private one
+   is closed to other apps. You can change that in PPSSPP under Settings, System.
+3. Enter your name, choose a server and press **Play**. If name or server are new, MHX asks you to close PPSSPP first,
+   because PPSSPP reads its settings only when it starts.
+
+**Your phone as the server**: switch it on under Nearby, in a Wi-Fi or on the phone's own hotspot. It goes on while you
+play, with a line among your notifications. Others with MHX find it by themselves; without it, they enter the address it
+shows in PPSSPP. How it is built: [android/README.md](android/README.md).
+
+### On Windows
+
+![MHX: the four games, the hunter, the server and Play](web/public/screens/mhx.png)
+
+1. Close PPSSPP and start MHX. It finds PPSSPP and your ISOs. If one is missing, choose **Add an ISO**.
+2. Choose one of the four games, your hunter's name and a server. If you have several ISOs of a game, pick one under
+   **Version**: the newest mod is on top, your original at the end.
+3. Press **Play**. MHX saves the name and the server in PPSSPP and starts the game.
+
+| | |
+|---|---|
+| ![All servers with ping, hunters and halls](web/public/screens/mhx-online.png) | ![The server of the PC on each of its networks](web/public/screens/mhx-local.png) |
+| **Online**: who is on which server and in which hall | **Local network**: your PC as the server |
+| ![A new server is checked](web/public/screens/mhx-add.png) | ![Who came and left](web/public/screens/mhx-activity.png) |
+| **Add a server**: checked for you in three steps | **Activity**: who came and left |
+
+The hunters in these pictures are made up.
+
+- **Play**: one tile for each game. Games you don't have are pale.
+- **Online**: all public servers with their ping, hunters and halls. Click a heading to sort. **Add a server** takes any
+  other address in three steps.
+- **Local network**: a server on your PC for your own network, on Wi-Fi, Ethernet, a hotspot or several at once, with the
+  address to enter on the phone. It also finds other servers around you.
+- **Activity**: who came and left, with a message when a hunter comes online if you want one.
+- **Keys**: Q and E change the tab, F5 refreshes, F9 plays. A controller works too.
+
+MHX has nothing to do with Capcom. The title pictures of the games in it belong to Capcom.
+
+Windows may warn about an unknown publisher, because the program is not signed. When you switch the server on, the firewall
+asks once: allow it for private networks. Only devices of the networks you switched on get in. How it is built:
+[mhx/README.md](mhx/README.md).
 
 ## Bug fixes
 
@@ -247,7 +346,7 @@ START, **MHF1X Options**, the same in towns and in quests. Your choices are kept
 | View | Map Size: Normal, Medium, Small | Normal |
 | Game | Status Display, Map Display, Targeting, Camera Type, Camera Settings | the game's own options |
 | Game | True Attack | On |
-| Town | Online Gathering Hall: Manual shows the list of halls, Auto lets the game pick one | Manual |
+| Town | Online Gathering Hall: Manual shows the online screen, Auto lets the game pick one | Manual |
 | Town | Meal Forecast, Felyne Skills, Item Box and Kitchen, Farm Menu, PS2 Bonuses | On |
 
 ## Install

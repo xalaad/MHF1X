@@ -14,10 +14,10 @@ import { ElementMark } from "./element-mark";
 import { Find } from "./find";
 import { NeedList } from "./costs";
 import { hint } from "./hint";
-import { SharpnessBar, Special } from "./weapon-parts";
+import { SHARPNESS, SharpnessBar, Special } from "./weapon-parts";
 
 const SORTS = { tree: "Upgrades", attack: "Attack", sharp: "Sharpness", rarity: "Rarity" };
-const [STEP_X, STEP_Y, WIDE, HIGH] = [56, 54, 48, 49]; // px, of the board
+const [STEP_X, STEP_Y, WIDE, HIGH] = [78, 74, 64, 66]; // px, of the board
 
 /** Best colour first, then how much of it there is. */
 const sharpnessOf = ({ sharpness }: WeaponLine) => {
@@ -71,9 +71,10 @@ export function WeaponHall({ weapons, name, children }: { weapons: WeaponLine[];
         )}
         <p className="text-base text-dust" role="status">{plural(found.length, "weapon")}</p>
       </div>
+      <Legend sharp={!!weapons[0].sharpness} />
       {sort === "tree" && grows ? <Board weapons={weapons} fits={fits} /> : (
         <ul className="flex flex-wrap gap-2">
-          {found.map((w) => <li key={w.id} style={{ width: WIDE + 12 }}><Knot weapon={w} /></li>)}
+          {found.map((w) => <li key={w.id} style={{ width: WIDE + 8, height: HIGH + 6 }}><Knot weapon={w} /></li>)}
         </ul>
       )}
       {!found.length && <p className="py-4">No {name.toLowerCase()} fits. <button type="button" className="link min-h-11" onClick={() => { setKind(""); setText(""); }}>Show all</button></p>}
@@ -81,13 +82,29 @@ export function WeaponHall({ weapons, name, children }: { weapons: WeaponLine[];
   );
 }
 
+/** What the signs on a weapon's tile mean. */
+const Legend = ({ sharp }: { sharp: boolean }) => (
+  <ul className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-dust">
+    <li className="flex items-center gap-1">Rarity {[2, 3, 4, 5, 6, 7].map((n) => <span key={n} className={`rarity-${n} numbers grid size-6 place-items-center bg-(--rarity) text-sm font-bold text-[#1c1208]`}>{n}</span>)}</li>
+    <li className="flex items-center gap-1.5"><span className="relative size-4 bg-leather"><span className="knot-forge" /></span>Can be forged</li>
+    {sharp && <li className="flex items-center gap-1.5"><span className="h-1 w-6" style={{ background: SHARPNESS[3] }} />Best sharpness</li>}
+  </ul>
+);
+
 function Knot({ weapon, className = "", onOver }: { weapon: WeaponLine; className?: string; onOver?: (id: number | null) => void }) {
   const card = hint(() => <WeaponHint weapon={weapon} />);
+  const mark = Object.keys(weapon.special)[0];
+  const edge = weapon.sharpness?.findLastIndex((n) => n > 0) ?? -1;
   return (
     <Link href={weaponPath(weapon)} prefetch={false} aria-label={weapon.name} className={`knot rarity-${weapon.rarity} relative h-full ${className}`} {...card}
       onPointerEnter={(event) => { card.onPointerEnter(event); onOver?.(weapon.id); }} onPointerLeave={() => { card.onPointerLeave(); onOver?.(null); }}>
-      <img src={asset(weaponPicture(weapon.model))} alt="" width={144} height={144} loading="lazy" draggable={false} className="size-9" />
-      <span className="numbers -mt-0.5 text-sm leading-none">{weapon.shown_attack}</span>
+      <img src={asset(weaponPicture(weapon.model))} alt="" width={144} height={144} loading="lazy" draggable={false} className="size-11 self-center" />
+      {weapon.forged && <span className="knot-forge" />}
+      {mark && <span className="knot-mark"><ElementMark name={mark} /></span>}
+      <span className="w-full">
+        {edge >= 0 && <span className="knot-edge" style={{ background: SHARPNESS[edge] }} />}
+        <span className="knot-line"><span className="numbers text-sm leading-none font-bold">{weapon.shown_attack}</span><span className="numbers text-xs leading-none text-(--rarity)">R{weapon.rarity}</span></span>
+      </span>
     </Link>
   );
 }

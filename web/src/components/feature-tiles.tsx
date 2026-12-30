@@ -54,10 +54,10 @@ export function FeatureTiles() {
         className="sheet panel lg:m-auto! lg:inset-0! lg:h-fit! lg:w-[40rem]!">
         {shown && (
           <>
-            <div className="flex items-center justify-between pl-3"><h2 className="carved text-2xl">{shown.title}</h2><button type="button" className="tool" aria-label="Close" onClick={() => dialog.current?.close()}><Icon name="close" /></button></div>
+            <div className="flex items-center justify-between pl-3"><h2 className="carved text-2xl">{shown.title}</h2><button type="button" className="shut" onClick={() => dialog.current?.close()}>Close<Icon name="close" className="size-4" /></button></div>
             <FeatureArt art={shown.art} />
             <div className="p-3">
-              <p className="text-base text-dust">{"shot" in shown.art ? "Captured in the game" : "Drawn after the game, not a capture"}</p>
+              <p className="text-base text-dust">{!("shot" in shown.art) ? "Drawn after the game, not a capture" : shown.art.shot.file.startsWith("mhx") ? "MHX, with made-up hunters" : "Captured in the game"}</p>
               <p className="mt-1 text-lg">{shown.text}</p>
               {shown.option && <p className="mt-2">In the MHF1X options: <strong className="text-note">{shown.option}</strong></p>}
               <div className="mt-4 flex gap-2">

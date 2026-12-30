@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { FELYNE_SKILLS } from "@/data/felyne-skills";
 import { useHunter } from "@/lib/hunter";
-import { bestMeal, chanceOf, type Chef, commentOn, effectOf, GROUPS, LEVELS, moveFood, skillChances, skillsOf, tasteName } from "@/lib/kitchen";
+import { bestMeal, chanceOf, type Chef, commentOn, effectOf, felyneName, GROUPS, LEVELS, moveFood, rarityOf, skillChances, skillsOf, tasteName } from "@/lib/kitchen";
 import { plural, signed } from "@/lib/labels";
 import type { Kitchen } from "@/lib/types";
+import { FelyneSkills } from "./felyne-skills";
 import { CatMark, FoodMark } from "./food-mark";
+import { hint } from "./hint";
 import { Icon } from "./icons";
 import { Pick } from "./pick";
 
@@ -32,8 +35,10 @@ export function KitchenTable({ kitchen }: { kitchen: Kitchen }) {
   const meal = table.cooks === cooks ? table.foods : [...new Set(table.foods.map((food) => moveFood(kitchen, food, table.cooks, cooks)))];
   const setMeal = (foods: number[]) => { setTable({ cooks, foods }); setOver(null); };
   const skill = wanted === NO_SKILL ? null : Number(wanted);
-  const short = (id: number) => kitchen.skills[id].replace(/^Felyne ?/, "");
-  const names = useMemo(() => Object.entries(kitchen.skills).map(([value, label]) => ({ value, label: label.replace(/^Felyne ?/, "") })).sort((a, b) => a.label.localeCompare(b.label)), [kitchen]);
+  const top = useRef<HTMLDivElement>(null);
+  const short = (id: number) => felyneName(kitchen, id);
+  const tellsMore = (id: number) => hint(() => <><strong className={`rarity-${rarityOf(kitchen, id)} text-(--rare)`}>{short(id)}</strong><p>{FELYNE_SKILLS[id].text}</p></>);
+  const names = useMemo(() => Object.keys(kitchen.skills).map((value) => ({ value, label: felyneName(kitchen, Number(value)) })).sort((a, b) => a.label.localeCompare(b.label)), [kitchen]);
 
   /** The table with one more food. A third takes the place of the second. */
   const withFood = (food: number) => (meal.includes(food) ? meal : [...meal.slice(0, 1), food]);
@@ -67,7 +72,8 @@ export function KitchenTable({ kitchen }: { kitchen: Kitchen }) {
   const change = (at: number, some: Partial<Chef>) => setTried(cats.map((cat, i) => (i === at ? { ...cat, ...some } : cat)));
 
   return (
-    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.45fr_1.1fr_17rem]">
+    <>
+    <div ref={top} className="grid scroll-mt-20 gap-3 md:grid-cols-2 xl:grid-cols-[1.45fr_1.1fr_17rem]">
       <section className="panel md:max-xl:col-span-2" aria-label="The meal">
         <h2 className="bar-title flex min-h-9 items-center justify-between gap-3">Today's menu<span className="text-base font-normal">{plural(cooks, "cat")} at work{cooks < MOST && ", more cats cook finer food"}</span></h2>
         <div className="grid grid-cols-3 gap-1 p-2 sm:grid-cols-5" onPointerLeave={() => setOver(null)}>
@@ -99,6 +105,7 @@ export function KitchenTable({ kitchen }: { kitchen: Kitchen }) {
           ) : skill === null ? <p className="self-center text-base leading-tight text-dust">Choose a skill to see the cats that know it.</p>
             : <button type="button" className="button px-2!" onClick={() => setTried(Array.from({ length: MOST }, (_, i) => catWith(kinds[i % kinds.length].set)))}>Try five cats that know it</button>}
         </div>
+        {skill !== null && <p className={`rarity-${rarityOf(kitchen, skill)} px-3 pb-2`}><strong className="text-(--rare)">{short(skill)}:</strong> {FELYNE_SKILLS[skill].text}</p>}
       </section>
 
       <section className="panel max-xl:order-last" aria-label="The cats">
@@ -130,7 +137,7 @@ export function KitchenTable({ kitchen }: { kitchen: Kitchen }) {
                     </div>
                   ) : <p className="flex justify-between gap-2"><span>Likes {tasteName(kitchen, cat.taste)}</span><span className="numbers shrink-0 text-dust">Lv {cat.level}</span></p>}
                   <p className="numbers flex flex-wrap gap-x-2.5 text-sm leading-tight text-dust">
-                    {skillsOf(kitchen, cat.set, cat.level).map(({ id, weight }) => <span key={id} className={id === skill ? "font-bold text-note" : ""}>{short(id)} {weight}%</span>)}
+                    {skillsOf(kitchen, cat.set, cat.level).map(({ id, weight }) => <span key={id} className={`rarity-${rarityOf(kitchen, id)} ${id === skill ? "font-bold underline underline-offset-3" : ""}`} {...tellsMore(id)}><span className="text-(--rare)">{short(id)}</span> {weight}%</span>)}
                   </p>
                 </div>
                 {tried && <button type="button" className="tool" aria-label={`Send cat ${at + 1} home`} onClick={() => setTried(cats.length > 1 ? cats.filter((_, i) => i !== at) : null)}><Icon name="close" className="size-4" /></button>}
@@ -166,7 +173,7 @@ export function KitchenTable({ kitchen }: { kitchen: Kitchen }) {
             <p className="forecast border-b border-slate font-bold text-note"><span style={{ scale: `${any} 1` }} />Any Felyne skill<strong>{percent(any)}</strong></p>
             <ul>
               {known.map(({ id, chance }) => (
-                <li key={id} className={`forecast ${colour(chance)} ${id === skill ? "wanted" : ""}`}><span style={{ scale: `${chance} 1` }} />{short(id)}<strong>{percent(chance)}</strong></li>
+                <li key={id} className={`forecast rarity-${rarityOf(kitchen, id)} ${colour(chance)} ${id === skill ? "wanted" : ""}`} {...tellsMore(id)}><span style={{ scale: `${chance} 1` }} /><em className="text-(--rare) not-italic">{short(id)}</em><strong>{percent(chance)}</strong></li>
               ))}
             </ul>
           </div>
@@ -174,5 +181,7 @@ export function KitchenTable({ kitchen }: { kitchen: Kitchen }) {
         <p className="sr-only" role="status">{meal.length === 2 && cats.length ? `Any Felyne skill ${percent(forecast(meal).any)}` : ""}</p>
       </section>
     </div>
+    <FelyneSkills kitchen={kitchen} wanted={skill} onWant={(id) => { setWanted(String(id)); top.current?.scrollIntoView({ block: "start" }); }} />
+    </>
   );
 }

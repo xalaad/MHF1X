@@ -37,18 +37,6 @@ DEFAULT_SMOOTH  equ 0               ; 60 FPS
 DEFAULT_HALL    equ 1               ; 0 the game picks the online hall, 1 a list
 
 ; The list of online Gathering Halls
-HALLS_WINDOW_X  equ 10
-HALLS_WINDOW_Y  equ 20
-HALLS_WINDOW_W  equ 336
-HALLS_WINDOW_H  equ 236
-HALLS_X         equ 66
-HALLS_Y         equ 66
-HALLS_COUNT_X   equ 250
-HALLS_KEYS_Y    equ 233
-HALLS_BAR_X     equ 34
-HALLS_BAR_W     equ 296
-PLAYERS_X       equ 352
-PLAYERS_W       equ 118
 
 ; The mod's item boxes. In the village, it is the barrel at the end of the fence by the elder; its
 ; place is reached from both sides of the fence. In the hall, it is the box of the player's house,

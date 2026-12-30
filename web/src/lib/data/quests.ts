@@ -56,7 +56,7 @@ export function questBySlug(slug: string): QuestDetails | null {
   const rewards = all<{ id: number; condition: string; monster: string | null; table_id: number; always_item: number | null; always_count: number }>(
     `SELECT r.id, r.condition, m.name AS monster, r.table_id, r.always_item, r.always_count
      FROM rewards r LEFT JOIN monsters m ON m.id = r.monster WHERE r.quest = ? ORDER BY r.id`, id);
-  const gift = one<ItemName & { count: number }>(`SELECT i.id, i.slug, i.name, i.rarity, g.count FROM gifts g JOIN items i ON i.id = g.item WHERE g.quest = ?`, id);
+  const gift = one<ItemName & { count: number }>(`SELECT i.id, i.slug, i.name, i.rarity, i.icon, i.tint, g.count FROM gifts g JOIN items i ON i.id = g.item WHERE g.quest = ?`, id);
   const areas = new Map<number, QuestDetails["areas"][number]>();
   for (const s of all<{ area: number; kind: SpotKind; table_id: number; uses: string }>("SELECT * FROM spots WHERE quest = ? ORDER BY area", id)) {
     if (!areas.has(s.area)) areas.set(s.area, { area: s.area, spots: [] });
@@ -73,7 +73,7 @@ export function questBySlug(slug: string): QuestDetails | null {
     gift: gift ? { item: gift, count: gift.count, chance: 100 } : null,
     carves: monsters.map((m) => ({ monster: m.name, slug: m.slug, large: Boolean(m.large), parts: carvesOf(m.id, level) })).filter((m) => m.parts.length),
     areas: [...areas.values()],
-    supplies: all(`SELECT i.id, i.slug, i.name, i.rarity, s.count FROM supplies s JOIN items i ON i.id = s.item WHERE s.quest = ?`, id),
+    supplies: all(`SELECT i.id, i.slug, i.name, i.rarity, i.icon, i.tint, s.count FROM supplies s JOIN items i ON i.id = s.item WHERE s.quest = ?`, id),
     before: beside(-1), after: beside(1),
   };
 }

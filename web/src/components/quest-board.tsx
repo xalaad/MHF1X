@@ -12,6 +12,7 @@ import { useAnswer } from "@/lib/use-answer";
 import { Find } from "./find";
 import { Icon } from "./icons";
 import { Pick } from "./pick";
+import { RankMark } from "./rank-mark";
 import { QuestSide } from "./quest-view";
 import { Failed, ListShimmer } from "./states";
 
@@ -99,7 +100,6 @@ export function QuestBoard({ quests }: { quests: QuestLine[] }) {
   const filtered = Object.values(filters).some(Boolean);
   const folded = wide === false && !filtered; // everything at once is too long for a phone
   const twins = useMemo(() => new Map(quests.map((q) => [q.id, q])), [quests]);
-  const total = (groups: Map<unknown, QuestLine[]>) => [...groups.values()].reduce((sum, some) => sum + some.length, 0);
 
   const shown = chosen ?? (wide ? shelves[0]?.all[0].slug ?? null : null);
   const answer = useAnswer<QuestDetails>(shown && `/api/quests/${shown}/`);
@@ -130,30 +130,26 @@ export function QuestBoard({ quests }: { quests: QuestLine[] }) {
         <Pick label="Place" value={place} onChange={(name) => change({ place: name })} options={[{ value: "", label: "Any place" }, ...places.map((name) => ({ value: name, label: name }))]} />
         <button type="button" className={`choice max-sm:col-span-2 ${filtered ? "" : "max-sm:hidden"}`} disabled={!filtered} onClick={() => change(NONE)}>Show all {quests.length}</button>
       </div>
-      <div className="mt-2 grid gap-2 xl:grid-cols-[1.35fr_1fr]">
-        <div className="grid grid-cols-4 gap-1 sm:grid-cols-8" role="group" aria-label="Rank">
-          <button type="button" className="rank-head rank-all" aria-pressed={!rank} onClick={() => change({ rank: "" })}>All ranks <span className="numbers font-normal">{total(byRank)}</span></button>
+      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="scroll-row max-w-full" role="group" aria-label="Rank">
           {RANK_ORDER.map((name) => (
-            <button key={name} type="button" disabled={!byRank.has(name) && rank !== name} aria-pressed={name === rank} title={RANK_TEXT[name]} onClick={() => change({ rank: name === rank ? "" : name })} className={`rank-head rank-${name}`}>
-              {RANKS[name]} <span className="numbers font-normal">{byRank.get(name)?.length ?? 0}</span>
-            </button>
+            <button key={name} type="button" disabled={!byRank.has(name) && rank !== name} aria-pressed={name === rank} title={`${RANK_TEXT[name]}: ${plural(byRank.get(name)?.length ?? 0, "quest")}`} onClick={() => change({ rank: name === rank ? "" : name })} className={`choice rank-tab rank-${name}`}>{RANKS[name]}</button>
           ))}
         </div>
-        <div className="grid grid-cols-5 gap-1 sm:grid-cols-9" role="group" aria-label="Stars">
-          <button type="button" className="rank-head rank-stars max-sm:row-span-2" aria-pressed={!stars} onClick={() => change({ stars: "" })}>All stars</button>
+        <div className="scroll-row max-w-full" role="group" aria-label="Stars">
           {STARS.map((n) => (
-            <button key={n} type="button" disabled={!byStars.has(n) && stars !== String(n)} aria-pressed={stars === String(n)} aria-label={`${plural(n, "star")}, ${plural(byStars.get(n)?.length ?? 0, "quest")}`}
-              onClick={() => change({ stars: stars === String(n) ? "" : String(n) })} className="rank-head rank-stars numbers"><span className="text-lg">{n}★</span> <span className="font-normal opacity-80">{byStars.get(n)?.length ?? 0}</span></button>
+            <button key={n} type="button" disabled={!byStars.has(n) && stars !== String(n)} aria-pressed={stars === String(n)} aria-label={plural(n, "star")} title={plural(byStars.get(n)?.length ?? 0, "quest")}
+              onClick={() => change({ stars: stars === String(n) ? "" : String(n) })} className="choice numbers px-2.5!">{n}★</button>
           ))}
         </div>
+        <p className="numbers ml-auto text-dust" role="status">{plural(count, "quest")}</p>
       </div>
-      <p className="sr-only" role="status">{plural(count, "quest")}</p>
 
-      <div className="mt-2 grid gap-3 lg:h-[calc(100dvh-17.9rem)] lg:min-h-[26rem] lg:grid-cols-[minmax(0,1fr)_27rem] xl:h-[calc(100dvh-14.6rem)] xl:grid-cols-[minmax(0,1fr)_30rem]">
+      <div className="mt-2 grid gap-3 lg:h-[calc(100dvh-15.8rem)] lg:min-h-[26rem] lg:grid-cols-[minmax(0,1fr)_27rem] xl:h-[calc(100dvh-15.8rem)] xl:grid-cols-[minmax(0,1fr)_30rem]">
         <div ref={list} className="min-w-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-2" onKeyDown={move}>
           {shelves.map(({ rank: name, level, all }) => (
             <details key={`${name} ${level} ${folded}`} open={!folded}>
-              <summary className={`shelf rank-${name}`}><h2 className="contents">{RANKS[name]}<span aria-label={plural(level, "star")}>{"★".repeat(level)}</span><span className="numbers ml-auto text-base font-normal text-dust">{plural(all.length, "quest")}</span></h2></summary>
+              <summary className={`shelf rank-${name}`}><h2 className="contents">{RANKS[name]} <span className="numbers" aria-label={plural(level, "star")}>{level}★</span><span className="numbers ml-auto text-base font-normal text-dust">{plural(all.length, "quest")}</span></h2></summary>
               <ul className="grid gap-1.5 pt-1.5 pb-3 sm:grid-cols-2">
                 {all.map((quest) => <Card key={quest.id} quest={quest} twin={quest.twin ? twins.get(quest.twin) : undefined} done={done.has(quest.id)} open={quest.slug === shown} onOpen={open} />)}
               </ul>
@@ -224,9 +220,9 @@ function Card({ quest, twin, done, open, onOpen }: CardProps) {
         </span>
         <span className="min-w-0 flex-1">
           <strong className="flex justify-between gap-2">{quest.name}{done && <span role="img" aria-label="Done" title="Done" className="text-jade"><Icon name="check" className="size-5" /></span>}</strong>
-          <span className="line-clamp-2 text-base">{quest.goal}</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-1.5"><RankMark rank={rankOf(quest)} stars={quest.stars} />{twin && <><span className="text-base">and</span><RankMark rank={rankOf(twin)} stars={twin.stars} /></>}</span>
+          <span className="mt-0.5 line-clamp-2 text-base">{quest.goal}</span>
           <span className="flex flex-wrap justify-between gap-x-3 text-base text-[#e4cdb0]"><span>{[quest.place, dropsLike(quest)].filter(Boolean).join(", ")}</span><span className="numbers">{money(quest.reward)}</span></span>
-          {twin && <span className="block text-base text-note">Also {RANKS[rankOf(twin)]} {twin.stars}★</span>}
         </span>
       </Link>
     </li>

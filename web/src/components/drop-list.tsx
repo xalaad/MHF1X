@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { perQuest as inOneQuest, roundChance } from "@/lib/odds";
 import { useWanted } from "@/lib/plan";
 import type { Drop } from "@/lib/types";
 import { Icon } from "./icons";
+import { ItemIcon } from "./item-icon";
 import { ItemLink } from "./item-link";
 
 const COLOURS: [number, string][] = [[100, "text-note"], [25, "text-jade"], [10, "text-bone"], [5, "text-much"], [0, "text-most"]];
@@ -34,30 +34,26 @@ interface Props {
   perQuest?: boolean;
 }
 
-/** What a table gives: a bar cut into the share of each item, and the items below it. Pointing at one lights up the other. */
-export function DropList({ drops, always, perQuest = false }: Props) {
-  const [at, setAt] = useState<number | null>(null);
-  return (
-    <div className="@container" onPointerLeave={() => setAt(null)}>
-      <div className="share" aria-hidden="true">
-        {drops.map(({ item, chance }, i) => <span key={i} onPointerEnter={() => setAt(i)} className={`${item ? `rarity-${item.rarity}` : "empty"} ${at === i ? "on" : ""}`} style={{ flexGrow: chance }} />)}
-      </div>
-      <ul className="gap-8 @2xl:columns-2">
-        {drops.map(({ item, count, chance }, i) => {
-          const sure = always && item?.id === always.item && count === always.count;
-          return (
-            <li key={i} onPointerEnter={() => setAt(i)} className={`flex min-h-9 break-inside-avoid items-center gap-2 border-b border-weave-light leading-tight pointer-coarse:min-h-11 ${at === i ? "bg-white/8" : ""} ${item ? `rarity-${item.rarity}` : ""}`}>
-              <span aria-hidden="true" className={`gem ${item ? "" : "opacity-30"}`} />
-              <span className="min-w-0 flex-1">
-                {item ? <><ItemLink item={item} />{count > 1 && <strong className="numbers"> ×{count}</strong>}<Wanted item={item.id} /></> : <span className="text-dust">Nothing</span>}
-                {sure && chance < 100 && <span className="block text-base text-dust">and {chance}% for each other reward</span>}
+/** What a table gives, a line for each item. */
+export const DropList = ({ drops, always, perQuest = false }: Props) => (
+  <table className="ledger">
+    {perQuest && <thead><tr><th scope="col">Item</th><th scope="col" className="number w-20" title="The chance to get it at least once in the quest">In a quest</th><th scope="col" className="number w-16" title="The chance for each reward">Each</th></tr></thead>}
+    <tbody>
+      {drops.map(({ item, count, chance }, i) => {
+        const sure = always && item?.id === always.item && count === always.count;
+        return (
+          <tr key={i}>
+            <td>
+              <span className="flex items-center gap-2.5 leading-tight">
+                <ItemIcon item={item} />
+                {item ? <span><ItemLink item={item} className="hover:text-note hover:underline" />{count > 1 && <strong className="numbers"> ×{count}</strong>}<Wanted item={item.id} /></span> : <span className="text-dust">Nothing</span>}
               </span>
-              {perQuest && !sure && item && <span className="numbers text-base text-dust" title="The chance to get it at least once in the quest">{roundChance(inOneQuest(chance))}</span>}
-              {sure ? <strong className="text-note">Always</strong> : <strong className={`numbers w-12 text-right ${chanceColour(chance)}`}>{chanceText(chance)}</strong>}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
+            </td>
+            {perQuest && <td className="number font-bold">{sure ? <span className="text-note">Always</span> : item && roundChance(inOneQuest(chance))}</td>}
+            <td className={`number w-16 ${perQuest ? "text-base text-dust" : `font-bold ${sure ? "text-note" : chanceColour(chance)}`}`}>{sure && !perQuest ? "Always" : chanceText(chance)}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+);

@@ -1,11 +1,11 @@
-import { areaName, PARTS, rankOf, RANKS, ranksOf, SPOTS } from "../labels";
+import { areaName, capital, PARTS, rankOf, RANKS, ranksOf, SPOTS } from "../labels";
 import { weaponPath, weaponPicture } from "../paths";
-import type { Counter, ItemDetails, ItemName, Level, Part, Source, SpotKind, Use } from "../types";
+import type { Counter, ItemDetails, ItemRow, Level, Part, Source, SpotKind, Use } from "../types";
 import { all, one } from "./db";
 import { nameOf } from "./drops";
 import { pieceLook } from "./gear";
 
-export const itemLines = () => all<ItemName>("SELECT id, slug, name, rarity FROM items ORDER BY name, id").map((item) => ({ ...item, name: nameOf(item.id) }));
+export const itemLines = () => all<ItemRow>("SELECT * FROM items ORDER BY name, id").map((item) => ({ ...item, name: nameOf(item.id) }));
 
 const byChance = (a: Source, b: Source) => (b.chance ?? 0) - (a.chance ?? 0);
 
@@ -25,7 +25,7 @@ export function sourcesOf(item: number): Source[] {
       CASE WHEN r.always_item = d.item AND r.always_count = d.count THEN 100 ELSE d.chance END AS chance
     FROM drops d JOIN rewards r ON r.table_id = d.table_id JOIN quests q ON q.id = r.quest LEFT JOIN monsters m ON m.id = r.monster WHERE d.item = ?`, item)
     .map((r): Source => ({
-      kind: "reward", title: r.name, note: `${r.stars}★, ${r.monster ? `${r.monster} ${r.condition}` : r.condition.toLowerCase()}`,
+      kind: "reward", title: r.name, note: capital(r.monster ? `${r.monster} ${r.condition}` : r.condition), stars: r.stars,
       path: `/quests/${r.slug}/`, ranks: [rankOf(r)], count: r.count, chance: r.chance }));
   const spots = together(all<{ place: string; area: number; counter: Counter; level: Level; kind: SpotKind; count: number; chance: number }>(`
     SELECT DISTINCT q.place, s.area, q.counter, q.level, s.kind, d.count, d.chance FROM drops d JOIN spots s ON s.table_id = d.table_id JOIN quests q ON q.id = s.quest
@@ -34,11 +34,13 @@ export function sourcesOf(item: number): Source[] {
     (s) => ({ kind: "spot", title: `${s.place}, ${areaName(s.area).toLowerCase()}`, note: SPOTS[s.kind], path: null, count: s.count, chance: s.chance }));
   const mixes = all<{ a: string; b: string }>("SELECT a.name AS a, b.name AS b FROM mixes m JOIN items a ON a.id = m.first JOIN items b ON b.id = m.second WHERE m.result = ?", item)
     .map((m): Source => ({ kind: "mix", title: `${m.a} + ${m.b}`, note: "Combine", path: null, ranks: [], count: 1, chance: null }));
-  const gifts = all<{ name: string; slug: string; count: number }>("SELECT q.name, q.slug, g.count FROM gifts g JOIN quests q ON q.id = g.quest WHERE g.item = ?", item)
-    .map((g): Source => ({ kind: "gift", title: g.name, note: "Gift of the Village Chief, once", path: `/quests/${g.slug}/`, ranks: [], count: g.count, chance: 100 }));
+  const gifts = all<{ name: string; slug: string; counter: Counter; stars: number; level: Level; count: number }>("SELECT q.name, q.slug, q.counter, q.stars, q.level, g.count FROM gifts g JOIN quests q ON q.id = g.quest WHERE g.item = ?", item)
+    .map((g): Source => ({ kind: "gift", title: g.name, note: "Gift of the Village Chief, once", path: `/quests/${g.slug}/`, ranks: [rankOf(g)], stars: g.stars, count: g.count, chance: 100 }));
   const supplies = all<{ n: number }>("SELECT count(*) AS n FROM supplies WHERE item = ?", item)[0].n;
   const supply: Source[] = supplies ? [{ kind: "supply", title: "Supply box", note: `In ${supplies} quests, for the quest only`, path: null, ranks: [], count: 1, chance: null }] : [];
-  return [...gifts, ...carves.sort(byChance), ...rewards.sort(byChance), ...spots.sort(byChance), ...mixes, ...supply];
+  const price = one<{ buy: number }>("SELECT buy FROM items WHERE id = ?", item)?.buy;
+  const shop: Source[] = price ? [{ kind: "shop", title: "Shop", note: `${price}z each. What it has changes over time`, path: null, ranks: [], count: 1, chance: null }] : [];
+  return [...gifts, ...carves.sort(byChance), ...rewards.sort(byChance), ...spots.sort(byChance), ...mixes, ...shop, ...supply];
 }
 
 function usesOf(item: number): Use[] {
@@ -48,9 +50,9 @@ function usesOf(item: number): Use[] {
   const armor = all<{ name: string; slug: string; part: Part; male: number | null; female: number | null; count: number }>(
     "SELECT a.name, a.slug, a.part, a.male, a.female, c.count FROM armor_costs c JOIN armor a ON a.id = c.piece WHERE c.item = ? ORDER BY a.rarity, a.id", item)
     .map((a): Use => ({ name: a.name, kind: PARTS[a.part], path: `/armor/${a.slug}/`, picture: pieceLook(a), upgrade: false, count: a.count }));
-  const mixes = all<{ name: string; slug: string }>(
-    "SELECT DISTINCT i.name, i.slug FROM mixes m JOIN items i ON i.id = m.result WHERE ? IN (m.first, m.second)", item)
-    .map((m): Use => ({ name: m.name, kind: "Combine", path: `/items/${m.slug}/`, picture: null, upgrade: false, count: 1 }));
+  const mixes = all<{ name: string; slug: string; icon: number; tint: number }>(
+    "SELECT DISTINCT i.name, i.slug, i.icon, i.tint FROM mixes m JOIN items i ON i.id = m.result WHERE ? IN (m.first, m.second)", item)
+    .map((m): Use => ({ name: m.name, kind: "Combine", path: `/items/${m.slug}/`, picture: null, item: { icon: m.icon, tint: m.tint }, upgrade: false, count: 1 }));
   return [...weapons, ...armor, ...mixes];
 }
 

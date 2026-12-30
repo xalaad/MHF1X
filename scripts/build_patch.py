@@ -36,11 +36,7 @@ ELF_HOOKS = {
     0x08821A90: 0x0E211952, 0x08821AE0: 0x0E63A4B6, 0x08837884: 0x0E210130, 0x0883796C: 0x0E210130,
     0x088384E8: 0x32020020, 0x088384EC: 0x14400004, 0x08837D70: 0x0E63A4B6, 0x08847E74: 0x90820295,
     0x0887F2C8: 0x2C610010, 0x0887F2CC: 0x1020011F, 0x08870BD0: 0x0E210CF3,
-    0x088B0A5C: 0x00080005, 0x088B0A60: 0x088B10A0, 0x088B0A64: 0x088B0574, 0x088B0574: 0x03E00008,
-    0x088B0578: 0x00000000, 0x088B057C: 0x03E00008, 0x088B0580: 0x00000000, 0x088B0584: 0x03E00008,
-    0x088B0588: 0x00000000, 0x088B058C: 0x03E00008, 0x088B0590: 0x00000000, 0x088B0594: 0x03E00008,
-    0x088B0598: 0x00000000, 0x088B059C: 0x03E00008, 0x088B05A0: 0x00000000, 0x088B05A4: 0x03E00008,
-    0x088B05A8: 0x00000000, 0x088B05AC: 0x03E00008, 0x088B05B0: 0x00000000,
+    0x088B1100: 0xB3888AD4,
     0x08861944: 0x0E218F00, 0x088621FC: 0x0E218F00, 0x08864658: 0x0E218F00, 0x08865160: 0x0E218F00,
     0x08833C60: 0x0E63A4B6, 0x08839C90: 0x0E63A4B6, 0x08839CC8: 0x0E63A4B6,
     0x08846210: 0x24420001, 0x08846230: 0x24430001, 0x0884629C: 0x304400FF, 0x0889B960: 0x0E2039C9, 0x0889C3D4: 0x0E2039C9,
@@ -85,9 +81,8 @@ LOBBY_HOOKS = {
     0x09933220: 0x00000024, 0x09933224: 0x00DC0118,
     0x098EB5A0: 0x0E211C6C, 0x098EB1C0: 0x0E220219,
     0x099049BC: 0x0E642A50, 0x0993A814: 0x09909BC8, 0x0993A060: 0x098E8E58,
-    0x098E3A64: 0x3C020898, 0x098E3A68: 0x8C43A6C0, 0x098E7810: 0x0E21C6D4, 0x098E7704: 0x24050070,
-    0x098E7708: 0x24060028, 0x098E770C: 0x24070100, 0x098E7710: 0x240800D8, 0x09933020: 0x00340094,
-    0x09933024: 0x005400B0, 0x09933028: 0x00A00010, 0x098E2B30: 0x0E21F680,
+    0x098E3940: 0x3C020898, 0x098E3944: 0x0E638FBE, 0x098E3A64: 0x3C020898, 0x098E3A68: 0x8C43A6C0, 0x098E3BC0: 0x0E639DB6,
+    0x098E2B30: 0x0E21F680,
     0x09925190: 0x0E209643, 0x099252BC: 0x10000015, 0x099252C0: 0x3202FFFF, 0x0992929C: 0x10000013,
     0x099292A0: 0x00000000, 0x099353A0: 0x00000151,
     0x09908E80: 0x0E6384DA, 0x0992AD34: 0x0E203AD0, 0x09925BCC: 0x94420780, 0x09925CC8: 0x84620782,
@@ -161,8 +156,8 @@ def check_changes(original, new, base, hooks, *areas):
 
 
 def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), sectors=b"", quests_path="",
-             weakness_path="", skills=b"\0\0\0", screens_paths=("", "")):
-    """Return patched copies of BOOT.BIN, game_sub.ovl, lobby_task.ovl and game_task.ovl, and the screens' code."""
+             weakness_path="", skills=b"\0\0\0", screens_paths=("", "", "")):
+    """Return patched copies of BOOT.BIN, game_sub.ovl, lobby_task.ovl and game_task.ovl, and the code of the materials and online screens."""
     check_source()
     check_original(elf, ELF_BASE, ELF_SIZE, ELF_HOOKS)
     check_original(ovl, OVL_BASE, OVL_SIZE, OVL_HOOKS)
@@ -180,7 +175,8 @@ def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), 
         art_path.write_bytes(art)
         sectors_path = Path(folder).resolve() / "sectors.bin"
         sectors_path.write_bytes(sectors)
-        skills_path, screens_path = [Path(folder).resolve() / name for name in ("skills.bin", "screens.bin")]
+        skills_path, screens_path, net_path = [Path(folder).resolve() / name
+                                               for name in ("skills.bin", "screens.bin", "net.bin")]
         skills_path.write_bytes(skills)
         numbers = [part for name, value in art_equs.items() for part in ("-equ", name, str(value))]
         r = subprocess.run([armips, "main.asm", "-strequ", "ART_PATH", str(art_path), *numbers,
@@ -189,6 +185,7 @@ def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), 
                             "-strequ", "SKILLS_PATH", str(skills_path), "-equ", "SKILLS_MOST", str(len(skills) // 3),
                             "-strequ", "SCREENS_FILE", str(screens_path), "-strequ", "SCREENS_PATH", screens_paths[0],
                             "-strequ", "MATERIALS_PATH", screens_paths[1],
+                            "-strequ", "NET_FILE", str(net_path), "-strequ", "NET_PATH", screens_paths[2],
                             "-strequ", "ELF_PATH", str(paths[0]), "-strequ", "OVL_PATH", str(paths[1]),
                             "-strequ", "LOBBY_PATH", str(paths[2]), "-strequ", "TASK_PATH", str(paths[3]),
                             "-strequ", "MOD_VERSION", VERSION,
@@ -199,7 +196,7 @@ def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), 
         if r.returncode or r.stdout.strip():
             fail("armips: " + (r.stdout + r.stderr).strip())
         new_elf, new_ovl, new_lobby, new_task = [path.read_bytes() for path in paths]
-        screens = screens_path.read_bytes()
+        screens, net = screens_path.read_bytes(), net_path.read_bytes()
     check_changes(elf, new_elf, ELF_BASE, ELF_HOOKS, MOD, REST, *GAPS)
     check_changes(ovl, new_ovl, OVL_BASE, OVL_HOOKS)
     check_changes(lobby, new_lobby, LOBBY_BASE, LOBBY_HOOKS)
@@ -210,7 +207,8 @@ def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), 
     gaps = sum(any(new_elf[start - ELF_BASE:][:size]) for start, size in GAPS)
     print("Assembled, gaps between the letters: %d of %d used, %d bytes each" % (gaps, len(GAPS), GAPS[0][1]))
     print("Assembled, materials screens: %d bytes, read when they are opened" % len(screens))
-    return new_elf, new_ovl, new_lobby, new_task, screens
+    print("Assembled, online screen: %d bytes, read when it is opened" % len(net))
+    return new_elf, new_ovl, new_lobby, new_task, screens, net
 
 
 def blank(base, size, hooks):
@@ -273,15 +271,18 @@ def main():
     game = None if a.unmodified else GameData(source)
     sources = b"" if a.unmodified else materials.build(game)
     sources_at = screens_at + drops.READ + -drops.READ % SECTOR
-    new_elf, new_ovl, new_lobby, new_task, screens = ((elf, ovl, lobby, task, b"") if a.unmodified else
+    net_at = sources_at + len(sources) + -len(sources) % SECTOR
+    new_elf, new_ovl, new_lobby, new_task, screens, net = ((elf, ovl, lobby, task, b"", b"") if a.unmodified else
                                              assemble(find_armips(a.armips), elf, ovl, lobby, task, *chest.read(databin),
                                                       drops.sectors(databin), drops.path(databin),
                                                       weakness.path(weak), materials.skills(game),
                                                       (materials.path(screens_at, drops.READ),
-                                                       materials.path(sources_at, len(sources)))))
+                                                       materials.path(sources_at, len(sources)),
+                                                       materials.path(net_at, drops.READ))))
     if not a.unmodified:
         weak += bytes(screens_at - weakness.OFFSET - len(weak)) + screens
         weak += bytes(sources_at - weakness.OFFSET - len(weak)) + sources
+        weak += bytes(net_at - weakness.OFFSET - len(weak)) + net
 
     # The patched BOOT.BIN takes EBOOT.BIN's place. Zero padding keeps the file size,
     # so no ISO directory entry changes.

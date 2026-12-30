@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { addUp, fits, goodSkills, type Mix, type Outfit, skillKey, type Wish } from "@/lib/armor";
 import type { ArmorSet } from "@/lib/data/gear";
@@ -13,7 +12,7 @@ import { lookOf } from "./armor-builder";
 import { hint } from "./hint";
 import { Icon } from "./icons";
 import { Pick } from "./pick";
-import { type Items, PieceCard, PiecesHint } from "./piece-card";
+import { type Items, PieceNeeds, PiecesHint } from "./piece-card";
 import { GearPicture } from "./picture";
 
 const LIST = "max-h-[60dvh] min-h-0 flex-1 overflow-y-auto overscroll-contain lg:max-h-none";
@@ -38,6 +37,7 @@ export function PiecePicker({ part, pieces, trees, items, gender, outfit, onChoo
   const wanted = useDeferredValue(text).trim().toLowerCase();
   const names = useMemo(() => new Map(trees.map((tree) => [tree.id, tree.name])), [trees]);
   const worn = outfit[part];
+  const [open, setOpen] = useState<number | null>(null); // whose materials are shown in the list
   const list = useRef<HTMLUListElement>(null);
   // The list starts at what is worn
   useEffect(() => {
@@ -58,13 +58,12 @@ export function PiecePicker({ part, pieces, trees, items, gender, outfit, onChoo
         <Find label={`Find a piece for the ${PARTS[part].toLowerCase()}`} value={text} onChange={setText} placeholder="Name or skill" />
         <Pick label="Sort by" className="w-36 shrink-0" value={sort} onChange={(key) => setSort(key as keyof typeof SORTS)} options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))} />
       </div>
-      {worn && <PieceCard piece={worn} gender={gender} trees={trees} items={items} />}
       <ul ref={list} className={`${LIST} relative`}>
         {found.map((piece) => {
           const more = piece.defense - (worn?.defense ?? 0);
           return (
-            <li key={piece.id} data-worn={piece.id === worn?.id || undefined} className="flex border-b border-weave-light">
-              <button type="button" className="row min-h-16" aria-pressed={piece.id === worn?.id} onClick={() => onChoose(piece)} {...hint(() => <PiecesHint name={piece.name} pieces={[piece]} trees={trees} items={items} />)}>
+            <li key={piece.id} data-worn={piece.id === worn?.id || undefined} className="border-b border-weave-light">
+              <div className="flex"><button type="button" className="row min-h-16" aria-pressed={piece.id === worn?.id} onClick={() => (piece.id === worn?.id ? setOpen(open === piece.id ? null : piece.id) : onChoose(piece))} {...(open !== piece.id && hint(() => <PiecesHint name={piece.name} pieces={[piece]} trees={trees} items={items} />))}>
                 <GearPicture src={lookOf(piece, gender)} icon={part} rarity={piece.rarity} size={52} />
                 <span className="min-w-0 flex-1 leading-tight">
                   <strong className="block">{piece.name}</strong>
@@ -77,7 +76,8 @@ export function PiecePicker({ part, pieces, trees, items, gender, outfit, onChoo
                   {worn && more !== 0 && <span className={`text-base ${more > 0 ? "text-jade" : "text-most"}`}>{signed(more)}</span>}
                 </span>
               </button>
-              <Link href={`/armor/${piece.slug}/`} prefetch={false} className="tool h-auto!" aria-label={`Details of ${piece.name}`}><Icon name="next" className="size-5" /></Link>
+              <button type="button" className="tool h-auto!" aria-expanded={open === piece.id} aria-controls={`needs-${piece.id}`} aria-label={`Materials of ${piece.name}`} onClick={() => setOpen(open === piece.id ? null : piece.id)}><Icon name="next" className={`size-5 transition-transform ${open === piece.id ? "-rotate-90" : "rotate-90"}`} /></button></div>
+              {open === piece.id && <PieceNeeds piece={piece} gender={gender} items={items} />}
             </li>
           );
         })}

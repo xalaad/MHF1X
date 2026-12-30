@@ -9,11 +9,13 @@ interface Shown {
 }
 
 const GAP = 10;
+const AFTER = 280; // ms the mouse has to rest, so that nothing pops up on the way
 let show: (hint: Shown | null) => void = () => {};
+let waiting: ReturnType<typeof setTimeout>;
 
 /** A card beside what the mouse or the keyboard is on. Spread the result on it. Fingers get the same facts after a tap. */
 export const hint = (content: () => ReactNode) => ({
-  onPointerEnter: (event: PointerEvent) => { if (event.pointerType === "mouse") show({ content: content(), box: event.currentTarget.getBoundingClientRect() }); },
+  onPointerEnter: (event: PointerEvent) => { if (event.pointerType !== "mouse") return; const on = event.currentTarget; clearTimeout(waiting); waiting = setTimeout(() => on.isConnected && show({ content: content(), box: on.getBoundingClientRect() }), AFTER); },
   onPointerLeave: () => show(null),
   onPointerDown: () => show(null),
   onFocus: (event: FocusEvent) => { if (event.currentTarget.matches(":focus-visible")) show({ content: content(), box: event.currentTarget.getBoundingClientRect() }); },
@@ -27,14 +29,16 @@ export function HintLayer() {
   const path = usePathname();
 
   useEffect(() => {
-    show = setShown;
-    const hide = () => setShown(null);
+    show = (hint) => { clearTimeout(waiting); setShown(hint); };
+    const hide = () => show(null);
     const key = (event: KeyboardEvent) => event.key === "Escape" && hide();
     addEventListener("scroll", hide, true);
     addEventListener("keydown", key);
+    addEventListener("pointerdown", hide, true);
     return () => {
       removeEventListener("scroll", hide, true);
       removeEventListener("keydown", key);
+      removeEventListener("pointerdown", hide, true);
     };
   }, []);
   useEffect(() => setShown(null), [path]);

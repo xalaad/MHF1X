@@ -2,7 +2,7 @@
 ; Assembled by scripts/build_patch.py, which passes ELF_PATH, OVL_PATH, LOBBY_PATH, TASK_PATH,
 ; MOD_VERSION, EVENTS (their number), EVENT_FIRST_ID, EVENT_SIZE, EVENT_PATH, ART_PATH and CHEST_* (chest.py),
 ; SECTORS_PATH, QUESTS_PATH and QUEST_READ (drops.py), WEAKNESS_PATH (weakness.py),
-; SCREENS_FILE, SCREENS_PATH, MATERIALS_PATH and SKILLS_PATH (materials.py).
+; SCREENS_FILE, SCREENS_PATH, NET_FILE, NET_PATH, MATERIALS_PATH and SKILLS_PATH (materials.py).
 ; How the game's side works is documented in SPEC.md, section 4.
 .psp
 
@@ -142,26 +142,8 @@
 .org HOOK_DRAW_SCENE
     jal     SpotsDraw               ; the delay slot sets a0
 
-.org ADHOC_IMPORT + 8
-    .halfword 5, 9
-    .word   AdhocIds, AdhocCode
-.org ADHOC_STUBS
-    j       AdhocCode
-    nop
-    j       AdhocCode + 8
-    nop
-    j       AdhocCode + 16
-    nop
-    j       AdhocCode + 24
-    nop
-    j       AdhocCode + 32
-    nop
-    j       AdhocCode + 40
-    nop
-    j       AdhocCode + 48
-    nop
-    j       AdhocCode + 56
-    nop
+.org NET_NAME_ID
+    .word   0x162E6FD5              ; sceNetInetGetsockname
 
 .org HOOK_LETTER
     j       LetterOf
@@ -187,15 +169,7 @@ ChestTexture:   .incbin ART_PATH
 .definelabel ChestColours, ChestTexture + 128*128/2
 .definelabel ChestVertices, ChestColours + 32
 .definelabel ChestTriangles, ChestVertices + 12*CHEST_VERTICES
-; The game does not import sceNetAdhocctlConnect. Its list of this library's functions is here
-; with that one added, and the old places jump to the new ones.
 .align 4
-AdhocIds:       .word 0x08FFF7A0, 0x20B317A0, 0x34401D65, 0x6402490B
-                .word 0x81AEE1BE, 0x9D689E13, 0xE162CB14, 0xE26F226E, 0x0AD043ED
-AdhocCode:
-                .word 0x03E00008, 0, 0x03E00008, 0, 0x03E00008, 0, 0x03E00008, 0, 0x03E00008, 0    ; jr ra; nop
-                .word 0x03E00008, 0, 0x03E00008, 0, 0x03E00008, 0, 0x03E00008, 0
-.definelabel AdhocConnect, AdhocCode + 8*8
 
 .include "hud.asm"
 .include "panel.asm"
@@ -214,8 +188,6 @@ AdhocCode:
 .include "farm.asm"
 .include "play.asm"
 .include "hunters.asm"
-.include "players.asm"
-.include "lobby.asm"
 .include "fixes.asm"
 .include "events.asm"
 .include "drops.asm"
@@ -227,6 +199,7 @@ AdhocCode:
 
 .include "smith.asm"
 .include "smooth.asm"
+.include "net_gate.asm"
 .close
 
 .open OVL_PATH, OVL_BASE
@@ -305,21 +278,16 @@ AdhocCode:
     jal     HallsStart
     nop
     nop
+.org HOOK_ONLINE
+    j       NetGate
+    nop
 .org HOOK_HALLS_INPUT
-    jal     HallsInput
+    li      v1, 0                   ; the hall was chosen before
+    nop
+.org HOOK_HALLS_DRAW
     nop
 .org HOOK_SHOW
     jal     ShowHunters
-.org HOOK_HALL_ROW
-    jal     HallRow                 ; the delay slot finishes a2 = y
-.org HOOK_HALLS_WINDOW
-    li      a1, HALLS_WINDOW_X
-    li      a2, HALLS_WINDOW_Y
-    li      a3, HALLS_WINDOW_W
-    li      t0, HALLS_WINDOW_H
-.org HALLS_LAYOUT
-    .halfword HALLS_X - 28, HALLS_Y - 32, HALLS_X, HALLS_Y, 16, HALLS_X - 16
-
 .org HOOK_MAKE_INPUT
     jal     MakeInput               ; a0 = menu
 .org HOOK_UPGRADE_INPUT
@@ -371,5 +339,12 @@ AdhocCode:
 .area QUEST_READ
 .include "screens.asm"
 .definelabel ScreensEnd, .
+.endarea
+.close
+
+; The online screen, the same way
+.create NET_FILE, EVENT_AREA
+.area QUEST_READ
+.include "net.asm"
 .endarea
 .close

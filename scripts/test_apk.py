@@ -1,0 +1,128 @@
+"""Tests the parts of MHX for Android that need no phone, on this PC: python scripts/test_apk.py [ISO ...] [--online]
+
+It speaks to the app's own server like PPSSPP does, at port 27399 of this PC only."""
+import json, shutil, socket, struct, subprocess, sys, tempfile, time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "android/src/app/mhf1x/mhx"
+PORT = 27399
+failed = 0
+
+
+def check(name, ok, detail=""):
+    global failed
+    failed += not ok
+    print(("ok    " if ok else "FAIL  ") + name + (f"   {detail}" if not ok or detail else ""))
+
+
+class Guest:
+    def __init__(self, name, mac, game="ULUS10084", raw=None):
+        self.s = socket.create_connection(("127.0.0.1", PORT), 3)
+        self.s.settimeout(3)
+        self.s.sendall(raw if raw is not None else b"\x01" + bytes([2, 0, 0, 0, 0, mac]) + name.encode().ljust(128, b"\0") + game.encode())
+
+    def send(self, data): self.s.sendall(data)
+    def join(self, hall): self.send(b"\x02" + hall.encode().ljust(8, b"\0"))
+
+    def get(self):
+        op = self.s.recv(1)
+        if not op: return None
+        size = {1: 0, 2: 138, 3: 4, 4: 14, 5: 0, 6: 6, 7: 192}[op[0]]
+        data = b""
+        while len(data) < size:
+            part = self.s.recv(size - len(data))
+            if not part: return None
+            data += part
+        return op[0], data
+
+    def gone(self):
+        try:
+            while self.get(): pass
+            return True
+        except socket.timeout: return False
+        except OSError: return True
+
+
+def main():
+    with tempfile.TemporaryDirectory() as t:
+        subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", t, *map(str, (SRC / f"{n}.java" for n in "Json Game Host Net Server Ini Disc".split())), str(ROOT / "android/test/Say.java")], check=True)
+        app = subprocess.Popen([shutil.which("java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", t, "app.mhf1x.mhx.Say"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+
+        def say(**q):
+            app.stdin.write(json.dumps(q) + "\n"); app.stdin.flush()
+            return json.loads(app.stdout.readline())
+
+        try:
+            tests(say)
+        finally:
+            app.stdin.close()
+            app.wait(10)
+    print("ALL PASS" if not failed else f"{failed} FAILED")
+    sys.exit(bool(failed))
+
+
+def tests(say):
+    # The own server
+    check("opens at the given address only", say(do="host", at=["127.0.0.1"])["open"] == ["127.0.0.1"])
+    a, b = Guest("Aria", 1), Guest("Finn", 2, "ULES00318")
+    a.join("MHPSP000"); check("the first in a hall gets its number", a.get()[0] == 6)
+    b.send(b"\x04"); m = b.get(); check("another region sees the hall", m[0] == 4 and m[1][:8] == b"MHPSP000" and b.get()[0] == 5)
+    b.join("MHPSP000"); m, n = a.get(), b.get()
+    check("both get the other's card", m[0] == 2 and m[1][:4] == b"Finn" and n[0] == 2 and n[1][:4] == b"Aria" and n[1][134:] == socket.inet_aton("127.0.0.1"))
+    check("the number comes after the cards", b.get()[0] == 6)
+    a.send(b"\x07" + b"Hello".ljust(64, b"\0")); m = b.get(); check("chat arrives with the name", m[0] == 7 and m[1][:5] == b"Hello" and m[1][64:68] == b"Aria")
+    c = Guest("Mika", 3, "ULUS10391"); c.send(b"\x04"); check("another game sees no hall of this one", c.get()[0] == 5)
+    c.join("ZABCDE01"); c.get()
+    people = {p["name"]: p for p in say(do="people")}
+    check("who is here, by game and hall", people["Aria"]["hall"] == "Public, Hall A" and people["Finn"]["game"] == "F1" and people["Mika"]["game"] == "FU", people)
+    p = Guest("Noor", 4); p.join("ZABCDE01"); p.get(); check("a private code is not shown", [x["hall"] for x in say(do="people") if x["name"] == "Noor"] == ["Private hall"])
+    q = say(do="ask", host="127.0.0.1", game="F1"); halls = q["halls"]["F1"]
+    check("asks a server that publishes nothing", q["ok"] and {"name": "Public, Hall A", "count": 2, "hunters": ["Aria", "Finn"]} in halls and any(h["name"] is None and not h["hunters"] for h in halls), halls)
+    for g in (a, b):
+        while True:
+            m = g.get()
+            if m[0] == 3: break
+    b.s.close(); check("leaving is told", a.get()[0] == 3)
+    for name, raw in (("a wrong first message", b"\x09" * 144), ("no name", b"\x01" + b"\x02" * 6 + b"\0" * 128 + b"ULUS10084"), ("a wrong game", b"\x01" + b"\x02" * 6 + b"X".ljust(128, b"\0") + b"../etc/xx")):
+        check(f"{name} is thrown out", Guest("", 9, raw=raw).gone())
+    g = Guest("Loud", 7); g.send(b"\x00" * 200); check("too many messages are thrown out", g.gone())
+    g = Guest("Odd", 8); g.send(b"\x02../../..".ljust(9, b"\0")); check("a hall with signs is thrown out", g.gone())
+    many = [Guest(f"G{i}", 20 + i) for i in range(8)]; time.sleep(.3)
+    check("at most six of one device", len(say(do="people")) <= 6, len(say(do="people")))
+    for g in many + [a, c, p]: g.s.close()
+    time.sleep(.3); check("nobody is left", say(do="people") == [])
+    say(do="host", at=[])
+    try: Guest("Late", 1); check("closed", False)
+    except OSError: check("closed", True)
+
+    # What others publish
+    r = say(do="report", text=json.dumps({"games": [{"name": "Whatever", "game_ids": ["ULJM05500"], "groups": [{"name": "MHP2Q004", "usercount": "2", "users": [{"name": "A<b>"}, {"name": ""}]}]}, {"name": "Another", "groups": [{"name": "X", "usercount": 3}]}]}))
+    check("reads a JSON report", r == {"FU": [{"name": "Hall 5", "count": 2, "hunters": ["A<b>", "?"]}]}, r)
+    r = say(do="report", text='<?xml version="1.0"?><prometheus usercount="1"><game name="Monster Hunter Freedom"><group name="ZABCDE03" usercount="1"><user>Secret</user></group></game></prometheus>')
+    check("reads an XML report, private stays private", r == {"F1": [{"name": None, "count": 1, "hunters": []}]}, r)
+    check("refuses XML with entities", "error" in say(do="report", text='<!DOCTYPE a [<!ENTITY b "c">]><prometheus/>'))
+    check("refuses what is no report", "error" in say(do="report", text="<html/>") and "error" in say(do="report", text="[" * 5000))
+    r = say(do="list", text=json.dumps({"servers": [{"host": "a.example.com", "status_xml": "https://a.example.com/s"}, {"host": "x y"}, {"host": "b.example.com", "hidden": True}, {"host": "c.example.com", "status_data_json": "file:///etc/hosts"}]}))
+    check("takes only proper servers", r == [{"host": "a.example.com", "report": "https://a.example.com/s"}, {"host": "c.example.com", "report": ""}], r)
+
+    # PPSSPP's settings
+    ini = "\ufeff[General]\r\nFirstRun = False\r\n[SystemParam]\r\nNickName = PPSSPP\r\n[Network]\r\nEnableWlan = False\r\nproAdhocServer = socom.cc\r\nAdhocServerRelayMode = 1\r\nRelayAdhocServerList = socom.cc,192.168.1.5\r\nproAdhocServerList = localhost\r\n[Sound]\r\nEnable = True\r\n"
+    r = say(do="ini", text=ini, name="Aria", server="192.168.1.5", near=True, general=True)
+    want = ini.replace("= PPSSPP", "= Aria").replace("EnableWlan = False", "EnableAdhocServer = False\r\nEnableWlan = True").replace("Server = socom.cc", "Server = 192.168.1.5").replace("Mode = 1", "Mode = 0").replace("socom.cc,192.168.1.5", "socom.cc").replace("List = localhost", "List = 192.168.1.5,localhost")
+    lines = lambda x: sorted(x.split("\r\n"))
+    check("changes only name and server", lines(r) == lines(want) and r.index("[Sound]") > r.index("proAdhocServerList"), r if lines(r) != lines(want) else "")
+    check("a second time changes nothing", say(do="ini", text=r, name="Aria", server="192.168.1.5", near=True, general=True) == r)
+    r = say(do="ini", text=ini, name="Aria", server="socom.cc", near=False, general=True)
+    check("a public server keeps its relay", "RelayMode = 1" in r and "socom.cc,192.168.1.5" in r)
+    check("an empty file works", "[Network]" in say(do="ini", text="", name="Aria", server="socom.cc", near=False, general=False))
+
+    for iso in [x for x in sys.argv[1:] if not x.startswith("--")]:
+        r = say(do="disc", file=iso); check(Path(iso).name, r.get("id", "")[:2] == "UL" and r["icon"] > 0, r)
+    r = say(do="disc", file=str(ROOT / "README.md")); check("a file that is no disc", "error" in r)
+    if "--online" in sys.argv:
+        r = say(do="public"); check("public servers", sum(s["ms"] >= 0 for s in r) > 1 and any(s["report"] for s in r), json.dumps(r))
+
+
+if __name__ == "__main__":
+    main()

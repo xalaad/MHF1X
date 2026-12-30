@@ -1,85 +1,128 @@
 import Link from "next/link";
-import { money, plural } from "@/lib/labels";
-import type { ItemDetails, Source } from "@/lib/types";
-import { Chance } from "./drop-list";
+import { EFFECTS } from "@/data/effects";
+import { plural } from "@/lib/labels";
+import type { ItemDetails, Source, Use } from "@/lib/types";
+import { Chance, chanceText } from "./drop-list";
+import { ItemIcon } from "./item-icon";
 import { GearPicture } from "./picture";
 import { RankMark } from "./rank-mark";
+import { Tabs } from "./tabs";
 
-const FEW = 6;
+const FEW = 5;
+/** So the game marks what stays in the quest. */
+const SUPPLY = "(Supply Item)";
 const KINDS: [string, Source["kind"][]][] = [
-  ["Carve", ["carve"]], ["Quest rewards", ["gift", "reward"]], ["Gather", ["spot"]], ["Other ways", ["mix", "supply"]],
+  ["Hunt and carve", ["carve"]], ["Quest rewards", ["gift", "reward"]], ["Gather", ["spot"]], ["Other ways", ["shop", "mix", "supply"]],
 ];
 
-/** All about an item: where it comes from, the best chance first, and what it makes. */
+/** All about an item: what it does, where it comes from with the best chance first, and what it makes. */
 export function ItemView({ item, short = false }: { item: ItemDetails; short?: boolean }) {
-  const facts = [`Rarity ${item.rarity}`, `carry ${item.carry}`, item.buy ? `costs ${money(item.buy)}` : null, item.sell ? `sells for ${money(item.sell)}` : null];
   const Heading = short ? "h3" : "h2";
+  const effects = EFFECTS[item.id];
+  const facts = [["Rarity", String(item.rarity)], ["Carry", String(item.carry)], ["Buy", item.buy ? `${item.buy}z` : "–"], ["Sell", item.sell ? `${item.sell}z` : "–"]];
+  const from = <Sources item={item} wide={!short} />;
+  const makes = <Uses uses={item.uses} wide={!short} />;
   return (
     <div className="p-3">
-      <p>{item.text}</p>
-      <p className="text-dust">{facts.filter(Boolean).join(", ")}</p>
-      <Heading className="bar-title mt-4">Where to get it</Heading>
-      {!item.sources.length && <p className="p-3">{item.buy ? "Only from the shop." : "No quest, monster or place in the game gives it."}</p>}
-      <div className={short ? "" : "grid gap-x-8 md:grid-cols-2"}>
-        {KINDS.map(([title, kinds]) => {
-          const sources = item.sources.filter((source) => kinds.includes(source.kind));
-          if (!sources.length) return null;
-          return (
-            <section key={title} className="mt-3">
-              <p className="px-3 font-bold text-note">{title}</p>
-              <SourceList sources={sources.slice(0, FEW)} />
-              {sources.length > FEW && (
-                <details>
-                  <summary className="min-h-11 px-3 py-2 text-dust">{plural(sources.length - FEW, "more place")}</summary>
-                  <SourceList sources={sources.slice(FEW)} />
-                </details>
-              )}
-            </section>
-          );
-        })}
+      <div className="flex items-center gap-3">
+        <ItemIcon item={item} size={48} />
+        <p className="min-w-0 leading-snug">{item.text.replace(SUPPLY, "")}</p>
       </div>
-      {item.uses.length > 0 && (
-        <>
-          <Heading className="bar-title mt-5">What it makes</Heading>
-          <ul className={short ? "" : "grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3"}>
-            {item.uses.map((use) => (
-              <li key={use.path + use.upgrade} className="border-b border-weave-light">
-                <Link href={use.path} prefetch={false} className="row min-h-14">
-                  <GearPicture src={use.picture} size={44} />
-                  <span className="min-w-0">
-                    <span className="block truncate">{use.name}</span>
-                    <span className="block text-base text-dust">{use.kind}{use.upgrade ? ", upgrade" : ""}</span>
-                  </span>
-                  <span className="numbers ml-auto font-bold">×{use.count}</span>
-                </Link>
-              </li>
+      {item.text.includes(SUPPLY) && <p className="rank rank-event mt-3 px-3! py-1.5! whitespace-normal!">Supply item: only for the quest it is found in. No smith takes it.</p>}
+      <dl className="mt-3 grid grid-cols-4 gap-1 text-center leading-tight">
+        {facts.map(([name, value]) => (
+          <div key={name} className={`tally rarity-${item.rarity}`}><dt className="text-base text-dust">{name}</dt><dd className={`numbers text-lg font-bold ${name === "Rarity" ? "text-(--rarity)" : ""}`}>{value}</dd></div>
+        ))}
+      </dl>
+      {effects && (
+        <section className="mt-3">
+          <Heading className="bar-title">What it does</Heading>
+          <dl>
+            {effects.map(({ name, value, note }) => (
+              <div key={name} className="flex min-h-10 items-center justify-between gap-3 border-b border-weave-light px-2 py-1 leading-tight">
+                <dt>{name}{note && <span className="block text-base text-dust">{note}</span>}</dt><dd className="numbers text-lg font-bold text-note">{value}</dd>
+              </div>
             ))}
-          </ul>
-        </>
+          </dl>
+        </section>
       )}
+      {short && item.uses.length
+        ? <Tabs key={item.id} label="About this item" className="mt-4" tabs={[{ id: "from", label: "Where to get it", content: from }, { id: "makes", label: `Used for (${item.uses.length})`, content: makes }]} />
+        : <section className="mt-4"><Heading className="bar-title">Where to get it</Heading><div className="pt-2">{from}</div></section>}
+      {!short && item.uses.length > 0 && <section className="mt-4"><Heading className="bar-title">Used for</Heading>{makes}</section>}
     </div>
   );
 }
 
-function SourceList({ sources }: { sources: Source[] }) {
+interface Place extends Omit<Source, "note" | "chance"> {
+  /** The ways to get it there, the best first. */
+  ways: { note: string; chance: number | null }[];
+}
+
+/** One line for each monster, quest or place, however many ways there are to get it there. */
+function placesOf(sources: Source[]): Place[] {
+  const same = Map.groupBy(sources, (s) => `${s.kind} ${s.path ?? s.title} ${s.ranks.join()} ${s.stars} ${s.count}`);
+  return [...same.values()].map((list) => ({ ...list[0], ways: list.map(({ note, chance }) => ({ note, chance })) }));
+}
+
+function Sources({ item, wide }: { item: ItemDetails; wide: boolean }) {
+  if (!item.sources.length) return <p className="p-2">No quest, monster, place or shop in the game gives it.</p>;
   return (
-    <ul>
-      {sources.map((source, i) => {
-        const line = (
-          <>
-            <span className="min-w-0 flex-1">
-              <span className="block leading-tight">{source.title}{source.count > 1 && <strong className="numbers"> ×{source.count}</strong>}</span>
-              <span className="block text-base leading-tight text-dust">{source.ranks.map((rank) => <RankMark key={rank} rank={rank} className="mr-1" />)}{source.note}</span>
-            </span>
-            {source.chance !== null && <Chance percent={source.chance} />}
-          </>
-        );
+    <div className={wide ? "grid gap-x-8 gap-y-4 md:grid-cols-2" : "grid gap-4"}>
+      {KINDS.map(([title, kinds]) => {
+        const places = placesOf(item.sources.filter((source) => kinds.includes(source.kind)));
+        if (!places.length) return null;
         return (
-          <li key={i} className="border-b border-weave-light">
-            {source.path ? <Link href={source.path} prefetch={false} className="row min-h-14">{line}</Link> : <span className="row min-h-14 hover:bg-transparent">{line}</span>}
-          </li>
+          <section key={title}>
+            <p className="font-bold text-ember">{title}</p>
+            <PlaceList places={places.slice(0, FEW)} />
+            {places.length > FEW && (
+              <details>
+                <summary className="min-h-11 py-2 text-dust">{plural(places.length - FEW, "more place")}</summary>
+                <PlaceList places={places.slice(FEW)} />
+              </details>
+            )}
+          </section>
         );
       })}
-    </ul>
+    </div>
   );
 }
+
+const PlaceList = ({ places }: { places: Place[] }) => (
+  <ul>
+    {places.map(({ title, count, path, ranks, stars, ways }, i) => {
+      const line = (
+        <>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1"><strong>{title}{count > 1 && ` ×${count}`}</strong>{ranks.map((rank) => <RankMark key={rank} rank={rank} stars={stars} />)}</span>
+            <span className="mt-0.5 block text-base text-dust">{ways.map(({ note, chance }) => (ways.length > 1 && chance ? `${note} ${chanceText(chance)}` : note)).join(", ")}</span>
+          </span>
+          {ways[0].chance !== null && <Chance percent={ways[0].chance} />}
+        </>
+      );
+      return (
+        <li key={i} className="border-b border-weave-light">
+          {path ? <Link href={path} prefetch={false} className="row min-h-14 px-2 py-1.5">{line}</Link> : <span className="row min-h-14 px-2 py-1.5 hover:bg-transparent">{line}</span>}
+        </li>
+      );
+    })}
+  </ul>
+);
+
+const Uses = ({ uses, wide }: { uses: Use[]; wide: boolean }) => (
+  <ul className={wide ? "grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3" : ""}>
+    {uses.map((use) => (
+      <li key={use.path + use.upgrade} className="border-b border-weave-light">
+        <Link href={use.path} prefetch={false} className="row min-h-14 px-2">
+          {use.item ? <ItemIcon item={use.item} /> : <GearPicture src={use.picture} size={44} />}
+          <span className="min-w-0 leading-tight">
+            <strong className="block truncate">{use.name}</strong>
+            <span className="block text-base text-dust">{use.kind}{use.upgrade ? ", upgrade" : ""}</span>
+          </span>
+          <span className="numbers ml-auto font-bold">×{use.count}</span>
+        </Link>
+      </li>
+    ))}
+  </ul>
+);

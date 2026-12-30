@@ -2,54 +2,111 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type FocusEvent, useEffect, useRef, useState } from "react";
+import { type FocusEvent, type MouseEvent, useEffect, useRef, useState } from "react";
 import { useHunter } from "@/lib/hunter";
-import { ALL, HUNTER, MORE, type Page, PAGES } from "@/lib/pages";
+import type { Menu, Way } from "@/lib/data/menu";
+import { plural, RANKS } from "@/lib/labels";
+import { ALL, HUNTER, MORE, PAGES } from "@/lib/pages";
 import { usePlan } from "@/lib/plan";
-import { SOURCE } from "@/lib/site";
+import { asset, SOURCE } from "@/lib/site";
 import { GitHub, Icon } from "./icons";
+import { ItemIcon } from "./item-icon";
 
 const ON_PHONES = PAGES.slice(0, 4);
 
-/** All pages in one line. Town and Mod open below their name. */
-export function Navigation() {
+const CLOSE_AFTER = 160; // ms, so that a pointer may cut a corner
+
+/** The pages in one line. Pointing at one, or its arrow, opens what is behind it over the whole width. */
+export function Navigation({ menu }: { menu: Menu }) {
   const path = usePathname();
+  const [open, setOpen] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const nav = useRef<HTMLElement>(null);
+  const later = (to: string | null) => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(to), CLOSE_AFTER); };
+  useEffect(() => { clearTimeout(timer.current); setOpen(null); }, [path]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const leave = (event: FocusEvent) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(null); };
+  const entries = [...PAGES.map((page) => ({ name: page.name, href: page.href as string | null, here: path.startsWith(page.href) })),
+    ...MORE.map(({ name, pages }) => ({ name, href: null, here: pages.some((page) => path.startsWith(page.href)) }))];
   return (
-    <nav aria-label="Main" className="hidden lg:block">
-      <ul className="flex">
-        {PAGES.map(({ href, name }) => (
-          <li key={href}><Link href={href} aria-current={path.startsWith(href) ? "page" : undefined} className="row min-h-14 px-3.5">{name}</Link></li>
+    <nav ref={nav} aria-label="Main" className="hidden self-stretch lg:block" onBlur={leave} onPointerLeave={(event) => event.pointerType === "mouse" && later(null)}
+      onKeyDown={(event) => { if (event.key !== "Escape" || !open) return; nav.current?.querySelector<HTMLElement>("[aria-expanded=true]")?.focus(); setOpen(null); }}>
+      <ul className="flex h-full">
+        {entries.map(({ name, href, here }) => (
+          <li key={name} className="flex" onPointerEnter={(event) => event.pointerType === "mouse" && (open ? (clearTimeout(timer.current), setOpen(name)) : later(name))}>
+            {href && <Link href={href} aria-current={here ? "page" : undefined} className={`nav-tab pr-0.5 ${open === name ? "opened" : ""}`}>{name}</Link>}
+            <button type="button" aria-expanded={open === name} aria-label={href ? `More of ${name}` : undefined} onClick={() => setOpen(open === name ? null : name)}
+              className={`nav-tab ${href ? "pl-0.5" : ""} ${here ? "here" : ""} ${open === name ? "opened" : ""}`}>
+              {!href && name}<Icon name="next" className={`size-3.5 opacity-70 transition-transform ${open === name ? "-rotate-90" : "rotate-90"}`} />
+            </button>
+          </li>
         ))}
-        {MORE.map((group) => <Menu key={group.name} {...group} path={path} />)}
       </ul>
+      {open && (
+        <div className="mega leather" onPointerEnter={() => clearTimeout(timer.current)}>
+          <div key={open} className="mx-auto grid max-w-7xl gap-6 px-6 py-6 xl:grid-cols-[15rem_1fr]"><Behind name={open} menu={menu} path={path} done={() => setOpen(null)} /></div>
+        </div>
+      )}
     </nav>
   );
 }
 
-function Menu({ name, pages, path }: { name: string; pages: Page[]; path: string }) {
-  const [open, setOpen] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
-  useEffect(() => setOpen(false), [path]);
-  const leave = (event: FocusEvent) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); };
+function Behind({ name, menu, path, done }: { name: string; menu: Menu; path: string; done: () => void }) {
+  const page = PAGES.find((p) => p.name === name);
+  const group = MORE.find((g) => g.name === name);
+  // A page that is open already reads its filters only when it is loaded
+  const to = (href: string) => ({ href, onClick: (event: MouseEvent) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    done();
+    if (href.includes("?") && path === href.split("?")[0]) { event.preventDefault(); location.assign(asset(href)); }
+  } });
+  const tiles = (ways: Way[], columns: string) => (
+    <ul className={`grid gap-2 ${columns}`}>
+      {ways.map((way) => (
+        <li key={way.href}>
+          <Link {...to(way.href)} prefetch={false} className="mega-tile group">
+            {way.picture && <img src={asset(way.picture)} alt="" className="h-20 w-full object-contain transition-transform duration-200 group-hover:scale-112" />}
+            <strong className="block leading-tight">{way.name}</strong>{way.note && <span className="numbers block text-base leading-tight text-dust">{way.note}</span>}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
   return (
-    <li className="relative" onBlur={leave} onPointerLeave={(event) => event.pointerType === "mouse" && setOpen(false)}
-      onKeyDown={(event) => { if (event.key === "Escape") { setOpen(false); button.current?.focus(); } }}>
-      <button ref={button} type="button" aria-expanded={open} onClick={() => setOpen(!open)} onPointerEnter={(event) => event.pointerType === "mouse" && setOpen(true)}
-        className={`row min-h-14 gap-1 px-3.5 ${pages.some((page) => path.startsWith(page.href)) ? "lit" : ""}`}>
-        {name}<Icon name="next" className="size-3.5 rotate-90" />
-      </button>
-      {open && (
-        <ul className="absolute top-full right-0 w-72 border-2 border-jade bg-weave">
-          {pages.map((page) => (
-            <li key={page.href}>
-              <Link href={page.href} aria-current={path.startsWith(page.href) ? "page" : undefined} className="row min-h-14">
-                <span className="leading-tight"><strong className="block">{page.name}</strong><span className="text-base text-dust">{page.about}</span></span>
-              </Link>
-            </li>
+    <>
+      <div className="flex items-center justify-between gap-4 xl:block">
+        <div><p className="carved text-3xl leading-tight">{name}</p><p className="mt-1 max-w-[40ch] leading-snug text-dust">{page?.about ?? group?.about}</p></div>
+        {page && <Link {...to(page.href)} className="button mt-4 shrink-0">{page.all}</Link>}
+      </div>
+      {name === "Monsters" && tiles(menu.monsters, "grid-cols-7")}
+      {name === "Weapons" && tiles(menu.weapons, "grid-cols-7")}
+      {name === "Armor" && tiles(menu.sets, "grid-cols-8 [&_img]:h-36")}
+      {name === "Quests" && (
+        <ul className="grid grid-cols-12 gap-2">
+          {menu.ranks.map(({ rank, count, stars, picture }, n) => (
+            <li key={rank} className={n < 4 ? "col-span-3" : "col-span-4"}><div className={`mega-rank rank-${rank}`}>
+              <img src={asset(picture)} alt="" />
+              <Link {...to(`/quests/?rank=${rank}`)} prefetch={false} className="flex min-h-9 items-center justify-between gap-2 text-lg font-bold text-(--rank) hover:text-white">{RANKS[rank]}<span className="numbers text-base font-normal text-dust">{plural(count, "quest")}</span></Link>
+              <span className="mt-1 flex flex-wrap gap-1">{stars.map((n) => <Link key={n} {...to(`/quests/?rank=${rank}&stars=${n}`)} prefetch={false} aria-label={`${RANKS[rank]}, ${plural(n, "star")}`} className="mega-star numbers">{n}★</Link>)}</span>
+            </div></li>
           ))}
         </ul>
       )}
-    </li>
+      {name === "Items" && (
+        <ul className="grid grid-cols-4 gap-2">
+          {menu.items.map((way) => (
+            <li key={way.href}><Link {...to(way.href)} prefetch={false} className="mega-line"><ItemIcon item={way.item!} size={36} /><span className="leading-tight"><strong className="block">{way.name}</strong><span className="numbers text-base text-dust">{way.note}</span></span></Link></li>
+          ))}
+        </ul>
+      )}
+      {group && (
+        <ul className={`grid gap-2 ${group.pages.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+          {group.pages.map(({ href, name, about }) => (
+            <li key={href}><Link {...to(href)} aria-current={path.startsWith(href) ? "page" : undefined} className="mega-line min-h-24!"><ItemIcon item={menu.pages[href]} size={48} /><span className="leading-snug"><strong className="block text-xl">{name}</strong><span className="text-dust">{about}</span></span></Link></li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -68,7 +125,7 @@ export function HunterButton() {
 }
 
 /** The menu at the thumb, on phones and tablets. */
-export function BottomNavigation() {
+export function BottomNavigation({ signs }: { signs: Menu["pages"] }) {
   const path = usePathname();
   const all = useRef<HTMLDialogElement>(null);
   useEffect(() => all.current?.close(), [path]);
@@ -83,12 +140,12 @@ export function BottomNavigation() {
           <li><button type="button" className={button} onClick={() => all.current?.showModal()}><Icon name="menu" />More</button></li>
         </ul>
       </nav>
-      <dialog ref={all} aria-label="All pages" className="sheet border-t-2 border-jade" onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}>
-        <ul className="grid grid-cols-2 pb-[env(safe-area-inset-bottom)]">
-          {ALL.filter((page) => !ON_PHONES.includes(page)).map(({ href, name, icon }) => (
-            <li key={href}><Link href={href} aria-current={path.startsWith(href) ? "page" : undefined} className="row min-h-14 border-b border-weave-light" onClick={() => all.current?.close()}><Icon name={icon} className="size-5" />{name}</Link></li>
+      <dialog ref={all} aria-label="All pages" className="sheet leather border-t-2 border-jade" onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}>
+        <ul className="grid gap-2 p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))]">
+          {ALL.filter((page) => !ON_PHONES.includes(page)).map(({ href, name, about, icon }) => (
+            <li key={href}><Link href={href} aria-current={path.startsWith(href) ? "page" : undefined} className="mega-line" onClick={() => all.current?.close()}>{signs[href] ? <ItemIcon item={signs[href]} size={36} /> : <Icon name={icon} className="mx-2 size-7 text-note" />}<span className="leading-tight"><strong className="block">{name}</strong><span className="text-base text-dust">{about}</span></span></Link></li>
           ))}
-          <li><a href={SOURCE} className="row min-h-14 border-b border-weave-light"><GitHub className="size-5" />GitHub</a></li>
+          <li><a href={SOURCE} className="mega-line"><GitHub className="mx-2 size-7" />GitHub</a></li>
         </ul>
       </dialog>
     </>

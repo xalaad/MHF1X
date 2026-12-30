@@ -15,6 +15,7 @@ import subprocess
 from concurrent.futures import ProcessPoolExecutor
 
 import imageio_ffmpeg
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import models
@@ -29,6 +30,8 @@ PUBLIC = ROOT / "web/public/game"
 ARTWORK = "PSP_GAME/PIC1.PNG"
 THEME = 5812                # in DATA.BIN: the piece the game's icon plays in the PSP's menu, in full
 DISC, STRIP = (243, 137, 121), (15, 15, 117, 257)   # in the artwork: the carving, and the cloth left of it
+ICON_SHEET, ICONS, TINTS = 4930, 39, 11     # in DATA.BIN: the picture with the icons of the items
+ICON_PLACES, TINT_COLOURS = 0x088F0B80 + 12 * 0x4A, 0x088F1CA8
 POSTER, SHARE = (960, 620), (1200, 630)
 SMALL = {"monsters": (320, 207), "weapons": (144, 144), "armor": (144, 144)}
 SIDE, BIGGEST = 34, 1300    # dots for each metre in the pictures for the line-up, and the widest of them
@@ -122,6 +125,20 @@ def artwork(iso):
     return share.point(lambda v: v * 7 // 10)
 
 
+def icons(iso):
+    """The icons of the items in one picture: a column for each icon, a row for each of the game's colours."""
+    game = GameData(iso)
+    sheet = Image.fromarray(pictures.textures(iso.databin().read(ICON_SHEET))[0].copy(), "RGBA")
+    every = Image.new("RGBA", (ICONS * 24, TINTS * 24))
+    for icon in range(ICONS):
+        x, y, w, h = game.at(ICON_PLACES + 12 * icon, "4h")
+        cut = np.asarray(sheet.crop((x, y, x + w, y + h))).astype(int)
+        for tint in range(TINTS):
+            colour = np.array([*game.at(TINT_COLOURS + 4 * tint, "3B"), 255])
+            every.paste(Image.fromarray((cut * colour // 255).astype("u1"), "RGBA"), (icon * 24, tint * 24))
+    every.save(PUBLIC / "items.png", optimize=True)
+
+
 def music(databin):
     """The theme as an MP3. Returns where the game itself starts again, in seconds: it is in the file's "smpl" part."""
     data = databin.read(THEME)
@@ -144,6 +161,7 @@ def main():
     counts, looks = site_db.write(Export(GameData(iso)))
     print("OK: %s: %s" % (site_db.FILE, ", ".join("%d %s" % (n, name.replace("_", " ")) for name, n in counts.items())))
     if args.data:
+        icons(iso)
         return
 
     if PUBLIC.exists():
@@ -152,6 +170,7 @@ def main():
         (PUBLIC / kind).mkdir(parents=True)
     (PUBLIC / "sets").mkdir()
     backdrop = artwork(iso)
+    icons(iso)
     loop = music(iso.databin())
     (PUBLIC / "theme.json").write_text(json.dumps(loop), "utf-8")
     jobs = [(draw_monster, *row, backdrop) for row in looks["monsters"]]

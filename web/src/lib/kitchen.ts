@@ -26,6 +26,20 @@ export function skillsOf(kitchen: Kitchen, set: number, level: number): { id: nu
   return [...sum].map(([id, weight]) => ({ id, weight }));
 }
 
+/** "FelyneDismantle[Hi]" -> "Dismantle (Hi)" */
+export const felyneName = (kitchen: Kitchen, id: number) =>
+  kitchen.skills[id].replace(/^Felyne ?/, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/ ?\[H(i)?\]/, " (Hi)").replace(/ ?\[Lo?\]/, " (Lo)");
+
+export const RARITIES = ["Common", "Uncommon", "Rare", "Very rare"];
+/** The first level of each of the three rows of weights. */
+export const RARITY_LEVELS = [1, 4, 7];
+/** 0 to 3, by how often a skill comes up over all cats and levels. The same steps as asm/cats.asm. */
+export function rarityOf(kitchen: Kitchen, id: number) {
+  const shares = RARITY_LEVELS.flatMap((level) => kitchen.sets.map((_, set) => skillsOf(kitchen, set, level).find((s) => s.id === id)?.weight ?? 0));
+  const often = shares.reduce((sum, share) => sum + share, 0) / shares.length;
+  return often < 1.5 ? 3 : often < 2.3 ? 2 : often < 4 ? 1 : 0;
+}
+
 /** The chance that a cat brings a skill at all, from 0 to 1. The same group twice counts once. */
 export function chanceOf(kitchen: Kitchen, chef: Chef, first: number, second: number) {
   const taste = kitchen.tastes[chef.taste];

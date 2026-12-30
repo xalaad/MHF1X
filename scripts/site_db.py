@@ -9,12 +9,13 @@ import sqlite3
 from collections import Counter, defaultdict
 
 import models
-from gamedata import ARMOR, CLASS_OF_MODEL, MELEE, RANGED as RANGED_TABLE
+from gamedata import ARMOR, CLASS_OF_MODEL, ITEMS, MELEE, RANGED as RANGED_TABLE
 from gamefiles import ROOT
 
 FILE = ROOT / "web/data/mhf1.db"
 ATTACK_FACTORS = 0x088F1D1C  # u32 percent, for each class of weapon: what the game shows of its attack
 NOT_SHOWN = {"Rock", "Item thief"}
+SUPPLY = "(Supply Item)"   # so the game marks what stays in the quest
 NO_ITEM = {0, 493, None}    # nothing, and the game's "Dummy item"
 GIFTS = re.compile(r"^    \.halfword (\d+), (\d+), (\d+), (\d+), 0xFFFF", re.M)
 RANGED = 1000               # added to a bowgun's number: they count from 1 again
@@ -51,7 +52,8 @@ SKILL_TEXTS, FELYNE_SKILLS = 0x0891689C, range(171, 199)
 
 SCHEMA = """
 CREATE TABLE items (id INTEGER PRIMARY KEY, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, text TEXT NOT NULL,
-  rarity INTEGER NOT NULL, carry INTEGER NOT NULL, buy INTEGER NOT NULL, sell INTEGER NOT NULL);
+  rarity INTEGER NOT NULL, carry INTEGER NOT NULL, buy INTEGER NOT NULL, sell INTEGER NOT NULL,
+  kind INTEGER NOT NULL, icon INTEGER NOT NULL, tint INTEGER NOT NULL);
 CREATE TABLE mixes (result INTEGER NOT NULL REFERENCES items, first INTEGER NOT NULL REFERENCES items,
   second INTEGER NOT NULL REFERENCES items);
 CREATE TABLE monsters (id INTEGER PRIMARY KEY, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, large INTEGER NOT NULL,
@@ -175,10 +177,21 @@ class Writer:
             self.add("drops", *((self.tables[rows], *row) for row in rows))
         return self.tables[rows]
 
+    def icon(self, item):
+        """Whether it is used in the hunt (1) or shot (2), its icon and the colour of that."""
+        row = ITEMS + 20 * item
+        return self.game.at(row + 1, "B")[0], *self.game.at(row + 5, "2B")
+
     def items(self):
         found = [i for i in self.export.items() if i["id"] not in NO_ITEM]
+        sold = self.game.sold()
+        for i in found:             # Prices that nobody ever pays say nothing
+            if i["id"] not in sold:
+                i["buy"] = 0
+            if SUPPLY in i["description"]:
+                i["sell"] = 0
         self.add("items", *((i["id"], "%s-%d" % (slug(i["name"]), i["id"]), i["name"], i["description"], i["rarity"],
-                             i["carry"], i["buy"], i["sell"]) for i in found))
+                             i["carry"], i["buy"], i["sell"], *self.icon(i["id"])) for i in found))
         ids = {}
         for i in found:
             ids.setdefault(i["name"], i["id"])
@@ -388,10 +401,10 @@ class Writer:
               FROM monsters;
             INSERT INTO search SELECT q.name, goal || ' ' || place || ' ' || coalesce((SELECT group_concat(m.name, ' ')
               FROM quest_monsters x JOIN monsters m ON m.id = x.monster WHERE x.quest = q.id AND x.count > 0), ''),
-              'Quest', '/quests/' || slug || '/', CASE counter WHEN 'hall' THEN 'GH ' ||
+              'Quest', '/quests/' || slug || '/', CASE counter WHEN 'hall' THEN
               CASE WHEN stars < 4 THEN 'Low' WHEN stars < 6 THEN 'High' ELSE 'G' END || ' Rank' ELSE upper(substr(counter, 1, 1)) || substr(counter, 2) END
               || ' ' || stars || '★', '' FROM quests q ORDER BY place_in_list;
-            INSERT INTO search SELECT name, '', 'Item', '/items/' || slug || '/', 'Rarity ' || rarity, '' FROM items;
+            INSERT INTO search SELECT name, '', 'Item', '/items/' || slug || '/', text, icon || ' ' || tint FROM items;
             INSERT INTO search SELECT DISTINCT class, 'weapons', 'Weapon', '/weapons/' || lower(replace(class, ' ', '-')) || '/',
               'All of them', '' FROM weapons;
             INSERT INTO search SELECT name, class, 'Weapon', '/weapons/' || lower(replace(class, ' ', '-')) || '/' || slug || '/',

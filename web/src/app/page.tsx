@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AskTheMod } from "@/components/ask-the-mod";
+import { DOWNLOADS } from "@/app/mhx/downloads";
+import { FeatureShow } from "@/components/feature-show";
 import { HeroHunt } from "@/components/hero-hunt";
-import { Icon, type IconName } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { Patcher } from "@/components/patcher";
 import { monsterBySlug } from "@/lib/data/monsters";
-import { absolute, AUTHOR, GAME, NAME, pageMetadata, SOURCE, VERSION } from "@/lib/site";
+import { monsterPicture, weaponPicture } from "@/lib/paths";
+import { absolute, asset, AUTHOR, GAME, NAME, pageMetadata, SOURCE, VERSION } from "@/lib/site";
 
 const DESCRIPTION = `Free mod and guide for ${GAME} 1 (MHF1, PSP): every drop with its chance, monster weaknesses in 3D, all quests, weapon trees and armor skills.`;
 
@@ -17,19 +18,20 @@ export const metadata: Metadata = {
 
 const PREY = ["rathalos", "kirin", "gravios", "lao-shan-lung", "crimson-fatalis"];
 
-const CHOICES: { href: string; icon: IconName; name: string; about: string }[] = [
-  { href: "#patch", icon: "mod", name: "Patch my game", about: `Version ${VERSION}, right on this page` },
-  { href: "/monsters/", icon: "hunt", name: "Hunt a monster", about: "Where to hit it, what it gives, which quest" },
-  { href: "/weapons/", icon: "gear", name: "Make gear", about: "Every path, material and the best quests" },
+const CHOICES: { href: string; look: string; picture: string; name: string; about: string }[] = [
+  { href: "#patch", look: "green", picture: "/game/carving.webp", name: "Patch my game", about: `Version ${VERSION}, right on this page` },
+  { href: "/monsters/", look: "red", picture: monsterPicture("rathalos", "small"), name: "Hunt a monster", about: "Where to hit it, what it gives, which quest" },
+  { href: "#connect", look: "leaf", picture: "/screens/mhx-icon.png", name: "Hunt together", about: "MHX Connect for Android and Windows" },
+  { href: "/weapons/", look: "gold-gate", picture: weaponPicture(144), name: "Make gear", about: "Every path, material and the best quests" },
 ];
 
 export default function Home() {
   const prey = PREY.map((slug) => monsterBySlug(slug)!).map(({ slug, name, zones }) => ({ slug, name, zones: zones[0] }));
   return (
     <>
-      <section className="isolate grid items-center gap-x-8 gap-y-4 py-4 md:min-h-[calc(100svh-3.75rem)] md:grid-cols-[1fr_1.25fr]">
+      <section className="dawn isolate grid items-center gap-x-8 gap-y-4 py-4 md:min-h-[calc(100svh-3.75rem)] md:grid-cols-[1fr_1.25fr]">
         <div>
-          <h1 className="carved text-6xl leading-none sm:text-7xl lg:text-8xl">{NAME}</h1>
+          <h1 className="carved gold text-6xl leading-none sm:text-7xl lg:text-8xl">{NAME}</h1>
           <p className="mt-3 max-w-[28ch] text-xl font-bold text-balance sm:text-2xl">{GAME}, with everything the game never told you</p>
           <ul className="mt-6 hidden gap-2 md:grid"><Choices /></ul>
         </div>
@@ -38,9 +40,25 @@ export default function Home() {
       </section>
 
       <section className="mt-10">
-        <h2 className="carved mb-4 text-3xl">Ask the mod</h2>
-        <AskTheMod />
+        <h2 className="carved mb-4 text-3xl">What it adds to your game</h2>
+        <FeatureShow />
         <Link href="/features/" className="button mt-4 w-full sm:w-auto">See every feature</Link>
+      </section>
+
+      <section id="connect" className="connect mt-16 grid scroll-mt-24 items-center gap-6 md:grid-cols-[1fr_1.25fr]">
+        <div>
+          <h2 className="carved text-3xl">MHX Connect</h2>
+          <p className="mt-2 max-w-[42ch] text-lg">Hunt together on PPSSPP. See who is online in every hall, choose your game and press Play. Or make your phone or PC the server for the hunters around you.</p>
+          <p className="mt-2 max-w-[42ch] text-dust">For Freedom, Freedom 2, Freedom Unite and Portable 3rd.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {DOWNLOADS.map(({ file, name }) => <a key={file} href={asset(file)} download className="button">{name}</a>)}
+          </div>
+          <Link href="/mhx/" className="link mt-2 inline-block min-h-11 py-2">How it works</Link>
+        </div>
+        <div className="devices">
+          <img src={asset("/screens/mhx.png")} alt="MHX on Windows: the four games, the server and its halls" width={1240} height={800} loading="lazy" />
+          <img src={asset("/screens/mhx-phone-play.jpg")} alt="MHX on a phone: the chosen game with Play" width={800} height={1720} loading="lazy" />
+        </div>
       </section>
 
       <section id="patch" className="mt-16 grid scroll-mt-24 gap-6 md:grid-cols-[1fr_1.4fr] md:items-center">
@@ -62,11 +80,11 @@ export default function Home() {
 }
 
 function Choices() {
-  return CHOICES.map(({ href, icon, name, about }) => (
+  return CHOICES.map(({ href, look, picture, name, about }) => (
     <li key={href}>
-      <Link href={href} className="group flex min-h-18 items-center gap-4 border-l-4 border-jade bg-weave/90 px-4 py-2 hover:bg-pick">
-        <Icon name={icon} className="size-8 shrink-0 text-note" />
-        <span className="leading-tight"><strong className="block text-xl">{name}</strong><span className="text-dust group-hover:text-white">{about}</span></span>
+      <Link href={href} className={`gate ${look}`}>
+        <img src={asset(picture)} alt="" />
+        <span className="leading-tight"><strong className="carved block text-2xl">{name}</strong><span className="mt-1 block">{about}</span></span>
       </Link>
     </li>
   ));

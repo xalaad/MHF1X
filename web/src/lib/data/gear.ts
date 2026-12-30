@@ -42,7 +42,7 @@ export interface Way {
   price: number;
 }
 
-const COSTS = "SELECT i.id, i.slug, i.name, i.rarity, c.count FROM";
+const COSTS = "SELECT i.id, i.slug, i.name, i.rarity, i.icon, i.tint, c.count FROM";
 const costs = (rows: (ItemName & { count: number })[]): Cost[] => rows.map(({ count, ...item }) => ({ item, count }));
 const weaponCosts = (weapon: number, how: "create" | "upgrade") =>
   costs(all(`${COSTS} weapon_costs c JOIN items i ON i.id = c.item WHERE c.weapon = ? AND c.how = ?`, weapon, how));

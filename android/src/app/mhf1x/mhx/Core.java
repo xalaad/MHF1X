@@ -1,0 +1,319 @@
+package app.mhf1x.mhx;
+
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.UriPermission;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Base64;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+/** Everything the app knows: the hunter, the games, the servers. The screen shows its state and sends what is pressed. */
+final class Core {
+    private static final String SELF = "self"; // in place of an address: this phone
+    private static final String[] PPSSPP = { "org.ppsspp.ppssppgold", "org.ppsspp.ppsspp" };
+    private static Core one;
+    static synchronized Core get(Context c) { return one == null ? one = new Core(c.getApplicationContext()) : one; }
+
+    interface Screen { void show(String what, Object value); }
+
+    private final Context app;
+    private final SharedPreferences kept;
+    private final Files files;
+    private final Host host = new Host(Host.PORT, this::tell);
+    private final ExecutorService work = Executors.newCachedThreadPool(), inTurn = Executors.newSingleThreadExecutor();
+    private final Handler clock = new Handler(Looper.getMainLooper());
+    private volatile Screen screen;
+    private volatile boolean serving, asking, searching;
+    private volatile List<Server> servers = Collections.emptyList(), around = Collections.emptyList();
+    private volatile List<Net.Address> networks = Collections.emptyList();
+    private long askedAt, searchedAt;
+
+    private Core(Context app) {
+        this.app = app;
+        kept = app.getSharedPreferences("mhx", Context.MODE_PRIVATE);
+        files = new Files(app.getContentResolver());
+    }
+
+    private String kept(String key, String otherwise) { return kept.getString(key, otherwise); }
+    private void keep(String key, String value) { kept.edit().putString(key, value).apply(); }
+    private Game game() { Game g = Game.byKey(kept("game", "F1")); return g == null ? Game.ALL[0] : g; }
+
+    // ---- While the screen is seen
+
+    private final Runnable tick = new Runnable() {
+        @Override public void run() {
+            work.execute(Core.this::networks);
+            long now = System.currentTimeMillis();
+            if (screen != null && now - askedAt > 45000) ask();
+            if (screen != null && now - searchedAt > 25000) search();
+            if (screen != null || serving) clock.postDelayed(this, 4000);
+        }
+    };
+
+    void seen(Screen s) {
+        screen = s;
+        clock.removeCallbacks(tick);
+        if (s == null) { if (serving) clock.postDelayed(tick, 4000); return; }
+        clock.post(tick);
+        look();
+    }
+
+    private void networks() {
+        List<Net.Address> now = Net.all();
+        boolean other = !now.toString().equals(networks.toString());
+        networks = now;
+        if (serving) host.use(now);
+        if (other) { searchedAt = 0; tell(); }
+    }
+
+    private void note(String text, boolean bad) { Screen s = screen; if (s != null) s.show("note", Json.of("text", text, "bad", bad)); }
+
+    // ---- The own server
+
+    void host(boolean on) { try { HostService.run(app, on); } catch (RuntimeException e) { note("Android did not allow the server to start. Open MHX and try again.", true); } }
+
+    /** From the service, which is what keeps it alive. */
+    void serve(boolean on) {
+        serving = on;
+        inTurn.execute(() -> { networks = Net.all(); host.use(serving ? networks : Collections.emptyList()); tell(); });
+        clock.removeCallbacks(tick);
+        clock.post(tick);
+    }
+
+    // ---- The others
+
+    void ask() {
+        askedAt = System.currentTimeMillis();
+        if (asking) return;
+        asking = true;
+        work.execute(() -> {
+            try {
+                Map<String, Server> had = new LinkedHashMap<>(), all = new LinkedHashMap<>();
+                for (Server s : servers) had.put(s.host, s);
+                for (Object o : customs()) { Server s = Server.of(Json.text(o, "host"), Json.text(o, "name"), "Added by you", Json.text(o, "report")); s.custom = true; all.put(s.host, s); }
+                for (Server s : Server.directory()) if (!all.containsKey(s.host)) all.put(s.host, s); else { Server mine = all.get(s.host); mine.place = s.place; if (mine.report.isEmpty()) mine.report = s.report; }
+                List<Future<?>> asks = new ArrayList<>();
+                for (Server s : all.values()) {
+                    if (had.containsKey(s.host)) s.halls = had.get(s.host).halls; // until the new ones are here
+                    asks.add(work.submit(() -> { s.ms = Net.knock(s.host, Host.PORT, 3000); if (s.ms >= 0 && !s.readReport() && s.custom) for (Game g : Game.ALL) if (!s.ask(g, Host.PORT)) break; }));
+                }
+                if (servers.isEmpty()) servers = new ArrayList<>(all.values());
+                for (Future<?> f : asks) try { f.get(); } catch (Exception e) { /* that one stays without an answer */ }
+                servers = new ArrayList<>(all.values());
+            } finally { asking = false; tell(); }
+        });
+    }
+
+    void search() {
+        searchedAt = System.currentTimeMillis();
+        if (searching) return;
+        searching = true;
+        work.execute(() -> {
+            try {
+                List<Server> found = new ArrayList<>();
+                for (String ip : Net.search(Net.all(), Host.PORT)) {
+                    Server s = Server.of(ip, "Hunters around you", "In your network", "");
+                    s.local = true;
+                    s.ms = Net.knock(ip, Host.PORT, 1500);
+                    boolean answers = false;
+                    for (Game g : Game.ALL) { if (!s.ask(g, Host.PORT)) break; answers = true; }
+                    if (answers) found.add(s);
+                }
+                around = found;
+            } finally { searching = false; tell(); }
+        });
+    }
+
+    private List<Object> customs() { try { return new ArrayList<>((List<?>) Json.read(kept("custom", "[]"))); } catch (RuntimeException e) { return new ArrayList<>(); } }
+
+    private void add(String text) {
+        String at = text.trim().toLowerCase(java.util.Locale.ROOT).replaceFirst("^[a-z]+://", "").replaceFirst("[/:].*$", "");
+        if (!Server.isHost(at)) { note("That is not an address. It looks like play.example.com or 192.168.1.20.", true); return; }
+        if (Net.knock(at, Host.PORT, 4000) < 0) { note(at + " does not answer as a server for PPSSPP.", true); return; }
+        String report = "";
+        for (String way : new String[] { "https://" + at + "/data.json", "http://" + at + "/data.json", "http://" + at + ":27315/data.json", "https://" + at + "/status.xml" }) {
+            Server s = Server.of(at, at, "", way);
+            if (s.readReport()) { report = way; break; }
+        }
+        List<Object> all = customs();
+        for (Object o : new ArrayList<>(all)) if (Json.text(o, "host").equals(at)) all.remove(o);
+        all.add(Json.of("host", at, "name", at, "report", report));
+        keep("custom", Json.write(all));
+        keep("server", at);
+        note(at + " answers, and is now your server.", false);
+        askedAt = 0;
+        ask();
+        tell();
+    }
+
+    private void remove(String at) {
+        List<Object> all = customs();
+        for (Object o : new ArrayList<>(all)) if (Json.text(o, "host").equals(at)) all.remove(o);
+        keep("custom", Json.write(all));
+        if (kept("server", "").equals(at)) keep("server", "");
+        List<Server> left = new ArrayList<>();
+        for (Server s : servers) if (!s.host.equals(at) || !s.custom) left.add(s);
+        servers = left;
+        tell();
+    }
+
+    // ---- PPSSPP and the games
+
+    private List<Uri> trees() {
+        List<Uri> all = new ArrayList<>();
+        for (UriPermission p : app.getContentResolver().getPersistedUriPermissions()) if (p.isReadPermission()) all.add(p.getUri());
+        return all;
+    }
+
+    private static final int FLAGS = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+
+    void opened(Uri tree) {
+        inTurn.execute(() -> {
+            try { app.getContentResolver().takePersistableUriPermission(tree, FLAGS); } catch (SecurityException e) { note("Android did not open that folder.", true); return; }
+            int games = files.copies.size();
+            boolean had = !files.settings.isEmpty();
+            files.look(trees());
+            if (!had && !files.settings.isEmpty()) note("Found PPSSPP's settings" + (files.copies.size() > games ? " and your games." : "."), false);
+            else if (files.copies.size() > games) note("Found " + (files.copies.size() - games) + (files.copies.size() - games == 1 ? " game." : " games."), false);
+            else note("Neither PPSSPP's settings nor a Monster Hunter are in that folder.", true);
+            tell();
+        });
+    }
+
+    private void close(String tree) {
+        try { app.getContentResolver().releasePersistableUriPermission(Uri.parse(tree), FLAGS); } catch (RuntimeException e) { /* it was gone */ }
+        look();
+    }
+
+    private void look() {
+        inTurn.execute(() -> {
+            files.look(trees());
+            tell();
+            // PPSSPP writes its settings when it ends. If it was open while they were changed, the change is gone
+            String[] saved = kept("saved", "").split("\\|");
+            if (saved.length == 2 && !files.settings.isEmpty()) try {
+                String text = new String(files.read(files.settings.get(0).uri), StandardCharsets.UTF_8);
+                if (!saved[1].equals(Ini.value(text, "Network", "proAdhocServer"))) { keep("saved", ""); note("PPSSPP has another server again. It was open when the settings changed: close it, then press Play here.", true); }
+            } catch (IOException e) { /* the next look tells */ }
+        });
+    }
+
+    private Files.Copy chosen(Game g) {
+        Files.Copy first = null;
+        String wanted = kept("copy " + g.key, "");
+        for (Files.Copy c : files.copies) if (c.game == g) { if (c.uri.equals(wanted)) return c; if (first == null) first = c; }
+        return first;
+    }
+
+    private String program() {
+        for (String p : PPSSPP) try { app.getPackageManager().getPackageInfo(p, 0); return p; } catch (PackageManager.NameNotFoundException e) { /* the next one */ }
+        return null;
+    }
+
+    private String version() { try { return app.getPackageManager().getPackageInfo(app.getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return ""; } }
+
+    private String address() {
+        String s = kept("server", "");
+        if (!s.equals(SELF)) return s;
+        List<String> open = host.open();
+        return open.isEmpty() ? "" : open.get(0);
+    }
+
+    /** Writes the name and the server into PPSSPP's settings and starts the game. PPSSPP has to be closed for that, if anything changes. */
+    private void play(boolean closed) {
+        Game g = game();
+        Files.Copy copy = chosen(g);
+        String name = kept("name", ""), at = address(), program = program();
+        if (program == null) { note("PPSSPP is not on this phone yet. Get it first.", true); return; }
+        if (files.settings.isEmpty()) { note("Open PPSSPP's folder first.", true); return; }
+        if (copy == null) { note(g.name + " was not found. Open the folder with your games.", true); return; }
+        if (!Ini.isName(name)) { note("A name has 3 to 16 letters, digits, - or _.", true); return; }
+        if (kept("server", "").equals(SELF) && at.isEmpty()) { note(serving ? "This phone is in no network. Join a Wi-Fi or switch the hotspot on." : "Your server is off. Switch it on under Nearby.", true); return; }
+        if (!Server.isHost(at)) { note("Choose a server first.", true); return; }
+        try {
+            boolean near = at.matches("[0-9.]+") && Net.isPrivate(java.net.InetAddress.getByName(at).getAddress());
+            Map<Files.Entry, String[]> changes = new LinkedHashMap<>();
+            for (Files.Entry e : files.settings) {
+                boolean general = e == files.settings.get(0);
+                if (!general && !g.ids.contains(e.name.substring(0, 9).toUpperCase(java.util.Locale.ROOT))) continue;
+                String was = new String(files.read(e.uri), StandardCharsets.UTF_8), now = Ini.with(was, name, at, near, general);
+                if (!was.equals(now)) changes.put(e, new String[] { was, now });
+            }
+            if (!changes.isEmpty() && !closed) { Screen s = screen; if (s != null) s.show("close", at); return; }
+            for (Map.Entry<Files.Entry, String[]> c : changes.entrySet()) {
+                files.keep(c.getKey(), c.getValue()[0].getBytes(StandardCharsets.UTF_8));
+                files.write(c.getKey().uri, c.getValue()[1].getBytes(StandardCharsets.UTF_8));
+            }
+            keep("saved", name + "|" + at);
+        } catch (IOException | RuntimeException e) { note("PPSSPP's settings could not be written: " + e.getMessage() + ". Open its folder again.", true); return; }
+        Uri disc = Uri.parse(copy.uri);
+        Screen shown = screen;
+        if (shown != null) shown.show("depart", null);
+        Intent go = new Intent(Intent.ACTION_VIEW).setDataAndType(disc, "application/octet-stream").setClassName(program, "org.ppsspp.ppsspp.PpssppActivity")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        go.setClipData(ClipData.newRawUri("", disc));
+        try { app.startActivity(go); } catch (ActivityNotFoundException | SecurityException e) { note("PPSSPP could not be started. Open it and choose the game there: name and server are set.", true); }
+    }
+
+    String ppsspp() { String p = program(); return p == null ? PPSSPP[1] : p; }
+
+    // ---- To and from the screen
+
+    /** What was pressed. */
+    void take(Object q) {
+        String v = Json.text(q, "value");
+        switch (Json.text(q, "do")) {
+            case "name": keep("name", v.trim()); break;
+            case "game": if (Game.byKey(v) != null) keep("game", v); tell(); break;
+            case "copy": keep("copy " + game().key, v); tell(); break;
+            case "server": keep("server", v); tell(); break;
+            case "host": host(Json.get(q, "on") == Boolean.TRUE); break;
+            case "refresh": askedAt = 0; ask(); search(); look(); tell(); break;
+            case "add": work.execute(() -> add(v)); break;
+            case "remove": remove(v); break;
+            case "forget": close(v); break;
+            case "play": inTurn.execute(() -> play(Json.get(q, "closed") == Boolean.TRUE)); break;
+            default: tell();
+        }
+    }
+
+    private static String picture(byte[] png) { return png == null ? null : "data:image/png;base64," + Base64.encodeToString(png, Base64.NO_WRAP); }
+
+    private void tell() {
+        if (screen == null) return;
+        inTurn.execute(() -> {
+            Screen s = screen;
+            if (s == null) return;
+            Game chosen = game();
+            List<Object> games = new ArrayList<>(), all = new ArrayList<>(), people = new ArrayList<>(), nets = new ArrayList<>(), folders = new ArrayList<>();
+            for (Game g : Game.ALL) {
+                Files.Copy c = chosen(g);
+                List<Object> copies = new ArrayList<>();
+                for (Files.Copy o : files.copies) if (o.game == g) copies.add(Json.of("uri", o.uri, "title", o.mod.isEmpty() ? "Original" : o.mod, "file", o.name));
+                if (c != null && g == chosen) files.pictures(c);
+                games.add(Json.of("key", g.key, "name", g.name, "title", g.title, "copies", copies, "copy", c == null ? null : c.uri, "cover", c == null || g != chosen ? null : picture(c.cover)));
+            }
+            for (List<Server> some : new List[] { around, servers }) for (Server o : some) all.add(Json.of("host", o.host, "name", o.name, "place", o.place, "ms", o.ms, "local", o.local, "custom", o.custom, "halls", o.show()));
+            for (Host.Person p : host.people()) people.add(Json.of("name", p.name, "game", p.game == null ? "" : p.game.name, "hall", p.hall));
+            for (Net.Address a : networks) nets.add(Json.of("name", a.name, "ip", a.toString(), "open", host.open().contains(a.toString())));
+            for (Uri t : trees()) { String[] way = String.valueOf(t.getLastPathSegment()).split(":"); folders.add(Json.of("uri", t.toString(), "name", way.length > 1 ? way[1] : "The whole storage")); }
+            s.show("state", Json.of("name", kept("name", ""), "game", chosen.key, "server", kept("server", ""), "games", games, "servers", all, "asking", asking, "searching", searching,
+                "hosting", serving, "problem", host.problem(), "networks", nets, "people", people, "folders", folders, "ppsspp", program() != null, "settings", !files.settings.isEmpty(), "version", version()));
+        });
+    }
+}

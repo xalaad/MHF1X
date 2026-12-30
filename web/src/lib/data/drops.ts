@@ -27,7 +27,7 @@ export function tellApart<Entry extends { item: ItemName | null }>(list: Entry[]
 export function dropsOf(table: number): Drop[] {
   const known = kept.get(table);
   if (known) return known;
-  const rows = all<Row>(`SELECT i.id, i.slug, i.name, i.rarity, d.count, d.chance FROM drops d LEFT JOIN items i ON i.id = d.item
+  const rows = all<Row>(`SELECT i.id, i.slug, i.name, i.rarity, i.icon, i.tint, d.count, d.chance FROM drops d LEFT JOIN items i ON i.id = d.item
     WHERE d.table_id = ? ORDER BY d.chance DESC`, table);
   const drops = tellApart(rows.map(({ count, chance, ...item }): Drop => ({ item: item.id ? item : null, count, chance })));
   kept.set(table, drops);

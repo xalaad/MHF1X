@@ -21,8 +21,8 @@
 | `numbers.asm` | the hit hook and floating numbers |
 | `hall.asm` | the item boxes, the farm's boxes, and the kitchen in the Gathering Hall |
 | `online.asm` | tells the other players about new equipment and meals |
-| `lobby.asm` | the list of online halls: counting the hunters, searching again |
-| `players.asm` | the names of the players in the chosen hall |
+| `net_gate.asm` | opens the online screen before the game connects, and joins the chosen hall |
+| `net.asm`, `net_draw.asm` | the online screen: asking the servers, and drawing. Read from the disc when it opens |
 | `hunters.asm` | which hunters are drawn in an online hall |
 | `party.asm` | the health of the other hunters |
 | `sharpness.asm` | the sharpness line in the blade |
@@ -45,6 +45,11 @@
 | `events.asm` | the quest list's Event entry, and reading quests from the disc |
 | `data.asm` | variables, colours, statuses, texts |
 | `monsters.asm` | names, breakable parts and icons |
+
+`android/` is MHX for Android ([its own guide](android/README.md)), built by `python scripts/build_apk.py`.
+
+`mhx/` is MHX, the Windows program ([its own guide](mhx/README.md)). `python scripts/build_mhx.py` builds it with the C#
+compiler of Windows, and `python scripts/test_mhx.py EMPTY_FOLDER` tests it on a made-up PPSSPP.
 
 ## How the patch works
 

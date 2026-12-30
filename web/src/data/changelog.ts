@@ -24,6 +24,21 @@ const feature = (name: string) => ({ href: `/features/#${name.toLowerCase().repl
 const PATCHER = { href: "/patcher/", name: "Patcher" };
 
 export const CHANGELOG: Version[] = [
+  { version: "1.21.5", date: "2026-12-31", title: "One screen to play online, and MHX Connect", source: "/releases/tag/v1.21.5", changes: [
+    { kind: "new", text: "Going online opens one screen: first the servers that answer, with their connection and hunters, then the halls of the one you choose, with everybody's name.", link: { href: "/gathering-hall/", name: "Gathering Hall" } },
+    { kind: "new", text: "Five worlds of ten halls: Public for everybody, Low Rank, High Rank and Events for players with MHF1X, and Private for friends with your five-letter code." },
+    { kind: "new", text: "To play on another server, a card shows the address to enter in PPSSPP and joins by itself when you come back." },
+    { kind: "new", text: "A search for a server in your own Wi-Fi, and help that checks your connection, with steps for playing online, in one Wi-Fi or without internet." },
+    { kind: "new", text: "MHX Connect, a free app for Android and Windows, plays every Monster Hunter of the PSP together: it shows who is in which hall, sets your name and server in PPSSPP and starts the game. The phone needs no PC.", link: { href: "/mhx/", name: "Get MHX Connect" } },
+    { kind: "new", text: "Your phone or PC can be the server for the hunters around you, in a Wi-Fi, on a hotspot or by cable, without the internet. Others with MHX find it by themselves.", link: feature("Your phone as the server") },
+    { kind: "new", text: "This site shows who is online now, in every hall of the public servers. You can add a server of your own.", link: { href: "/gathering-hall/", name: "Gathering Hall" } },
+    { kind: "new", text: "Every item on this site says what it does in numbers: healing, bomb and knife damage, traps, whetstones and charms, with the game's own icon.", link: { href: "/items/", name: "Items" } },
+    { kind: "fixed", text: "Items that no shop sells no longer show a price, and supply items no longer show a sale.", link: { href: "/items/", name: "Items" } },
+    { kind: "better", text: "On this site's armor page the materials of a piece open in the list itself and close again, and items open in a narrow panel beside the page.", link: { href: "/armor/", name: "Armor" } },
+    { kind: "new", text: "This site's kitchen explains all 28 Felyne skills: what each does, how rare it is in its own colour, and the best chance a cat can give.", link: { href: "/kitchen/", name: "Felyne skills" } },
+    { kind: "better", text: "The home page shows the best features by kind, with a big picture and the next one by itself.", link: { href: "/", name: "Home" } },
+    { kind: "better", text: "The smith's three screens have a chapter of their own under Features: materials, wishlist and the search for sets by skill.", link: feature("The smith in a quest") },
+  ] },
   { version: "1.20.2", date: "2026-12-30", title: "Every button press counts", source: "/releases/tag/v1.20.2", changes: [
     { kind: "fixed", text: "Triangle on the smith's list opened the materials without showing them, and that invisible screen took every button until you pressed circle. It shows at once now.", link: feature("Materials at the smith") },
     { kind: "fixed", text: "From the second page of the smith's list on, triangle could be refused without a reason.", link: feature("Materials at the smith") },
@@ -33,9 +48,11 @@ export const CHANGELOG: Version[] = [
   ] },
   { version: "1.20.1", date: "2026-12-30", title: "Only sets you can really make", changes: [
     { kind: "fixed", text: "The armor set search no longer suggests the 11 pieces that no smith makes, like Expert Piercing, unless you already have them.", link: { href: "/armor/", name: "Try the search" } },
+    { kind: "new", text: "This site mixes pieces of all sets for up to three skills, by where their materials come from, and shows which piece brings which points.", link: { href: "/armor/", name: "Mix by skill" } },
   ] },
   { version: "1.20.0", date: "2026-12-29", title: "60 FPS", source: "/commit/2cc8159", changes: [
     { kind: "new", text: "60 FPS: one more picture between every two of the game's, while speed, hits and timers stay as they are. A test, and off until you turn it on.", link: feature("60 FPS (test)") },
+    { kind: "new", text: "This website: monsters in 3D, quests, weapons, armor, items and the kitchen, with a wishlist that adds up materials and finds the best quests for them. It reads your save, also the wishlist you made in the game.", link: { href: "/hunter/", name: "Your hunter" } },
     { kind: "better", text: "A View tab in the options, for 60 FPS, the camera and the size of the map.", link: feature("Camera and map") },
   ] },
   { version: "1.19.0", date: "2026-12-29", title: "Materials, wishlist and armor sets", changes: [

@@ -47,7 +47,7 @@ const SCENES = {
       <span className="absolute top-[45%] left-[8%] text-[13cqw] text-most">48</span>
       <span className="absolute top-[12%] left-[34%] text-[9cqw] text-some">15</span>
       <span className="absolute top-[58%] left-[46%] text-[10cqw] text-much">27</span>
-      <span className="absolute top-[24%] right-[10%] text-[8cqw] text-[#d09aff]">+12</span>
+      <span className="absolute top-[24%] right-[10%] text-[8cqw] text-[#e79ac0]">+12</span>
     </div>
   ),
   fps: (

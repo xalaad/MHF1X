@@ -20,7 +20,7 @@ export function BestQuests({ answer: { data, failed, slow, again } }: { answer: 
       {data.quests.map((quest) => (
         <li key={quest.slug} className="quest-card">
           <Link href={`/quests/${quest.slug}/`} className="block h-full px-3.5 py-2.5 leading-tight hover:brightness-125">
-            <span className="text-base text-ember"><RankMark rank={rankOf(quest)} /> {quest.stars}★{dropsLike(quest) && `, ${dropsLike(quest)}`}</span>
+            <span className="text-base text-ember"><RankMark rank={rankOf(quest)} stars={quest.stars} />{dropsLike(quest) && `, ${dropsLike(quest)}`}</span>
             <strong className="block text-lg leading-tight">{quest.name}</strong>
             {quest.monsters.length > 0 && <span className="block leading-tight text-dust">{quest.monsters.join(", ")}</span>}
             <span className="mt-1.5 block border-t border-ember/40 pt-1">

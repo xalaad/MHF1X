@@ -229,31 +229,32 @@ ShowParty       equ 0x0887DA00      ; (network, addresses): bits of the new ones
 MEMBER_LOOK     equ 0x20
 SAVE_LOOK       equ 0x38
 
-; The list of online halls (lobby_task.ovl), and the PSP's ad hoc functions
-HOOK_HALLS_INPUT equ 0x098E3A64     ; lui v0; lw v1, REPEATED
-HOOK_HALL_ROW   equ 0x098E7810      ; jal DrawText
-HOOK_HALLS_WINDOW equ 0x098E7704    ; li a1, x; a2, y; a3, width; t0, height
-HALLS_LAYOUT    equ 0x09933020      ; s16 title x, y; rows x, y; their step; arrow x
+; Going online: the online menu's state machine at 0x098E3708 (lobby_task.ovl), and the internet functions,
+; which the game has but does not use
+HOOK_ONLINE     equ 0x098E3940      ; state 1: lui v0; jal OneMoreOnline
+OneMoreOnline   equ 0x098E3EF8      ; (*ONLINE_PTR)
+MENU_CONNECT    equ 0x098E394C      ; the rest of state 1: connects
+MENU_NEXT_FRAME equ 0x098E3EC4
+MENU_LEAVE      equ 0x098E3E74      ; back to the counter, with one less online
+HOOK_HALLS_INPUT equ 0x098E3A64     ; state 5: lui v0; lw v1, REPEATED
+HOOK_HALLS_DRAW equ 0x098E3BC0      ; jal: the game's own list
 REPEATED        equ 0x0897A6C0      ; the buttons pressed, again and again while held
-FOUND_HALLS     equ 0x09876778      ; name, open. The copy at *NETWORK_PTR + 0x7C is made too early
-HALLS           equ 10
-HALL_SIZE       equ 16
-HALL_OPEN       equ 12              ; u8, found by the search
-ADHOC_PTR       equ 0x0986DD14
-ADHOC_EVENTS    equ 0x0986BAA8      ; set by the game's handler
-ADHOC_JOINED    equ 2
-ADHOC_LEFT      equ 4
-CloseNetwork    equ 0x0887D738      ; (*NETWORK_PTR)
-CloseAdhoc      equ 0x0888EC94      ; (*ADHOC_PTR)
-CountOnline     equ 0x098E3338      ; (*ONLINE_PTR, 0 one more, 1 one less)
 MENU_STATE      equ 0x18
 MENU_CURSOR     equ 0x35            ; s8
-STATE_SEARCH    equ 0xC             ; waits for the end of CloseAdhoc, then starts over
-PEER_SIZE       equ 0x98
-ADHOC_IMPORT    equ 0x088B0A54      ; sceNetAdhocctl: name, version, u16 5, u16 count, ids, code
-ADHOC_STUBS     equ 0x088B0574      ; 8 functions of 8 bytes
-AdhocLeave      equ 0x088B0584
-AdhocPeers      equ 0x088B05A4      ; (size, list or 0)
+STATE_LIST      equ 5               ; the next one joins the hall at the cursor
+HALL_PREFIX     equ 0x08918580      ; "MHPSP0": the names of the halls are this, 0 and their number
+SOUND_CURSOR    equ 0x17
+NET_NAME_ID     equ 0x088B1100      ; the ID of a function PPSSPP does not have, for NetOwnName instead
+NetSetOption    equ 0x088B05F4      ; (socket, level, option, value, size)
+NetConnect      equ 0x088B05FC      ; (socket, address, 16)
+NetSend         equ 0x088B0604      ; (socket, data, size, 0)
+NetSocket       equ 0x088B0614      ; (2, 1 stream or 2 datagrams, 0)
+NetError        equ 0x088B061C
+NetClose        equ 0x088B0624
+NetOwnName      equ 0x088B0634      ; (socket, address, size)
+NetAddress      equ 0x088B063C      ; (text): address or -1
+NetRecv         equ 0x088B0644      ; (socket, data, size, 0)
+MicroTime       equ 0x088B0124
 
 ; The save, and the copies of its options in the HUD object
 SAVE_PTR        equ 0x08923AC0

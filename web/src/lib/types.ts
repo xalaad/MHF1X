@@ -13,6 +13,18 @@ export interface ItemName {
   slug: string;
   name: string;
   rarity: number;
+  /** Its place in the picture with all icons, and the row there. */
+  icon: number;
+  tint: number;
+}
+
+/** An item in the list of all. kind: 1 = used in the hunt, 2 = shot. */
+export interface ItemRow extends ItemName {
+  text: string;
+  kind: number;
+  carry: number;
+  buy: number;
+  sell: number;
 }
 
 /** A row of a drop table. No item means that the hunter gets nothing. */
@@ -69,12 +81,14 @@ export interface Zones {
 
 /** Where an item comes from, one line for each way. */
 export interface Source {
-  kind: "carve" | "reward" | "spot" | "gift" | "mix" | "supply";
+  kind: "carve" | "reward" | "spot" | "gift" | "mix" | "shop" | "supply";
   title: string;
   note: string;
   path: string | null;
   /** In which quests. None if it has nothing to do with them. */
   ranks: Rank[];
+  /** Of the quest, if it is one. */
+  stars?: number;
   count: number;
   chance: number | null;
 }
@@ -86,13 +100,11 @@ export interface Use {
   picture: string | null;
   upgrade: boolean;
   count: number;
+  /** For what is combined from it: its icon. */
+  item?: { icon: number; tint: number };
 }
 
-export interface ItemDetails extends ItemName {
-  text: string;
-  carry: number;
-  buy: number;
-  sell: number;
+export interface ItemDetails extends ItemRow {
   sources: Source[];
   uses: Use[];
 }

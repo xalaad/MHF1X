@@ -43,7 +43,7 @@ SetCameraHelp:  .asciiz "The game's two ways to move the camera."
 SetCameraDir:   .asciiz "Camera Settings"
 SetCameraDirHelp: .asciiz "The direction of the camera controls."
 SetHall:        .asciiz "Online Gathering Hall"
-SetHallHelp:    .ascii "Auto: the game picks the online hall.", 10, "Manual: a list with the hunters in each.", 0
+SetHallHelp:    .ascii "Auto: the game picks the online hall.", 10, "Manual: halls, worlds and servers.", 0
 .endarea
 .org GAPS + 3*512
 .area GAP_SIZE

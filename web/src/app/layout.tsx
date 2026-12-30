@@ -8,6 +8,7 @@ import { Music } from "@/components/music";
 import { HintLayer } from "@/components/hint";
 import { BottomNavigation, HunterButton, Navigation } from "@/components/navigation";
 import { Search, SearchButton } from "@/components/search";
+import { menu } from "@/lib/data/menu";
 import { asset, AUTHOR, GAME, NAME, SITE_URL, SOURCE, VERSION } from "@/lib/site";
 import "./globals.css";
 
@@ -32,21 +33,22 @@ export const metadata: Metadata = {
 
 const FOOTER = [["", "GitHub"], ["/releases", "Releases"], ["#readme", "Guide to the mod"], ["/issues", "Report a problem"], ["/blob/main/LICENSE", "MIT License"]];
 
-export const viewport: Viewport = { themeColor: "#0f211c", colorScheme: "dark", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#2b1a10", colorScheme: "dark", viewportFit: "cover" };
 
 export default function Layout({ children }: { children: ReactNode }) {
   const cloth = { "--cloth": `url("${asset("/game/cloth.webp")}")` } as CSSProperties;
+  const ways = menu();
   return (
     <html lang="en" className={`${metamorphous.variable} ${alegreya.variable}`} style={cloth} data-scroll-behavior="smooth">
       <body className="flex flex-col pb-[calc(3.75rem+env(safe-area-inset-bottom))] lg:pb-0">
         <a href="#content" className="button fixed top-2 left-2 z-30 not-focus:sr-only">Skip to the content</a>
-        <header className="sticky top-0 z-20 border-b-2 border-jade bg-weave">
+        <header className="sticky top-0 z-20 leather border-b-2 border-jade">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-2 sm:px-6">
-            <Link href="/" className="flex min-h-14 items-center gap-2">
-              <img src={asset("/game/icon.png")} alt="" width={36} height={36} />
-              <span className="carved text-xl">{NAME}</span>
+            <Link href="/" className="banner min-h-14 shrink-0 max-sm:-ml-2 lg:min-h-18">
+              <img src={asset("/game/icon.png")} alt="" width={48} height={48} className="size-9 lg:size-12" />
+              <span className="carved gold text-xl lg:text-2xl">{NAME}</span>
             </Link>
-            <Navigation />
+            <Navigation menu={ways} />
             <div className="flex items-center">
               <HunterButton />
               <SearchButton />
@@ -56,7 +58,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main id="content" className="mx-auto w-full max-w-7xl flex-1 px-2 pb-8 sm:px-6">{children}</main>
-        <footer className="border-t border-slate bg-hide py-3 text-base text-dust">
+        <footer className="leather border-t-2 border-jade py-3 text-base text-dust">
           <nav aria-label={`About ${NAME}`} className="mx-auto flex max-w-7xl flex-wrap gap-x-5 px-2 sm:px-6">
             <Link href="/changelog/" className="link inline-flex min-h-11 items-center">Version {VERSION}: what is new</Link>
             {FOOTER.map(([path, name]) => <a key={name} href={SOURCE + path} className="link inline-flex min-h-11 items-center">{name}</a>)}
@@ -66,7 +68,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             belong to Capcom. You need your own copy of the game. Made by <a href={SOURCE} rel="author" className="link">{AUTHOR}</a>.
           </p>
         </footer>
-        <BottomNavigation />
+        <BottomNavigation signs={ways.pages} />
         <Search />
         <ItemSheet />
         <HintLayer />

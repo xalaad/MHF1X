@@ -1,0 +1,59 @@
+package app.mhf1x.mhx;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.RandomAccessFile;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+/** For scripts/test_apk.py: the parts of the app that need no Android, asked in lines of JSON. */
+final class Say {
+    public static void main(String[] args) throws Exception {
+        Host host = new Host(27399, () -> { });
+        Server probe = new Server();
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in, "UTF-8"));
+        for (String line; (line = in.readLine()) != null;) {
+            Object q = Json.read(line);
+            Object a;
+            try {
+                switch (Json.text(q, "do")) {
+                    case "host":
+                        List<Net.Address> at = new ArrayList<>();
+                        for (Object ip : Json.list(q, "at")) at.add(new Net.Address((Inet4Address) InetAddress.getByName((String) ip), 24, "Test"));
+                        host.use(at);
+                        a = Json.of("open", host.open(), "problem", host.problem());
+                        break;
+                    case "people":
+                        List<Object> all = new ArrayList<>();
+                        for (Host.Person p : host.people()) all.add(Json.of("name", p.name, "hall", p.hall, "game", p.game == null ? null : p.game.key));
+                        a = all;
+                        break;
+                    case "report": probe.halls = Collections.emptyMap(); probe.take(Json.text(q, "text")); a = probe.show(); break;
+                    case "ask": probe.host = Json.text(q, "host"); probe.halls = Collections.emptyMap(); a = Json.of("ok", probe.ask(Game.byKey(Json.text(q, "game")), 27399), "halls", probe.show()); break;
+                    case "list": List<Object> l = new ArrayList<>(); for (Server s : Server.fromList(Json.text(q, "text"))) l.add(Json.of("host", s.host, "report", s.report)); a = l; break;
+                    case "ini": a = Ini.with(Json.text(q, "text"), Json.text(q, "name"), Json.text(q, "server"), Json.get(q, "near") == Boolean.TRUE, Json.get(q, "general") == Boolean.TRUE); break;
+                    case "disc":
+                        try (RandomAccessFile f = new RandomAccessFile(Json.text(q, "file"), "r")) {
+                            Disc d = new Disc(f.getChannel());
+                            byte[] icon = d.inside("PSP_GAME/ICON0.PNG");
+                            a = Json.of("id", d.id(), "icon", icon == null ? 0 : icon.length, "mod", Disc.mod(Json.text(q, "file")));
+                        }
+                        break;
+                    case "public":
+                        List<Object> p = new ArrayList<>();
+                        for (Server s : Server.directory()) { s.ms = Net.knock(s.host, Host.PORT, 3000); boolean ok = s.readReport(); int n = 0; for (Game g : Game.ALL) n += s.hunters(g.key); p.add(Json.of("host", s.host, "ms", s.ms, "report", ok, "hunters", n)); }
+                        a = p;
+                        break;
+                    default: a = null;
+                }
+            } catch (Exception e) { a = Json.of("error", e.getClass().getSimpleName()); }
+            System.out.println(Json.write(a));
+            System.out.flush();
+        }
+        System.exit(0);
+    }
+}

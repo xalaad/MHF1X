@@ -4,6 +4,32 @@ Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters a
 
 [Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [Technical notes](SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
 
+## [1.21.5](https://github.com/xalaad/MHF1X/releases/tag/v1.21.5): One screen to play online, and MHX Connect
+
+December 31, 2026
+
+**New**
+
+- Going online opens one screen: first the servers that answer, with their connection and hunters, then the halls of the one you choose, with everybody's name. [Gathering Hall](https://mhf1x.vercel.app/gathering-hall/)
+- Five worlds of ten halls: Public for everybody, Low Rank, High Rank and Events for players with MHF1X, and Private for friends with your five-letter code.
+- To play on another server, a card shows the address to enter in PPSSPP and joins by itself when you come back.
+- A search for a server in your own Wi-Fi, and help that checks your connection, with steps for playing online, in one Wi-Fi or without internet.
+- MHX Connect, a free app for Android and Windows, plays every Monster Hunter of the PSP together: it shows who is in which hall, sets your name and server in PPSSPP and starts the game. The phone needs no PC. [Get MHX Connect](https://mhf1x.vercel.app/mhx/)
+- Your phone or PC can be the server for the hunters around you, in a Wi-Fi, on a hotspot or by cable, without the internet. Others with MHX find it by themselves. [Your phone as the server](https://mhf1x.vercel.app/features/#your-phone-as-the-server)
+- This site shows who is online now, in every hall of the public servers. You can add a server of your own. [Gathering Hall](https://mhf1x.vercel.app/gathering-hall/)
+- Every item on this site says what it does in numbers: healing, bomb and knife damage, traps, whetstones and charms, with the game's own icon. [Items](https://mhf1x.vercel.app/items/)
+- This site's kitchen explains all 28 Felyne skills: what each does, how rare it is in its own colour, and the best chance a cat can give. [Felyne skills](https://mhf1x.vercel.app/kitchen/)
+
+**Better**
+
+- On this site's armor page the materials of a piece open in the list itself and close again, and items open in a narrow panel beside the page. [Armor](https://mhf1x.vercel.app/armor/)
+- The home page shows the best features by kind, with a big picture and the next one by itself. [Home](https://mhf1x.vercel.app/)
+- The smith's three screens have a chapter of their own under Features: materials, wishlist and the search for sets by skill. [The smith in a quest](https://mhf1x.vercel.app/features/#the-smith-in-a-quest)
+
+**Fixed**
+
+- Items that no shop sells no longer show a price, and supply items no longer show a sale. [Items](https://mhf1x.vercel.app/items/)
+
 ## [1.20.2](https://github.com/xalaad/MHF1X/releases/tag/v1.20.2): Every button press counts
 
 December 30, 2026
@@ -26,6 +52,10 @@ December 30, 2026
 
 December 30, 2026
 
+**New**
+
+- This site mixes pieces of all sets for up to three skills, by where their materials come from, and shows which piece brings which points. [Mix by skill](https://mhf1x.vercel.app/armor/)
+
 **Fixed**
 
 - The armor set search no longer suggests the 11 pieces that no smith makes, like Expert Piercing, unless you already have them. [Try the search](https://mhf1x.vercel.app/armor/)
@@ -37,6 +67,7 @@ December 29, 2026
 **New**
 
 - 60 FPS: one more picture between every two of the game's, while speed, hits and timers stay as they are. A test, and off until you turn it on. [60 FPS (test)](https://mhf1x.vercel.app/features/#60-fps-test)
+- This website: monsters in 3D, quests, weapons, armor, items and the kitchen, with a wishlist that adds up materials and finds the best quests for them. It reads your save, also the wishlist you made in the game. [Your hunter](https://mhf1x.vercel.app/hunter/)
 
 **Better**
 

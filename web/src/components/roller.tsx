@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { plural } from "@/lib/labels";
 import { type Got, type Haul, roll } from "@/lib/odds";
+import { ItemIcon } from "./item-icon";
 import { ItemLink } from "./item-link";
 
 const MANY = 100;
@@ -57,7 +58,8 @@ export function Roller({ hauls, once, many }: { hauls: Haul[]; once: string; man
             <ul key={result.run} className="mt-3 grid grid-cols-2 gap-1.5 xs:grid-cols-3 sm:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]">
               {result.got.map((got, i) => (
                 <li key={i} className={`loot rarity-${got.item.rarity} ${got.chance <= RARE ? "rare" : ""}`} style={{ animationDelay: `${i * 70}ms` }}>
-                  <ItemLink item={got.item} className="grid min-h-18 content-center p-2 text-center leading-tight">
+                  <ItemLink item={got.item} className="grid min-h-18 content-center justify-items-center gap-1 p-2 text-center leading-tight">
+                    <ItemIcon item={got.item} />
                     <strong className="text-(--rarity)">{got.item.name}{got.count > 1 && ` ×${got.count}`}</strong>
                     <span className="numbers text-base text-dust">{got.chance === 100 ? "always" : `${got.chance < 1 ? "under 1" : got.chance}%`}</span>
                   </ItemLink>
@@ -71,7 +73,8 @@ export function Roller({ hauls, once, many }: { hauls: Haul[]; once: string; man
           <ul className="mt-3 max-h-96 overflow-y-auto">
             {result.list.map(({ got, pieces, quests }) => (
               <li key={got.item.slug} className="flex min-h-11 items-center gap-3 border-b border-weave-light">
-                <span className="min-w-0 flex-1 leading-tight"><ItemLink item={got.item} /></span>
+                <ItemIcon item={got.item} />
+                <span className="min-w-0 flex-1 leading-tight"><ItemLink item={got.item} className="hover:text-note hover:underline" /></span>
                 <span className="numbers text-right leading-tight"><strong>{quests} of {MANY} times</strong><span className="block text-base text-dust">{plural(pieces, "piece")} in all</span></span>
               </li>
             ))}

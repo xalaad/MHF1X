@@ -1,6 +1,6 @@
-import { capital, HALL_OF, plural, dropRank, RANK_ORDER } from "../labels";
+import { capital, dropRank, HALL_OF, plural, RANK_ORDER, rankOf } from "../labels";
 import type { Haul } from "../odds";
-import type { Drop, ItemName, Level, MonsterLine, QuestLine, Rank, Zones } from "../types";
+import type { Counter, Drop, ItemName, Level, MonsterLine, QuestLine, Rank, Zones } from "../types";
 import { all, one } from "./db";
 import { dropsOf, tellApart } from "./drops";
 import { questsWith } from "./quests";
@@ -23,7 +23,7 @@ export interface LootRank {
 export interface LootCell {
   chance: number;
   /** For rewards: the quest with this chance, and how many give it. */
-  quest?: { slug: string; name: string };
+  quest?: { slug: string; name: string; rank: Rank; stars: number };
   quests?: number;
 }
 
@@ -74,12 +74,12 @@ function zonesOf(monster: number): Zones[] {
   }));
 }
 
-type RewardRow = ItemName & { deed: string; count: number; chance: number; quest_slug: string; quest_name: string; quests: number };
+type RewardRow = ItemName & { deed: string; count: number; chance: number; quest_slug: string; quest_name: string; counter: Counter; stars: number; quests: number };
 
 /** The rewards of these quests that a condition finds, each item once with its best chance and the quest that has it. */
 const rewardsWhere = (condition: string, quests: number[]) => all<RewardRow>(`
-  SELECT id, slug, name, rarity, deed, count, max(chance) AS chance, quest_slug, quest_name, count(DISTINCT quest_slug) AS quests FROM (
-    SELECT i.id, i.slug, i.name, i.rarity, ${condition} AS deed, d.count, q.slug AS quest_slug, q.name AS quest_name,
+  SELECT id, slug, name, rarity, icon, tint, deed, count, max(chance) AS chance, quest_slug, quest_name, counter, stars, count(DISTINCT quest_slug) AS quests FROM (
+    SELECT i.id, i.slug, i.name, i.rarity, i.icon, i.tint, ${condition} AS deed, d.count, q.slug AS quest_slug, q.name AS quest_name, q.counter, q.stars,
       CASE WHEN r.always_item = d.item AND r.always_count = d.count THEN 100 ELSE d.chance END AS chance
     FROM rewards r JOIN quests q ON q.id = r.quest JOIN drops d ON d.table_id = r.table_id JOIN items i ON i.id = d.item
     WHERE q.id IN (${quests.join() || "NULL"}))
@@ -108,8 +108,8 @@ function lootOf(monster: number, quests: QuestLine[], hunted: Set<number>): Loot
   carved.forEach((carves, at) => carves.forEach(({ part, carves: times, drops }) => drops.forEach(({ item, count, chance }) =>
     fill(`carve ${part}`, times ? `Carve ${part.toLowerCase()}` : part, times ? `${plural(times, "carve")}, one item each` : "From each piece that falls off in the fight", at, item, count, { chance }))));
   const paid = (condition: string, title: (deed: string) => string, note: string) => columns.forEach(({ list }, at) => {
-    for (const { deed, count, chance, quest_slug, quest_name, quests: n, ...item } of rewardsWhere(condition, list.filter((q) => hunted.has(q.id)).map((q) => q.id)))
-      fill(`reward ${deed}`, title(deed), note, at, item, count, { chance, quest: { slug: quest_slug, name: quest_name }, quests: n });
+    for (const { deed, count, chance, quest_slug, quest_name, counter, stars, quests: n, ...item } of rewardsWhere(condition, list.filter((q) => hunted.has(q.id)).map((q) => q.id)))
+      fill(`reward ${deed}`, title(deed), note, at, item, count, { chance, quest: { slug: quest_slug, name: quest_name, rank: rankOf({ counter, stars, level: columns[at].level }), stars }, quests: n });
   });
   paid(`CASE WHEN r.monster = ${monster} THEN r.condition END`, capital, "One of these at the end of the quest");
   paid("CASE WHEN r.monster IS NULL THEN 'all' END", () => "Quest rewards", "The best chance of each, and where");

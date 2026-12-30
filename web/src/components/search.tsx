@@ -7,6 +7,7 @@ import { ALL } from "@/lib/pages";
 import type { Found } from "@/lib/types";
 import { useAnswer } from "@/lib/use-answer";
 import { Icon, type IconName } from "./icons";
+import { ItemIcon } from "./item-icon";
 import { GearPicture } from "./picture";
 import { Failed, ListShimmer } from "./states";
 
@@ -14,6 +15,9 @@ const OPEN = "open-search";
 const ICONS: Record<Found["kind"], IconName> = { Monster: "hunt", Quest: "plan", Weapon: "sword", Armor: "chest", Skill: "mod", Item: "gear" };
 const KINDS = ["", ...Object.keys(ICONS)];
 const PLACES: Found[] = ALL.map((p) => ({ name: p.name, kind: "Item" as const, note: p.about, path: p.href, picture: "" }));
+
+/** Items have no picture of their own but the place of their icon. */
+const iconOf = (place: string) => { const [icon, tint] = place.split(" ").map(Number); return { icon, tint }; };
 
 export const openSearch = () => dispatchEvent(new Event(OPEN));
 
@@ -105,7 +109,7 @@ export function Search() {
               <li key={entry.path} id={`found-${i}`} role="option" aria-selected={i === chosen}>
                 <Link href={entry.path} tabIndex={-1} onMouseMove={() => choose(i)} onClick={() => dialog.current?.close()}
                   className={`row min-h-14 border-b border-weave-light ${i === chosen ? "lit" : ""}`}>
-                  {asked && <GearPicture src={entry.picture || null} icon={ICONS[entry.kind]} size={44} />}
+                  {asked && (entry.kind === "Item" && entry.picture ? <ItemIcon item={iconOf(entry.picture)} size={36} /> : <GearPicture src={entry.picture || null} icon={ICONS[entry.kind]} size={44} />)}
                   <span className="min-w-0">
                     <span className="block truncate font-bold">{asked ? <Lit name={entry.name} words={asked} /> : entry.name}</span>
                     <span className="block truncate text-base text-dust">{asked ? `${entry.kind}, ${entry.note}` : entry.note}</span>

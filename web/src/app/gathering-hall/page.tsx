@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { HallList } from "@/components/hall-list";
+import { LiveHalls } from "@/components/live-halls";
 import { PageHead } from "@/components/page-head";
 import { Section } from "@/components/section";
 import { asset, GAME, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "Gathering Hall online, with the MHF1X mod",
-  description: `Playing ${GAME} online with the MHF1X mod: a list of all ten halls with their hunters, others visible in the hall, and what works with unmodded games.`,
+  title: "Gathering Hall: who is online now",
+  description: `Live: the hunters in every online hall of ${GAME}, on all public ad hoc servers. And how to play online with the MHF1X mod.`,
   path: "/gathering-hall/",
 });
 
@@ -28,9 +28,10 @@ export default function HallPage() {
   return (
     <>
       <PageHead title="Gathering Hall" path="/gathering-hall/">
-        <p>Going online used to be a guess. The mod lists all ten halls with everybody in them before you choose one.</p>
+        <p>Who is online right now, on every public server. The mod shows the same inside the game before you choose a hall.</p>
       </PageHead>
-      <HallList />
+      <LiveHalls />
+      <p className="mt-2 max-w-[75ch] text-base text-dust">A visitor named MHF1X looks into each open hall for a moment, and the answer is kept for half a minute. Private halls are only counted.</p>
       <Section title="Who sees what">
         <div className="panel scroll-row">
           <table className="w-full min-w-[36rem] text-left [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2">
@@ -54,9 +55,11 @@ export default function HallPage() {
       </Section>
       <Section title="How to play online">
         <ol className="max-w-[70ch] list-decimal space-y-2 pl-6 marker:text-note">
+          <li><Link href="/mhx/" className="link">MHX Connect</Link> does the next two steps for you, on Android and Windows.</li>
           <li>In PPSSPP, open Settings, Networking. Turn on networking, and enter the same ad hoc server address on every device.</li>
           <li>Give every device another nickname there: that name is what the list of halls shows.</li>
-          <li>In the game, go to the Gathering Hall and choose to play online. Set “Online Gathering Hall” in the MHF1X options to Manual to see the list, or Auto to let the game pick one.</li>
+          <li>In the game, go to the Gathering Hall and choose to play online. Set “Online Gathering Hall” in the MHF1X options to Manual to see the online screen, or Auto to let the game pick a hall.</li>
+          <li>Choose the same world and hall as your friends. For a hall of your own, go to the world Private and enter the same five letters. If nothing answers, the Help tab says why.</li>
         </ol>
       </Section>
     </>

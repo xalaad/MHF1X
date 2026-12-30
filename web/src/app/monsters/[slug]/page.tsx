@@ -82,10 +82,9 @@ function Quests({ monster }: { monster: MonsterDetails }) {
       {monster.quests.map((quest) => (
         <li key={quest.id} className="border-b border-weave-light">
           <Link href={`/quests/${quest.slug}/`} prefetch={false} className="row min-h-14">
-            <span className="numbers w-9 shrink-0 text-center font-bold text-note">{quest.stars}★</span>
             <span className="leading-tight">
               <span className="block font-bold">{quest.name}</span>
-              <span className="text-base text-dust"><RankMark rank={rankOf(quest)} /> {[quest.place, dropsLike(quest)].filter(Boolean).join(", ")}</span>
+              <span className="text-base text-dust"><RankMark rank={rankOf(quest)} stars={quest.stars} /> {[quest.place, dropsLike(quest)].filter(Boolean).join(", ")}</span>
             </span>
           </Link>
         </li>

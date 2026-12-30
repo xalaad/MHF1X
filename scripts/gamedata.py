@@ -31,6 +31,8 @@ DROPS, CARVES = 0x09ACD5B0, 0x09ACF0F8
 DROP_TABLES, MONSTERS = 672, 51
 MAP_ROOMS = 0x09ACF970          # per place: how many areas, pointer to their rooms; the first is the camp
 NOTHING = 0xFFFF
+TOWN_ENTRY = 51                 # the overlay of the town
+STOCKS = 0x60E88, 0x61A0C  # in it: what the shops sell at each time, u32 items, 0xFFFF after each stock
 
 LEVELS = ("low", "middle", "high", "training", "tutorial", "special")
 PLACES = {1: "Fortress", 2: "Forest and Hills", 3: "Desert", 4: "Swamp", 5: "Volcano", 6: "Jungle",
@@ -84,6 +86,12 @@ class GameData:
         start = struct.unpack_from("<I", self.texts, 4 * (section + 2))[0]
         o = struct.unpack_from("<I", self.texts, start + 4 * n)[0]
         return "" if o == 0xFFFFFFFF else string(self.texts, start + o)
+
+    def sold(self):
+        """The items that a shop sells at any time."""
+        start, end = STOCKS
+        words = struct.unpack_from("<%dI" % ((end - start) // 4), self.bin.read(TOWN_ENTRY), start)
+        return {n for n in words if n and n != NOTHING}
 
     def item(self, n):
         return None if n in (0, NOTHING) else self.text(1, n).strip()
