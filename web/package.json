@@ -6,7 +6,8 @@
     "dev": "node scripts/check-game.mjs && next dev",
     "build": "node scripts/check-game.mjs && next build",
     "start": "next start",
-    "check": "next typegen && tsc --noEmit"
+    "check": "next typegen && tsc --noEmit",
+    "save-game": "vercel env run -- node scripts/game-data.mjs save"
   },
   "dependencies": {
     "next": "^16.5.3",
@@ -18,6 +19,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@vercel/blob": "^3.0.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
   },

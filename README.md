@@ -297,9 +297,11 @@ For the finished site, set the address it will have. It needs a host that runs N
 
 In PowerShell: `$env:SITE_URL="https://your.site"; npm run build`. Search engines need the right address.
 
-On Vercel the address is known. Deploy from `web/` on the computer that has the data, because the repository does not have it:
+[mhf1x.vercel.app](https://mhf1x.vercel.app) updates by itself with every push to `main`. The game's data is not in the repository: the build
+gets it from the site's private storage, in the version that `web/game-data.json` names. After making new data, upload it from `web/`
+and commit that file:
 
-    vercel deploy --prod
+    npm run save-game
 
 On your own computer, `/control/` makes the data again from the ISO, shows the checks and lets you look into every table.
 It is there with `npm run dev`, or with `CONTROL=1`, and never under a public address.

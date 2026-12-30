@@ -4,6 +4,9 @@ import type { Gender, Hunter, Part, Piece, Tree } from "./types";
 
 export type Outfit = Partial<Record<Part, Piece>>;
 
+/** Leaves the place out: an empty one in it would count as a piece. */
+export const takeOff = (outfit: Outfit, part: Part): Outfit => Object.fromEntries(Object.entries(outfit).filter(([name]) => name !== part));
+
 export interface Totals {
   defense: number;
   resistance: [number, number, number, number];

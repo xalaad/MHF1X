@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { addUp, fits, type Outfit, type Wish } from "@/lib/armor";
+import { addUp, fits, type Outfit, takeOff, type Wish } from "@/lib/armor";
 import type { ArmorSet } from "@/lib/data/gear";
 import { useHunter } from "@/lib/hunter";
 import { PART_ORDER, PARTS } from "@/lib/labels";
@@ -138,7 +138,7 @@ function Builder({ wardrobe: { pieces, sets, trees, items: list } }: { wardrobe:
                   </span>
                 </button>
                 {piece && (
-                  <button type="button" className="tool" aria-label={`Take off ${piece.name}`} onClick={() => setOutfit({ ...outfit, [name]: undefined })}><Icon name="close" className="size-4" /></button>
+                  <button type="button" className="tool" aria-label={`Take off ${piece.name}`} onClick={() => setOutfit(takeOff(outfit, name))}><Icon name="close" className="size-4" /></button>
                 )}
               </li>
             );
