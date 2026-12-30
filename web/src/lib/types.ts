@@ -113,6 +113,8 @@ export interface Piece {
   /** Materials: [item, count]. */
   needs: [number, number][];
   forge: number;
+  /** How far one must be to have all materials, see STAGES. null: the smith doesn't make it. */
+  stage: number | null;
 }
 
 export interface Tree {

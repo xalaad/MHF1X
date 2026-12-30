@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { addUp, fits, goodSkills, type Outfit, skillKey, type Wish } from "@/lib/armor";
+import { addUp, fits, goodSkills, type Mix, type Outfit, skillKey, type Wish } from "@/lib/armor";
 import type { ArmorSet } from "@/lib/data/gear";
-import { PART_ORDER, PARTS, plural, signed } from "@/lib/labels";
+import { PART_ORDER, PARTS, plural, signed, STAGES } from "@/lib/labels";
 import { setPicture } from "@/lib/paths";
 import { asset } from "@/lib/site";
 import type { Gender, Hunter, Part, Piece, Tree } from "@/lib/types";
@@ -148,28 +148,59 @@ export function SetPicker({ sets, byId, trees, items, hunter, gender, outfit, on
   );
 }
 
-/** The sets that a search has found, with all their skills. */
-export function FoundSets({ sets, trees, items, gender, onChoose }: { sets: Piece[][]; trees: Tree[]; items: Items; gender: Gender; onChoose: (outfit: Outfit) => void }) {
+interface FoundProps {
+  mixes: Mix[];
+  owned: number[];
+  trees: Tree[];
+  items: Items;
+  gender: Gender;
+  onChoose: (outfit: Outfit) => void;
+}
+
+/** The sets that a search has found, by where their materials come from, with the pieces that bring the skill. */
+export function FoundSets({ mixes, owned, ...rest }: FoundProps) {
+  const have = new Set(owned);
   return (
-    <ul className={LIST}>
-      {sets.map((set) => {
-        const outfit: Outfit = Object.fromEntries(set.map((piece) => [piece.part, piece]));
-        const { defense, trees: skills } = addUp(outfit, trees);
-        const rarity = Math.max(...set.map((piece) => piece.rarity));
-        return (
-          <li key={set.map((piece) => piece.id).join()} className="border-b border-weave-light">
-            <button type="button" className="row min-h-20 py-1.5" onClick={() => onChoose(outfit)} {...hint(() => <PiecesHint name="Mixed set" pieces={set} trees={trees} items={items} />)}>
-              <span className="min-w-0 flex-1">
-                <span className="flex gap-1">{PART_ORDER.map((part) => <GearPicture key={part} src={lookOf(outfit[part]!, gender)} icon={part} rarity={outfit[part]!.rarity} size={40} />)}</span>
-                <span className="mt-1 flex flex-wrap gap-x-3 text-base leading-tight">
-                  {skills.filter((s) => s.skill).map((s) => <span key={s.tree.id} className={s.good ? "text-jade" : "text-most"}>{s.skill}</span>)}
-                </span>
-              </span>
-              <span className={`numbers rarity-${rarity} text-right leading-tight`}><strong className="block text-2xl text-note">{defense}</strong><span className="text-base whitespace-nowrap text-(--rarity)">Rarity {rarity}</span></span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+    <div className={LIST}>
+      {[...Map.groupBy(mixes, (mix) => mix.stage)].map(([stage, same]) => (
+        <section key={stage} aria-label={STAGES[stage]}>
+          <h3 className="bar-title sticky top-0 z-1 text-base">{stage === 0 && owned.length ? "What you own, and Village quests" : STAGES[stage]}</h3>
+          <ul>{same.map((mix) => <FoundSet key={mix.pieces.map((piece) => piece.id).join()} mix={mix} have={have} {...rest} />)}</ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function FoundSet({ mix: { pieces, name, carriers }, have, trees, items, gender, onChoose }: Omit<FoundProps, "mixes" | "owned"> & { mix: Mix; have: Set<number> }) {
+  const outfit: Outfit = Object.fromEntries(pieces.map((piece) => [piece.part, piece]));
+  const { defense, trees: skills } = addUp(outfit, trees);
+  const carry = new Set(carriers.map(({ piece }) => piece.id));
+  const free = pieces.length - carriers.length;
+  const mine = pieces.filter((piece) => have.has(piece.id)).length;
+  return (
+    <li className="border-b border-weave-light">
+      <button type="button" className="row min-h-20 py-1.5" onClick={() => onChoose(outfit)} {...hint(() => <PiecesHint name={name ?? "Mixed set"} pieces={mine < pieces.length ? pieces.filter((piece) => !have.has(piece.id)) : pieces} trees={trees} items={items} />)}>
+        <span className="min-w-0 flex-1 leading-tight">
+          {name && <strong className="block">{name}, the whole set</strong>}
+          <span className="my-1 flex gap-1">
+            {PART_ORDER.flatMap((part) => outfit[part] ?? []).map((piece) => (
+              <span key={piece.id} className={carry.has(piece.id) ? "" : "opacity-45"}><GearPicture src={lookOf(piece, gender)} icon={piece.part} rarity={piece.rarity} size={40} /></span>
+            ))}
+          </span>
+          <span className="numbers block text-base">
+            {carriers.map(({ piece, points }) => `${piece.name} ${points.map(signed).join("/")}`).join(", ")}
+            {free > 0 && <span className="text-dust">. The other {free === 1 ? "piece is" : `${free} are`} free to choose</span>}
+          </span>
+          <span className="flex flex-wrap gap-x-3 text-base">
+            {skills.filter((s) => s.skill).map((s) => <span key={s.tree.id} className={s.good ? "text-jade" : "text-most"}>{s.skill}</span>)}
+          </span>
+        </span>
+        <span className="numbers text-right leading-tight">
+          <strong className="block text-2xl text-note">{defense}</strong><span className="block text-base text-dust">Defense</span>
+          {mine > 0 && <span className="block text-base whitespace-nowrap text-jade">{mine} owned</span>}
+        </span>
+      </button>
+    </li>
   );
 }

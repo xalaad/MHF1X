@@ -60,7 +60,7 @@ export const goodSkills = (trees: Tree[]) => trees.flatMap((tree) => tree.skills
   .map((s) => ({ tree: tree.id, points: s.points, name: s.name, of: tree.name === s.name ? undefined : tree.name }))).sort((a, b) => a.name.localeCompare(b.name));
 
 const PER_STATE = 4;
-const RESULTS = 12;
+const RESULTS = 30;
 
 /**
  * The sets with the best defense that reach all wishes. It goes through the parts one by one and keeps, for every sum
@@ -99,4 +99,78 @@ export function findSets(pieces: Piece[], wishes: Wish[], torso: number): Piece[
     results.push(...states.filter((s) => s.points.every((n, i) => n >= wishes[i].points)));
   }
   return results.sort(better).slice(0, RESULTS).map((s) => s.chosen);
+}
+
+export interface Mix {
+  pieces: Piece[];
+  /** Where one has all of its materials, see STAGES. */
+  stage: number;
+  /** A set of the game, worn whole. */
+  name: string | null;
+  /** The pieces that bring the skill, with their points for each wish. The others are free to choose. */
+  carriers: { piece: Piece; points: number[] }[];
+}
+
+export interface Reached {
+  /** The best set: its defense, corrected for its other skills. */
+  worth: number;
+  /** The fewest pieces that bring the skills. */
+  carriers: number;
+}
+
+export const NOTHING_YET: Reached = { worth: 0, carriers: PART_ORDER.length + 1 };
+const FREE = 1000;    // more than any defense: finds the set with the most pieces that are free to choose
+const PER_STAGE = 4;
+const GOOD = 0.06;    // what one more skill is worth, and what a bad one costs: parts of the defense
+const BAD = 0.12;
+
+/**
+ * Sets for the wishes from what the smith makes, and from what the hunter owns, for one stage of the game. Besides the
+ * best one it finds sets that do without one of its pieces, and the game's own sets that have the skills already.
+ * before: what the easier stages have. Only what is stronger, or needs fewer pieces, is worth going further for.
+ */
+export function mixesAt(stage: number, pieces: Piece[], wishes: Wish[], trees: Tree[], whole: { name: string; pieces: number[] }[], owned: Set<number>, before = NOTHING_YET): { mixes: Mix[]; reached: Reached } {
+  const torso = trees.find((t) => t.slug === TORSO_INC)!.id;
+  const stageOf = (piece: Piece) => (owned.has(piece.id) ? 0 : piece.stage);
+  const usable = pieces.filter((piece) => (stageOf(piece) ?? Infinity) <= stage);
+  const outfitOf = (set: Piece[]): Outfit => Object.fromEntries(set.map((piece) => [piece.part, piece]));
+  const worth = (set: Piece[]) => {
+    const { defense, trees: all } = addUp(outfitOf(set), trees);
+    return defense * (1 + GOOD * (all.filter((t) => t.skill && t.good).length - wishes.length) - BAD * all.filter((t) => t.skill && !t.good).length);
+  };
+  const mixOf = (set: Piece[], name: string | null = null): Mix => {
+    const outfit = outfitOf(set);
+    return {
+      pieces: set, name, stage: Math.max(...set.map((piece) => stageOf(piece)!)),
+      carriers: set.map((piece) => ({ piece, points: wishes.map(({ tree }) => pointsOf(piece, outfit, torso).reduce((sum, [t, n]) => (t === tree ? sum + n : sum), 0)) }))
+        .filter(({ points }) => points.some((n) => n > 0)),
+    };
+  };
+  const bestOf = (from: Piece[]) => findSets(from, wishes, torso).map((set) => ({ set, worth: worth(set) })).sort((a, b) => b.worth - a.worth)[0];
+
+  const first = bestOf(usable);
+  if (!first) return { mixes: [], reached: before };
+  // The same search, with every piece that has nothing to do with the skills worth more than any defense
+  const brings = (piece: Piece) => piece.skills.some(([t, n]) => t === torso || (n > 0 && wishes.some(({ tree }) => tree === t)));
+  const real = new Map(usable.map((piece) => [piece.id, piece]));
+  const [few] = findSets(usable.map((piece) => (brings(piece) ? piece : { ...piece, defense: piece.defense + FREE })), wishes, torso);
+  const fewest = mixOf(few.map((piece) => real.get(piece.id)!));
+  const others = mixOf(first.set).carriers.flatMap(({ piece }) => bestOf(usable.filter((p) => p.id !== piece.id)) ?? []);
+  const fewIsNew = fewest.carriers.length < before.carriers || (fewest.carriers.length === before.carriers && worth(fewest.pieces) > before.worth);
+  const seen = new Set<string>();
+  const stronger = [first, ...others.sort((a, b) => b.worth - a.worth)].filter((found) => found.worth > before.worth).map(({ set }) => mixOf(set));
+  const mixed = [...stronger.slice(0, 1), ...(fewIsNew ? [fewest] : []), ...stronger.slice(1)].filter((mix) => {
+    const key = mix.carriers.map(({ piece }) => piece.id).sort().join();
+    return mix.stage === stage && !seen.has(key) && seen.add(key);
+  }).slice(0, PER_STAGE);
+
+  const complete = whole.flatMap(({ name, pieces: ids }) => {
+    const set = ids.flatMap((id) => real.get(id) ?? []);
+    if (set.length !== ids.length || set.length < 2) return [];
+    const totals = addUp(outfitOf(set), trees).trees;
+    const reached = wishes.every((wish) => (totals.find((t) => t.tree.id === wish.tree)?.points ?? 0) >= wish.points);
+    return reached ? [mixOf(set, name)] : [];
+  }).filter((mix) => mix.stage === stage);
+  const same = (a: Mix, b: Mix) => a.pieces.length === b.pieces.length && a.pieces.every((piece) => b.pieces.includes(piece));
+  return { mixes: [...complete, ...mixed.filter((mix) => !complete.some((other) => same(mix, other)))], reached: { worth: Math.max(before.worth, first.worth), carriers: Math.min(before.carriers, fewest.carriers.length) } };
 }

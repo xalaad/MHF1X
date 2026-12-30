@@ -12,6 +12,12 @@ export const RANK_TEXT: Record<Rank, string> = {
 /** The hall's ranks as the drop tables name them. */
 export const HALL_OF: Partial<Record<Level, Rank>> = { low: "low", middle: "high", high: "g" };
 
+/** How far a hunter must be for an item: where its easiest source is. */
+export const STAGES = ["Village quests", "GH Low Rank and training", "GH High Rank and Village 6★", "GH G Rank"];
+export const stageOf = ({ counter, stars, level }: { counter: Counter; stars: number; level: Level }): number =>
+  counter === "hall" ? (stars < 4 ? 1 : stars < 6 ? 2 : 3) : counter === "training" || counter === "treasure" ? 1
+    : counter === "village" ? (stars < 6 ? 0 : 2) : level === "low" ? 1 : level === "middle" ? 2 : 3;
+
 type Listed = { counter: Counter; stars: number; level: Level };
 
 /** Where a quest is offered. In the hall the stars decide. */

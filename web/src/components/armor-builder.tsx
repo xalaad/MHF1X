@@ -154,7 +154,7 @@ function Builder({ wardrobe: { pieces, sets, trees, items: list } }: { wardrobe:
         </div>
         {mode === "piece" && <PiecePicker key={part} part={part} pieces={usable} trees={trees} items={items} gender={gender} outfit={outfit} onChoose={(piece) => setOutfit({ ...outfit, [part]: piece })} onPart={setPart} />}
         {mode === "set" && <SetPicker sets={sets} byId={byId} trees={trees} items={items} hunter={hunter} gender={gender} outfit={outfit} onChoose={setOutfit} onMix={(skill) => { setWanted(skill); setMode("skill"); }} />}
-        {mode === "skill" && <SkillSearch pieces={usable} trees={trees} items={items} gender={gender} first={wanted} onChoose={setOutfit} />}
+        {mode === "skill" && <SkillSearch sets={sets} pieces={usable} trees={trees} items={items} gender={gender} first={wanted} onChoose={setOutfit} />}
       </div>
 
       <div className="panel lg:overflow-y-auto">

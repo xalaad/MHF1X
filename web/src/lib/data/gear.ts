@@ -1,5 +1,6 @@
 import { armorPicture } from "../paths";
-import type { Cost, Craft, Hunter, ItemName, Need, Part, Piece, Tree } from "../types";
+import { stageOf } from "../labels";
+import type { Cost, Counter, Craft, Hunter, ItemName, Level, Need, Part, Piece, Tree } from "../types";
 import { all, one } from "./db";
 
 export interface WeaponLine {
@@ -145,7 +146,37 @@ interface PieceRow {
 const PIECES = `SELECT a.*, coalesce((SELECT json_group_array(json_array(tree, points)) FROM armor_skills WHERE piece = a.id), '[]') AS skills,
   coalesce((SELECT json_group_array(json_array(item, count)) FROM armor_costs WHERE piece = a.id), '[]') AS needs FROM armor a`;
 
+let itemStages: Map<number, number> | undefined;
+
+/** The earliest stage at which each item can be had, also by combining. */
+function stages(): Map<number, number> {
+  if (itemStages) return itemStages;
+  const found = new Map<number, number>();
+  const rows = all<{ item: number; counter: Counter; stars: number; level: Level }>(`
+    SELECT DISTINCT d.item, q.counter, q.stars, q.level FROM drops d JOIN carves c ON c.table_id = d.table_id JOIN quest_monsters x ON x.monster = c.monster
+      JOIN quests q ON q.id = x.quest AND q.level = c.level WHERE q.counter <> 'training'
+    UNION SELECT d.item, q.counter, q.stars, q.level FROM drops d JOIN rewards r ON r.table_id = d.table_id JOIN quests q ON q.id = r.quest
+    UNION SELECT r.always_item, q.counter, q.stars, q.level FROM rewards r JOIN quests q ON q.id = r.quest
+    UNION SELECT d.item, q.counter, q.stars, q.level FROM drops d JOIN spots s ON s.table_id = d.table_id JOIN quests q ON q.id = s.quest WHERE q.counter <> 'training'
+    UNION SELECT g.item, q.counter, q.stars, q.level FROM gifts g JOIN quests q ON q.id = g.quest`);
+  for (const { item, ...quest } of rows) if (item !== null) found.set(item, Math.min(found.get(item) ?? Infinity, stageOf(quest)));
+  const mixes = all<{ result: number; first: number; second: number }>("SELECT result, first, second FROM mixes");
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const { result, first, second } of mixes) {
+      const stage = Math.max(found.get(first) ?? Infinity, found.get(second) ?? Infinity);
+      if (stage < (found.get(result) ?? Infinity)) { found.set(result, stage); changed = true; }
+    }
+  }
+  // From fishing, the farm or people, whose chances are not in the data: their rarity has to do
+  for (const { id, rarity } of all<{ id: number; rarity: number }>("SELECT id, rarity FROM items")) if (!found.has(id)) found.set(id, Math.max(0, rarity - 2));
+  return (itemStages = found);
+}
+
+const pieceStage = (needs: Piece["needs"]) => (needs.length ? Math.max(...needs.map(([item]) => stages().get(item)!)) : null);
+
 const pieceOf = (a: PieceRow): Piece => ({
+  stage: pieceStage(JSON.parse(a.needs)),
   id: a.id, slug: a.slug, name: a.name, part: a.part, rarity: a.rarity, defense: a.defense, resistance: [a.fire, a.water, a.thunder, a.dragon],
   blademaster: Boolean(a.blademaster), gunner: Boolean(a.gunner), looks: [a.male, a.female], skills: JSON.parse(a.skills), needs: JSON.parse(a.needs), forge: a.forge,
 });

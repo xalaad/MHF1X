@@ -27,7 +27,7 @@ AILMENTS = ("poison", "paralysis", "sleep")
 PIECE = re.compile(
     r"\b(Helm|Cap|Horn|Hood|Headpiece|Crown|Mask|Feather|Face|Hat|Glasses|Cowl|Crest|Mail|Vest|Armor|Torso|Chest|Suit|"
     r"Breastplate|Body|Jacket|Cape|Cover|Vambraces?|Braces?|Guards?|Gauntlets?|Gloves?|Sleeves?|Kote|Longarms|Tasset|Coat|"
-    r"Belt|Kilt|Skirt|Frills|Coil|Hoop|Shorts|Apron|Hip|Leg Guards|Feet|Greaves?|Leggings?|Boots|Pants|Tights|Stockings?|"
+    r"(?<!Black )Belt|Kilt|Skirt|Frills|Coil|Hoop|Shorts|Apron|Hip|Leg Guards|Feet|Greaves?|Leggings?|Boots|Pants|Tights|Stockings?|"
     r"(?<=Dragon )(?:Head|Hide|Claw|Wings?|Feet|Skin|Fist|Tail|Legs)|(?<=Fatalis )(?:Head|Hide|Claw|Wings?|Feet|Skin|Fist|Tail|Legs))\b")
 DRAGON = re.compile(r"\bDragon(?=(head|face|hide|skin|claw|fist|wings?|tail|feet|legs)\b)")
 SPELLINGS = {"Knght": "Knight", "Diablos": "Diablo"}
