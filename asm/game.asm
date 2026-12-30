@@ -584,8 +584,12 @@ ROOM_MOST       equ 1000
 MATCH_WINDOW    equ 48
 REST            equ 90              ; frames without it after one that took too long
 
-HOOK_SMITH_DRAW equ 0x0883AC80      ; jal DrawSmithCard
-DrawSmithCard   equ 0x0883E118      ; (hud)
+HOOK_SMITH_END  equ 0x0883AE50      ; lw ra, 0x0C(sp), at the end of the function that draws the card
+HOOK_BUY_INPUT  equ 0x098FF9BC      ; jal BuyListInput, in the shop for ready-made equipment
+BuyListInput    equ 0x09900770
+HOOK_PAD        equ 0x088589F8      ; jal ReadPad, with room for one sample
+ReadPad         equ 0x088B02B4      ; sceCtrlReadBufferPositive (samples of 16 bytes, how many)
+PAD_HELD        equ 0x0897A6B4      ; u32: held in the last frame, the stick as directions above bit 16
 GetPieceName    equ 0x0884DB44      ; (?, kind, ID)
 GetPiecePrice   equ 0x0884DD44      ; (?, kind, ID): the smith takes half
 CREATE_WEAPON   equ 0x088FA44C      ; 24 bytes: u8 kind, 1, u16 ID, 4 x (u16 item, how many); ends with 0xFF

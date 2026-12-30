@@ -112,19 +112,22 @@ SearchSets:
     lbu     v1, FORM_RARITY(t0)
     sltu    v0, v0, v1
     beqz    v0, @@next_piece
-    lbu     v0, FORM_MINE(t0)
-    beqz    v0, @@allowed
-    move    a0, s1
+    move    a0, s1                  ; only what the hunter has or the smith makes: now, or at all
     jal     GearBit
     move    a1, s4
     li      t0, Owned
     addu    t0, t0, v0
     lbu     t1, 0(t0)
+    li      v0, ScreensKeep
+    lbu     v0, FORM_MINE(v0)
+    bnezl   v0, @@made
     lbu     t0, ARMOR_KINDS*GEAR_BITS(t0)
+    lbu     t0, 2*ARMOR_KINDS*GEAR_BITS(t0)
+@@made:
     or      t0, t0, t1
     and     t0, t0, v1
     beqz    t0, @@next_piece
-@@allowed:
+    nop
     sw      zero, F_NEW(sp)
     sw      zero, F_NEW+4(sp)
     li      t0, 5

@@ -272,5 +272,5 @@ DROPS_HINT_W    equ 96
 DROPS_HINT_H    equ 23
 WISH_HINT_X     equ DROPS_HINT_QUEST_X
 WISH_HINT_Y     equ (DROPS_HINT_QUEST_Y + 25)
-SMITH_HINT_X    equ 262             ; beside the money
-SMITH_HINT_Y    equ 1
+SMITH_HINT_X    equ 378             ; in the piece's card, beside the amount
+SMITH_HINT_Y    equ 184

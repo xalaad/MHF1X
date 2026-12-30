@@ -26,6 +26,7 @@ export const MORE: { name: string; icon: IconName; pages: Page[] }[] = [
   { name: "Mod", icon: "mod", pages: [
     { href: "/patcher/", name: "Patcher", about: "Put the mod into your own ISO", icon: "mod" },
     { href: "/features/", name: "Features", about: "What changes in the game", icon: "mod" },
+    { href: "/changelog/", name: "Changelog", about: "What is new in every version", icon: "mod" },
   ] },
 ];
 

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Feature, FEATURES } from "@/data/features";
 import { FeatureArt } from "./feature-art";
 import { Icon } from "./icons";
+
+const slug = (title: string) => title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/^-|-$/g, "");
 
 /** Every feature as a small tile with its picture. A tap shows it bigger, with all there is to know. */
 export function FeatureTiles() {
@@ -12,6 +14,20 @@ export function FeatureTiles() {
   const [shown, setShown] = useState<Feature | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const features = FEATURES.filter((g) => !group || g.name === group).flatMap((g) => g.features);
+
+  // An address with a feature in it, as in the changelog, opens that feature
+  useEffect(() => {
+    const go = () => {
+      const feature = FEATURES.flatMap((g) => g.features).find(({ title }) => `#${slug(title)}` === location.hash);
+      if (!feature) return;
+      setGroup(null);
+      setShown(feature);
+      if (!dialog.current?.open) dialog.current?.showModal();
+    };
+    go();
+    addEventListener("hashchange", go);
+    return () => removeEventListener("hashchange", go);
+  }, []);
 
   function step(by: number) {
     setShown(features[(features.indexOf(shown!) + by + features.length) % features.length]);
@@ -26,7 +42,7 @@ export function FeatureTiles() {
       </div>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {features.map((feature) => (
-          <li key={feature.title}>
+          <li key={feature.title} id={slug(feature.title)} className="scroll-mt-20">
             <button type="button" className="block size-full border border-slate bg-weave text-left hover:border-note" onClick={() => { setShown(feature); dialog.current?.showModal(); }}>
               <FeatureArt art={feature.art} />
               <span className="block px-2 py-1.5 leading-tight"><strong className="block">{feature.title}</strong><span className="text-base text-dust">{feature.short}</span></span>

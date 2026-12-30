@@ -48,6 +48,7 @@ export default function Home() {
           <h2 className="carved text-3xl">Patch your game</h2>
           <p className="mt-2 max-w-[45ch]">You need your own ISO of the USA version. The patch takes seconds, your save goes on, and your original stays untouched.</p>
           <Link href="/patcher/" className="link mt-2 inline-block min-h-11 py-2">Questions about patching</Link>
+          <Link href="/changelog/" className="link mt-2 ml-5 inline-block min-h-11 py-2">What is new in {VERSION}</Link>
         </div>
         <Patcher />
       </section>

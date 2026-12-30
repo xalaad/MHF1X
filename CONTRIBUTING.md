@@ -77,6 +77,7 @@ It is in `web/`: Next.js with an SQLite file. It needs Node.js 24 and, once, the
 - `src/app/`: the pages. `src/components/`: what they are made of. `src/lib/data/`: everything that reads the database, only for the server.
 - `scripts/site_db.py` (in the project's folder): the tables and their checks. `python scripts/export_web.py --data` makes only the database, in seconds.
 - `src/data/features.ts`: the texts and pictures of the features page. The README has the same facts: keep them in step.
+- `src/data/changelog.ts`: every version. `npm run changelog` writes `CHANGELOG.md` from it.
 - `src/lib/kitchen.ts`: the chances of Felyne skills, the same as in `asm/kitchen.asm`. `src/lib/odds.ts`: the rolls of quest rewards. `src/lib/armor.ts`: the search for armor sets.
 - `src/lib/psp-save.ts`: opens the encrypted save. `src/lib/save.ts`: the hunter and the wishlist in it. `src/lib/kept.ts`: what the browser remembers. Never add a real save to the project.
 - `src/lib/labels.ts`: `rankOf` names the ranks (Village, GH Low, High and G Rank, ...) from a quest's counter and stars. Never show the drop level itself.
@@ -107,5 +108,6 @@ the pull request what you tested and on what (PPSSPP version, or PSP model and f
 ## Releasing
 
 1. Change `VERSION` and run `python scripts/build_patch.py` with your ISO.
-2. Commit, including `web/public/patch/` and `web/src/data/patch.json`: the website uses them. Then build the website again.
-3. Attach the `.xdelta` file from `output/` to the release. Never attach an ISO.
+2. Describe the version in `web/src/data/changelog.ts` for players and in `SPEC.md` for developers, and run `npm run changelog` in `web/`.
+3. Commit, including `web/public/patch/` and `web/src/data/patch.json`: the website uses them. Every push to `main` updates the live site.
+4. Make a release with the tag `v` and the version, with the text of `node scripts/changelog.mjs --notes`. Attach the `.xdelta` file from `output/`. Never attach an ISO.

@@ -35,9 +35,9 @@ FORM_RARITY     equ 4
 FORM_MINE       equ 5
 FORM_SEARCH     equ 6
 PICK_SIZE       equ 3               ; of Skills: u8 tree, points, skill
-GEAR_BITS       equ 40              ; bytes per kind of armor in Owned and CanMake
+GEAR_BITS       equ 40              ; bytes per kind of armor in Owned, CanMake and Forged
 ARMOR_KINDS     equ 5
-HAVE_SIZE       equ (ITEMS*2 + 2*ARMOR_KINDS*GEAR_BITS)
+HAVE_SIZE       equ (ITEMS*2 + 3*ARMOR_KINDS*GEAR_BITS)
 
 ; The search. A candidate: s8 points x 3 of the chosen trees, u8 defense, u16 ID, u8 1 = Torso Inc, u8 0
 C_DEFENSE       equ 3
@@ -72,7 +72,8 @@ StartScreens:
     jr      ra
     addiu   sp, sp, 0x10
 
-; Have: how many of each item are in the box and in the pouch. Owned and CanMake: a bit per piece of armor.
+; Have: how many of each item are in the box and in the pouch. Owned, CanMake now, and Forged,
+; which the smith makes at all: a bit per piece of armor.
 CountHave:
     addiu   sp, sp, -0x10
     sw      ra, 0x0C(sp)
@@ -125,6 +126,13 @@ CountHave:
     li      v0, 0xFF
     beq     a0, v0, @@return
     li      t1, 4
+    jal     GearBit
+    lhu     a1, 2(t0)
+    beqz    v1, @@next_recipe
+    addu    v0, v0, t4
+    lbu     t3, ARMOR_KINDS*GEAR_BITS(v0)
+    or      t3, t3, v1
+    sb      t3, ARMOR_KINDS*GEAR_BITS(v0)
     addiu   t2, t0, 4
 @@material:
     lhu     v0, 0(t2)
@@ -155,7 +163,7 @@ CountHave:
     jr      ra
     addiu   sp, sp, 0x10
 
-; (a0 = kind, a1 = ID): v0 = the byte in Owned or CanMake, v1 = its bit, or 0 if it is no armor
+; (a0 = kind, a1 = ID): v0 = the byte in Owned, CanMake or Forged, v1 = its bit, or 0 if it is no armor
 GearBit:
     sltiu   v1, a0, ARMOR_KINDS
     sltiu   t3, a1, GEAR_BITS*8
@@ -908,6 +916,7 @@ Skills:         .incbin SKILLS_PATH         ; scripts/materials.py
 .definelabel Have, SourceAt + 4             ; u16 per item
 .definelabel Owned, Have + ITEMS*2
 .definelabel CanMake, Owned + ARMOR_KINDS*GEAR_BITS
+.definelabel Forged, CanMake + ARMOR_KINDS*GEAR_BITS
 .definelabel HaveEnd, Have + HAVE_SIZE
 .definelabel Mats, HaveEnd                  ; u16 item, u16 how many
 .definelabel Results, Mats + MATS_MOST*4

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { PageHead } from "@/components/page-head";
 import { Patcher } from "@/components/patcher";
@@ -29,7 +30,7 @@ export default function PatcherPage() {
   return (
     <>
       <PageHead title="Patcher" path="/patcher/">
-        <p>Patch your own ISO once, right here. It never leaves your device.</p>
+        <p>Patch your own ISO once, right here. It never leaves your device. <Link href="/changelog/" className="link">What is new in {VERSION}</Link></p>
       </PageHead>
       <Patcher />
       <div className="mt-10 grid gap-10 md:grid-cols-2">

@@ -32,8 +32,10 @@
 .org HOOK_PIC_REFRESH
     j       SmoothRefresh
     nop
-.org HOOK_SMITH_DRAW
-    jal     SmithDraw               ; the delay slot is empty: a0 = hud already
+.org HOOK_SMITH_END
+    j       SmithEnd                ; the delay slot restores s0
+.org HOOK_PAD
+    jal     PadSamples              ; the delay slot is of no use
 .org HOOK_QUEST_ROW
     jal     QuestTextHook
 .org HOOK_QUEST_HELP
@@ -322,6 +324,8 @@ AdhocCode:
     jal     MakeInput               ; a0 = menu
 .org HOOK_UPGRADE_INPUT
     jal     UpgradeInput
+.org HOOK_BUY_INPUT
+    jal     BuyInput
 
 .org HOOK_PAGE_INPUT
     jal     QuestPageHook           ; the delay slot sets a0 = page

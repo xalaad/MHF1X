@@ -1,0 +1,323 @@
+# Changelog
+
+Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters and a search: [mhf1x.vercel.app/changelog](https://mhf1x.vercel.app/changelog/).
+
+[Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [Technical notes](SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
+
+## [1.20.2](https://github.com/xalaad/MHF1X/releases/tag/v1.20.2): Every button press counts
+
+December 30, 2026
+
+**New**
+
+- Triangle shows the materials in the shop for ready-made weapons and armor too. [Materials at the smith](https://mhf1x.vercel.app/features/#materials-at-the-smith)
+
+**Better**
+
+- The Materials hint is in the card of the piece, beside the amount, and only where triangle works.
+
+**Fixed**
+
+- Triangle on the smith's list opened the materials without showing them, and that invisible screen took every button until you pressed circle. It shows at once now. [Materials at the smith](https://mhf1x.vercel.app/features/#materials-at-the-smith)
+- From the second page of the smith's list on, triangle could be refused without a reason. [Materials at the smith](https://mhf1x.vercel.app/features/#materials-at-the-smith)
+- Very short taps and quick double presses are no longer lost between two frames, in menus and in hunts. [Buttons that count](https://mhf1x.vercel.app/features/#buttons-that-count)
+
+## [1.20.1](https://mhf1x.vercel.app/changelog/#v1-20-1): Only sets you can really make
+
+December 30, 2026
+
+**Fixed**
+
+- The armor set search no longer suggests the 11 pieces that no smith makes, like Expert Piercing, unless you already have them. [Try the search](https://mhf1x.vercel.app/armor/)
+
+## [1.20.0](https://github.com/xalaad/MHF1X/commit/2cc8159): 60 FPS
+
+December 29, 2026
+
+**New**
+
+- 60 FPS: one more picture between every two of the game's, while speed, hits and timers stay as they are. A test, and off until you turn it on. [60 FPS (test)](https://mhf1x.vercel.app/features/#60-fps-test)
+
+**Better**
+
+- A View tab in the options, for 60 FPS, the camera and the size of the map. [Camera and map](https://mhf1x.vercel.app/features/#camera-and-map)
+
+## [1.19.0](https://mhf1x.vercel.app/changelog/#v1-19-0): Materials, wishlist and armor sets
+
+December 29, 2026
+
+**New**
+
+- Materials: press triangle at the smith to see what a piece needs, what you have, and where to get the rest. [Materials at the smith](https://mhf1x.vercel.app/features/#materials-at-the-smith)
+- A wishlist for up to 10 pieces that adds up everything that is missing. [Wishlist](https://mhf1x.vercel.app/features/#wishlist)
+- A search for armor sets with up to three skills. [Armor set search](https://mhf1x.vercel.app/features/#armor-set-search)
+- All three are in the START menu of quests too, with square.
+
+## [1.18.0](https://mhf1x.vercel.app/changelog/#v1-18-0): Less waiting, a wider view
+
+December 29, 2026
+
+**New**
+
+- Hold to Gather and Fast Supplies: one button, held. [Hold to gather](https://mhf1x.vercel.app/features/#hold-to-gather)
+- 75 seconds instead of 60 to carve Lao-Shan Lung and Fatalis when you hunt alone. [Longer carving](https://mhf1x.vercel.app/features/#longer-carving)
+- View Angle, Camera Height and Map Size. [Camera and map](https://mhf1x.vercel.app/features/#camera-and-map)
+- True Attack: the number the game calculates with, behind the one it shows. [True attack](https://mhf1x.vercel.app/features/#true-attack)
+- PS2 Bonuses, without the PS2. [PS2 bonuses](https://mhf1x.vercel.app/features/#ps2-bonuses)
+- A second farm box, in the Gathering Hall. [Farm menu](https://mhf1x.vercel.app/features/#farm-menu)
+
+## [1.17.1](https://mhf1x.vercel.app/changelog/#v1-17-1): Farm crash
+
+December 29, 2026
+
+**Fixed**
+
+- The farm's menu crashed the game after the drop list had been opened. [Farm menu](https://mhf1x.vercel.app/features/#farm-menu)
+
+## [1.17.0](https://mhf1x.vercel.app/changelog/#v1-17-0): The whole farm in one menu
+
+December 29, 2026
+
+**New**
+
+- The farm's box opens a menu: harvest all, plant and fertilize three fields, and switch each machine. [Try the farm menu](https://mhf1x.vercel.app/farm/)
+
+## [1.16.0](https://mhf1x.vercel.app/changelog/#v1-16-0): One-press harvest
+
+December 29, 2026
+
+**New**
+
+- An item box at the entrance of Kokoto Farm collects everything at once. [Farm](https://mhf1x.vercel.app/farm/)
+
+## [1.15.2](https://mhf1x.vercel.app/changelog/#v1-15-2): Gifts of the Village Chief
+
+December 29, 2026
+
+**Better**
+
+- The drop list shows the Village Chief's gift for the three quests that have one. [Quest rewards](https://mhf1x.vercel.app/features/#quest-rewards)
+
+## [1.15.1](https://mhf1x.vercel.app/changelog/#v1-15-1): Certain rewards
+
+December 29, 2026
+
+**Better**
+
+- The drop list names the first reward that a quest always gives, and what each points row of a treasure hunt pays. [Quest rewards](https://mhf1x.vercel.app/features/#quest-rewards)
+
+## [1.15.0](https://mhf1x.vercel.app/changelog/#v1-15-0): Up to 500 places in each box
+
+December 29, 2026
+
+**New**
+
+- Item box and equipment box have three pages, and one more with each of the two books. [Bigger boxes](https://mhf1x.vercel.app/features/#bigger-boxes)
+- Treasure hunts offline. [Treasure hunts alone](https://mhf1x.vercel.app/features/#treasure-hunts-alone)
+
+**Better**
+
+- Long drop lists have pages.
+
+## [1.14.1](https://mhf1x.vercel.app/changelog/#v1-14-1): More room
+
+December 29, 2026
+
+**Better**
+
+- More room around the text of Item Sets and under the Weakness table.
+
+## [1.14.0](https://mhf1x.vercel.app/changelog/#v1-14-0): Better drawings of weaknesses
+
+December 29, 2026
+
+**New**
+
+- Square shows how poison, paralysis and sleep work on it. [Monsters](https://mhf1x.vercel.app/monsters/)
+
+**Better**
+
+- The Weakness tab draws every monster in shaded shapes, with part names in the colour of the drawing. [Weakness](https://mhf1x.vercel.app/features/#weakness)
+
+## [1.13.0](https://mhf1x.vercel.app/changelog/#v1-13-0): Gathering and weaknesses
+
+December 29, 2026
+
+**New**
+
+- Gathering tab: what each area of the map gives. [Gathering](https://mhf1x.vercel.app/features/#gathering)
+- Weakness tab: how much each part takes, on a drawing of the monster. [Weakness](https://mhf1x.vercel.app/features/#weakness)
+
+## [1.12.1](https://mhf1x.vercel.app/changelog/#v1-12-1): Hint at the counter
+
+December 29, 2026
+
+**Better**
+
+- The Drops hint is at the bottom of the quest's paper, no longer on the money.
+
+## [1.12.0](https://mhf1x.vercel.app/changelog/#v1-12-0): Drop list
+
+December 29, 2026
+
+**New**
+
+- Every reward and carve with its chance, at the quest counter and during quests. [Quest rewards](https://mhf1x.vercel.app/features/#quest-rewards)
+
+**Better**
+
+- The Time Ring of 1.10.0 is gone again.
+
+## [1.11.1](https://mhf1x.vercel.app/changelog/#v1-11-1): Tidier item box
+
+December 29, 2026
+
+**Fixed**
+
+- The strip under the item box menu covered Item Sets.
+
+## [1.11.0](https://mhf1x.vercel.app/changelog/#v1-11-0): Item sets and quest time
+
+December 29, 2026
+
+**New**
+
+- Five sets for your pouch. [Item sets](https://mhf1x.vercel.app/features/#item-sets)
+- The time a quest took, at its end. [Quest time](https://mhf1x.vercel.app/features/#quest-time)
+
+**Better**
+
+- Sharpness is a line in the blade. [Sharpness bar](https://mhf1x.vercel.app/features/#sharpness-bar)
+
+## [1.10.0](https://mhf1x.vercel.app/changelog/#v1-10-0): Hunt tab
+
+December 29, 2026
+
+**New**
+
+- The health of your party in online quests. [Party health](https://mhf1x.vercel.app/features/#party-health)
+- Sharpness Bar and Time Ring. [Sharpness bar](https://mhf1x.vercel.app/features/#sharpness-bar)
+
+## [1.9.1](https://mhf1x.vercel.app/changelog/#v1-9-1): Room to grow
+
+December 29, 2026
+
+**Better**
+
+- Nothing new to see: the mod's memory is one block now, with room for what came after.
+
+## [1.9.0](https://mhf1x.vercel.app/changelog/#v1-9-0): See who is in the hall
+
+December 29, 2026
+
+**New**
+
+- Other hunters are drawn in an online hall before a quest starts. [See the others](https://mhf1x.vercel.app/features/#see-the-others)
+
+**Better**
+
+- The list of halls names the players, and calls the halls Gathering Hall A to J. [Gathering Hall](https://mhf1x.vercel.app/gathering-hall/)
+
+## [1.8.1](https://mhf1x.vercel.app/changelog/#v1-8-1): Easier list of halls
+
+**Better**
+
+- Empty halls are grey, and the cursor starts on the first hall with hunters. [Try the list](https://mhf1x.vercel.app/gathering-hall/)
+
+**Fixed**
+
+- New equipment also reaches players who are not in your quest yet.
+
+## [1.8.0](https://mhf1x.vercel.app/changelog/#v1-8-0): List of online halls
+
+**New**
+
+- All ten halls with the number of hunters in each. Triangle searches again. [List of halls](https://mhf1x.vercel.app/features/#list-of-halls)
+
+## [1.7.2](https://mhf1x.vercel.app/changelog/#v1-7-2): Boxes that fit in
+
+**Better**
+
+- The village's item box is one of its barrels, and the hall has the box of your house. [Boxes nearby](https://mhf1x.vercel.app/features/#boxes-nearby)
+
+**Fixed**
+
+- Titles and chest trembled when the camera moved.
+
+## [1.7.1](https://mhf1x.vercel.app/changelog/#v1-7-1): Order at the table
+
+**Better**
+
+- Circle at a table of the hall asks whether to sit or to eat. [Meals in the hall](https://mhf1x.vercel.app/features/#meals-in-the-hall)
+
+**Fixed**
+
+- Names flickered, and showed for places behind the camera.
+
+## [1.7.0](https://mhf1x.vercel.app/changelog/#v1-7-0): Boxes and kitchen where you need them
+
+**New**
+
+- An item box beside the village elder, and an item box and kitchen in the Gathering Hall. [Boxes nearby](https://mhf1x.vercel.app/features/#boxes-nearby)
+- Others in an online hall see your new equipment and your meal.
+
+## [1.6.0](https://mhf1x.vercel.app/changelog/#v1-6-0): Felyne skills
+
+**New**
+
+- The three skills of a cat with their chances, before you hire it. [All skills](https://mhf1x.vercel.app/kitchen/)
+
+## [1.5.0](https://mhf1x.vercel.app/changelog/#v1-5-0): Meal forecast
+
+**New**
+
+- What two foods do together, before you eat. [Try the kitchen](https://mhf1x.vercel.app/kitchen/)
+
+## [1.4.1](https://mhf1x.vercel.app/changelog/#v1-4-1): Button pictures
+
+**Fixed**
+
+- The options showed codes instead of button pictures.
+
+## [1.4.0](https://mhf1x.vercel.app/changelog/#v1-4-0): Now called MHF1X
+
+**Better**
+
+- One larger options screen, the same in towns and quests. [One options screen](https://mhf1x.vercel.app/features/#one-options-screen)
+
+**Fixed**
+
+- Triangle and circle were ignored when tapped for exactly two frames. [Buttons that count](https://mhf1x.vercel.app/features/#buttons-that-count)
+- Yian Garuga arrived dead in its two quests. [Yian Garuga](https://mhf1x.vercel.app/features/#yian-garuga)
+- Friendship stopped growing after a move to another PSP. [Friendship](https://mhf1x.vercel.app/features/#friendship)
+
+## [1.3.0](https://mhf1x.vercel.app/changelog/#v1-3-0): Options in the game's own menu
+
+**Better**
+
+- The mod's settings moved into the Options screens, in towns too. [One options screen](https://mhf1x.vercel.app/features/#one-options-screen)
+
+## [1.2.0](https://mhf1x.vercel.app/changelog/#v1-2-0): Event quests and settings
+
+**New**
+
+- All 19 event quests of the Japanese version, in English. [Event quests](https://mhf1x.vercel.app/features/#event-quests)
+- Settings in the START menu, saved on the memory stick.
+
+**Better**
+
+- Separate icons for the left and the right wing. [Breakable parts](https://mhf1x.vercel.app/features/#breakable-parts)
+
+## [1.1.0](https://mhf1x.vercel.app/changelog/#v1-1-0): Parts that are really broken
+
+**Better**
+
+- A part goes dark when the game has really broken it, and a dark plate is behind the panel. [Breakable parts](https://mhf1x.vercel.app/features/#breakable-parts)
+
+## [1.0.0](https://mhf1x.vercel.app/changelog/#v1-0-0): The first version
+
+**New**
+
+- Monster health and ailments. [Monster health](https://mhf1x.vercel.app/features/#monster-health)
+- Breakable parts and damage numbers. [Damage numbers](https://mhf1x.vercel.app/features/#damage-numbers)
+- A patcher in the browser. [Patcher](https://mhf1x.vercel.app/patcher/)

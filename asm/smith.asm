@@ -3,16 +3,19 @@
 ; are opened, to the room of the event quests, so they take none of the mod's own memory.
 ; In gaps of the table of letters, as settings_texts.asm: each .area is one gap.
 
-SHOP_KIND       equ 0x51            ; s8 in the shop's menu, *MENU_PTR + 0x44: 2 the smith
+SHOP_KIND       equ 0x51            ; s8 in the shop's menu, *MENU_PTR + 0x44: 1 ready-made equipment, 2 the smith
+SHOP_READY      equ 1
 SHOP_SMITH      equ 2
 SHOP_LIST       equ 0x34            ; 4 a list of things to make
 SHOP_MAKE       equ 4
 SHOP_BUTTONS    equ 0x44            ; u16
 SHOP_ROWS       equ 8               ; 12 bytes each: price, name, s16 state (2 = not known yet)
-SHOP_ROW        equ 0x24
+SHOP_STATE      equ 0x47            ; s8: 5 the list to buy or make, 6 at the smith: to upgrade
+SHOP_SELLS      equ 0x4B            ; s8 of SHOP_READY: 1 it is the hunter who sells
+SHOP_PAGE       equ 0x50            ; s8: 0 the list, others: details, materials
 SHOP_ROW_SIZE   equ 12
 SHOP_PIECES     equ 0x1C            ; u32 kind, u32 ID each
-SHOP_PIECE      equ 0x28            ; the chosen one
+SHOP_PIECE      equ 0x28            ; the chosen one, of all pages: row and piece
 SHOP_NOTHING    equ 999
 KIND_BOWGUN     equ 6
 WISH_UPGRADE    equ 0x80            ; in the kind of a piece: made from another weapon
@@ -21,17 +24,23 @@ AT_SMITH        equ 1               ; ScreensOpen; or IN_QUEST
 
 .org GAPS + 8*512
 .area GAP_SIZE
-; In place of the calls that handle the smith's lists: (a0 = menu): v0 = 2 to stay
+; In place of the calls that handle the lists of the smith and of the shop: (a0 = menu): v0 = 2 to stay
 MakeInput:
+    li      t9, MakeListInput
     b       SmithInput
     li      a2, 0
 UpgradeInput:
+    li      t9, UpgradeListInput
+    b       SmithInput
     li      a2, WISH_UPGRADE
+BuyInput:
+    li      t9, BuyListInput
+    li      a2, 0
 SmithInput:
     addiu   sp, sp, -0x10
     sw      ra, 0x0C(sp)
     sw      a0, 0x08(sp)
-    sw      a2, 0x04(sp)
+    sw      t9, 0x04(sp)
     li      v0, ScreensOpen
     lw      v0, 0(v0)
     li      v1, AT_SMITH
@@ -73,14 +82,10 @@ SmithInput:
     b       @@return
     li      v0, 2
 @@game:
-    lw      a2, 0x04(sp)
+    lw      t9, 0x04(sp)
     lw      a0, 0x08(sp)
-    bnez    a2, @@upgrade
     lw      ra, 0x0C(sp)
-    j       MakeListInput
-    addiu   sp, sp, 0x10
-@@upgrade:
-    j       UpgradeListInput
+    jr      t9
     addiu   sp, sp, 0x10
 @@return:
     lw      ra, 0x0C(sp)
@@ -94,11 +99,18 @@ SmithInput:
 SmithPiece:
     lb      v0, SHOP_KIND(a0)
     li      v1, SHOP_SMITH
+    beq     v0, v1, @@list
+    li      v1, SHOP_READY
     bne     v0, v1, @@none
+    lb      v0, SHOP_SELLS(a0)
+    or      v0, v0, a2
+    bnez    v0, @@none
+    nop
+@@list:
     lw      v0, SHOP_LIST(a0)
     li      v1, SHOP_MAKE
     bne     v0, v1, @@none
-    lw      v0, SHOP_ROW(a0)
+    lw      v0, SHOP_PIECE(a0)
     li      v1, SHOP_ROW_SIZE
     mult    v0, v1
     mflo    v0
@@ -129,37 +141,6 @@ SmithPiece:
 @@none:
     jr      ra
     li      v0, 0
-
-; In place of the call that draws the smith's card: (a0 = hud)
-SmithDraw:
-    addiu   sp, sp, -0x10
-    sw      ra, 0x0C(sp)
-    jal     DrawSmithCard
-    sw      a0, 0x08(sp)
-    lw      a0, 0x08(sp)
-    li      v0, SettingValues
-    lbu     v0, OPT_DROPS(v0)
-    beqz    v0, @@return
-    nop
-    li      v0, ScreensOpen
-    lw      v0, 0(v0)
-    li      v1, AT_SMITH
-    beq     v0, v1, @@open
-    nop
-    li      a1, SMITH_HINT_X
-    li      a2, SMITH_HINT_Y
-    li      a3, TextSmithHint
-    jal     DrawHint
-    nop
-@@return:
-    lw      ra, 0x0C(sp)
-    jr      ra
-    addiu   sp, sp, 0x10
-@@open:
-    jal     DrawScreens
-    nop
-    b       @@return
-    nop
 .endarea
 
 .org GAPS + 10*512
@@ -334,4 +315,110 @@ KeysWishes:     .asciiz "~B01 Where to get it  ~B03 Take off  ~B00 Back"
 KeysForm:       .asciiz "~B04~B05 Tab  ~B01 Choose  ~B00 Back"
 KeysSkills:     .asciiz "~B01 Choose  ~B00 Back  Left, right: Page"
 KeysSets:       .asciiz "Left, right: Set  ~B03 Missing to wishlist  ~B00 Back"
+.endarea
+
+.org GAPS + 26*512
+.area GAP_SIZE
+; At the end of the function that draws the card of the chosen piece last of all, in every shop: its
+; stack is still there. The screens over everything, or the button that opens them, in the card.
+SmithEnd:
+    addiu   sp, sp, -0x10
+    sw      s1, 0x0C(sp)
+    li      v0, SettingValues
+    lbu     v0, OPT_DROPS(v0)
+    beqz    v0, @@return
+    nop
+    li      v0, ScreensOpen
+    lw      v0, 0(v0)
+    li      v1, AT_SMITH
+    beq     v0, v1, @@open
+    lui     v0, hi(MENU_PTR)
+    lw      a0, lo(MENU_PTR)(v0)
+    addiu   a0, a0, 0x44
+    lb      v0, SHOP_PAGE(a0)
+    bnez    v0, @@return
+    lb      v0, SHOP_STATE(a0)
+    addiu   v0, v0, -5
+    sltiu   v1, v0, 2
+    beqz    v1, @@return
+    nop
+    jal     SmithPiece
+    sll     a2, v0, 7               ; WISH_UPGRADE
+    beqz    v0, @@return
+    lui     v0, hi(FONT_PTR)
+    lw      s1, lo(FONT_PTR)(v0)
+    lw      v0, FONT_STYLE(s1)
+    sw      v0, 0x08(sp)
+    lbu     v0, FONT_LINE(s1)
+    sw      v0, 0x04(sp)
+    li      a0, 14
+    jal     SetTextSize
+    li      a1, 14
+    li      a1, SMITH_HINT_X
+    li      a2, SMITH_HINT_Y
+    li      a3, TextSmithHint
+    jal     DrawColoured
+    li      t4, C_WHITE
+    lw      v0, 0x08(sp)
+    sw      v0, FONT_STYLE(s1)
+    lw      v0, 0x04(sp)
+    sb      v0, FONT_LINE(s1)
+@@return:
+    lw      s1, 0x0C(sp)
+    lw      ra, 0x1C(sp)
+    jr      ra
+    addiu   sp, sp, 0x20
+@@open:
+    lui     v0, hi(HUD_PTR)
+    jal     DrawScreens
+    lw      a0, lo(HUD_PTR)(v0)
+    b       @@return
+    nop
+.endarea
+
+.org GAPS + 27*512
+.area GAP_SIZE
+; In place of the call that reads the buttons, once a frame: (a0 = room for one sample): v0 as before.
+; The PSP takes a sample at every refresh, 60 a second or more. The game has 30 frames and looked at the
+; newest sample only, so a short press, or a short release between two presses, could fall in between.
+; All samples since the last frame count here: what was pressed in any of them is a new press.
+PAD_SAMPLES     equ 4
+PadSamples:
+    addiu   sp, sp, -0x60
+    sw      ra, 0x5C(sp)
+    sw      a0, 0x58(sp)
+    addiu   a0, sp, 0x10
+    jal     ReadPad
+    li      a1, PAD_SAMPLES
+    blez    v0, @@return
+    lui     t0, hi(PAD_HELD)
+    lw      t1, lo(PAD_HELD)(t0)
+    move    t2, t1                  ; the sample before
+    li      t3, 0                   ; pressed in any
+    addiu   t4, sp, 0x10
+    move    t5, v0
+@@sample:
+    lw      t6, 4(t4)
+    nor     t7, t2, zero
+    and     t7, t6, t7
+    or      t3, t3, t7
+    move    t2, t6
+    addiu   t5, t5, -1
+    bnez    t5, @@sample
+    addiu   t4, t4, 16
+    andi    t3, t3, 0xFFFF          ; not HOME and HOLD
+    nor     t7, t3, zero
+    and     t1, t1, t7
+    sw      t1, lo(PAD_HELD)(t0)
+    lw      a0, 0x58(sp)
+    lw      t5, -16(t4)             ; the newest one, for the stick
+    lw      t7, -8(t4)
+    or      t6, t6, t3
+    sw      t5, 0(a0)
+    sw      t6, 4(a0)
+    sw      t7, 8(a0)
+@@return:
+    lw      ra, 0x5C(sp)
+    jr      ra
+    addiu   sp, sp, 0x60
 .endarea

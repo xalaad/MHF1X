@@ -7,10 +7,10 @@
 A free mod for Monster Hunter Freedom 1 (PSP, USA, ULUS-10084), and a complete guide to the game
 
 [![Website](https://img.shields.io/badge/website-mhf1x.vercel.app-24b152?style=for-the-badge)](https://mhf1x.vercel.app)
-[![Version](https://img.shields.io/badge/version-1.20.0-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/patcher/)
+[![Version](https://img.shields.io/badge/version-1.20.2-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
 [![License](https://img.shields.io/badge/license-MIT-7a5243?style=for-the-badge)](LICENSE)
 
-[**Patch your game**](https://mhf1x.vercel.app/patcher/) · [Monsters](https://mhf1x.vercel.app/monsters/) · [Quests](https://mhf1x.vercel.app/quests/) · [Weapons](https://mhf1x.vercel.app/weapons/) · [Armor](https://mhf1x.vercel.app/armor/) · [Items](https://mhf1x.vercel.app/items/) · [Kitchen](https://mhf1x.vercel.app/kitchen/)
+[**Patch your game**](https://mhf1x.vercel.app/patcher/) · [Monsters](https://mhf1x.vercel.app/monsters/) · [Quests](https://mhf1x.vercel.app/quests/) · [Weapons](https://mhf1x.vercel.app/weapons/) · [Armor](https://mhf1x.vercel.app/armor/) · [Items](https://mhf1x.vercel.app/items/) · [Kitchen](https://mhf1x.vercel.app/kitchen/) · [Changelog](https://mhf1x.vercel.app/changelog/) · [Releases](https://github.com/xalaad/MHF1X/releases)
 
 </div>
 
@@ -49,6 +49,17 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 3. Open the new ISO in PPSSPP and load your save **in the game**, not a savestate.
 4. In the village, press START and choose **MHF1X Options** to pick what you want to see.
 5. Press triangle on a quest at the counter for its drops, and on a weapon at the smith for its materials.
+
+## What is new in 1.20.2
+
+- Triangle at the smith always shows the [materials](#materials-wishlist-and-armor-sets) at once. Before, it could open an
+  invisible screen that took every button until you pressed circle.
+- Very short taps and quick double presses are [no longer lost](#bug-fixes), in menus and in hunts.
+- Triangle works in the shop for ready-made weapons and armor too, with its hint in the card of the piece.
+- The armor set search suggests only what the smith really makes, or what you have.
+
+All versions: [on the website](https://mhf1x.vercel.app/changelog/), in [CHANGELOG.md](CHANGELOG.md), or as a
+[feed](https://mhf1x.vercel.app/changelog/feed.xml). To update, patch your original ISO again.
 
 ## Contents
 
@@ -130,7 +141,8 @@ The 18 drawings, colored by cutting damage: grey takes little, white some, gold 
 
 ## Materials, wishlist and armor sets
 
-Press triangle on a weapon or a piece of armor at the smith, in the lists to create and to upgrade. In a quest,
+Press triangle on a weapon or a piece of armor at the smith, in the lists to create and to upgrade, or in the
+shop that sells them ready-made. In a quest,
 press square in the START menu. L and R change the tab.
 
 **Materials** lists what the piece needs and how many you have, in the box and the pouch together. Beside it is where
@@ -141,7 +153,7 @@ best chance first. The word in brackets is the level of the quests. Square puts 
 missing. X shows where to get it. The list is in a file of its own on the memory stick, for all your characters.
 
 **Armor sets** finds the sets with the best defense that have up to three skills you choose, for blademasters or
-gunners, up to a rarity, and if you like only from pieces that you have or can make now. For each of up to 20 sets
+gunners, up to a rarity. It uses what the smith makes and what you have, or if you like only what you can make now. For each of up to 20 sets
 it shows all its skills, the bad ones too. Square puts the pieces you lack on the wishlist.
 
 The Drop List option switches these screens too.
@@ -209,6 +221,7 @@ the drawing work, and goes back to 30 by itself when that takes too long.
 ## Bug fixes
 
 - Triangle and circle are no longer ignored when you tap them for exactly two frames.
+- Very short taps, and two quick presses in a row, are no longer lost between two frames.
 - Yian Garuga no longer arrives dead in "The Rage of Yian Garuga" and "Revenge of the Garuga". A save that already has
   this problem is repaired the next time you take the quest.
 - Friendship keeps growing with the same hunter on another PSP or emulator. Friends have to exchange Guild Cards again
@@ -334,6 +347,7 @@ Default settings, positions and colour limits are set in `asm/config.asm`.
 - `scripts/gamedata.py`: reads those tables. `scripts/drops.py`: where the quests are on the disc.
 - `scripts/materials.py`: where every item comes from, for the Materials screen.
 - `scripts/weakness.py`: the damage each part of a monster takes, and its drawing, made from the models on your disc.
+- `CHANGELOG.md`: what is new in every version, made from `web/src/data/changelog.ts`.
 - `SPEC.md`: the game's addresses and structures, and the known limits, with the changes of every version.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to help.

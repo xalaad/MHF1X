@@ -3,11 +3,12 @@ import localFont from "next/font/local";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { ItemSheet } from "@/components/item-sheet";
+import { GitHub } from "@/components/icons";
 import { Music } from "@/components/music";
 import { HintLayer } from "@/components/hint";
 import { BottomNavigation, HunterButton, Navigation } from "@/components/navigation";
 import { Search, SearchButton } from "@/components/search";
-import { asset, AUTHOR, GAME, NAME, SITE_URL, SOURCE } from "@/lib/site";
+import { asset, AUTHOR, GAME, NAME, SITE_URL, SOURCE, VERSION } from "@/lib/site";
 import "./globals.css";
 
 const metamorphous = localFont({ src: "../fonts/metamorphous.woff2", variable: "--font-metamorphous" });
@@ -29,6 +30,8 @@ export const metadata: Metadata = {
   icons: { icon: asset("/game/icon.png"), apple: asset("/game/icon.png") },
 };
 
+const FOOTER = [["", "GitHub"], ["/releases", "Releases"], ["#readme", "Guide to the mod"], ["/issues", "Report a problem"], ["/blob/main/LICENSE", "MIT License"]];
+
 export const viewport: Viewport = { themeColor: "#0f211c", colorScheme: "dark", viewportFit: "cover" };
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -48,11 +51,16 @@ export default function Layout({ children }: { children: ReactNode }) {
               <HunterButton />
               <SearchButton />
               <Music />
+              <a href={SOURCE} className="tool max-sm:hidden" aria-label={`${NAME} on GitHub`} title="GitHub"><GitHub className="size-5" /></a>
             </div>
           </div>
         </header>
         <main id="content" className="mx-auto w-full max-w-7xl flex-1 px-2 pb-8 sm:px-6">{children}</main>
         <footer className="border-t border-slate bg-hide py-3 text-base text-dust">
+          <nav aria-label={`About ${NAME}`} className="mx-auto flex max-w-7xl flex-wrap gap-x-5 px-2 sm:px-6">
+            <Link href="/changelog/" className="link inline-flex min-h-11 items-center">Version {VERSION}: what is new</Link>
+            {FOOTER.map(([path, name]) => <a key={name} href={SOURCE + path} className="link inline-flex min-h-11 items-center">{name}</a>)}
+          </nav>
           <p className="mx-auto max-w-7xl px-2 sm:px-6">
             {NAME} is a free mod made by fans, not affiliated with or endorsed by Capcom. {GAME}, its artwork, music and data
             belong to Capcom. You need your own copy of the game. Made by <a href={SOURCE} rel="author" className="link">{AUTHOR}</a>.

@@ -6,7 +6,8 @@ import { type FocusEvent, useEffect, useRef, useState } from "react";
 import { useHunter } from "@/lib/hunter";
 import { ALL, HUNTER, MORE, type Page, PAGES } from "@/lib/pages";
 import { usePlan } from "@/lib/plan";
-import { Icon } from "./icons";
+import { SOURCE } from "@/lib/site";
+import { GitHub, Icon } from "./icons";
 
 const ON_PHONES = PAGES.slice(0, 4);
 
@@ -87,6 +88,7 @@ export function BottomNavigation() {
           {ALL.filter((page) => !ON_PHONES.includes(page)).map(({ href, name, icon }) => (
             <li key={href}><Link href={href} aria-current={path.startsWith(href) ? "page" : undefined} className="row min-h-14 border-b border-weave-light" onClick={() => all.current?.close()}><Icon name={icon} className="size-5" />{name}</Link></li>
           ))}
+          <li><a href={SOURCE} className="row min-h-14 border-b border-weave-light"><GitHub className="size-5" />GitHub</a></li>
         </ul>
       </dialog>
     </>
