@@ -137,24 +137,28 @@ namespace Mhx
             return string.Join(end, lines);
         }
 
-        /// In the own network everybody plays directly. With a relay on one side only, the hunters meet in the hall and cannot hunt together.
-        static string Direct(string text, string server, bool lists)
+        /// How the hunts go in the own network: through the server's relay if it has one, else directly. It has to be the same on every
+        /// device, or the hunters meet in the hall and cannot hunt together.
+        static string Hunts(string text, string server, bool relay, bool lists)
         {
-            if (Value(text, "Network", "AdhocServerRelayMode") == "1") text = With(text, "Network", "AdhocServerRelayMode", "0"); // always -> by the lists
+            if (relay || Value(text, "Network", "AdhocServerRelayMode") == "1") text = With(text, "Network", "AdhocServerRelayMode", "0"); // by the lists
+            if (relay) text = With(text, "Network", "AdhocUseUdp", "False");  // MHX's relay and PPSSPP's own speak TCP
             if (!lists) return text;
+            string yes = relay ? "RelayAdhocServerList" : "proAdhocServerList", no = relay ? "proAdhocServerList" : "RelayAdhocServerList";
             Func<string, List<string>> read = key => (Value(text, "Network", key) ?? "").Split(',').Select(s => s.Trim()).Where(s => s != "").ToList();
-            var relay = read("RelayAdhocServerList");
-            if (relay.RemoveAll(s => s == server) == 0) return text;
-            text = With(text, "Network", "RelayAdhocServerList", string.Join(",", relay));
-            var direct = read("proAdhocServerList");
-            if (!direct.Contains(server)) direct.Insert(0, server);
-            return With(text, "Network", "proAdhocServerList", string.Join(",", direct));
+            var others = read(no);
+            bool was = others.RemoveAll(s => s == server) > 0;
+            if (was) text = With(text, "Network", no, string.Join(",", others));
+            var these = read(yes);
+            if (these.Contains(server) || !relay && !was) return text;
+            these.Insert(0, server);
+            return With(text, "Network", yes, string.Join(",", these));
         }
 
         public const string BadName = "A nickname has 3 to 16 letters, digits, - or _.";
         public static bool IsName(string name) { return Regex.IsMatch(name, @"\A[A-Za-z0-9_\-]{3,16}\z"); }
 
-        public void Save(Game game, string name, string server)
+        public void Save(Game game, string name, string server, bool relay)
         {
             if (!IsName(name)) throw new Problem(BadName);
             if (!Server.IsHost(server)) throw new Problem("Choose a server first.");
@@ -168,7 +172,7 @@ namespace Mhx
                 text = With(text, "Network", "EnableAdhocServer", "False"); // the server is this program
                 text = With(text, "Network", "proAdhocServer", server);
                 IPAddress near;
-                if (IPAddress.TryParse(server, out near) && Network.Private(near)) text = Direct(text, server, path == Ini);
+                if (IPAddress.TryParse(server, out near) && Network.Private(near)) text = Hunts(text, server, relay, path == Ini);
                 if (text == was) continue;
                 var bytes = File.ReadAllBytes(path);
                 var mark = bytes.Length > 2 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;

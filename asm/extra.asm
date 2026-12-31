@@ -2,6 +2,7 @@
 ; Call it from elsewhere only if ExtraState is -1.
 
 .include "smooth_blend.asm"
+.include "ping.asm"
 .if DEBUG_BUILD
 .include "debug.asm"
 .endif
@@ -20,7 +21,7 @@ ExtraBegin:
     addiu   t0, t0, 4
     bne     t0, t1, @@fill
     nop
-    jr      ra
+    j       PingStart
     nop
 
 ExtraFrame:
@@ -72,7 +73,7 @@ Check:          .ascii "XMEM"           ; found by this in the memory
 .else
 
 ExtraBegin:
-    jr      ra
+    j       PingStart
     nop
 
 ExtraFrame:

@@ -73,29 +73,29 @@
       "note": "with the blade enlarged"
     },
     "party-health": {
-      "title": "Party health",
-      "short": "Your friends' health",
-      "text": "Beside their names in an online quest. It works for hunters without the mod too.",
+      "title": "Party ping",
+      "short": "Your friends' signal",
+      "text": "Signal bars and the ping before each name, in online halls and quests.",
       "details": [
-        "Shown beside each name while you hunt.",
-        "The game sends it anyway, so nobody else needs the mod.",
-        "You see at once who needs a Lifepowder."
+        "Three green bars are good, two yellow are fair, and one red is bad. The number is the ping in milliseconds.",
+        "It is measured between hunters who have the mod. For others it shows a dash, and alone it shows nothing.",
+        "The green line under a name is still that hunter's health."
       ],
-      "option": "Hunt, Party Health",
+      "option": "Hunt, Party Ping",
       "card": {
         "title": "Party",
         "lines": [
           [
             "Hunter 1",
-            "150/150"
+            "20 ms"
           ],
           [
             "Hunter 2",
-            "88/130"
+            "120 ms"
           ],
           [
             "Hunter 3",
-            "24/100"
+            "240 ms"
           ]
         ]
       }

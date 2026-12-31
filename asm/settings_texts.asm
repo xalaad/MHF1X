@@ -53,11 +53,11 @@ SetCats:        .asciiz "Felyne Skills"
 SetCatsHelp:    .ascii "Show the skills of each cat, at the lady", 10, "who hires them and in the kitchen.", 0
 SetSpots:       .asciiz "Item Box and Kitchen"
 SetSpotsHelp:   .ascii "An item box by the elder, and one with", 10, "a kitchen in the Gathering Hall.", 0
-SetParty:       .asciiz "Party Health"
+SetParty:       .asciiz "Party Ping"
 .endarea
 .org GAPS + 4*512
 .area GAP_SIZE
-SetPartyHelp:   .ascii "Show the health of the other hunters", 10, "next to their names.", 0
+SetPartyHelp:   .ascii "Online: signal and ping of each hunter", 10, "by the names.", 0
 SetDrops:       .asciiz "Drop List"
 SetDropsHelp:   .ascii "~B02 at a quest or in START: what it gives.", 10, "Also at the smith, and ~B03: a wishlist.", 0
 SetSharp:       .asciiz "Sharpness Bar"

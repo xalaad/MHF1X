@@ -146,12 +146,14 @@ PLATE_HIGH      equ 11
 PLATE_LEFT      equ 5               ; how far it starts left of the text
 PLATE_RIGHT     equ (PANEL_X + BAR_W + 7)
 
-; Health of the other hunters, to the right of their names
-PARTY_X         equ 101
-PARTY_Y         equ 76
+; Signal bars and ping of the party, before the names. The game's rows start at the same place and move aside
+PARTY_X         equ 8
+PARTY_Y         equ 56
 PARTY_STEP      equ 20
-PARTY_W         equ 60
-PARTY_BAR_DY    equ 11
+PARTY_ROOM      equ 18
+HALL_ROOM       equ 20              ; the same in the table of a hall
+PING_GOOD       equ 90              ; below: three green bars
+PING_FAIR       equ 180             ; below: two yellow ones, else a red one
 
 ; The sharpness line. Colours are 0xAABBGGRR.
 SHARP_FLASH     equ 48              ; frames, after losing a colour
@@ -273,6 +275,9 @@ WAYS_GAP        equ 33              ; the first one, as in build_patch.py
 WAYS_IN_GAP     equ 40
 WAYS_CODE       equ 0x480           ; bytes of ways.asm
 MATS_GAP        equ 58              ; for the materials of a piece, behind them
+; Online halls: ticks (30 a second) between the places a moving hunter sends, and to glide to one
+HALL_SEND       equ 4
+HALL_GLIDE      equ 8               ; HallDistance has a number for it
 ; Lines that are too long for their place go to their end and back
 SCROLL_SPEED    equ 17              ; a letter every 2^17 microseconds
 SCROLL_WAIT     equ 12              ; so many steps at each end

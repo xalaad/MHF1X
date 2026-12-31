@@ -4,6 +4,23 @@ Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters a
 
 [Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [Technical notes](SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
 
+## [1.23.0](https://github.com/xalaad/MHF1X/releases/tag/v1.23.0): See the ping of every hunter, and steadier online play
+
+December 31, 2026
+
+**New**
+
+- Signal bars and the ping before each name, in online halls and quests. It is measured between hunters who have the mod, and hidden while you are alone. [Party ping](https://mhf1x.vercel.app/features/#party-health)
+- MHX 1.3: its server now also carries the hunts, so devices that cannot reach each other directly can play together. Update MHX on every device, and choose the server again. [Get MHX Connect](https://mhf1x.vercel.app/mhx/)
+
+**Better**
+
+- Hunters walk smoothly in the online hall: a circle looks like a circle to the others too. Everybody needs the new version for it.
+
+**Fixed**
+
+- On a server run by MHX 1.3, halls no longer show hunters who are gone. That could keep two people in the same hall from seeing each other.
+
 ## [1.22.1](https://github.com/xalaad/MHF1X/releases/tag/v1.22.1): 60 FPS without flicker, and MHX patches your game
 
 December 31, 2026

@@ -215,6 +215,7 @@ CompareBytes    equ 0x0880E6A0      ; (a, b, size): 0 if the same
 ONLINE_PTR      equ 0x0897AB40
 NETWORK_PTR     equ 0x098598C4
 SCENE_PTR       equ 0x0985DD04
+QUEST_MEMBERS   equ 0x6D0           ; the hunters of a quest by place, MEMBER_SIZE each; their number is before them
 SCENE_HUNTERS   equ 0x4C            ; network addresses of the 4 hunters drawn, 8 bytes apart
 LOADER_PTR      equ 0x09942690
 NETWORK_STATE   equ 0xC61           ; u8: 2 in the hall, 3 in a quest that waits, 4 and 5 leaving
@@ -227,6 +228,14 @@ MEMBER_STATE    equ 0x5F            ; u8: 1 in the hall, then as NETWORK_STATE
 MEMBER_LEAVING  equ 5
 HOOK_SHOW       equ 0x098E2B30      ; jal ShowParty, for the hunters to draw in a hall
 ShowParty       equ 0x0887DA00      ; (network, addresses): bits of the new ones
+HOOK_HALL_SEND  equ 0x09904A04      ; jal HallSendPlace, each tick for each hunter in a hall
+HallSendPlace   equ 0x0990BFB0      ; (hunter): sends our own place when its timer is over
+HALL_SEND_TIMER equ 0x2E            ; s16 in *MENU_PTR
+HALL_GAME_TICKS equ 20              ; the timer, and the ticks to get to a place that came
+HOOK_HALL_DISTANCE equ 0x0990A1A0   ; jal Distance, by which another hunter stands, walks or runs
+Distance        equ 0x0884A5A4      ; (point, point): f0
+HOOK_HALL_GLIDE equ 0x0990C098      ; jal GlideHunter, when a place has come
+GlideHunter     equ 0x088A82E0      ; (hunter, ticks): to the point at +0x640
 MEMBER_LOOK     equ 0x20
 SAVE_LOOK       equ 0x38
 
@@ -667,6 +676,27 @@ SKILL_TREES     equ 0x0891DAC0      ; 16 bytes: u16 tree, 6 x (s8 points, u8 ski
 TEXT_SKILLS     equ 752
 TREE_TORSO_INC  equ 43              ; the chest's points count once more
 DcacheWritebackAll equ 0x088B01E4
+CreateThread    equ 0x088B0154      ; (name, code, priority, stack, 0, 0)
+StartThread     equ 0x088B0104      ; (thread, 0, 0)
+DelayThread     equ 0x088B01D4      ; (microseconds)
+SystemTimeLow   equ 0x088B0124      ; microseconds
+AdhocInit       equ 0x088B0564
+AdhocTerm       equ 0x088B053C
+GetLocalAddress equ 0x088B0664      ; (room for the network address)
+PdpCreate       equ 0x088B0514      ; (own address, port, room, 0): the channel, or below 0
+PdpDelete       equ 0x088B051C      ; (channel, 0)
+PdpSend         equ 0x088B0544      ; (channel, address, port, data, length, 0, 1 = do not wait)
+PdpRecv         equ 0x088B0554      ; (channel, address, port, room, length in and out, 0, 1 = do not wait)
+HOOK_ADHOC_INIT equ 0x0888D538      ; jal AdhocInit
+HOOK_ADHOC_TERM equ 0x0888D8B8      ; jal AdhocTerm
+HOOK_PARTY      equ 0x08819B74      ; jal DrawPartyRows, the delay slot sets a0 = hud
+DrawPartyRows   equ 0x0881B21C
+PARTY_ROW_X     equ 0x088EFB64      ; s16, where the rows of the party start
+HOOK_HALL_WINDOW equ 0x0883A884     ; jal DrawHallWindow, the delay slot sets t1
+DrawHallWindow  equ 0x088338E4      ; (hud, layout: u16 x, y, width, height, ...)
+HOOK_HALL_ROW_1 equ 0x0883A8DC      ; jal DrawHallRow for our own name, the delay slot sets t0
+HOOK_HALL_ROW_2 equ 0x0883A960      ; and for the others, the delay slot finishes a2
+DrawHallRow     equ 0x08841C4C      ; (hud, x, y, member, t0)
 IcacheInvalidateAll equ 0x088B01F4
 PROGRAM_SIZE    equ 0x088032B4      ; in the head of the file: how much memory the game's program asks for
 PROGRAM_START   equ 0x08804000

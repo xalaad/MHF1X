@@ -11,12 +11,13 @@ using System.Text.RegularExpressions;
 
 namespace Mhx
 {
-    class Rule { public string Program = ""; public bool Allows, On, In; public int Profiles, Protocol; }
+    class Rule { public string Program = ""; public bool Allows, On, In; public int Profiles, Protocol; public string Ports = "*"; }
 
     static class Firewall
     {
         const int Private = 2, Public = 4, Both = Private | Public, Everywhere = 0x7FFFFFFF, Tcp = 6, Udp = 17, Any = 256;
         public const string Argument = "--let-guests-in";
+        public static readonly string Ports = Server.Port + "-" + (Server.Port + 1);
         public static string Me { get { return Assembly.GetExecutingAssembly().Location; } }
 
         static dynamic Policy() { return Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2", true)); }
@@ -30,7 +31,7 @@ namespace Mhx
         /// Is this program reached in private and in public networks?
         public static bool LetsIn(IEnumerable<Rule> rules, string program, params int[] protocols)
         {
-            var mine = rules.Where(r => r.On && r.In && Same(r.Program, program)).ToArray();
+            var mine = rules.Where(r => r.On && r.In && Same(r.Program, program) && (!r.Allows || r.Ports == "*" || r.Ports == Ports)).ToArray(); // before 1.3 MHX opened only the first port
             return protocols.All(p =>
             {
                 var these = mine.Where(r => r.Protocol == p || r.Protocol == Any).ToArray();
@@ -52,7 +53,9 @@ namespace Mhx
                     string program = r.ApplicationName;
                     if (string.IsNullOrEmpty(program)) continue;
                     if (!program.EndsWith(Path.GetFileName(Me), StringComparison.OrdinalIgnoreCase) && (ppsspp == null || !program.EndsWith(Path.GetFileName(ppsspp), StringComparison.OrdinalIgnoreCase))) continue;
-                    rules.Add(new Rule { Program = program, Allows = r.Action == 1, On = r.Enabled, In = r.Direction == 1, Profiles = r.Profiles, Protocol = r.Protocol });
+                    string ports = null;
+                    try { ports = r.LocalPorts; } catch (Exception) { }
+                    rules.Add(new Rule { Program = program, Ports = string.IsNullOrEmpty(ports) ? "*" : ports, Allows = r.Action == 1, On = r.Enabled, In = r.Direction == 1, Profiles = r.Profiles, Protocol = r.Protocol });
                 }
                 var shut = new List<string>();
                 if (!LetsIn(rules, Me, Tcp)) shut.Add("MHX");
@@ -82,7 +85,7 @@ namespace Mhx
             try
             {
                 dynamic policy = Policy();
-                Allow(policy, "MHX, server", Me, Tcp, Server.Port.ToString());
+                Allow(policy, "MHX, server", Me, Tcp, Ports);
                 var ppsspp = args.Length > 1 ? args[1] : null;
                 if (ppsspp != null && File.Exists(ppsspp) && Regex.IsMatch(Path.GetFileName(ppsspp), @"\APPSSPP\w*\.exe\z", RegexOptions.IgnoreCase))
                 {

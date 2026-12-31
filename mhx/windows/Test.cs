@@ -52,7 +52,7 @@ namespace Mhx
                         ini = core.Ppsspp.Ini, program = core.Ppsspp.Program, best = core.Best, open = core.Host.Open, problems = core.Host.Problems, hosting = core.Store.Hosting, custom = core.Store.Custom,
                         games = core.Games.Select(g => new { file = g.File, id = g.Id, game = g.Game.Key, mod = g.Mod, region = g.Region, icon = (g.Picture("ICON0.PNG") ?? new byte[0]).Length, cover = g.Picture("PIC1.PNG") == null ? -1 : 0 }),
                         networks = core.Networks.Select(n => new { id = n.Id, kind = n.Kind.ToString(), name = n.Name, up = n.Up, offers = core.Offers(n), addresses = n.Addresses.Select(a => a.ToString()) }),
-                        people = core.Host.People().Select(p => new { name = p.Name, ip = p.Ip, hall = p.Hall, twin = p.Twin }),
+                        people = core.Host.People().Select(p => new { name = p.Name, ip = p.Ip, hall = p.Hall, twin = p.Twin, direct = p.Direct }),
                     };
                 case "get": return new { value = core.Ppsspp.Get(Game.ByKey(get("game")), get("section"), get("key")) };
                 case "save": return new { server = core.Save(Game.ByKey(get("game")), get("name"), get("server")) };
@@ -63,7 +63,7 @@ namespace Mhx
                     return new { open = core.Host.Open, problems = core.Host.Problems };
                 case "wifi": core.OpenHotspot(get("on") == "yes"); System.Threading.Thread.Sleep(2500); core.LookAtNetworks(); return new { on = core.Hotspot.On, problem = core.Hotspot.Problem, address = core.HotspotAddress, open = core.Host.Open, name = core.Store.HotspotName, password = core.Store.HotspotPassword };
                 case "firewall": // made-up rules: "allows profiles protocol;..."
-                    return new { opens = Firewall.LetsIn(get("rules").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Select(r => r.Split(' ')).Select(r => new Rule { Program = @"C:\x\A.exe", On = true, In = true, Allows = r[0] == "yes", Profiles = int.Parse(r[1]), Protocol = int.Parse(r[2]) }), @"c:\X\a.exe", 6), real = Firewall.Shut(core.Ppsspp.Program) };
+                    return new { opens = Firewall.LetsIn(get("rules").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Select(r => r.Split(' ')).Select(r => new Rule { Program = @"C:\x\A.exe", On = true, In = true, Allows = r[0] == "yes", Profiles = int.Parse(r[1]), Protocol = int.Parse(r[2]), Ports = r.Length > 3 ? r[3] : "*" }), @"c:\X\a.exe", 6), real = Firewall.Shut(core.Ppsspp.Program) };
                 case "network": core.Store.Networks[get("id")] = get("on") == "yes"; core.LookAtNetworks(); return new { open = core.Host.Open };
                 case "list": return Server.FromList(get("text")).Select(Tell);
                 case "report": { var s = new Server { Host = "x" }; s.Take(get("text")); return Tell(s); }

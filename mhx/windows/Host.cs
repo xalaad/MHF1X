@@ -1,4 +1,4 @@
-// The ad hoc server for the own networks: who is in which hall, and nothing else. The hunts go from device to device.
+// The ad hoc server for the own networks: who is in which hall. What the hunters send each other in a hunt goes through Relay.cs.
 // It listens only at the addresses it is given, takes only devices of the same network, and checks everything they send.
 using System;
 using System.Collections.Generic;
@@ -17,8 +17,11 @@ namespace Mhx
         public Socket Socket;
         public Address At;              // the own address it came to
         public byte[] Ip, Mac, Name;    // as they go to the others
+        public byte[] Alias;            // goes instead of Ip in this hall, see Known
         public string Game, Title;
-        public Group Group;
+        public volatile Group Group;
+        public volatile bool Gone;
+        public int Since = Environment.TickCount; // in the hall
     }
 
     class Group
@@ -26,12 +29,17 @@ namespace Mhx
         public string Game, Name;
         public byte[] Bssid;
         public readonly List<Guest> Guests = new List<Guest>();
+        /// Who had an address first. A game is told only the address of somebody who leaves, and takes the first hunter it finds with it:
+        /// with two behind one address the wrong one goes, whom nobody sees any more, and a ghost stays. So the second gets another one.
+        /// The relay does not need the true address.
+        public readonly Dictionary<string, byte[]> Known = new Dictionary<string, byte[]>();
     }
 
     class Host
     {
         const int Most = 32, MostPerDevice = 6, LoginTime = 5000, SilentTime = 30000, MostPerSecond = 60;
         const int NameSize = 128, ChatSize = 64;
+        int aliases;
         static readonly int[] Sizes = { 1, 0, 9, 1, 1, 0, 0, 1 + ChatSize }; // of what a guest sends after the login: ping, join, leave, list, chat
 
         readonly object gate = new object();
@@ -39,9 +47,12 @@ namespace Mhx
         readonly List<Group> groups = new List<Group>();
         readonly int port;
         readonly Dictionary<string, TcpListener> open = new Dictionary<string, TcpListener>();
+        readonly Dictionary<string, Socket> relays = new Dictionary<string, Socket>();
+        readonly Relay relay;
         public Dictionary<string, string> Problems = new Dictionary<string, string>(); // by address
 
-        public Host(int port) { this.port = port; }
+        public Host(int port) { this.port = port; relay = new Relay(Find); }
+        Guest Find(byte[] mac, byte[] ip) { lock (gate) return guests.LastOrDefault(g => g.Mac != null && g.Mac.SequenceEqual(mac) && g.Ip.SequenceEqual(ip)); }
         public string[] Open { get { lock (gate) return open.Keys.ToArray(); } }
 
         /// Listens at exactly these addresses. Guests at the others stay.
@@ -54,6 +65,8 @@ namespace Mhx
                 {
                     open[gone].Stop();
                     open.Remove(gone);
+                    relay.Remove(relays[gone]);
+                    relays.Remove(gone);
                     foreach (var guest in guests.Where(g => g.At.ToString() == gone).ToArray()) Drop(guest);
                 }
                 var problems = new Dictionary<string, string>();
@@ -61,14 +74,18 @@ namespace Mhx
                 {
                     var next = new TcpListener(at.Ip, port);
                     next.ExclusiveAddressUse = true;
-                    try { next.Start(8); }
+                    var hunts = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp) { ExclusiveAddressUse = true };
+                    try { hunts.Bind(new IPEndPoint(at.Ip, port + 1)); hunts.Listen(16); next.Start(8); }
                     catch (SocketException e)
                     {
+                        hunts.Close();
                         problems[at.ToString()] = e.SocketErrorCode == SocketError.AddressAlreadyInUse || e.SocketErrorCode == SocketError.AccessDenied
                             ? "Another server runs on this PC, most likely PPSSPP's own. Close PPSSPP, and this one starts." : e.Message;
                         continue;
                     }
                     open[at.ToString()] = next;
+                    relays[at.ToString()] = hunts;
+                    relay.Add(hunts, at);
                     var here = at;
                     var thread = new Thread(() => Accept(next, here));
                     thread.IsBackground = true;
@@ -155,6 +172,11 @@ namespace Mhx
             Array.Copy(m, 7, name, 0, size);
             lock (gate)
             {
+                // The same device again: its old connection is dead, and would later tell everybody that the new one left
+                foreach (var old in guests.Where(g => g != guest && g.Mac != null && g.Mac.SequenceEqual(mac) && g.Ip.SequenceEqual(guest.Ip)).ToArray())
+                {
+                    Drop(old);
+                }
                 guest.Mac = mac;
                 guest.Name = name;
                 guest.Title = Server.Clean(Encoding.UTF8.GetString(name, 0, size), 24);
@@ -199,7 +221,7 @@ namespace Mhx
         byte[] Way(Guest to, Guest guest)
         {
             bool here = open.ContainsKey(new IPAddress(guest.Ip).ToString()), same = open.ContainsKey(new IPAddress(to.Ip).ToString());
-            return here && !same ? to.At.Ip.GetAddressBytes() : guest.Ip;
+            return guest.Alias ?? (here && !same ? to.At.Ip.GetAddressBytes() : guest.Ip);
         }
         byte[] Card(Guest to, Guest g) { return new byte[] { 2 }.Concat(g.Name).Concat(g.Mac).Concat(Way(to, g)).ToArray(); }
 
@@ -215,6 +237,15 @@ namespace Mhx
                 group.Bssid[0] = (byte)(group.Bssid[0] & 0xFC | 2);
                 groups.Add(group);
             }
+            var ip = new IPAddress(guest.Ip).ToString();
+            byte[] first;
+            guest.Alias = null;
+            if (!group.Known.TryGetValue(ip, out first)) group.Known[ip] = guest.Mac;
+            else if (!first.SequenceEqual(guest.Mac))
+            {
+                aliases = (aliases + 1) % 65000;
+                guest.Alias = new byte[] { 10, 213, (byte)(aliases / 250), (byte)(aliases % 250 + 1) };
+            }
             foreach (var other in group.Guests.ToArray())
             {
                 Send(other, Card(other, guest));
@@ -222,6 +253,7 @@ namespace Mhx
             }
             group.Guests.Add(guest);
             guest.Group = group;
+            guest.Since = Environment.TickCount;
             Send(guest, new byte[] { 6 }.Concat(group.Bssid).ToArray()); // after everybody who is there
             return true;
         }
@@ -246,6 +278,7 @@ namespace Mhx
         void Drop(Guest guest)
         {
             if (!guests.Remove(guest)) return;
+            guest.Gone = true;
             Leave(guest);
             guest.Socket.Close();
         }
@@ -253,12 +286,14 @@ namespace Mhx
         /// Who is here.
         public Person[] People()
         {
+            var users = relay.Users;
             lock (gate)
                 return guests.Where(g => g.Title != null && !Server.IsVisitor(g.Title)).Select(g => new Person
                 {
                     Name = g.Title, Ip = new IPAddress(g.Ip).ToString(), At = g.At.ToString(), Game = Game.ById(g.Game), Group = g.Group == null ? "" : g.Group.Name,
                     // Players are told apart by it. A copied settings folder has the same one
                     Twin = guests.Any(o => o != g && o.Mac != null && !Server.IsVisitor(o.Title) && !o.Ip.SequenceEqual(g.Ip) && o.Mac.SequenceEqual(g.Mac)),
+                    Direct = g.Group != null && Environment.TickCount - g.Since > 15000 && !users.Contains(BitConverter.ToString(g.Mac)),
                 }).ToArray();
         }
     }
@@ -268,6 +303,7 @@ namespace Mhx
         public string Name, Ip, At, Group;
         public Game Game;               // null = another one than Monster Hunter
         public bool Twin;
+        public bool Direct;             // does not use the relay, so nobody can hunt with him
         public string Hall { get { return Game == null ? "Another game" : Group == "" ? "Choosing a hall" : Game.Hall(Group) ?? "Private hall"; } }
     }
 }

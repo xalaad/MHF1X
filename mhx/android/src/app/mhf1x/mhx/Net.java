@@ -77,6 +77,8 @@ final class Net {
         return found;
     }
 
+    static String hex(byte[] b) { StringBuilder s = new StringBuilder(); for (byte x : b) s.append(Character.forDigit(x >> 4 & 15, 16)).append(Character.forDigit(x & 15, 16)); return s.toString(); }
+
     /** Milliseconds until the connection stood. -1 = nobody there. */
     static int knock(String host, int port, int patience) {
         try (Socket s = new Socket()) {

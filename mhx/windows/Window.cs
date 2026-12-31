@@ -687,8 +687,8 @@ namespace Mhx
             {
                 var p = who[i];
                 r.Name = p.Name; r.Where = (p.Game == null ? "" : p.Game.Short + ", ") + p.Hall; r.Ip = core.Networks.Any(n => n.Addresses.Any(a => a.ToString() == p.Ip)) ? "This PC" : p.Ip;
-                r.Warning = "Same MAC address as another device. Change it in PPSSPP under Networking, or you cannot hunt together."; r.Warned = p.Twin ? Visibility.Visible : Visibility.Collapsed;
-                r.Told(r.Name + r.Where + r.Ip + r.Warned);
+                r.Warning = p.Twin ? "Same MAC address as another device. Change it in PPSSPP under Networking, or you cannot hunt together." : "Does not use this server's relay, so hunts with others will not work. Start the game there with MHX 1.3, or tick “Relay server mode” in PPSSPP under Networking."; r.Warned = p.Twin || p.Direct ? Visibility.Visible : Visibility.Collapsed;
+                r.Told(r.Name + r.Where + r.Ip + r.Warned + r.Warning);
             });
 
             var near = core.Local;

@@ -5,6 +5,9 @@ import json, shutil, socket, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "mhx"))
+sys.dont_write_bytecode = True
+import relay_test
 SRC = ROOT / "mhx/android/src/app/mhf1x/mhx"
 PORT = 27399
 failed = 0
@@ -46,7 +49,7 @@ class Guest:
 
 def main():
     with tempfile.TemporaryDirectory() as t:
-        subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", t, *map(str, (SRC / f"{n}.java" for n in "Json Game Host Net Server Ini Disc Patch".split())), str(ROOT / "mhx/android/test/Say.java")], check=True)
+        subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", t, *map(str, (SRC / f"{n}.java" for n in "Json Game Host Relay Net Server Ini Disc Patch".split())), str(ROOT / "mhx/android/test/Say.java")], check=True)
         app = subprocess.Popen([shutil.which("java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", t, "app.mhf1x.mhx.Say"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
 
         def say(**q):
@@ -68,7 +71,7 @@ def folders(t, iso):
     """Makes, replaces and deletes games in made-up folders beside the ISO's own drive, which is only read"""
     global failed
     test, out = ROOT / "mhx/android/test", Path(t) / "folders"
-    subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", str(out), *map(str, (SRC / f"{n}.java" for n in "Json Game Host Net Server Ini Disc Patch Files".split())),
+    subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", str(out), *map(str, (SRC / f"{n}.java" for n in "Json Game Host Relay Net Server Ini Disc Patch Files".split())),
                     str(test / "Folders.java"), *map(str, (test / "fake").rglob("*.java"))], check=True)
     version = json.loads((ROOT / "web/src/data/patch.json").read_text())["version"]
     with tempfile.TemporaryDirectory(dir=iso.parent / "output" if (iso.parent / "output").is_dir() else iso.parent) as work:
@@ -105,6 +108,8 @@ def tests(say):
     check("at most six of one device", len(say(do="people")) <= 6, len(say(do="people")))
     for g in many + [a, c, p]: g.s.close()
     time.sleep(.3); check("nobody is left", say(do="people") == [])
+    relay_test.run(PORT, check)
+    say(do="host", at=[]); check("opens again at once", say(do="host", at=["127.0.0.1"])["open"] == ["127.0.0.1"])
     say(do="host", at=[])
     try: Guest("Late", 1); check("closed", False)
     except OSError: check("closed", True)
@@ -121,14 +126,17 @@ def tests(say):
 
     # PPSSPP's settings
     ini = "\ufeff[General]\r\nFirstRun = False\r\n[SystemParam]\r\nNickName = PPSSPP\r\n[Network]\r\nEnableWlan = False\r\nproAdhocServer = socom.cc\r\nAdhocServerRelayMode = 1\r\nRelayAdhocServerList = socom.cc,192.168.1.5\r\nproAdhocServerList = localhost\r\n[Sound]\r\nEnable = True\r\n"
-    r = say(do="ini", text=ini, name="Aria", server="192.168.1.5", near=True, general=True)
+    r = say(do="ini", text=ini, name="Aria", server="192.168.1.5", hunts="DIRECT", general=True)
     want = ini.replace("= PPSSPP", "= Aria").replace("EnableWlan = False", "EnableAdhocServer = False\r\nEnableWlan = True").replace("Server = socom.cc", "Server = 192.168.1.5").replace("Mode = 1", "Mode = 0").replace("socom.cc,192.168.1.5", "socom.cc").replace("List = localhost", "List = 192.168.1.5,localhost")
     lines = lambda x: sorted(x.split("\r\n"))
     check("changes only name and server", lines(r) == lines(want) and r.index("[Sound]") > r.index("proAdhocServerList"), r if lines(r) != lines(want) else "")
-    check("a second time changes nothing", say(do="ini", text=r, name="Aria", server="192.168.1.5", near=True, general=True) == r)
-    r = say(do="ini", text=ini, name="Aria", server="socom.cc", near=False, general=True)
+    check("a second time changes nothing", say(do="ini", text=r, name="Aria", server="192.168.1.5", hunts="DIRECT", general=True) == r)
+    r = say(do="ini", text=ini, name="Aria", server="socom.cc", hunts="AS_LISTED", general=True)
     check("a public server keeps its relay", "RelayMode = 1" in r and "socom.cc,192.168.1.5" in r)
-    check("an empty file works", "[Network]" in say(do="ini", text="", name="Aria", server="socom.cc", near=False, general=False))
+    r = say(do="ini", text=ini.replace("List = localhost", "List = localhost,192.168.1.5").replace("socom.cc,192.168.1.5", "socom.cc"), name="Aria", server="192.168.1.5", hunts="RELAY", general=True)
+    check("a server with a relay", "RelayAdhocServerList = 192.168.1.5,socom.cc" in r and "proAdhocServerList = localhost\r" in r and "RelayMode = 0" in r and "AdhocUseUdp = False" in r, "" if "AdhocUseUdp = False" in r else ascii(r))
+    check("and back, when it has none", (lambda b: "RelayAdhocServerList = socom.cc\r" in b and "proAdhocServerList = 192.168.1.5,localhost" in b)(say(do="ini", text=r, name="Aria", server="192.168.1.5", hunts="DIRECT", general=True)))
+    check("an empty file works", "[Network]" in say(do="ini", text="", name="Aria", server="socom.cc", hunts="AS_LISTED", general=False))
 
     for iso in [x for x in sys.argv[1:] if not x.startswith("--")]:
         r = say(do="disc", file=iso); check(Path(iso).name, r.get("id", "")[:2] == "UL" and r["icon"] > 0 and r["patched"] is None, r)

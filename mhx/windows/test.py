@@ -3,6 +3,9 @@ import hashlib, http.server, json, shutil, socket, struct, subprocess, sys, thre
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "mhx"))
+sys.dont_write_bytecode = True
+import relay_test
 here = Path(sys.argv[1]).resolve()
 system = here / "ppsspp/memstick/PSP/SYSTEM"
 system.mkdir(parents=True)
@@ -81,9 +84,9 @@ def settings():
     text = own.read_text(); assert text.startswith("[Graphics]\nScale = 2\n") and "proAdhocServer = socom.cc" in text and text.count("[Network]") == 1
     # Another game leaves the own settings of this one alone
     was = own.read_bytes(); say("save", game="FU", name="Unite", server="psi-hate.com"); assert own.read_bytes() == was and say("get", game="F1", section="Network", key="proAdhocServer")["value"] == "socom.cc" and say("get", game="FU", section="Network", key="proAdhocServer")["value"] == "psi-hate.com"
-    # The own server: the PC's address, never localhost, and directly instead of through a relay
+    # The own server: the PC's address, never localhost, and through its relay
     assert say("save", game="F1", name="New_1", server="this-pc") == {"server": PC}
-    now = ini.read_bytes().decode(); assert f"\r\nproAdhocServer = {PC}\r\n" in now and f"\r\nproAdhocServerList = {PC},a,b\r\nRelayAdhocServerList = 10.9.9.9,x\r\nAdhocServerRelayMode = 0\r\n" in now, now
+    now = ini.read_bytes().decode(); assert f"\r\nproAdhocServer = {PC}\r\n" in now and f"\r\nproAdhocServerList = a,b\r\nRelayAdhocServerList = 10.9.9.9,{PC},x\r\nAdhocServerRelayMode = 0\r\n" in now, now
     s = say("state"); assert s["hosting"] and PC in s["open"], s
     assert (system / "ppsspp.ini.before-mhx").read_bytes() == INI.encode() and not list(system.glob("*.new"))
     say("start", file=str(mod)); time.sleep(1.5); assert (here / "ppsspp/started.txt").read_text(encoding="utf-8-sig").splitlines() == [str(mod)]
@@ -94,7 +97,7 @@ def settings():
     taken.close(); assert PC in say("host", on="yes")["open"]; say("host", on="no"); print("settings fine")
 
 def firewall():
-    for rules, opens in (("", False), ("yes 4 6", False), ("yes 4 6;yes 2 256", True), ("yes 2147483647 6", True), ("yes 2147483647 6;no 2 6", False), ("yes 6 17", False)):
+    for rules, opens in (("", False), ("yes 4 6", False), ("yes 2147483647 6 27312", False), ("yes 2147483647 6 27312-27313", True), ("yes 4 6;yes 2 256", True), ("yes 2147483647 6", True), ("yes 2147483647 6;no 2 6", False), ("yes 6 17", False)):
         f = say("firewall", rules=rules); assert f["opens"] == opens, (rules, f)
     assert "MHX" in f["real"], f; print("firewall fine", f["real"])
 
@@ -141,7 +144,9 @@ def hosting():
     assert len(say("state")["people"]) == 6
     say("use", at="127.0.0.2/255.0.0.0"); assert a.gone(), "that address is no longer offered"
     say("use", at="127.0.0.1/255.255.255.252"); assert Guest(b"").gone(), "a device of another network"
-    say("use", at=""); print("server fine")
+    say("use", at=""); say("use", at="127.0.0.1/255.0.0.0")
+    def check(name, ok, detail=""): assert ok, (name, detail)
+    relay_test.run(27399, check); say("use", at=""); print("server and relay fine")
 
 JSON = {"games": [{"name": "Monster Hunter 2G", "usercount": "3", "game_ids": ["ULUS10391"], "groups": [{"name": "MHP2Q005", "usercount": 2, "users": [{"name": "Ada"}, {"name": "B\u202eo\u0007"}]}, {"name": "", "usercount": 1, "users": [{"name": "Cy"}]}]}, {"name": "Tekken", "usercount": 4, "groups": []}, 5]}
 XML = '<?xml version="1.0"?><prometheus><game name="Monster Hunter" usercount="3"><group name="MHF1X204" usercount="1"><user>Ann &amp; Co</user></group><group name="ZQWERT03" usercount="2"><user>Secret</user></group></game></prometheus>'

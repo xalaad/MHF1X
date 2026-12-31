@@ -29,13 +29,13 @@ final class Say {
                         break;
                     case "people":
                         List<Object> all = new ArrayList<>();
-                        for (Host.Person p : host.people()) all.add(Json.of("name", p.name, "hall", p.hall, "game", p.game == null ? null : p.game.key));
+                        for (Host.Person p : host.people()) all.add(Json.of("name", p.name, "hall", p.hall, "direct", p.direct, "game", p.game == null ? null : p.game.key));
                         a = all;
                         break;
                     case "report": probe.halls = Collections.emptyMap(); probe.take(Json.text(q, "text")); a = probe.show(); break;
                     case "ask": probe.host = Json.text(q, "host"); probe.halls = Collections.emptyMap(); a = Json.of("ok", probe.ask(Game.byKey(Json.text(q, "game")), 27399), "halls", probe.show()); break;
                     case "list": List<Object> l = new ArrayList<>(); for (Server s : Server.fromList(Json.text(q, "text"))) l.add(Json.of("host", s.host, "report", s.report)); a = l; break;
-                    case "ini": a = Ini.with(Json.text(q, "text"), Json.text(q, "name"), Json.text(q, "server"), Json.get(q, "near") == Boolean.TRUE, Json.get(q, "general") == Boolean.TRUE); break;
+                    case "ini": a = Ini.with(Json.text(q, "text"), Json.text(q, "name"), Json.text(q, "server"), Ini.Hunts.valueOf(Json.text(q, "hunts")), Json.get(q, "general") == Boolean.TRUE); break;
                     case "disc":
                         try (RandomAccessFile f = new RandomAccessFile(Json.text(q, "file"), "r")) {
                             Disc d = new Disc(f.getChannel());

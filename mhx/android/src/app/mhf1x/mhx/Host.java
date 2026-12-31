@@ -7,6 +7,7 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
+import java.nio.channels.ServerSocketChannel;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -18,7 +19,7 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 
 /**
- * The ad hoc server of this phone for its own networks: who is in which hall, and nothing else. The hunts go from device to device.
+ * The ad hoc server of this phone for its own networks: who is in which hall. What the hunters send each other goes through Relay.
  * It listens only at the addresses it is given, takes only devices of the same network, and checks everything they send.
  */
 final class Host {
@@ -31,14 +32,20 @@ final class Host {
     static final class Person {
         String name, ip, hall;
         Game game; // null = another one than Monster Hunter
+        boolean direct; // does not use the relay, so nobody can hunt with him
     }
 
-    private final class Guest {
+    private static final class Guest implements Relay.Player {
         Socket socket;
         Net.Address at; // the own address it came to
         byte[] ip, mac, name;
+        byte[] alias; // goes instead of ip in this hall, see known
         String game, title;
-        Group group;
+        volatile Group group;
+        volatile boolean gone;
+        long since; // in the hall
+        @Override public boolean gone() { return gone; }
+        @Override public Object hall() { return group; }
         // What waits to be sent. Whoever does not read it is dropped, instead of holding up the others
         final BlockingQueue<byte[]> out = new ArrayBlockingQueue<>(400);
     }
@@ -47,13 +54,20 @@ final class Host {
         String game, name;
         byte[] bssid = new byte[6];
         final List<Guest> guests = new ArrayList<>();
+        /** Who had an address first. A game is told only the address of somebody who leaves, and takes the first hunter it finds with it:
+         * with two behind one address the wrong one goes, whom nobody sees any more, and a ghost stays. So the second gets another one.
+         * The relay does not need the true address. */
+        final java.util.Map<String, byte[]> known = new java.util.HashMap<>();
     }
+    private int aliases;
 
     private final int port;
     private final Runnable changed;
     private final List<Guest> guests = new ArrayList<>();
     private final List<Group> groups = new ArrayList<>();
     private final Map<String, ServerSocket> open = new LinkedHashMap<>();
+    private final Map<String, ServerSocketChannel> relays = new LinkedHashMap<>();
+    private Relay relay;
     private String problem = "";
 
     Host(int port, Runnable changed) { this.port = port; this.changed = changed; }
@@ -68,25 +82,43 @@ final class Host {
         for (String gone : open()) {
             if (wanted.containsKey(gone)) continue;
             close(open.remove(gone));
+            close(relays.remove(gone));
+            if (relay != null) relay.look();
             for (Guest g : new ArrayList<>(guests)) if (g.at.toString().equals(gone)) drop(g);
         }
         problem = "";
         for (Net.Address at : wanted.values()) {
             if (open.containsKey(at.toString())) continue;
             ServerSocket next = null;
+            ServerSocketChannel hunts = null;
             try {
                 next = new ServerSocket();
                 next.setReuseAddress(true);
                 next.bind(new InetSocketAddress(at.ip, port), 8);
+                hunts = ServerSocketChannel.open();
+                hunts.socket().setReuseAddress(true);
+                for (int tries = 0;; tries++) // one that was just closed is free only when the relay has seen it
+                    try { hunts.socket().bind(new InetSocketAddress(at.ip, port + 1), 16); break; }
+                    catch (IOException e) { if (tries == 10) throw e; try { wait(50); } catch (InterruptedException x) { throw e; } }
+                if (relay == null) relay = new Relay(this::find);
+                relay.add(hunts, at);
             } catch (IOException e) {
                 close(next);
+                close(hunts);
                 problem = "Another server runs on this phone, most likely PPSSPP's own. Close PPSSPP, and this one starts.";
                 continue;
             }
             open.put(at.toString(), next);
+            relays.put(at.toString(), hunts);
             ServerSocket from = next;
             start("accept", () -> accept(from, at));
         }
+        if (open.isEmpty() && relay != null) { relay.end(); relay = null; }
+    }
+
+    private synchronized Relay.Player find(byte[] mac, byte[] ip) {
+        for (int i = guests.size() - 1; i >= 0; i--) if (Arrays.equals(guests.get(i).mac, mac) && Arrays.equals(guests.get(i).ip, ip)) return guests.get(i);
+        return null;
     }
 
     private static void start(String name, Runnable what) { Thread t = new Thread(null, what, name, 256 * 1024); t.setDaemon(true); t.start(); }
@@ -181,6 +213,8 @@ final class Host {
         int end = zero(m, 7, 7 + NAME), size = end < 0 ? NAME - 1 : end - 7;
         if (size == 0 || all(mac, 0) || all(mac, 255) || !game.matches("[A-Z0-9]{9}")) return false;
         synchronized (this) {
+            // The same device again: its old connection is dead, and would later tell everybody that the new one left
+            for (Guest old : new ArrayList<>(guests)) if (old != guest && old.mac != null && Arrays.equals(old.mac, mac) && Arrays.equals(old.ip, guest.ip)) drop(old);
             guest.mac = mac;
             guest.name = Arrays.copyOf(Arrays.copyOfRange(m, 7, 7 + size), NAME); // without what may stand behind its end
             guest.title = Server.clean(new String(guest.name, 0, size, StandardCharsets.UTF_8), 24);
@@ -217,7 +251,7 @@ final class Host {
 
     private boolean here(byte[] ip) { for (String s : open.keySet()) if (s.equals(Net.text(ip))) return true; return false; }
     /** Where the other one finds this guest. Somebody on this very phone has another address in every network. */
-    private byte[] way(Guest to, Guest guest) { return here(guest.ip) && !here(to.ip) ? to.at.ip.getAddress() : guest.ip; }
+    private byte[] way(Guest to, Guest guest) { return guest.alias != null ? guest.alias : here(guest.ip) && !here(to.ip) ? to.at.ip.getAddress() : guest.ip; }
     private byte[] card(Guest to, Guest g) { return join(new byte[] { 2 }, g.name, g.mac, way(to, g)); }
 
     private boolean enter(Guest guest, byte[] m) {
@@ -234,12 +268,20 @@ final class Host {
             group.bssid[0] = (byte) (group.bssid[0] & 0xFC | 2);
             groups.add(group);
         }
+        byte[] first = group.known.get(Net.text(guest.ip));
+        guest.alias = null;
+        if (first == null) group.known.put(Net.text(guest.ip), guest.mac);
+        else if (!Arrays.equals(first, guest.mac)) {
+            aliases = (aliases + 1) % 65000;
+            guest.alias = new byte[] { 10, (byte) 213, (byte) (aliases / 250), (byte) (aliases % 250 + 1) };
+        }
         for (Guest other : group.guests) {
             send(other, card(other, guest));
             send(guest, card(guest, other));
         }
         group.guests.add(guest);
         guest.group = group;
+        guest.since = System.nanoTime();
         send(guest, join(new byte[] { 6 }, group.bssid)); // after everybody who is there
         return true;
     }
@@ -257,6 +299,7 @@ final class Host {
 
     private void drop(Guest guest) {
         if (!guests.remove(guest)) return;
+        guest.gone = true;
         leave(guest);
         guest.out.clear();
         guest.out.offer(END);
@@ -274,6 +317,7 @@ final class Host {
             p.game = Game.byId(g.game);
             String hall = p.game == null || g.group == null ? null : p.game.hall(g.group.name);
             p.hall = p.game == null ? "Another game" : g.group == null ? "Choosing a hall" : hall == null ? "Private hall" : hall;
+            p.direct = g.group != null && relay != null && System.nanoTime() - g.since > 15000000000L && !relay.users().contains(Net.hex(g.mac));
             all.add(p);
         }
         return all;

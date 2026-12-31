@@ -361,7 +361,9 @@ namespace Mhx
                 if (Host.Problems.TryGetValue(server, out why)) throw new Problem(why);
             }
             Ppsspp.Find();
-            Ppsspp.Save(game, name, server);
+            IPAddress at;
+            bool relay = IPAddress.TryParse(server, out at) && Network.Private(at) && Task.Run(() => Network.Knock(server, HostPort + 1, 1500)).Result >= 0;
+            Ppsspp.Save(game, name, server, relay);
             Keep();
             return server;
         }

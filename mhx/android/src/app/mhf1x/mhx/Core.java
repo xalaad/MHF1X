@@ -254,11 +254,12 @@ final class Core {
         if (!Server.isHost(at)) { note("Choose a server first.", true); return; }
         try {
             boolean near = at.matches("[0-9.]+") && Net.isPrivate(java.net.InetAddress.getByName(at).getAddress());
+            Ini.Hunts hunts = !near ? Ini.Hunts.AS_LISTED : Net.knock(at, Host.PORT + 1, 1500) >= 0 ? Ini.Hunts.RELAY : Ini.Hunts.DIRECT;
             Map<Files.Entry, String[]> changes = new LinkedHashMap<>();
             for (Files.Entry e : files.settings) {
                 boolean general = e == files.settings.get(0);
                 if (!general && !g.ids.contains(e.name.substring(0, 9).toUpperCase(java.util.Locale.ROOT))) continue;
-                String was = new String(files.read(e.uri), StandardCharsets.UTF_8), now = Ini.with(was, name, at, near, general);
+                String was = new String(files.read(e.uri), StandardCharsets.UTF_8), now = Ini.with(was, name, at, hunts, general);
                 if (!was.equals(now)) changes.put(e, new String[] { was, now });
             }
             if (!changes.isEmpty() && !closed) { Screen s = screen; if (s != null) s.show("close", at); return; }
@@ -369,7 +370,7 @@ final class Core {
                 games.add(Json.of("key", g.key, "name", g.name, "title", g.title, "copies", copies, "copy", c == null ? null : c.uri));
             }
             for (List<Server> some : new List[] { around, servers }) for (Server o : some) all.add(Json.of("host", o.host, "name", o.name, "place", o.place, "ms", o.ms, "local", o.local, "custom", o.custom, "halls", o.show()));
-            for (Host.Person p : host.people()) people.add(Json.of("name", p.name, "game", p.game == null ? "" : p.game.name, "hall", p.hall));
+            for (Host.Person p : host.people()) people.add(Json.of("name", p.name, "game", p.game == null ? "" : p.game.name, "hall", p.hall, "direct", p.direct));
             for (Net.Address a : networks) nets.add(Json.of("name", a.name, "ip", a.toString(), "open", host.open().contains(a.toString())));
             for (Uri t : trees()) { String[] way = String.valueOf(t.getLastPathSegment()).split(":"); folders.add(Json.of("uri", t.toString(), "name", way.length > 1 ? way[1] : "The whole storage")); }
             Files.Copy original = original();

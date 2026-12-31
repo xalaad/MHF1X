@@ -7,7 +7,7 @@
 A free mod for Monster Hunter Freedom 1 (PSP, USA, ULUS-10084), and a complete guide to the game
 
 [![Website](https://img.shields.io/badge/website-mhf1x.vercel.app-24b152?style=for-the-badge)](https://mhf1x.vercel.app)
-[![Version](https://img.shields.io/badge/version-1.22.1-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
+[![Version](https://img.shields.io/badge/version-1.23.0-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
 [![License](https://img.shields.io/badge/license-MIT-7a5243?style=for-the-badge)](LICENSE)
 
 [**Patch your game**](https://mhf1x.vercel.app/patcher/) · [**MHX Connect for Android**](https://mhf1x.vercel.app/download/MHX.apk) · [**for Windows**](https://mhf1x.vercel.app/download/MHX.zip) · [Monsters](https://mhf1x.vercel.app/monsters/) · [Quests](https://mhf1x.vercel.app/quests/) · [Weapons](https://mhf1x.vercel.app/weapons/) · [Armor](https://mhf1x.vercel.app/armor/) · [Items](https://mhf1x.vercel.app/items/) · [Kitchen](https://mhf1x.vercel.app/kitchen/) · [Changelog](https://mhf1x.vercel.app/changelog/) · [Releases](https://github.com/xalaad/MHF1X/releases)
@@ -64,14 +64,21 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 4. In the village, press START and choose **MHF1X Options** to pick what you want to see.
 5. Press triangle on a quest at the counter for its drops, and on a weapon at the smith for its materials.
 
-## What is new in 1.22.1
+## What is new in 1.23.0
+
+- **Signal and ping** of each hunter before the names, in an online Gathering Hall and in a quest. Both hunters need the mod. Alone or offline, nothing is shown.
+- **Smoother walking in the online hall**: hunters no longer cut corners or move in jumps on the others' screens. Everybody needs the new version for it.
+- **MHX 1.3**: its server now carries the hunts itself, so devices that cannot reach each other directly can play together. Update MHX on every device, and choose the server in MHX again.
+- On a server run by **MHX 1.3**, halls no longer show hunters who are gone. That could keep two people in the same hall from seeing each other.
+
+## What was new in 1.22.1
 
 - **60 FPS**: no more flicker on bodies and arms while running in town, on the lines of menus, and in the opening movie. It now starts when your hunter is loaded.
 - **MHX makes the modded game itself**: one button takes your original ISO and the patch from the website, on the phone and on the PC, and later updates it, patches it again or deletes the old one. Your original is never touched.
 - **MHX 1.2 on the phone** is easier to use: Play covers nothing any more, panels follow your finger, and all files of a game are in one place.
 - **MHX for Windows** can open its own Wi-Fi, for a PC on a cable or without any network, and says when the firewall keeps guests out.
 
-## What was new in 1.22.0
+### 1.22.0
 
 - [**60 FPS**](#60-fps) is made anew: monsters, hunters, the camera, menus and numbers all move smoothly. Still a test, and off at first.
 - **Roll Protection**: how long a roll or hop keeps you safe. Auto keeps the original at 30 FPS and gives you more with 60 FPS.
@@ -96,7 +103,7 @@ All versions: [on the website](https://mhf1x.vercel.app/changelog/), in [CHANGEL
 
 ## Contents
 
-- [In a hunt](#in-a-hunt): monster HP, breakable parts, damage numbers, sharpness, party health
+- [In a hunt](#in-a-hunt): monster HP, breakable parts, damage numbers, sharpness, party ping
 - [Drop list](#drop-list): rewards, drops, gathering and weaknesses of every quest, with chances
 - [Materials, wishlist and armor sets](#materials-wishlist-and-armor-sets): where to get what a piece needs
 - [In town](#in-town): bigger boxes, item sets, farm menu, meal and Felyne skills, item box and kitchen where you need them
@@ -121,8 +128,8 @@ All versions: [on the website](https://mhf1x.vercel.app/changelog/), in [CHANGEL
   only cutting damage counts.
 - **Damage numbers** on every hit, coloured by how good the hitzone is, with separate numbers for elemental damage
   and status. Online, you see only your own.
-- **Party health**: the health of the other hunters beside their names in an online quest. The game sends it anyway,
-  so it works for hunters without the mod too.
+- **Party ping**: signal bars and the ping in milliseconds before each name, in an online quest and in an online hall.
+  It is measured between hunters who have the mod; for others it shows a dash. The green line under a name is the health.
 - **Quest time**: how long the quest took, under the reward money at its end.
 - **Hold to gather**: hold circle to keep gathering or carving, instead of pressing it for each item. Square stands up.
 - **Fast supplies**: no wait after each item from the supply box.
@@ -421,7 +428,7 @@ START, **MHF1X Options**, the same in towns and in quests. Your choices are kept
 |---|---|---|
 | HUD | Monster HP, Ailments, Breakable parts, Damage numbers, Ailment numbers | On |
 | HUD | Panel background: Off, Low, Mid, High | Mid |
-| Hunt | Party Health, Drop List, Sharpness Bar, Quest Time, Item Sets, Treasure Hunts | On |
+| Hunt | Party Ping, Drop List, Sharpness Bar, Quest Time, Item Sets, Treasure Hunts | On |
 | Play | Hold to Gather, Fast Supplies, Longer Carving | On |
 | Play | Roll Protection: Normal, Longer, Long, Auto | Auto |
 | View | 60 FPS (test) | Off |

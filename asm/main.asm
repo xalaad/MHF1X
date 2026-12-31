@@ -18,6 +18,19 @@
 .org HOOK_HUD
     jal     HudHook                 ; the delay slot still sets a0 = hud
 
+.org HOOK_PARTY
+    jal     PartyRows
+.org HOOK_HALL_WINDOW
+    jal     HallWindow
+.org HOOK_HALL_ROW_1
+    jal     NameRow
+.org HOOK_HALL_ROW_2
+    jal     NameRow
+.org HOOK_ADHOC_INIT
+    jal     PingOpen
+.org HOOK_ADHOC_TERM
+    jal     PingClose
+
 .org HOOK_QUEST_OPT_DRAW
     jal     DrawOptions
 .org HOOK_QUEST_OPT_INPUT
@@ -202,6 +215,7 @@ ChestTexture:   .incbin ART_PATH
 .include "play.asm"
 .include "dodge.asm"
 .include "hunters.asm"
+.include "hall_moves.asm"
 .include "fixes.asm"
 .include "events.asm"
 .include "drops.asm"
@@ -218,6 +232,7 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 .include "smooth.asm"
 .include "extra_gate.asm"
 .include "net_gate.asm"
+.include "ping_gate.asm"
 .close
 
 .open OVL_PATH, OVL_BASE
@@ -321,6 +336,12 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
     nop
 .org HOOK_SHOW
     jal     ShowHunters
+.org HOOK_HALL_SEND
+    jal     HallSend                ; a0 = hunter
+.org HOOK_HALL_DISTANCE
+    jal     HallDistance
+.org HOOK_HALL_GLIDE
+    jal     HallGlide
 .org HOOK_MAKE_INPUT
     jal     MakeInput               ; a0 = menu
 .org HOOK_UPGRADE_INPUT

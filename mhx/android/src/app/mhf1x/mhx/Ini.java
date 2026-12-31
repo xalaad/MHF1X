@@ -43,22 +43,30 @@ final class Ini {
         return all;
     }
 
+    /** How the hunts go: by the lists of PPSSPP, directly from device to device, or through the relay of the server. */
+    enum Hunts { AS_LISTED, DIRECT, RELAY }
+
     /**
-     * The hunter's name and the server. Near = in the own network, where everybody plays directly: with a relay on one side only,
-     * hunters meet in the hall and cannot hunt together. The lists are only in the general settings, not in those of one game.
+     * The hunter's name and the server. For one in the own network also how the hunts go, which has to be the same on every device,
+     * or hunters meet in the hall and cannot hunt together. The lists are only in the general settings, not in those of one game.
      */
-    static String with(String text, String name, String server, boolean near, boolean general) {
+    static String with(String text, String name, String server, Hunts hunts, boolean general) {
         text = with(text, "SystemParam", "NickName", name);
         text = with(text, "Network", "EnableWlan", "True");
         text = with(text, "Network", "EnableAdhocServer", "False"); // the server is this app, or another one
         text = with(text, "Network", "proAdhocServer", server);
-        if (!near) return text;
-        if ("1".equals(value(text, "Network", "AdhocServerRelayMode"))) text = with(text, "Network", "AdhocServerRelayMode", "0"); // always -> by the lists
-        List<String> relay = list(text, "RelayAdhocServerList"), direct = list(text, "proAdhocServerList");
-        if (!general || !relay.remove(server)) return text;
-        while (relay.remove(server)) { }
-        text = with(text, "Network", "RelayAdhocServerList", String.join(",", relay));
-        if (!direct.contains(server)) direct.add(0, server);
-        return with(text, "Network", "proAdhocServerList", String.join(",", direct));
+        if (hunts == Hunts.AS_LISTED) return text;
+        boolean relay = hunts == Hunts.RELAY;
+        if (relay || "1".equals(value(text, "Network", "AdhocServerRelayMode"))) text = with(text, "Network", "AdhocServerRelayMode", "0"); // by the lists
+        if (relay) text = with(text, "Network", "AdhocUseUdp", "False"); // the relay of this app and of PPSSPP speak TCP
+        if (!general) return text;
+        String yes = relay ? "RelayAdhocServerList" : "proAdhocServerList", no = relay ? "proAdhocServerList" : "RelayAdhocServerList";
+        List<String> others = list(text, no);
+        boolean was = others.removeIf(server::equals);
+        if (was) text = with(text, "Network", no, String.join(",", others));
+        List<String> these = list(text, yes);
+        if (these.contains(server) || !relay && !was) return text;
+        these.add(0, server);
+        return with(text, "Network", yes, String.join(",", these));
     }
 }
