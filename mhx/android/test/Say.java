@@ -40,7 +40,7 @@ final class Say {
                         try (RandomAccessFile f = new RandomAccessFile(Json.text(q, "file"), "r")) {
                             Disc d = new Disc(f.getChannel());
                             byte[] icon = d.inside("PSP_GAME/ICON0.PNG");
-                            a = Json.of("id", d.id(), "icon", icon == null ? 0 : icon.length, "mod", Disc.mod(Json.text(q, "file")));
+                            a = Json.of("id", d.id(), "icon", icon == null ? 0 : icon.length, "mod", Disc.mod(Json.text(q, "file")), "patched", d.patched());
                         }
                         break;
                     case "patch":

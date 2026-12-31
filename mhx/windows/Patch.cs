@@ -81,27 +81,54 @@ namespace Mhx
             if (new FileInfo(iso).Length != Size) throw new Problem("That is the right game, but not a complete copy: its size is different.");
         }
 
-        /// Writes the new game into the folder and returns its file. Every part is checked before it gets its name.
-        public string Make(string iso, string folder, Action<double> progress)
+        /// Writes the new game into the folder and returns its file. It gets its name when every part of it is checked, and only then the
+        /// old ones go: the one with the same name, and old, if there is one. Only without room for both they go before.
+        public string Make(string iso, string folder, string old, Action<string, double> step)
         {
+            step("load", 0);
             Check(iso);
-            var to = Path.Combine(folder, File);
-            if (System.IO.File.Exists(to)) throw new Problem(File + " is there already. Delete it first to make it again.");
-            if (new DriveInfo(Path.GetPathRoot(Path.GetFullPath(folder))).AvailableFreeSpace < Size + Most) throw new Problem("There is not enough free space. The new game needs 750 MB.");
+            string to = Path.GetFullPath(Path.Combine(folder, File)), part = to + ".part";
+            var away = new[] { to, old }.Where(f => !string.IsNullOrEmpty(f) && System.IO.File.Exists(f)).Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            if (away.Contains(Path.GetFullPath(iso), StringComparer.OrdinalIgnoreCase)) throw new Problem("Your original has the name of the new game. Give it another one first.");
+            foreach (var f in away) Free(f);
             byte[] patch;
             try { patch = Fetch(From + "mhf1x.xdelta", Most); }
             catch (Exception) { throw new Problem("The patch could not be loaded. Is this PC online?"); }
             using (var sha = SHA256.Create())
                 if (patch.Length != size || BitConverter.ToString(sha.ComputeHash(patch)).Replace("-", "").ToLowerInvariant() != sum) throw new Problem("The patch did not arrive in one piece. Try again.");
-            var part = to + ".part"; // one that was left behind is written over
+            if (System.IO.File.Exists(part)) System.IO.File.Delete(part); // one that was left behind
+            var drive = new DriveInfo(Path.GetPathRoot(to));
+            long room = drive.AvailableFreeSpace, gain = away.Where(f => Path.GetPathRoot(f).Equals(Path.GetPathRoot(to), StringComparison.OrdinalIgnoreCase)).Sum(f => new FileInfo(f).Length);
+            if (room + gain < Size + Most) throw new Problem("There is not enough free space. The new game needs 750 MB.");
             try
             {
                 using (var from = new FileStream(iso, FileMode.Open, FileAccess.Read, FileShare.Read, Piece))
-                using (var into = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, Piece)) Apply(from, patch, into, progress);
+                using (var into = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, Piece))
+                {
+                    if (room < Size + Most) foreach (var f in away) System.IO.File.Delete(f);
+                    Apply(from, patch, into, share => step("write", share));
+                }
+                step("end", 1);
+                foreach (var f in away) if (System.IO.File.Exists(f)) { Free(f); System.IO.File.Delete(f); }
                 System.IO.File.Move(part, to);
             }
             catch (Exception) { try { System.IO.File.Delete(part); } catch (Exception) { } throw; }
             return to;
+        }
+
+        /// A Problem if another program has the file open.
+        static void Free(string file)
+        {
+            try { using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } }
+            catch (IOException) { throw new Problem(Path.GetFileName(file) + " is open in PPSSPP or another program. Close it and try again."); }
+        }
+
+        /// Deletes a game with the mod. Never an original, and nothing that is not certain to be the mod.
+        public static void Delete(Copy c)
+        {
+            if (!c.Made || Fits(c)) throw new Problem("MHX deletes only games with MHF1X.");
+            Free(c.File);
+            System.IO.File.Delete(c.File);
         }
 
         /// xdelta (VCDIFF, RFC 3284), the part of it that scripts/vcdiff.py writes, like web/src/lib/patcher.ts.

@@ -53,6 +53,8 @@ def main():
             app.stdin.write(json.dumps(q) + "\n"); app.stdin.flush()
             return json.loads(app.stdout.readline())
 
+        for iso in [x for x in sys.argv[1:] if not x.startswith("--")]:
+            folders(t, Path(iso).resolve())
         try:
             tests(say)
         finally:
@@ -60,6 +62,17 @@ def main():
             app.wait(10)
     print("ALL PASS" if not failed else f"{failed} FAILED")
     sys.exit(bool(failed))
+
+
+def folders(t, iso):
+    """Makes, replaces and deletes games in made-up folders beside the ISO's own drive, which is only read"""
+    global failed
+    test, out = ROOT / "mhx/android/test", Path(t) / "folders"
+    subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", str(out), *map(str, (SRC / f"{n}.java" for n in "Json Game Host Net Server Ini Disc Patch Files".split())),
+                    str(test / "Folders.java"), *map(str, (test / "fake").rglob("*.java"))], check=True)
+    version = json.loads((ROOT / "web/src/data/patch.json").read_text())["version"]
+    with tempfile.TemporaryDirectory(dir=iso.parent / "output" if (iso.parent / "output").is_dir() else iso.parent) as work:
+        failed += subprocess.run([shutil.which("java"), "-cp", str(out), "app.mhf1x.mhx.Folders", str(iso), str(ROOT / "web/public/patch/mhf1x.xdelta"), version, work]).returncode
 
 
 def tests(say):
@@ -118,7 +131,7 @@ def tests(say):
     check("an empty file works", "[Network]" in say(do="ini", text="", name="Aria", server="socom.cc", near=False, general=False))
 
     for iso in [x for x in sys.argv[1:] if not x.startswith("--")]:
-        r = say(do="disc", file=iso); check(Path(iso).name, r.get("id", "")[:2] == "UL" and r["icon"] > 0, r)
+        r = say(do="disc", file=iso); check(Path(iso).name, r.get("id", "")[:2] == "UL" and r["icon"] > 0 and r["patched"] is None, r)
     r = say(do="disc", file=str(ROOT / "README.md")); check("a file that is no disc", "error" in r)
     if "--online" in sys.argv:
         r = say(do="public"); check("public servers", sum(s["ms"] >= 0 for s in r) > 1 and any(s["report"] for s in r), json.dumps(r))

@@ -20,7 +20,7 @@ import java.util.Map;
 /** What is in the folders the hunter opened for this app: PPSSPP's settings, and the games. */
 final class Files {
     static final class Entry { Uri uri, folder; String name; long time; boolean isFolder; }
-    static final class Copy { String uri, name, id, mod; Uri folder; Game game; long time; boolean original; } // original: the mod can be made from it
+    static final class Copy { String uri, name, id, mod; Uri folder; Game game; long time; boolean original, made; } // original: the mod can be made from it. made: it is the game with the mod, by what is in it
 
     private static final int DEEPEST = 4, MOST = 4000;
     private static final String NOT_IN = "SAVEDATA|PPSSPP_STATE|TEXTURES|SCREENSHOT|CHEATS|PLUGINS|FLASH0|DCIM|ANDROID";
@@ -103,37 +103,73 @@ final class Files {
         try (ParcelFileDescriptor f = from.openFileDescriptor(e.uri, "r"); FileInputStream in = new FileInputStream(f.getFileDescriptor())) {
             if (!e.name.toLowerCase(java.util.Locale.ROOT).endsWith(".chd")) {
                 c.id = new Disc(in.getChannel()).id();
-                if (c.id.equals("ULUS10084")) try { Patch.check(in.getChannel()); c.original = true; } catch (Patch.Refused x) { /* another version, or changed */ }
+                if (c.id.equals("ULUS10084")) try { Patch.check(in.getChannel()); c.original = true; }
+                catch (Patch.Refused x) { String mod = new Disc(in.getChannel()).patched(); if (mod != null && !mod.isEmpty()) { c.made = true; c.mod = mod; } }
             }
         } catch (IOException | RuntimeException x) { /* not a disc, or one that is being written */ }
         c.game = Disc.game(c.id, e.name);
-        c.mod = c.game != null && c.game.key.equals("F1") ? Disc.mod(e.name) : "";
+        if (!c.made) c.mod = c.game != null && c.game.key.equals("F1") && !c.original ? Disc.mod(e.name) : "";
         if (c.game == null) c = null;
         known.put(key, c);
         return c;
     }
 
-    /** Makes the game with the mod beside the original. It gets its name when every part of it is checked. */
-    void make(Copy original, Patch patch, byte[] what, Patch.Progress progress) throws IOException {
+    private static final long ROOM = Patch.SIZE + (16 << 20);
+
+    /** Where a file is, to read: "PSP/GAME". */
+    static String place(Uri folder) {
+        String id = DocumentsContract.getDocumentId(folder);
+        int at = id.indexOf(':');
+        if (!"com.android.externalstorage.documents".equals(folder.getAuthority()) || at < 0) return "An open folder";
+        return at == id.length() - 1 ? "The whole storage" : id.substring(at + 1);
+    }
+
+    /**
+     * Makes the game with the mod in a folder. It gets its name when every part of it is checked, and only then the old ones go.
+     * Only if there is no room for both, they go before.
+     */
+    void make(Copy original, Uri into, Patch patch, byte[] what, List<Copy> old, Patch.Progress progress) throws IOException {
         String name = patch.file(), part = name + ".part";
-        for (Entry e : inside(original.folder)) {
-            if (e.name.equals(name)) throw new Patch.Refused(name + " is there already. Delete it first to make it again.");
+        Map<String, Uri> away = new java.util.LinkedHashMap<>();
+        for (Copy c : old) if (c.made && !c.original) away.put(DocumentsContract.getDocumentId(Uri.parse(c.uri)), Uri.parse(c.uri));
+        for (Entry e : inside(into)) {
+            if (e.uri.toString().equals(original.uri)) { if (e.name.equals(name)) throw new Patch.Refused("Your original has the name of the new game. Give it another one first."); continue; }
+            if (e.name.equals(name)) away.put(DocumentsContract.getDocumentId(e.uri), e.uri);
             if (e.name.equals(part)) DocumentsContract.deleteDocument(from, e.uri); // left behind when the app was closed
         }
-        Uri made = DocumentsContract.createDocument(from, original.folder, "application/octet-stream", part);
-        if (made == null) throw new IOException("Android made no file");
-        try {
-            try (ParcelFileDescriptor iso = from.openFileDescriptor(Uri.parse(original.uri), "r"); FileInputStream in = new FileInputStream(iso.getFileDescriptor());
-                 OutputStream out = from.openOutputStream(made, "w")) {
-                if (out == null) throw new IOException("Android made no file");
-                Patch.check(in.getChannel());
-                Patch.apply(in.getChannel(), what, out, progress);
+        try (ParcelFileDescriptor iso = from.openFileDescriptor(Uri.parse(original.uri), "r"); FileInputStream in = new FileInputStream(iso.getFileDescriptor())) {
+            Patch.check(in.getChannel());
+            Uri made = DocumentsContract.createDocument(from, into, "application/octet-stream", part);
+            if (made == null) throw new IOException("Android made no file");
+            try {
+                try (ParcelFileDescriptor f = from.openFileDescriptor(made, "w"); OutputStream out = new java.io.FileOutputStream(f.getFileDescriptor())) {
+                    long free = free(f);
+                    if (free < ROOM && free + away.size() * Patch.SIZE >= ROOM) { remove(away); free = free(f); }
+                    if (free < ROOM) throw new Patch.Refused("There is not enough free space. The new game needs 750 MB.");
+                    Patch.apply(in.getChannel(), what, out, progress);
+                }
+                remove(away);
+                if (DocumentsContract.renameDocument(from, made, name) == null) throw new IOException("No name");
+            } catch (IOException | RuntimeException e) {
+                try { DocumentsContract.deleteDocument(from, made); } catch (IOException | RuntimeException x) { /* the next time */ }
+                throw e;
             }
-            if (DocumentsContract.renameDocument(from, made, name) == null) throw new IOException("No name");
-        } catch (IOException | RuntimeException e) {
-            try { DocumentsContract.deleteDocument(from, made); } catch (IOException | RuntimeException x) { /* the next time */ }
-            throw e;
         }
+    }
+
+    private static long free(ParcelFileDescriptor f) throws IOException {
+        try { android.system.StructStatVfs s = android.system.Os.fstatvfs(f.getFileDescriptor()); return s.f_bavail * s.f_frsize; } catch (android.system.ErrnoException e) { return Long.MAX_VALUE; } // it shows while writing
+    }
+
+    private void remove(Map<String, Uri> away) throws IOException {
+        for (Uri u : away.values()) if (!DocumentsContract.deleteDocument(from, u)) throw new Patch.Refused("The old game could not be deleted. Close PPSSPP and try again.");
+        away.clear();
+    }
+
+    /** Deletes a game with the mod. Never an original, and nothing that is not certain to be the mod. */
+    void delete(Copy c) throws IOException {
+        if (!c.made || c.original) throw new Patch.Refused("MHX deletes only games with MHF1X.");
+        if (!DocumentsContract.deleteDocument(from, Uri.parse(c.uri))) throw new Patch.Refused("Android did not delete it. Close PPSSPP and try again.");
     }
 
     byte[] read(Uri file) throws IOException {

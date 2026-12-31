@@ -17,7 +17,8 @@ final class Patch {
 
     /** Its message tells the hunter what is wrong. */
     static final class Refused extends IOException { Refused(String why) { super(why); } }
-    interface Progress { void at(double share); }
+    /** May throw, to stop. */
+    interface Progress { void at(double share) throws IOException; }
 
     String name; // 1.22.0
     private int size;

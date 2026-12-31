@@ -76,7 +76,8 @@ namespace Mhx
                 case "search": { var c = System.Diagnostics.Stopwatch.StartNew(); core.SearchLocal().Wait(); return new { ms = c.ElapsedMilliseconds, found = core.Local.Select(Tell) }; }
                 case "patch": // the newest mod, made from an ISO
                     core.Newest = Patch.Newest();
-                    { double share = 0; core.Changed += () => share = Math.Max(share, core.Making); return new { newest = core.Newest.Name, file = core.Make(get("file"), get("folder")), share, chosen = core.Store.Game, there = core.Games.Any(g => g.File == core.Store.Game && g.Mod == "MHF1X " + core.Newest.Name) }; }
+                    { double share = 0; core.Changed += () => share = Math.Max(share, core.Making); return new { newest = core.Newest.Name, file = core.Make(get("file"), get("folder"), get("old")), share, chosen = core.Store.Game, there = core.Games.Any(g => g.File == core.Store.Game && g.Mod == "MHF1X " + core.Newest.Name) }; }
+                case "delete": Patch.Delete(Copy.Read(get("file"))); return new { gone = !File.Exists(get("file")) };
                 case "log": lock (core.Log) return core.Log.Select(e => e.Text).ToArray();
                 default: throw new Exception("Unknown question");
             }
@@ -90,7 +91,7 @@ namespace Mhx
             core.Ppsspp.Program = @"C:\Games\PPSSPP\PPSSPPWindows64.exe";
             core.Ppsspp.Ini = Path.Combine(folder, "ppsspp.ini");
             File.WriteAllText(core.Ppsspp.Ini, "[SystemParam]\nNickName = Aria\n[Network]\nproAdhocServer = socom.cc\n");
-            Func<string, string, string, string, Copy> copy = (key, file, id, mod) => new Copy { File = @"C:\Games\PSP\" + file, Id = id, Game = Game.ByKey(key), Title = Game.ByKey(key).Name, Mod = mod };
+            Func<string, string, string, string, Copy> copy = (key, file, id, mod) => new Copy { File = @"C:\Games\PSP\" + file, Id = id, Game = Game.ByKey(key), Title = Game.ByKey(key).Name, Mod = mod, Made = mod != "" };
             core.Games = new[] { copy("F1", "MHF1X_v1.21.6.iso", "ULUS10084", "MHF1X 1.21.6"), copy("F1", "MHF1X_v1.22.0.iso", "ULUS10084", "MHF1X 1.22.0"), copy("F1", "Monster Hunter Freedom.iso", "ULUS10084", ""), copy("F2", "Monster Hunter Freedom 2.iso", "ULUS10266", ""), copy("FU", "Monster Hunter Freedom Unite.cso", "ULES01213", ""), copy("P3", "Monster Hunter Portable 3rd.iso", "ULJM05800", "") };
             Func<string, string, Address> at = (ip, mask) => new Address { Ip = IPAddress.Parse(ip), Mask = IPAddress.Parse(mask) };
             if (disc != null) core.Games = new[] { Copy.Read(disc) }.Concat(core.Games).ToArray();
@@ -154,7 +155,8 @@ namespace Mhx
             tabs.SelectedIndex = 2; view.Draw(); shoot("wifi");
             core.Hotspot.On = false; core.Shut = new string[0]; view.Draw();
             tabs.SelectedIndex = 0;
-            core.Making = .42; view.Draw(); shoot("making"); core.Making = -1; view.Draw();
+            view.Show(@"C:\Games\PSP\Monster Hunter Freedom.iso"); shoot("plan");
+            core.Making = .57; core.Doing = "write"; view.Box("run"); shoot("making"); core.Making = -1; view.Box("good"); shoot("made"); view.Box("bad"); shoot("failed"); view.Box(""); view.Draw();
             ((ListBox)window.FindName("Library")).SelectedIndex = 3;
             shoot("missing");
             ((ListBox)window.FindName("Library")).SelectedIndex = 0;

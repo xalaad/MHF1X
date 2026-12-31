@@ -12,10 +12,12 @@ December 31, 2026
 
 - MHX makes the modded game itself, on the phone and on the PC: one button takes your original ISO and the newest patch, and later updates it. [Get MHX Connect](https://mhf1x.vercel.app/mhx/)
 - MHX for Windows can open its own Wi-Fi, so that phones can join a PC on a cable or without any network. It also says when the firewall keeps guests out, and can let them in.
+- MHX 1.2 on the phone and the PC: patch the game again, choose where it goes, and delete old versions. Your original is never touched, and an old game goes only when the new one has passed every check. [Get MHX Connect](https://mhf1x.vercel.app/mhx/)
 
 **Better**
 
 - MHX always shows the title picture of the game, and has a new page about itself with clearer links.
+- MHX 1.2 on the phone: Play and the server have their own place below the page and cover nothing, panels follow your finger, and swiping, tabs and the making of a game are animated.
 
 **Fixed**
 

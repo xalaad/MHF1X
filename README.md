@@ -67,7 +67,8 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 ## What is new in 1.22.1
 
 - **60 FPS**: no more flicker on bodies and arms while running in town, on the lines of menus, and in the opening movie. It now starts when your hunter is loaded.
-- **MHX makes the modded game itself**: one button takes your original ISO and the patch from the website, on the phone and on the PC, and later updates it.
+- **MHX makes the modded game itself**: one button takes your original ISO and the patch from the website, on the phone and on the PC, and later updates it, patches it again or deletes the old one. Your original is never touched.
+- **MHX 1.2 on the phone** is easier to use: Play covers nothing any more, panels follow your finger, and all files of a game are in one place.
 - **MHX for Windows** can open its own Wi-Fi, for a PC on a cable or without any network, and says when the firewall keeps guests out.
 
 ## What was new in 1.22.0
@@ -347,8 +348,14 @@ Portable 3rd. Made by Aoratos.
    because PPSSPP reads its settings only when it starts.
 
 **The mod, without a PC**: with your original ISO (USA) in the folder of your games, choose Freedom and press
-**Patch my game**. MHX loads the newest patch from the website, makes the new game beside your original, and checks every
-part of it. It needs 750 MB. When a new version is out, the same place says **Update to**.
+**Get MHF1X**. MHX loads the newest patch from the website, makes the new game beside your original or in another open
+folder, and checks every part of it. It needs 750 MB. When a new version is out, the same place says **Update to**.
+
+<img src="web/public/screens/mhx-phone-patch.jpg" width="300" alt="Before a game is made: from the original to the new file, and what happens to the old version">
+
+**The files of a game**: the line with its version, under the picture, opens them. Choose which one you play, delete a
+version with the mod, or press **Patch it again** if a file is damaged. An old version goes only when the new one has passed
+every check, and MHX never deletes an original.
 
 **Your phone as the server**: switch it on under Nearby, in a Wi-Fi or on the phone's own hotspot. It goes on while you
 play, with a line among your notifications. Others with MHX find it by themselves; without it, they enter the address it
@@ -364,6 +371,8 @@ shows in PPSSPP. How it is built: [mhx/android](mhx/android/README.md).
 3. Press **Play**. MHX saves the name and the server in PPSSPP and starts the game.
 
 No MHF1X yet, or an older one? Press **Get MHF1X** beside the picture of the game: MHX makes it from your original ISO.
+With the newest one there, the same button says **Patch it again**. **Delete** removes a version with the mod, never an
+original.
 
 | | |
 |---|---|

@@ -16,6 +16,7 @@ export const metadata = pageMetadata({
 
 const PHONE = [
   { title: texts.swipeToYourGame, text: texts.yourNameYourServerAnd, file: "mhx-phone-play.jpg" },
+  { title: texts.patchAndPatchAgain, text: texts.theModFromYourOriginal, file: "mhx-phone-patch.jpg" },
   { title: texts.everybodyOnline, text: texts.allServersWithTheirPing, file: "mhx-phone-online.jpg" },
   { title: texts.everyHallByName, text: texts.whoIsInWhichHall, file: "mhx-phone-halls.jpg" },
   { title: texts.yourPhoneAsTheServer, text: texts.onWiFiOrIts, file: "mhx-phone-server.jpg" },
@@ -40,7 +41,7 @@ export default function MhxPage() {
         </ul>
       </PageHead>
       <Section title={texts.onYourPhone}>
-        <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {PHONE.map(({ title, text, file }) => (
             <li key={title}>
               <img src={asset(`/screens/${file}`)} alt="" width={800} height={1720} className="h-auto w-full rounded-xl border-3 border-[#c79043]" />

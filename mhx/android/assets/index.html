@@ -29,33 +29,54 @@ header { display: flex; align-items: center; background: var(--leather); border-
 .banner img { width: 34px; }
 header .state { flex: 1; text-align: right; padding: 0 14px; }
 main { flex: 1; overflow-y: auto; padding: 14px; } main > * + * { margin-top: 14px; }
-nav { display: flex; background: var(--leather); border-top: 2px solid #0a170c; }
+/* What lies above what: the page, the bar for Play, the tabs, panels, the forge, messages, the departure */
+:root { --z-dock: 2; --z-nav: 3; --z-shade: 10; --z-forge: 20; --z-note: 30; --z-depart: 40; }
+nav { position: relative; z-index: var(--z-nav); display: flex; background: var(--leather); border-top: 2px solid #0a170c; }
+nav::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 25%; background: linear-gradient(#1f9c3f, #0e5f23); border-bottom: 4px solid var(--amber); translate: calc(var(--i, 0) * 100%); transition: translate .32s cubic-bezier(.3, 1.2, .4, 1); }
+#dock { position: relative; z-index: var(--z-dock); display: flex; gap: 8px; padding: 8px 14px; background: var(--leather); border-top: 2px solid var(--gold); } #dock[hidden] { display: none; } #dock { animation: rise .25s cubic-bezier(.2, .9, .3, 1); }
+#dock .to { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 4px 10px; background: #140c07; border: 1px solid #8a6243; } #dock .to b, #dock .to small { display: block; }
+#dock .btn.big { flex: 0 0 46%; min-height: 56px; }
+body:has(input:focus) nav, body:has(input:focus) #dock { display: none; }
 nav button svg { transition: translate .2s, scale .2s; } nav [aria-selected=true] svg { translate: 0 -1px; scale: 1.12; }
 nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 0 6px; font-size: 14px; border-bottom: 4px solid transparent; position: relative; }
-nav [aria-selected=true] { background: linear-gradient(#1f9c3f, #0e5f23); border-color: var(--amber); font-weight: 700; }
+nav [aria-selected=true] { font-weight: 700; }
 nav i { position: absolute; top: 4px; left: 50%; margin-left: 12px; font: 700 12px/17px Body; min-width: 17px; padding: 0 4px; text-align: center; background: var(--amber); color: #1a1205; border-radius: 9px; }
 .panel { background: var(--hide); border: 2px solid #3f8f55; padding: 12px 14px; } .panel > * + * { margin-top: 10px; }
 .panel.brown { background: var(--leather); border-color: #8a6243; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 6px 16px; font-weight: 700; background: linear-gradient(#5b3823, #3a2416); border: 1px solid #a8774f; clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); }
 .btn.go { background: linear-gradient(#24b152, #0e6b28); border-color: #7fe09a; color: #fff; }
 .btn.wide { display: flex; width: 100%; }
-.btn.big { min-height: 60px; font: 27px Carved, serif; } .stay { position: sticky; bottom: 0; z-index: 1; } main:has(.stay) { padding-bottom: 8px; }
+.btn.big { min-height: 60px; font: 27px Carved, serif; }
 .btn.big:not(:disabled) { background: linear-gradient(105deg, transparent 44%, #ffffff55 50%, transparent 56%) no-repeat 180% 0 / 250% 100%, linear-gradient(#24b152, #0e6b28); animation: shine 4s 1s ease-in-out infinite; animation-name: shine2; }
 @keyframes shine2 { 0%, 60% { background-position: 180% 0, 0 0; } 100% { background-position: -80% 0, 0 0; } }
 .btn:disabled { filter: saturate(.25) brightness(.75); }
 .field { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 6px 12px; background: #140c07; border: 1px solid #6b7f55; } input.field { user-select: text; }
-.stages { display: flex; gap: 10px; margin: 0 -14px; padding: 0 9%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .stages::-webkit-scrollbar { display: none; }
+.stages { display: flex; gap: 10px; margin: 0 -14px; padding: 0 11%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .stages::-webkit-scrollbar { display: none; }
 .stage { position: relative; flex: 0 0 100%; scroll-snap-align: center; border: 2px solid #8a6243; overflow: hidden; background: #140c07; transition: scale .25s, border-color .25s, filter .25s; scale: .94; filter: brightness(.55); }
 .stage[aria-current=true] { scale: 1; border-color: var(--gold); filter: none; }
 .stage[aria-current=true]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, #fff5d040 50%, transparent 58%) no-repeat 180% 0 / 250% 100%; animation: shine 5s ease-in-out infinite; pointer-events: none; }
 @keyframes shine { 0%, 60% { background-position: 180% 0; } 100% { background-position: -80% 0; } }
 .stage img { display: block; width: 100%; aspect-ratio: 480/272; object-fit: cover; }
 .stage div { padding: 7px 12px; background: var(--leather); border-top: 2px solid var(--gold); }
-.games { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.games button { transition: translate .2s, border-color .2s; padding: 0; background: var(--leather); border: 2px solid #8a6243; font-size: 14px; font-weight: 700; overflow: hidden; text-align: center; }
-.games img { display: block; width: 100%; aspect-ratio: 480/300; object-fit: cover; } .games .away img { filter: brightness(.6); }
-.games span { display: block; padding: 4px 2px; }
-.games [aria-pressed=true] { translate: 0 -3px; border-color: var(--amber); background: linear-gradient(#1f9c3f, #0e5f23); }
+.stage .on { position: absolute; top: 8px; right: 8px; padding: 2px 10px; background: #120b06d9; }
+.dots { display: flex; justify-content: center; margin-top: 2px !important; } .dots button { padding: 14px 5px; } .dots i { display: block; width: 14px; height: 6px; background: #8a6243; transition: width .25s, background .25s; } .dots [aria-pressed=true] i { width: 40px; background: var(--amber); }
+.card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 9px 12px 9px 9px; background: var(--leather); border: 1px solid #8a6243; } .card b, .card small { display: block; } .card > svg:last-child { width: 18px; color: var(--dust); }
+.card.new { border: 2px solid var(--amber); } .badge { padding: 1px 9px; background: var(--amber); color: #1a1205; font-weight: 700; font-size: 14px; }
+.copy { display: flex; align-items: stretch; background: var(--leather); border: 1px solid #7a5538; } .copy[data-on=true] { border-color: var(--amber); background: var(--scales), linear-gradient(#1d6c33, #0f4a20); }
+.copy .take { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 9px 10px; } .copy .take b, .copy .take small { display: block; } .copy .bin { width: 52px; display: grid; place-content: center; border-left: 1px solid #0005; color: var(--dust); }
+.dot { width: 20px; height: 20px; flex: none; border: 2px solid var(--dust); border-radius: 50%; } [data-on=true] .dot { border-color: var(--amber); background: radial-gradient(var(--amber) 45%, transparent 50%); }
+.flow { display: grid; grid-template-columns: 1fr 34px 1fr; align-items: center; } .flow > div { padding: 10px; background: #140c07; border: 1px solid #8a6243; min-height: 92px; overflow-wrap: anywhere; } .flow > div:last-child { border-color: var(--jade); } .flow > svg { justify-self: center; color: var(--jade); animation: nudge 1.2s ease-in-out infinite; } @keyframes nudge { 50% { translate: 4px; } } .flow b, .flow small { display: block; }
+main.come > *, main.come .play > * > * { animation: come .34s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(min(var(--n, 0), 7) * 35ms); } @keyframes come { from { opacity: 0; transform: translateY(16px); } }
+/* The forge: the new game is made */
+#forge { position: fixed; inset: 0; z-index: var(--z-forge); overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; background: #0b120c; text-align: center; animation: fade .25s; } #forge[hidden] { display: none; }
+#forge .art { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(16px) sepia(1) saturate(1.4) brightness(.36); } #forge > :not(.art, .sparks) { position: relative; }
+.ring { position: relative; width: 212px; height: 212px; } .ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; stroke-width: 9; stroke-linecap: butt; } .ring .way { stroke: #000a; } .ring .done { stroke: var(--jade); stroke-dasharray: 100.6 100; transition: stroke-dashoffset .35s linear, stroke .4s; }
+.ring div { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; font: 42px Carved, serif; } .ring div svg { width: 54px; height: 54px; color: var(--gold); transform-origin: 20% 85%; animation: strike .8s cubic-bezier(.6, 0, .9, .4) infinite alternate; } @keyframes strike { from { rotate: 24deg; } to { rotate: -22deg; } }
+#forge[data-look=good] .done { stroke: var(--gold); } #forge[data-look=good] .ring { animation: ring .5s cubic-bezier(.2, .9, .3, 1.5); } @keyframes ring { from { scale: .8; } } #forge[data-look=good] .ring div svg { animation: none; width: 100px; height: 100px; color: var(--jade); stroke-dasharray: 30; animation: drawn .5s .1s ease-out both; } @keyframes drawn { from { stroke-dashoffset: 30; } }
+#forge[data-look=bad] .done { stroke: var(--bad); } #forge[data-look=bad] .ring div svg { animation: none; color: var(--bad); }
+.marks { display: flex; flex-direction: column; gap: 8px; text-align: left; } .marks div { display: flex; align-items: center; gap: 10px; color: #cbbfa699; transition: color .3s; } .marks .now { color: var(--bone); font-weight: 700; } .marks .past { color: var(--jade); } .marks i { width: 22px; height: 22px; border: 2px solid currentColor; } .marks .now i { animation: beat 1s infinite; } .marks svg { width: 22px; height: 22px; }
+.sparks { position: absolute; left: 50%; top: 42%; } .sparks i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #ffcf6e; opacity: 0; animation: spark 1.6s ease-out infinite; animation-delay: calc(var(--n) * -.133s); } @keyframes spark { 0%, 45% { opacity: 0; transform: none; } 50% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)); } }
+#forge:not([data-look=work]) .sparks { display: none; } #forge .acts { display: flex; gap: 10px; width: min(100%, 420px); } #forge .acts .btn { flex: 1; }
 .server { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px; background: var(--hide); border: 1px solid #2f5a3a; border-left: 4px solid #3f8f55; }
 .server.has { background: var(--leather); border-color: #7a5538; border-left-color: var(--jade); } .server.mine { border-color: var(--amber); }
 .server b.n { font-size: 24px; line-height: 1; min-width: 26px; text-align: center; }
@@ -73,20 +94,23 @@ nav i { position: absolute; top: 4px; left: 50%; margin-left: 12px; font: 700 12
 .bar { height: 16px; background: #120b06; border: 1px solid #8a6243; } .bar i { display: block; height: 100%; background: linear-gradient(#24b13f, #0c631d); }
 .ip { font: 700 21px Body; letter-spacing: .02em; }
 .step { display: flex; gap: 12px; align-items: center; } .step > b { font: 20px Carved; width: 34px; height: 34px; line-height: 34px; text-align: center; background: #15803a; flex: none; }
-#shade { position: fixed; inset: 0; background: #000a; display: flex; align-items: flex-end; justify-content: center; } #shade[hidden] { display: none; } #shade { animation: fade .18s; } @keyframes fade { from { opacity: 0; } }
-#sheet { width: 100%; max-width: 560px; max-height: 84%; overflow-y: auto; background: var(--hide); background-color: #122517; border-top: 3px solid var(--jade); padding: 14px; animation: rise .26s cubic-bezier(.2, .9, .3, 1); } @keyframes rise { from { transform: translateY(100%); } }
-#sheet::before { content: ""; display: block; width: 44px; height: 4px; margin: -4px auto 10px; background: #ffffff55; } #sheet > * + * { margin-top: 12px; }
+#shade { position: fixed; inset: 0; z-index: var(--z-shade); background: #000a; transition: background .2s; display: flex; align-items: flex-end; justify-content: center; } #shade[hidden] { display: none; } #shade { animation: fade .18s; } @keyframes fade { from { opacity: 0; } }
+#shade.off { background: #0000; } #shade.off #sheet { translate: 0 105%; } #sheet { transition: translate .22s cubic-bezier(.3, .9, .4, 1); overscroll-behavior: contain; touch-action: pan-y; } #sheet.held { transition: none; }
+#sheet { width: 100%; max-width: 560px; max-height: 88%; overflow-y: auto; background: var(--hide); background-color: #122517; border-top: 3px solid var(--jade); padding: 14px; animation: rise .26s cubic-bezier(.2, .9, .3, 1); } @keyframes rise { from { transform: translateY(100%); } }
+.grab { position: sticky; top: -14px; z-index: 1; margin: -14px -14px 0; padding: 10px 0 12px; background: #1b3321; touch-action: none; } .grab::before { content: ""; display: block; width: 54px; height: 5px; margin: auto; border-radius: 3px; background: #ffffff70; } #sheet > * + * { margin-top: 12px; }
 .pick { display: flex; width: 100%; min-height: 52px; align-items: center; padding: 6px 12px; background: var(--leather); border: 1px solid #7a5538; } .pick[aria-pressed=true] { background: linear-gradient(#1f9c3f, #0e5f23); border-color: var(--amber); }
-#note { position: fixed; left: 12px; right: 12px; bottom: 82px; padding: 12px 14px; background: #1d5a31; border: 2px solid var(--jade); font-weight: 700; box-shadow: 0 6px 20px #000a; } #note.bad { background: #5d2c12; border-color: var(--bad); color: var(--bone); } #note[hidden] { display: none; } #note { animation: pop .25s cubic-bezier(.2, .9, .3, 1.2); } @keyframes pop { from { transform: translateY(30px); opacity: 0; } }
+#note { position: fixed; z-index: var(--z-note); left: 12px; right: 12px; top: 62px; padding: 12px 14px; background: #1d5a31; border: 2px solid var(--jade); font-weight: 700; box-shadow: 0 6px 20px #000a; } #note.bad { background: #5d2c12; border-color: var(--bad); color: var(--bone); } #note[hidden] { display: none; } #note { animation: pop .25s cubic-bezier(.2, .9, .3, 1.2); } @keyframes pop { from { transform: translateY(-30px); opacity: 0; } }
 .live::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--jade); animation: beat 1.6s infinite; } @keyframes beat { 50% { opacity: .3; } }
 #embers { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; } #embers i { position: absolute; bottom: -8px; width: 4px; height: 4px; border-radius: 50%; background: #ffb45e; animation: ember linear infinite; }
 @keyframes ember { 0% { transform: none; opacity: 0; } 15% { opacity: .75; } 100% { transform: translate(40px, -90vh); opacity: 0; } }
-#depart { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: #0b120c; font: 28px Carved, serif; text-align: center; animation: fade .2s; } #depart[hidden] { display: none; } #depart img { width: min(86vw, 480px); border: 2px solid var(--gold); animation: near 2.6s ease-out both; } @keyframes near { from { transform: scale(.8); } }
+#depart { position: fixed; inset: 0; z-index: var(--z-depart); display: grid; place-content: center; justify-items: center; gap: 14px; background: #0b120c; font: 28px Carved, serif; text-align: center; animation: fade .2s; } #depart[hidden] { display: none; } #depart img { width: min(86vw, 480px); border: 2px solid var(--gold); animation: near 2.6s ease-out both; } @keyframes near { from { transform: scale(.8); } }
 @media (min-width: 640px) and (orientation: landscape) {
-  body { display: grid; grid-template: 52px minmax(0, 1fr) / 88px minmax(0, 1fr); } header { grid-column: 1 / 3; }
-  nav { grid-area: 2 / 1; flex-direction: column; border-top: 0; border-right: 2px solid #0a170c; } nav button { flex: 1; justify-content: center; border-bottom: 0; border-left: 4px solid transparent; } main { grid-area: 2 / 2; }
+  body { display: grid; grid-template: 52px minmax(0, 1fr) auto / 88px minmax(0, 1fr); } header { grid-column: 1 / 3; } #dock { grid-area: 3 / 2; }
+  nav::before { inset: 0 0 auto 0; width: 100%; height: 25%; border-bottom: 0; border-left: 4px solid var(--amber); translate: 0 calc(var(--i, 0) * 100%); }
+  #forge { flex-direction: row; flex-wrap: wrap; } #forge .side { max-width: 340px; }
+  nav { grid-area: 2 / 1 / 4 / 2; flex-direction: column; border-top: 0; border-right: 2px solid #0a170c; } nav button { flex: 1; justify-content: center; border-bottom: 0; border-left: 4px solid transparent; } main { grid-area: 2 / 2; }
   .play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; } .play .stages { margin: 0; } .play > div > * + * { margin-top: 12px; }
-  #note { left: 100px; bottom: 12px; } #sheet { max-height: 100%; }
+  #note { left: 100px; } #sheet { max-height: 100%; }
 }
 @media (orientation: portrait) { .play > * + * { margin-top: 14px; } .play > div > * + * { margin-top: 12px; } }
 @media (min-width: 640px) { .list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .list > * + * { margin-top: 0; } }
@@ -97,8 +121,10 @@ nav i { position: absolute; top: 4px; left: 50%; margin-left: 12px; font: 700 12
 <div id="embers" aria-hidden="true"></div>
 <header><div class="banner"><img src="icon.png" alt="">MHX</div><div class="state dim" id="state"></div></header>
 <main id="main"></main>
+<div id="dock" hidden></div>
 <nav id="nav" role="tablist"></nav>
 <div id="shade" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="forge" role="dialog" aria-modal="true" aria-live="polite" hidden></div>
 <div id="note" role="status" hidden></div>
 <div id="depart" hidden></div>
 <script>
@@ -108,6 +134,7 @@ const ICONS = {
   play: "M7 4l13 8-13 8z", online: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18", near: "M4 9a12 12 0 0 1 16 0M7 13a7.500 7.500 0 0 1 10 0M12 18h.01",
   set: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4", down: "M6 9l6 6 6-6", copy: "M8 8h12v12H8zM16 8V4H4v12h4", fresh: "M20 11a8 8 0 1 0-1 5M20 5v6h-6", folder: "M3 6h6l2 2h10v11H3z", plus: "M12 5v14M5 12h14", hammer: "M13 5l6 6-3 3-6-6zM12 10l-8 8 2.500 2.500 8-8M10 8L7 5",
   news: "M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 16v4h16v-4", bug: "M8.500 8a3.500 3.500 0 0 1 7 0zM7 8h10v6a5 5 0 0 1-10 0zM12 11v8M3 13h4M17 13h4M4 6l3 3M20 6l-3 3M4 20l3.500-3M20 20l-3.500-3", out: "M8 5h11v11M19 5L6 18",
+  bin: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5", check: "M5 13l4.500 4.500L19 7", cross: "M7 7l10 10M17 7L7 17", next: "M9 6l6 6-6 6", disc: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4", user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-5 4-6 8-6s7 1 8 6",
   shield: "M12 3l8 3v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6zM9 12l2 2 4-4", github: "M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" };
 const TABS = [["play", "Play"], ["online", "Online"], ["near", "Nearby"], ["set", "Settings"]];
 let s = null, tab = "play", last = "", name = null, onShade = null;
@@ -134,9 +161,9 @@ function morph(to, kids) {
     if (a === b) return;
     if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
     if (a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; }
-    for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+    for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && name !== "style") a.removeAttribute(name);
     for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
-    for (const does of ["onclick", "oninput", "onkeydown", "onscroll"]) a[does] = b[does];
+    for (const does of ["onclick", "oninput", "onkeydown", "onscroll", "onpointerdown"]) a[does] = b[does];
     if ("disabled" in b) a.disabled = b.disabled;
     if (a.nodeName === "INPUT") { if (a !== document.activeElement) a.value = b.value; return; }
     morph(a, [...b.childNodes]);
@@ -182,24 +209,101 @@ function openServer(host) {
   };
   open(draw);
 }
-function open(draw) { onShade = draw; $("shade").hidden = true; $("sheet").replaceChildren(...draw()); $("sheet").scrollTop = 0; $("shade").hidden = false; }
-function shut() { onShade = null; $("shade").hidden = true; }
+let closing = 0;
+function open(draw) { clearTimeout(closing); onShade = draw; const shade = $("shade"), sheet = $("sheet"); shade.className = ""; sheet.style.translate = ""; shade.hidden = false; sheet.replaceChildren(...sheetOf(draw)); sheet.scrollTop = 0; }
+const sheetOf = (draw) => [h("div.grab", { "aria-hidden": "true" }), ...draw().filter(Boolean)];
+function shut() { onShade = null; $("sheet").style.translate = ""; $("shade").className = "off"; clearTimeout(closing); closing = setTimeout(() => { $("shade").hidden = true; }, 220); }
 $("shade").onclick = (e) => { if (e.target === $("shade")) shut(); };
 
-function choose(title, list, now, pick) {
-  open(() => [h("h2", null, title), ...list.map(([value, text, more]) => h("button.pick", { "aria-pressed": String(value === now), on: () => { shut(); pick(value); } }, h("span.grow", null, h("b", null, text), more ? h("small", null, "  " + more) : null))), h("button.btn.wide", { on: shut }, "Close")]);
-}
+// A panel follows the finger down, from its handle or when it is at its top, and closes when it is let go far enough or fast
+let pull = null;
+$("sheet").addEventListener("touchstart", (e) => { pull = e.touches.length === 1 && !e.target.closest("input") && (e.target.closest(".grab") || $("sheet").scrollTop <= 0) ? { y: e.touches[0].clientY, x: e.touches[0].clientX, at: e.timeStamp, by: 0 } : null; }, { passive: true });
+$("sheet").addEventListener("touchmove", (e) => {
+  if (!pull) return;
+  const by = e.touches[0].clientY - pull.y;
+  if (!pull.on) { if (by < -4 || Math.abs(e.touches[0].clientX - pull.x) > 12) { pull = null; return; } if (by < 6) return; pull.on = true; $("sheet").classList.add("held"); }
+  if (e.cancelable) e.preventDefault();
+  pull.by = Math.max(0, by);
+  $("sheet").style.translate = `0 ${pull.by}px`;
+}, { passive: false });
+const letGo = (e) => { const p = pull; pull = null; if (!p?.on) return; $("sheet").classList.remove("held"); if (p.by > $("sheet").offsetHeight * .3 || p.by > 40 && p.by / (e.timeStamp - p.at) > .55) shut(); else $("sheet").style.translate = ""; };
+$("sheet").addEventListener("touchend", letGo); $("sheet").addEventListener("touchcancel", letGo);
 
 const parts = (v) => (/(\d+)\.(\d+)\.(\d+)/.exec(v) || [0, 0, 0, 0]).slice(1).map(Number);
 const older = (a, b) => { const [x, y] = [parts(a), parts(b)], i = x.findIndex((n, k) => n !== y[k]); return i >= 0 && x[i] < y[i]; };
-/** The game with the newest mod, made on this phone. */
-function forge(g) {
-  if (g.key !== "F1" || !s.newest && s.making < 0) return null;
-  if (s.making >= 0) return h("div.panel", null, h("div.row", null, h("h2.grow", null, "Making your game"), h("b.jade", null, s.making + "%")), h("div.bar", { role: "progressbar", "aria-label": "Making your game", "aria-valuenow": String(s.making) }, h("i", { style: `width:${s.making}%` })), h("small", null, "Keep MHX open. Your original stays as it is."));
-  const newest = g.copies.map((c) => c.title).filter((t) => t.startsWith("MHF1X")).reduce((a, b) => older(a, b) ? b : a, "");
-  if (newest && !older(newest, s.newest)) return null;
-  return h("div.panel.brown", null, h("div.row", null, h("div.tile", null, icon("hammer")), h("div.grow", null, h("b", null, `${newest ? "Update to" : "Get"} MHF1X ${s.newest}`), h("br"), h("small", null, s.original ? "Made from your original ISO. Needs 750 MB." : "Open the folder with your original ISO, USA, first."))),
-    h("button.btn.go.wide", { on: () => send(s.original ? "make" : "folder") }, icon(s.original ? "hammer" : "folder"), s.original ? "Patch my game" : "Open the folder"));
+const newestCopy = (g) => g.copies.filter((c) => c.title.startsWith("MHF1X")).reduce((a, b) => !a || older(a.title, b.title) ? b : a, null);
+/** How the mod is here: "none", "old", "new", or "" while the website did not say or for another game. */
+function modState(g) { const c = newestCopy(g); return g.key !== "F1" || !s.newest ? "" : !c ? "none" : older(c.title, s.newest) ? "old" : "new"; }
+
+/** The files of the chosen game: which one is played, where they are, and the mod. */
+function openGame() {
+  let sure = null;
+  open(() => {
+    const g = game(), state = modState(g), mine = newestCopy(g), first = g.key === "F1";
+    const copies = g.copies.map((c) => sure === c.uri ? h("div.panel", null, h("b", null, `Delete ${c.file}?`), h("br"), h("small", null, s.original ? "Your original and your saves stay. You can make it again here." : "Your saves stay. Without your original ISO you cannot make it again here."), h("div.row", null, h("button.btn.grow", { on: () => { sure = null; redraw(); } }, "Keep"), h("button.btn.grow", { on: () => { sure = null; send("delete", { value: c.uri }); redraw(); } }, icon("bin"), "Delete")))
+      : h("div.copy", { "data-on": String(c.uri === g.copy) }, h("button.take", { "aria-pressed": String(c.uri === g.copy), on: () => { g.copy = c.uri; send("copy", { value: c.uri }); redraw(); } }, h("span.dot"), h("span.grow", null, h("b", null, c.original ? "Original" : c.title), h("small.cut", null, c.file), h("small.cut", null, "In " + c.place))), c.made ? h("button.bin", { "aria-label": "Delete " + c.file, on: () => { sure = c.uri; redraw(); } }, icon("bin")) : null));
+    return [h("h1", null, g.title),
+      first && state ? h("div.panel.brown", null, h("div.row", null, h("span.tile", null, icon(state === "new" ? "check" : "hammer")), h("div.grow", null, h("b", null, state === "new" ? mine.title : `MHF1X ${s.newest}`), h("br"), h("small", null, state === "new" ? "You have the newest one." : state === "old" ? `New. You have ${mine.title}.` : "The mod, made from your own ISO.")))
+        , s.original ? h(`button.btn.wide${state === "new" ? "" : ".go"}`, { on: openPlan }, icon(state === "new" ? "fresh" : "hammer"), { none: "Patch my game", old: "Update my game", new: "Patch it again" }[state]) : h("p.bad", null, "Your original ISO (USA) is in none of your folders. MHX needs it to make the game.")) : null,
+      h("h2", null, copies.length ? "Which one do you play?" : "No game yet"), ...copies,
+      copies.length ? null : h("p.dim", null, `Open the folder with ${g.title}.`),
+      h("button.btn.wide", { on: () => send("folder") }, icon("folder"), "Open another folder"),
+      h("button.btn.wide", { on: shut }, "Close")];
+  });
+}
+/** What will happen, before it does. */
+function openPlan() {
+  let keep = false;
+  open(() => {
+    const g = game(), from = g.copies.find((c) => c.uri === s.original), to = `MHF1X_v${s.newest}.iso`, mine = newestCopy(g), folder = s.folders.find((f) => f.uri === s.into);
+    if (!from) return [h("p", null, "Your original ISO is gone. Open its folder."), h("button.btn.wide", { on: shut }, "Close")];
+    const old = mine && mine.made && mine.file !== to && /^MHF1X_v[\d.]+\.iso$/.test(mine.file) ? mine : null, again = g.copies.find((c) => c.file === to);
+    return [h("h1", null, again ? "Patch it again" : mine ? "Update your game" : "Patch your game"),
+      h("div.flow", null, h("div", null, h("small", null, "Your original"), h("b", null, from.file), h("small", null, "stays as it is")), icon("next"), h("div", null, h("small", null, "New"), h("b", null, to), h("small.jade", null, "every part checked"))),
+      h("button.card", { on: () => openInto(openPlan) }, h("span.tile.dark", null, icon("folder")), h("span.grow", null, h("small", null, "It goes to"), h("b.cut", null, folder ? folder.name : from.place)), icon("next")),
+      again ? h("p", null, "The ", h("b", null, to), " that is there now is replaced.") : null,
+      old ? h("div.row", null, h("div.grow", null, h("b", null, "Delete the old version"), h("br"), h("small", null, `${old.file}, when the new one is ready`)), h("button.switch", { role: "switch", "aria-checked": String(!keep), "aria-label": "Delete the old version", on: () => { keep = !keep; redraw(); } })) : null,
+      h("p.dim", null, "Your saves stay. Close PPSSPP first, and keep MHX open. It needs 750 MB."),
+      h("button.btn.go.wide.big", { on: () => { shut(); send("make", { value: old && !keep ? old.uri : "" }); } }, icon("hammer"), "Start"),
+      h("button.btn.wide", { on: openGame }, "Back")];
+  });
+}
+function openInto(then) {
+  const pick = (value) => { s.into = value; send("into", { value }); then(); };
+  open(() => [h("h2", null, "Where do new games go?"), ...[["", "Beside your original", ""], ...s.folders.map((f) => [f.uri, f.name, "Open to MHX"])].map(([value, name, more]) => h("button.pick", { "aria-pressed": String(value === s.into), on: () => pick(value) }, h("span.grow", null, h("b", null, name), more ? h("small", null, "  " + more) : null))),
+    h("button.btn.wide", { on: () => send("folder") }, icon("plus"), "Open another folder"), h("button.btn.wide", { on: then }, "Back")]);
+}
+/** The servers that are worth it, without leaving the page. */
+function openServers() {
+  const take = (value) => { s.server = value; send("server", { value }); shut(); redraw(); };
+  open(() => [h("h1", null, "Where do you play?"),
+    h("button.pick", { "aria-pressed": String(isMe()), on: () => { if (!s.hosting) send("host", { on: true }); take("self"); } }, h("span.grow", null, h("b", null, "This phone"), h("br"), h("small", null, s.hosting ? "Your server is on" : "Turns your server on, for hunters around you")), icon("near")),
+    ...order(s.servers.filter((o) => o.ms >= 0)).slice(0, 7).map((o) => h("button.pick", { "aria-pressed": String(o.host === s.server), on: () => take(o.host) }, h("span.grow", null, h("b", null, o.name), h("br"), ping(o)), h(count(o) ? "b.jade" : "span.dim", null, many(count(o), "hunter")))),
+    h("button.btn.wide", { on: () => { shut(); go("online"); } }, icon("online"), "All servers and halls")]);
+}
+
+// ---- The forge
+let forged = null; // { step, percent } while a game is made, then { good, text }
+const SPARKS = Array.from({ length: 12 }, (_, i) => { const a = Math.PI * (1 + (i * 7 % 12) / 11), far = 90 + i * 37 % 80; return h("i", { style: `--n:${i};--x:${Math.round(Math.cos(a) * far)}px;--y:${Math.round(Math.sin(a) * far)}px` }); });
+function ring(share) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 100 100");
+  for (const kind of ["way", "done"]) { const c = document.createElementNS("http://www.w3.org/2000/svg", "circle"); for (const [k, v] of [["class", kind], ["cx", 50], ["cy", 50], ["r", 44], ["pathLength", 100]]) c.setAttribute(k, v); if (kind === "done") c.setAttribute("stroke-dashoffset", String(100 - share)); svg.append(c); }
+  return svg;
+}
+function drawForge() {
+  const box = $("forge"), f = forged;
+  if (!f) { box.hidden = true; return; }
+  const over = "good" in f, at = ["load", "write", "end"].indexOf(f.step), share = over ? 100 : f.percent;
+  box.dataset.look = !over ? "work" : f.good ? "good" : "bad";
+  const mark = (n, text) => h(`div${n < at ? ".past" : n === at ? ".now" : ""}`, null, n < at ? icon("check") : h("i"), text);
+  morph(box, [h("img.art", { src: "F1.jpg", alt: "" }), h("div.sparks", { "aria-hidden": "true" }, SPARKS.map((x) => x.cloneNode())),
+    h("div.ring", over ? null : { role: "progressbar", "aria-label": "Making your game", "aria-valuenow": String(share) }, ring(share), h("div", null, icon(!over ? "hammer" : f.good ? "check" : "cross"), over ? null : h("span", null, share + "%"))),
+    h("div.side", null, h("h1", null, !over ? "Forging your game" : f.good ? "Your game is ready" : "That did not work"),
+      over ? h("p", null, f.good ? f.text + " passed every check. Load your save in the game, not a savestate." : f.text) : null),
+    over ? h("div.acts", null, h("button.btn", { on: () => { forged = null; drawForge(); redraw(); } }, "Close"), f.good ? h("button.btn.go", { on: () => { forged = null; drawForge(); go("play"); } }, icon("play"), "To the hunt") : h("button.btn.go", { on: () => { forged = null; drawForge(); openPlan(); } }, "Try again"))
+      : h("div.marks", null, mark(0, "Load the newest patch"), mark(1, "Make the game and check it"), mark(2, "Put it in its place")),
+    over ? null : h("button.btn", { disabled: at > 1, on: () => { send("stop"); show("note", { text: "Stopping…", bad: false }); } }, "Stop")].filter(Boolean));
+  box.hidden = false;
 }
 
 const online = (key) => { const n = s.servers.reduce((all, x) => all + count(x, key), 0); return h(n ? "small.jade.live" : "small", null, n ? many(n, "hunter") : s.asking ? "Looking…" : "Nobody online"); };
@@ -224,20 +328,19 @@ const PAGES = {
     const field = h("input.field", { id: "name", value: now, maxlength: 16, placeholder: "Your hunter's name", "aria-label": "Your hunter's name", autocomplete: "off", autocapitalize: "words", spellcheck: "false", enterkeyhint: "done" });
     field.oninput = (e) => { name = e.target.value; send("name", { value: name }); redraw(); };
     field.onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
-    const stages = h("div.stages", { id: "stages", "aria-label": "Swipe to choose a game" }, s.games.map((x) => h("div.stage", { "aria-current": String(x.key === s.game) }, h("img", { src: cover(x), alt: "" }), h("div.row", null, h("b.grow.cut", null, x.title), online(x.key)))));
+    const stages = h("div.stages", { id: "stages", "aria-label": "Swipe to choose a game" }, s.games.map((x) => h("div.stage", { "aria-current": String(x.key === s.game) }, h("img", { src: cover(x), alt: "" }), h("span.on", null, online(x.key)), h("div.row", null, h("b.grow.cut", null, x.title)))));
     stages.onscroll = () => { clearTimeout(stages.timer); stages.timer = setTimeout(swiped, 130); };
+    const state = modState(g), patch = g.key === "F1" && s.original && (state === "none" || state === "old");
     return [h("div.play", null,
       h("div", null,
         stages,
-        h("div.games", { role: "group", "aria-label": "Games" }, s.games.map((x) => h(`button${x.copies.length ? "" : ".away"}`, { "aria-pressed": String(x.key === s.game), "aria-label": x.title, on: () => pick(x.key) }, h("img", { src: cover(x), alt: "" }), h("span.cut", null, x.name.replace("Freedom Unite", "Unite"))))),
-        g.copies.length > 1 ? h("button.field", { on: () => choose("Version", g.copies.map((c) => [c.uri, c.title, c.file]), g.copy, (value) => send("copy", { value })) }, h("span.grow.cut", null, h("b", null, copy.title), h("small", null, "  " + copy.file)), icon("down")) : null,
-        forge(g)),
+        h("div.dots", { role: "group", "aria-label": "Games" }, s.games.map((x) => h("button", { "aria-pressed": String(x.key === s.game), "aria-label": x.title, on: () => pick(x.key) }, h("i")))),
+        patch ? h("button.card.new", { on: openPlan }, h("span.tile", null, icon("hammer")), h("span.grow", null, h("b", null, state === "old" ? `Update to MHF1X ${s.newest}` : `Get MHF1X ${s.newest}`), h("small", null, "Made from your original ISO")), h("span.badge", null, "New")) : null,
+        h("button.card", { on: openGame }, h("span.tile.dark", null, icon("disc")), h("span.grow", null, h("b.cut", null, copy ? copy.title : "No game file yet"), h("small.cut", null, copy ? `${copy.file}, in ${copy.place}` : "Open the folder with your games")), icon("next"))),
       h("div", null,
         steps.length ? h("div.panel.brown", null, h("h2", null, "Before the first hunt"), steps.map(([a, b, c, f], i) => h("div.step", null, h("b", null, String(i + 1)), h("div.grow", null, h("b", null, a), h("br"), h("small", null, b)), h("button.btn", { on: f }, c)))) : null,
-        h("div.panel", null, h("h2", null, "Hunter"), field, h("small.bad", null, !now || fine ? "" : "3 to 16 letters, digits, - or _"), h("h2", null, "Server"),
-          h("button.field", { on: () => go("online") }, h("span.grow.cut", null, h("b", null, isMe() ? "This phone" : o ? o.name : s.server || "Choose a server"), o ? h("small", null, "  " + (o.ms < 0 ? "no answer" : many(count(o), "hunter"))) : null), icon("down")),
-          o ? hallsOf(o).slice(0, 2) : isMe() ? h("p.dim", null, s.hosting ? `${many(s.people.length, "hunter")} on your server` : "Your server is off. Switch it on under Nearby.") : null),
-        h("button.btn.go.wide.big.stay", { disabled: steps.length > 0 || !fine || !s.server, on: () => send("play") }, icon("play"), "Play")))];
+        h("div.panel", null, h("div.row", null, icon("user"), h("h2.grow", null, "Hunter")), field, h("small.bad", null, !now || fine ? "" : "3 to 16 letters, digits, - or _")),
+        o || isMe() ? h("div.panel", null, h("div.row", null, icon("online"), h("h2.grow.cut", null, isMe() ? "This phone" : o.name), o ? ping(o) : null), o ? hallsOf(o).slice(0, 3) : h("p.dim", null, s.hosting ? `${many(s.people.length, "hunter")} on your server` : "Your server is off. Switch it on under Nearby.")) : null))];
   },
   online() {
     const around = s.servers.filter((o) => o.local), all = order(s.servers.filter((o) => !o.local)), up = all.filter((o) => o.ms >= 0), n = up.reduce((x, o) => x + count(o), 0);
@@ -260,7 +363,8 @@ const PAGES = {
   set() {
     const link = (to, sign, title, text) => h("button.link", { on: () => send(to) }, h("span.tile", null, icon(sign)), h("span.grow", null, h("b", null, title), h("small", null, text)), icon("out"));
     const fact = (sign, title, text) => h("div.fact", null, h("span.tile.dark", null, icon(sign)), h("div", null, h("b", null, title), h("small", null, text)));
-    return [h("div.panel", null, h("h1", null, "Folders"), s.folders.length ? s.folders.map((f) => h("div.row.hall", null, icon("folder"), h("span.grow.cut", null, f.name), h("button.btn", { on: () => send("forget", { value: f.uri }) }, "Remove"))) : h("p.dim", null, "None yet."),
+    return [h("button.card", { on: openGame }, h("span.tile", null, icon("disc")), h("span.grow", null, h("b", null, "Game files and patching"), h("small.cut", null, `${game().title}: ${many(game().copies.length, "file")}`)), icon("next")),
+      h("div.panel", null, h("h1", null, "Folders"), s.folders.length ? s.folders.map((f) => h("div.row.hall", null, icon("folder"), h("span.grow.cut", null, f.name), h("button.btn", { on: () => send("forget", { value: f.uri }) }, "Remove"))) : h("p.dim", null, "None yet."),
         h("button.btn.wide", { on: () => send("folder") }, icon("plus"), "Open a folder"),
         h("p", null, "PPSSPP's settings: ", s.settings ? h("b.jade", null, "found") : h("b.bad", null, "not found")),
         s.settings ? null : h("p.dim", null, "If PPSSPP keeps its files to itself, open PPSSPP, Settings, System, and choose a folder for its memory stick. Then open that folder here.")),
@@ -283,6 +387,14 @@ function add() {
   field.focus();
 }
 
+/** Below the page and never over it: where, and Play. */
+function dock() {
+  const g = game(), o = chosen(), ready = s.ppsspp && s.settings && g.copies.length && s.server && nameOk(name ?? s.name);
+  $("dock").hidden = tab !== "play";
+  morph($("dock"), [h("button.to", { on: openServers }, icon(isMe() ? "near" : "online"), h("span.grow", null, h("small", null, "Server"), h("b.cut", null, isMe() ? "This phone" : o ? o.name : s.server || "Choose one")), icon("down")),
+    h("button.btn.go.big", { disabled: !ready, on: () => send("play") }, icon("play"), "Play")]);
+}
+
 // A new drawing under a finger would swallow the tap
 let held = false;
 const release = () => setTimeout(() => { held = false; draw(); }, 80);
@@ -301,16 +413,22 @@ function draw() {
   const now = JSON.stringify([tab, s]);
   if (now === last) return;
   last = now;
-  if (onShade) morph($("sheet"), onShade());
+  if (onShade) morph($("sheet"), sheetOf(onShade));
+  dock();
+  $("nav").style.setProperty("--i", TABS.findIndex(([k]) => k === tab));
   const near = s.servers.filter((o) => o.local).length, first = !$("main").firstChild;
   morph($("nav"), TABS.map(([key, text]) => h("button", { role: "tab", "aria-selected": String(tab === key), on: () => { if (tab !== key) go(key); } }, icon(key), text, key === "near" && near ? h("i", null, String(near)) : null)));
   morph($("state"), [h(s.hosting ? "span.jade.live" : "span", null, s.hosting ? "Your server is on" : s.asking || s.searching ? "Looking…" : "")]);
   const page = PAGES[tab]().filter(Boolean), main = $("main");
   if (slid === null && !first) { morph(main, page); return; }
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, rows = tab === "play" ? [...page[0].children].flatMap((x) => [...x.children]) : page;
+  rows.forEach((x, i) => x.style?.setProperty("--n", i));
+  main.classList.toggle("come", !calm);
+  clearTimeout(draw.timer); draw.timer = setTimeout(() => main.classList.remove("come"), 750);
   main.replaceChildren(...page);
   main.scrollTop = 0;
   center(false);
-  if (slid && !matchMedia("(prefers-reduced-motion: reduce)").matches) main.animate([{ transform: `translateX(${Math.sign(slid) * 40}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 220, easing: "cubic-bezier(.2,.9,.3,1)" });
+  if (slid && !calm) main.animate([{ transform: `translateX(${Math.sign(slid) * 26}px)` }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.2,.9,.3,1)" });
   slid = null;
 }
 addEventListener("resize", () => center(false));
@@ -329,8 +447,8 @@ for (let i = 0; i < 9; i++) { const e = h("i"); e.style.cssText = `left:${(i * 3
 
 /** From the app: "state", "note", or "close" before PPSSPP's settings change. */
 function show(what, value) {
-  if (what === "state") { s = value; draw(); return; }
-  if (what === "making") { if (s) { s.making = value; draw(); } return; }
+  if (what === "state") { s = value; if (s.making >= 0 && !forged) { forged = { step: s.step, percent: s.making }; drawForge(); } draw(); return; }
+  if (what === "making" || what === "made") { forged = value; drawForge(); if (what === "made") send("tick"); return; }
   if (what === "note") { const n = $("note"); n.textContent = value.text; n.className = value.bad ? "bad" : ""; n.hidden = false; clearTimeout(show.timer); show.timer = setTimeout(() => { n.hidden = true; }, value.bad ? 7000 : 4000); return; }
   if (what === "depart") { const d = $("depart"); d.replaceChildren(h("img", { src: cover(game()), alt: "" }), "Departing…"); d.hidden = false; setTimeout(() => { d.hidden = true; }, 3500); return; }
   open(() => [h("h2", null, "Close PPSSPP first"), h("p", null, "Name or server are new, and PPSSPP reads them only when it starts. If it is open, swipe it away from your recent apps, or stop it on its page."),
@@ -338,7 +456,7 @@ function show(what, value) {
     h("button.btn.go.wide", { on: () => { shut(); send("play", { closed: true }); } }, icon("play"), "It is closed: play")]);
 }
 /** The phone's back button. true = there was something to go back from. */
-function back() { if (onShade) { shut(); return true; } if (tab !== "play") { go("play"); return true; } return false; }
+function back() { if (forged) { if ("good" in forged) { forged = null; drawForge(); redraw(); } else show("note", { text: "The game is still being made. Press Stop to end it.", bad: false }); return true; } if (onShade) { shut(); return true; } if (tab !== "play") { go("play"); return true; } return false; }
 $("note").onclick = () => { $("note").hidden = true; };
 </script>
 </body>

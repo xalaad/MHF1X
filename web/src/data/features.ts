@@ -89,7 +89,7 @@ const LIST: { id: FeatureGroup["id"]; features: Pick<Feature, "id" | "href" | "a
     { id: "treasure-hunts-alone", art: game("treasure") },
   ] },
   { id: "mhx-connect", features: [
-    { id: "mhx-on-your-phone", href: "/mhx/", art: phone("play", "online", "halls") },
+    { id: "mhx-on-your-phone", href: "/mhx/", art: phone("play", "patch", "online", "halls") },
     { id: "your-phone-as-the-server", href: "/mhx/", art: phone("server", "play") },
     { id: "four-games-one-play-button", href: "/mhx/", art: pc("mhx") },
     { id: "all-servers-with-their-halls", href: "/mhx/", art: pc("mhx-online") },

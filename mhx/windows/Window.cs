@@ -204,6 +204,16 @@ namespace Mhx
             };
             Click("AddThis", AddIso);
             Click("Forge", Forge);
+            Click("ShowFile", () => { if (Chosen != null) Process.Start("explorer.exe", "/select,\"" + Chosen.File + "\""); });
+            Click("DeleteFile", () => { if (Chosen != null && Chosen.Made) { doomed = Chosen; Box("delete"); } });
+            Click("BoxClose", CloseBox);
+            Click("BoxGo", GoOn);
+            Click("BoxChange", () =>
+            {
+                using (var ask = new System.Windows.Forms.FolderBrowserDialog { Description = "Where the new game goes", SelectedPath = folder })
+                    if (ask.ShowDialog() == System.Windows.Forms.DialogResult.OK) { folder = ask.SelectedPath; Box("plan"); }
+            });
+            Find<Grid>("Box").PreviewKeyDown += (o, e) => { if (e.Key == Key.Escape) { CloseBox(); e.Handled = true; } };
             Find<ItemsControl>("Busy").AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((o, e) => { var b = e.OriginalSource as Button; if (b != null) PlayAt((string)b.Tag); }));
             Click("AddIso", AddIso);
             Click("AddFolder", () =>
@@ -219,33 +229,114 @@ namespace Mhx
             Click("ChooseProgram", () => { var f = Ask("The PPSSPP program", "PPSSPP|PPSSPP*.exe"); if (f != null) { core.Ppsspp.Program = f; core.Ppsspp.Ini = null; Away(() => { core.LookForGames(); core.Keep(); }); } });
             Click("ChooseIni", () => { var f = Ask("PPSSPP's settings: PSP\\SYSTEM\\ppsspp.ini", "PPSSPP settings|ppsspp.ini"); if (f != null) { core.Ppsspp.Ini = f; typed = false; Away(() => { core.LookForGames(); core.Keep(); }); } });
         }
-        /// The game with the newest mod, from the original that is here, or from the one that is chosen now.
-        async void Forge()
+        // ---- The game with the newest mod: what will happen, how far it is, and how it went
+
+        string box = "", original, folder;  // "" = closed, plan, run, good, bad, delete
+        string said = "";
+        Copy before, doomed;                // the version that the new one takes the place of, and the one to delete
+
+        /// From the original that is here, or from the one that is chosen now.
+        void Forge()
         {
             if (core.Making >= 0 || core.Newest == null) return;
             var here = Copies(Seen).FirstOrDefault(Patch.Fits);
-            var iso = here != null ? here.File : Ask("Your original Monster Hunter Freedom, USA", "PSP games|*.iso");
-            if (iso == null) return;
-            var folder = Path.GetDirectoryName(iso);
-            for (int tries = 0; tries < 2; tries++)
-                try
+            original = here != null ? here.File : Ask("Your original Monster Hunter Freedom, USA", "PSP games|*.iso");
+            if (original == null) return;
+            try { Patch.Check(original); } catch (Problem e) { Say(e.Message, true); return; }
+            folder = Path.GetDirectoryName(original);
+            var mine = Copies(Game.ByKey("F1")).FirstOrDefault(c => c.Mod != "");
+            before = mine != null && mine.Made && Path.GetFileName(mine.File) != core.Newest.File && System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(mine.File), @"\AMHF1X_v[\d.]+\.iso\z") ? mine : null;
+            Find<CheckBox>("BoxOld").IsChecked = true;
+            Box("plan");
+        }
+
+#if TEST
+        internal void Show(string iso) { original = iso; folder = Path.GetDirectoryName(iso); before = Copies(Game.ByKey("F1"))[0]; said = "MHF1X_v1.22.1.iso passed every check. Load your save in the game, not a savestate."; Find<CheckBox>("BoxOld").IsChecked = true; Box("plan"); }
+#endif
+        internal void Box(string to)
+        {
+            bool fresh = box != to;
+            box = to;
+            step = to == "" ? 0 : 9; // the keys are for the box alone
+            Find<Grid>("Box").Visibility = to == "" ? Visibility.Collapsed : Visibility.Visible;
+            if (to == "") { Find<Button>("Play").Focus(); return; }
+            bool run = to == "run", over = to == "good" || to == "bad";
+            Find<StackPanel>("BoxPlan").Visibility = to == "plan" ? Visibility.Visible : Visibility.Collapsed;
+            Find<Grid>("BoxRun").Visibility = run || over ? Visibility.Visible : Visibility.Collapsed;
+            Find<Button>("BoxClose").Content = run ? "Stop" : over ? "Close" : "Cancel";
+            Find<Button>("BoxGo").Visibility = run ? Visibility.Collapsed : Visibility.Visible;
+            Find<Button>("BoxGo").Content = to == "plan" ? "Start" : to == "delete" ? "Delete" : to == "good" ? "Play now" : "Try again";
+            Text("BoxSay").Text = over ? said : to != "delete" ? "" : Path.GetFileName(doomed.File) + "\nin " + Path.GetDirectoryName(doomed.File) + "\n\nYour saves stay" + (Copies(Seen).Any(Patch.Fits) ? ", and so does your original. You can make it again here." : ". Without your original ISO you cannot make it again here.");
+            Text("BoxSay").Visibility = Text("BoxSay").Text == "" ? Visibility.Collapsed : Visibility.Visible;
+            if (to == "plan")
+            {
+                bool again = File.Exists(Path.Combine(folder, core.Newest.File));
+                Text("BoxTitle").Text = again ? "Patch it again" : before != null ? "Update your game" : "Patch your game";
+                Text("BoxFrom").Text = Path.GetFileName(original); Text("BoxTo").Text = core.Newest.File; Text("BoxFolder").Text = folder;
+                Text("BoxAgain").Text = "The " + core.Newest.File + " that is there now is replaced.";
+                Text("BoxAgain").Visibility = again ? Visibility.Visible : Visibility.Collapsed;
+                Find<CheckBox>("BoxOld").Visibility = before != null ? Visibility.Visible : Visibility.Collapsed;
+                if (before != null) Find<CheckBox>("BoxOld").Content = "Delete " + Path.GetFileName(before.File) + " when the new one is ready";
+            }
+            else if (to == "delete") Text("BoxTitle").Text = "Delete this game?";
+            else
+            {
+                double share = over ? 1 : core.Doing == "load" ? 0 : Math.Max(0, core.Making);
+                int at = to == "good" ? 3 : to == "bad" ? -1 : core.Doing == "load" ? 0 : core.Doing == "write" ? 1 : 2;
+                Text("BoxTitle").Text = run ? "Forging your game" : to == "good" ? "Your game is ready" : "That did not work";
+                Find<Ring>("BoxRing").Share = share;
+                Find<Ring>("BoxRing").Ink = to == "good" ? amber : to == "bad" ? ember : jade;
+                Text("BoxShare").Text = run ? (int)(share * 100) + "%" : to == "good" ? "\uE73E" : "\uE711";
+                Text("BoxShare").FontFamily = run ? Look.Carved : new FontFamily("Segoe MDL2 Assets");
+                Text("BoxShare").Foreground = to == "good" ? jade : to == "bad" ? ember : bone;
+                for (int i = 0; i < 3; i++)
                 {
-                    var into = folder;
-                    var made = await Task.Run(() => core.Make(iso, into));
-                    seen = Game.ByKey("F1");
-                    Say(Path.GetFileName(made) + " is ready, beside your original. Press Play.", false);
-                    break;
+                    var t = Text("BoxStep" + (i + 1));
+                    t.Foreground = at > i ? jade : at == i ? bone : dust;
+                    t.FontWeight = at == i ? FontWeights.Bold : FontWeights.Normal;
+                    t.Opacity = at < i ? .6 : 1;
                 }
-                catch (UnauthorizedAccessException)
-                {   // a folder that cannot be written to
-                    using (var ask = new System.Windows.Forms.FolderBrowserDialog { Description = "Where the new game goes. The folder of your original cannot be written to." })
-                    {
-                        if (tries > 0 || ask.ShowDialog() != System.Windows.Forms.DialogResult.OK) { Say("No game was made.", true); break; }
-                        folder = ask.SelectedPath;
-                    }
-                }
-                catch (Problem e) { Say(e.Message, true); break; }
-                catch (Exception e) { Say("The game could not be made: " + e.Message, true); break; }
+            }
+            if (fresh) Window.Dispatcher.BeginInvoke(new Action(() => Find<Button>(run || to == "delete" ? "BoxClose" : "BoxGo").Focus()), System.Windows.Threading.DispatcherPriority.Input);
+        }
+
+        void CloseBox()
+        {
+            if (box == "run") { core.StopMaking = true; return; }
+            Box("");
+            Draw();
+        }
+
+        async void GoOn()
+        {
+            if (box == "good") { Box(""); Draw(); Go(true); return; }
+            if (box == "bad") { Box("plan"); return; }
+            if (box == "delete")
+            {
+                var gone = doomed;
+                Box("");
+                try { await Task.Run(() => { Patch.Delete(gone); core.Store.Places.RemoveAll(p => p.Equals(gone.File, StringComparison.OrdinalIgnoreCase)); core.Keep(); core.LookForGames(); }); Say(Path.GetFileName(gone.File) + " is deleted.", false); }
+                catch (Exception e) { Say(e is Problem ? e.Message : "It could not be deleted: " + e.Message, true); }
+                Draw();
+                return;
+            }
+            if (box != "plan" || core.Making >= 0) return;
+            string iso = original, into = folder, old = before != null && Find<CheckBox>("BoxOld").IsChecked == true ? before.File : null;
+            core.Making = 0; core.Doing = "load";
+            Box("run");
+            string how = "bad";
+            try
+            {
+                var made = await Task.Run(() => core.Make(iso, into, old));
+                seen = Game.ByKey("F1");
+                said = Path.GetFileName(made) + " passed every check. Load your save in the game, not a savestate.";
+                how = "good";
+            }
+            catch (UnauthorizedAccessException) { said = "That folder cannot be written to. Try again and choose another one."; }
+            catch (Problem e) { said = e.Message; }
+            catch (Exception e) { said = "The game could not be made: " + e.Message; }
+            core.Making = -1;
+            Box(how);
             Draw();
         }
         void AddIso()
@@ -640,18 +731,15 @@ namespace Mhx
             Find<StackPanel>("Ready").Visibility = chosen != null ? Visibility.Visible : Visibility.Collapsed;
             Find<StackPanel>("Missing").Visibility = chosen == null ? Visibility.Visible : Visibility.Collapsed;
             Find<Image>("Backdrop").Source = Find<Image>("Cover").Source = row.Icon;
-            bool making = core.Making >= 0, first = game0.Key == "F1";
             var newest = core.Newest;
-            var forge = Find<StackPanel>("ForgePart");
             var had = copies.Length == 0 ? new Version(0, 0) : Number(copies[0]);
-            forge.Visibility = first && (making || newest != null) ? Visibility.Visible : Visibility.Collapsed;
-            bool wanted = making || newest != null && had < newest.Number;
-            Find<Button>("Forge").Visibility = wanted && !making ? Visibility.Visible : Visibility.Collapsed;
-            Find<StackPanel>("ForgeRun").Visibility = making ? Visibility.Visible : Visibility.Collapsed;
-            Find<ProgressBar>("ForgeBar").Value = core.Making;
-            Text("ForgeShare").Text = making ? (int)(core.Making * 100) + "%" : "";
-            Text("ForgeName").Text = newest == null ? "" : (had.Major > 0 ? "Update to " : "Get ") + "MHF1X " + newest.Name;
-            Text("ForgeAbout").Text = making ? "Your original stays as it is." : !wanted ? "This is the newest MHF1X." : copies.Any(Patch.Fits) ? "Made from your original ISO. Needs 750 MB." : "Choose your original ISO, USA. Needs 750 MB.";
+            bool wanted = newest != null && had < newest.Number;
+            Find<StackPanel>("ForgePart").Visibility = game0.Key == "F1" && newest != null ? Visibility.Visible : Visibility.Collapsed;
+            Find<Button>("Forge").Style = (Style)Window.FindResource(wanted ? "Go" : "Quiet");
+            Text("ForgeName").Text = newest == null ? "" : wanted ? (had.Major > 0 ? "Update to " : "Get ") + "MHF1X " + newest.Name : "Patch it again";
+            Text("ForgeAbout").Text = newest == null ? "" : !wanted ? "You have the newest, " + newest.Name + "." : copies.Any(Patch.Fits) ? "Made from your original ISO." : "Choose your original ISO, USA.";
+            Find<Button>("DeleteFile").Visibility = chosen != null && chosen.Made ? Visibility.Visible : Visibility.Collapsed;
+            if (box == "run") Box("run");
             Text("CoverName").Text = row.Title;
             int online = core.Public.Where(p => p.Up).Sum(p => p.Hunters(game0.Key));
             Text("CoverAbout").Text = core.Asked == DateTime.MinValue ? "" : online == 0 ? "Nobody online now" : Many(online, "hunter") + " online now";

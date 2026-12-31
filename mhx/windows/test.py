@@ -1,5 +1,5 @@
-"""Tests MHX without its window, on a made-up PPSSPP folder and port 27399. python mhx/windows/test.py EMPTY_FOLDER [--online] [--wifi]"""
-import http.server, json, socket, struct, subprocess, sys, threading, time, zlib
+"""Tests MHX without its window, on a made-up PPSSPP folder and port 27399. python mhx/windows/test.py EMPTY_FOLDER [--online] [--wifi] [--iso ORIGINAL]"""
+import hashlib, http.server, json, shutil, socket, struct, subprocess, sys, threading, time, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -164,8 +164,37 @@ def reports():
     assert say("state")["custom"] == [{"Host": "127.0.0.1", "Name": "Mine", "Report": live}]
     print("reports fine")
 
+def patching(iso):
+    """The game with the mod from a copy of the original ISO, with the patch in web/public/patch"""
+    class Site(http.server.BaseHTTPRequestHandler):
+        broken = False
+        def do_GET(self):
+            b = (ROOT / "web/public/patch" / Path(self.path).name).read_bytes()
+            self.send_response(200); self.end_headers(); self.wfile.write(b[:-1] + b"x" if Site.broken and "xdelta" in self.path else b)
+        def log_message(self, *a): pass
+    site = http.server.ThreadingHTTPServer(("127.0.0.1", 27398), Site); threading.Thread(target=site.serve_forever, daemon=True).start()
+    games = here / "games"; games.mkdir(); (here / "other").mkdir(); first = games / "Original.iso"; shutil.copy(iso, first)
+    version = json.loads((ROOT / "web/public/patch/latest.json").read_text())["version"]; name = f"MHF1X_v{version}.iso"
+    def names(folder=games): return sorted(f.name for f in folder.iterdir())
+    def make(old="", folder=games, file=first): return say("patch", file=str(file), folder=str(folder), old=str(old) if old else "")
+    m = make(); assert m["file"] == str(games / name) and m["there"] and names() == [name, "Original.iso"], m
+    good = hashlib.file_digest(open(games / name, "rb"), "md5").hexdigest(); built = ROOT / f"output/MHF1X_v{version}.iso"
+    if built.exists(): assert good == hashlib.file_digest(open(built, "rb"), "md5").hexdigest()
+    (games / name).write_bytes(b"broken"); assert make()["there"] and hashlib.file_digest(open(games / name, "rb"), "md5").hexdigest() == good, "patched again"
+    older = games / "MHF1X_v1.0.0.iso"; (games / name).rename(older)
+    Site.broken = True; assert "one piece" in make(older)["error"] and names() == [older.name, "Original.iso"]; Site.broken = False
+    with open(older, "rb"): assert "is open" in make(older)["error"]
+    assert names() == [older.name, "Original.iso"]
+    assert make(older)["there"] and names() == [name, "Original.iso"], "the old one went"
+    assert make(folder=here / "other")["there"] and names(here / "other") == [name]
+    assert "name of the new game" in make(first)["error"] and first.exists()
+    assert "only games" in say("delete", file=str(first))["error"] and first.exists()
+    assert say("delete", file=str(games / name))["gone"] and names() == ["Original.iso"]
+    assert first.read_bytes() == Path(iso).read_bytes(); site.shutdown(); shutil.rmtree(games); shutil.rmtree(here / "other"); print("patching fine")
+
 try:
     settings(); firewall(); hosting(); reports()
+    if "--iso" in sys.argv: patching(sys.argv[sys.argv.index("--iso") + 1])
     program.stdin.close(); assert program.wait(10) == 0; program = start()
     s = say("state"); assert s["custom"][0]["Name"] == "Mine" and not s["hosting"]      # kept for the next start
     if "--online" in sys.argv:

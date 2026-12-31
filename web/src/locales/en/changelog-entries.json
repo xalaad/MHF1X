@@ -36,6 +36,18 @@
       {
         "kind": "better",
         "text": "MHX always shows the title picture of the game, and has a new page about itself with clearer links."
+      },
+      {
+        "kind": "better",
+        "text": "MHX 1.2 on the phone: Play and the server have their own place below the page and cover nothing, panels follow your finger, and swiping, tabs and the making of a game are animated."
+      },
+      {
+        "kind": "new",
+        "text": "MHX 1.2 on the phone and the PC: patch the game again, choose where it goes, and delete old versions. Your original is never touched, and an old game goes only when the new one has passed every check.",
+        "link": {
+          "href": "/mhx/",
+          "name": "Get MHX Connect"
+        }
       }
     ]
   },

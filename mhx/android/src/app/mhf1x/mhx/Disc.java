@@ -79,6 +79,17 @@ final class Disc {
         return all;
     }
 
+    private static final Pattern INSIDE = Pattern.compile("MHF1X [0-9]+(?:\\.[0-9]+)+");
+
+    /** What is in the game's program: null = the original one, which is encrypted; "MHF1X 1.22.1"; or "" for another change. */
+    String patched() throws IOException {
+        byte[] b = inside("PSP_GAME/SYSDIR/EBOOT.BIN");
+        if (b == null || b.length < 4) return "";
+        if (b[1] != 'E' || b[2] != 'L' || b[3] != 'F') return null;
+        Matcher m = INSIDE.matcher(new String(b, StandardCharsets.ISO_8859_1));
+        return m.find() ? m.group() : "";
+    }
+
     boolean packed() { return block != 0; }
 
     /** The first 2,048 bytes of a file of the disc. null = not there. */

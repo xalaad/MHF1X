@@ -55,6 +55,7 @@ namespace Mhx
     class Copy
     {
         public string File, Id, Title, Mod;
+        public bool Made;                   // it is the game with the mod, by what is in it and not by its name
         public bool? Original;              // of Patch.Fits: the one ISO the mod is made from
         public Game Game;
         static readonly Dictionary<string, Copy> Known = new Dictionary<string, Copy>();
@@ -87,7 +88,13 @@ namespace Mhx
             }
             if (game == null) return null;
             var mod = Regex.Match(name, @"MHF1X(?:[_ ]?v?([0-9]+(?:\.[0-9]+)+))?", RegexOptions.IgnoreCase);
-            return new Copy { File = file, Id = id, Game = game, Title = game.Name, Mod = game.Key == "F1" && mod.Success ? ("MHF1X " + mod.Groups[1].Value).Trim() : "" };
+            var inside = "";
+            if (id == "ULUS10084")
+            {   // the program of the original is encrypted, and the mod's says its version
+                var program = Inside(file, "PSP_GAME/SYSDIR/EBOOT.BIN");
+                if (program != null && program.Length > 4 && program[1] == 'E') inside = Regex.Match(Encoding.ASCII.GetString(program), @"MHF1X \d+(?:\.\d+)+").Value;
+            }
+            return new Copy { File = file, Id = id, Game = game, Title = game.Name, Made = inside != "", Mod = inside != "" ? inside : game.Key == "F1" && mod.Success ? ("MHF1X " + mod.Groups[1].Value).Trim() : "" };
         }
 
         /// The first characters of UMD_DATA.BIN, which every PSP disc has beside its folders.

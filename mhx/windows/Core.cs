@@ -52,6 +52,8 @@ namespace Mhx
         readonly SemaphoreSlim askNow = new SemaphoreSlim(0, 1), searchNow = new SemaphoreSlim(0, 1);
         DateTime listed;
         public volatile Patch Newest;                               // the newest patch. null = the website did not say yet
+        public volatile bool StopMaking;
+        public volatile string Doing = "";                          // load, write, end
         public double Making = -1;                                  // how much of the new game is written. -1 = none is made
 
         // ---- Kept between two starts
@@ -158,17 +160,29 @@ namespace Mhx
             Games = Ppsspp.Games(Store.Places.ToArray()).Select(Copy.Read).Where(c => c != null).ToArray();
         }
 
-        /// Makes the game with the newest mod from the original, into that folder, and chooses it.
-        public string Make(string iso, string folder)
+        /// Makes the game with the newest mod from the original, into that folder in place of old, and chooses it.
+        public string Make(string iso, string folder, string old)
         {
             var patch = Newest;
             if (patch == null) throw new Problem("The website does not answer. Is this PC online?");
+            StopMaking = false;
+            Doing = "load";
             Making = 0;
             Changed();
             var told = DateTime.UtcNow;
             string made;
-            try { made = patch.Make(iso, folder, share => { Making = share; if ((DateTime.UtcNow - told).TotalMilliseconds > 150) { told = DateTime.UtcNow; Changed(); } }); }
+            try
+            {
+                made = patch.Make(iso, folder, old, (step, share) =>
+                {
+                    if (StopMaking && step != "end") throw new Problem("Stopped. Your original is as it was.");
+                    bool other = step != Doing;
+                    Doing = step; Making = share;
+                    if (other || (DateTime.UtcNow - told).TotalMilliseconds > 60) { told = DateTime.UtcNow; Changed(); }
+                });
+            }
             finally { Making = -1; Changed(); }
+            Store.Places.RemoveAll(p => p.Equals(made, StringComparison.OrdinalIgnoreCase) || p.Equals(old, StringComparison.OrdinalIgnoreCase));
             Store.Places.Add(made);
             Store.Game = made;
             Keep();

@@ -43,6 +43,9 @@ final class Core {
     private long askedAt, searchedAt, newestAt;
     private volatile Patch newest;      // null = the website did not say yet
     private volatile int making = -1;   // percent of the new game. -1 = none is made
+    private volatile String doing = "";
+    private volatile boolean stop;
+    private volatile Object ended;      // how it went, while nobody looked
 
     private Core(Context app) {
         this.app = app;
@@ -73,6 +76,8 @@ final class Core {
         if (s == null) { if (serving) clock.postDelayed(tick, 4000); return; }
         clock.post(tick);
         look();
+        Object how = ended;
+        if (how != null) { ended = null; s.show("made", how); }
     }
 
     private void networks() {
@@ -272,34 +277,56 @@ final class Core {
         try { app.startActivity(go); } catch (ActivityNotFoundException | SecurityException e) { note("PPSSPP could not be started. Open it and choose the game there: name and server are set.", true); }
     }
 
-    /** The game with the newest mod, from the original in one of the folders. */
-    private void make() {
+    private Files.Copy original() { for (Files.Copy c : files.copies) if (c.original) return c; return null; }
+    private Files.Copy copy(String uri) { for (Files.Copy c : files.copies) if (c.uri.equals(uri)) return c; return null; }
+
+    /** The open folder that new games go to, or null for the one of the original. */
+    private Uri into() { String kept = kept("into", ""); for (Uri t : trees()) if (t.toString().equals(kept)) return android.provider.DocumentsContract.buildDocumentUriUsingTree(t, android.provider.DocumentsContract.getTreeDocumentId(t)); return null; }
+
+    private void step(String name, int percent) { making = percent; doing = name; Screen s = screen; if (s != null) s.show("making", Json.of("step", name, "percent", percent)); }
+
+    /** The game with the newest mod, from the original in one of the folders. old = the version it takes the place of, or "". */
+    private void make(String old) {
         Patch patch = newest;
-        Files.Copy original = null;
-        for (Files.Copy c : files.copies) if (c.original) original = c;
-        if (patch == null || making >= 0) return;
-        if (original == null) { note("Open the folder with your original Monster Hunter Freedom, USA, as an ISO.", true); return; }
-        Files.Copy from = original;
-        making = 0;
+        Files.Copy from = original(), before = copy(old);
+        if (making >= 0) return;
+        if (patch == null) { over(false, "The website does not answer. Is this phone online?"); return; }
+        if (from == null) { over(false, "Open the folder with your original Monster Hunter Freedom, USA, as an ISO."); return; }
+        stop = false;
+        step("load", 0);
         tell();
         work.execute(() -> {
             String said;
-            boolean bad = true;
+            boolean good = false;
             try {
-                files.make(from, patch, patch.load(Patch.SITE), share -> {
+                byte[] what = patch.load(Patch.SITE);
+                Uri chosen = into();
+                files.make(from, chosen == null ? from.folder : chosen, patch, what, before == null ? Collections.emptyList() : Collections.singletonList(before), share -> {
+                    if (stop) throw new Patch.Refused("Stopped. Your original is as it was.");
                     int now = (int) (share * 100);
-                    if (now != making) { making = now; Screen s = screen; if (s != null) s.show("making", now); }
+                    if (now != making || !doing.equals("write")) step("write", now);
                 });
-                said = patch.file() + " is ready, beside your original.";
-                bad = false;
+                step("end", 100);
+                said = patch.file();
+                good = true;
             } catch (Patch.Refused e) { said = e.getMessage(); }
-            catch (IOException | RuntimeException e) { said = "The game could not be made. It needs 750 MB of free space, and the folder has to be open to MHX."; }
-            making = -1;
+            catch (IOException | RuntimeException e) { said = "The game could not be made. Is there 750 MB of free space, and is the folder still open to MHX?"; }
             files.look(trees());
-            if (!bad) for (Files.Copy c : files.copies) if (c.name.equals(patch.file())) { keep("copy F1", c.uri); keep("game", "F1"); }
-            note(said, bad);
+            if (good) for (Files.Copy c : files.copies) if (c.name.equals(patch.file())) { keep("copy F1", c.uri); keep("game", "F1"); }
+            making = -1;
+            over(good, said);
             tell();
         });
+    }
+
+    private void over(boolean good, String said) { Screen s = screen; ended = Json.of("good", good, "text", said); if (s != null) { s.show("made", ended); ended = null; } }
+
+    private void delete(String uri) {
+        Files.Copy c = copy(uri);
+        if (c == null || making >= 0) return;
+        try { files.delete(c); note(c.name + " is deleted.", false); } catch (Patch.Refused e) { note(e.getMessage(), true); } catch (IOException | RuntimeException e) { note("Android did not delete it.", true); }
+        files.look(trees());
+        tell();
     }
 
     String ppsspp() { String p = program(); return p == null ? PPSSPP[1] : p; }
@@ -319,7 +346,10 @@ final class Core {
             case "add": work.execute(() -> add(v)); break;
             case "remove": remove(v); break;
             case "forget": close(v); break;
-            case "make": make(); break;
+            case "make": inTurn.execute(() -> make(v)); break;
+            case "stop": stop = true; break;
+            case "delete": inTurn.execute(() -> delete(v)); break;
+            case "into": keep("into", v); tell(); break;
             case "play": inTurn.execute(() -> play(Json.get(q, "closed") == Boolean.TRUE)); break;
             default: tell();
         }
@@ -335,16 +365,16 @@ final class Core {
             for (Game g : Game.ALL) {
                 Files.Copy c = chosen(g);
                 List<Object> copies = new ArrayList<>();
-                for (Files.Copy o : files.copies) if (o.game == g) copies.add(Json.of("uri", o.uri, "title", o.mod.isEmpty() ? "Original" : o.mod, "file", o.name));
+                for (Files.Copy o : files.copies) if (o.game == g) copies.add(Json.of("uri", o.uri, "title", o.mod.isEmpty() ? "Original" : o.mod, "file", o.name, "place", Files.place(o.folder), "original", o.original, "made", o.made));
                 games.add(Json.of("key", g.key, "name", g.name, "title", g.title, "copies", copies, "copy", c == null ? null : c.uri));
             }
             for (List<Server> some : new List[] { around, servers }) for (Server o : some) all.add(Json.of("host", o.host, "name", o.name, "place", o.place, "ms", o.ms, "local", o.local, "custom", o.custom, "halls", o.show()));
             for (Host.Person p : host.people()) people.add(Json.of("name", p.name, "game", p.game == null ? "" : p.game.name, "hall", p.hall));
             for (Net.Address a : networks) nets.add(Json.of("name", a.name, "ip", a.toString(), "open", host.open().contains(a.toString())));
             for (Uri t : trees()) { String[] way = String.valueOf(t.getLastPathSegment()).split(":"); folders.add(Json.of("uri", t.toString(), "name", way.length > 1 ? way[1] : "The whole storage")); }
-            boolean original = false;
-            for (Files.Copy c : files.copies) original |= c.original;
-            s.show("state", Json.of("newest", newest == null ? "" : newest.name, "original", original, "making", making, "name", kept("name", ""), "game", chosen.key, "server", kept("server", ""), "games", games, "servers", all, "asking", asking, "searching", searching,
+            Files.Copy original = original();
+            Uri into = into();
+            s.show("state", Json.of("newest", newest == null ? "" : newest.name, "original", original == null ? "" : original.uri, "into", into == null ? "" : kept("into", ""), "making", making, "step", doing, "name", kept("name", ""), "game", chosen.key, "server", kept("server", ""), "games", games, "servers", all, "asking", asking, "searching", searching,
                 "hosting", serving, "problem", host.problem(), "networks", nets, "people", people, "folders", folders, "ppsspp", program() != null, "settings", !files.settings.isEmpty(), "version", version()));
         });
     }

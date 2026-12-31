@@ -191,6 +191,30 @@ namespace Mhx
             d.DrawGeometry(Fill, Stroke == null ? null : new Pen(Stroke, 1), g);
         }
     }
+    /// A ring that fills, for the making of a game.
+    public class Ring : FrameworkElement
+    {
+        public static readonly DependencyProperty ShareProperty = DependencyProperty.Register("Share", typeof(double), typeof(Ring), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+        public static readonly DependencyProperty InkProperty = DependencyProperty.Register("Ink", typeof(Brush), typeof(Ring), new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+        public double Share { get { return (double)GetValue(ShareProperty); } set { SetValue(ShareProperty, value); } }
+        public Brush Ink { get { return (Brush)GetValue(InkProperty); } set { SetValue(InkProperty, value); } }
+
+        protected override void OnRender(DrawingContext to)
+        {
+            const double thick = 16;
+            double r = Math.Min(ActualWidth, ActualHeight) / 2 - thick / 2, share = Math.Max(0, Math.Min(1, Share));
+            var middle = new Point(ActualWidth / 2, ActualHeight / 2);
+            if (r <= 0) return;
+            to.DrawEllipse(null, new Pen(Look.Solid("#90000000"), thick), middle, r, r);
+            if (share > .999) { to.DrawEllipse(null, new Pen(Ink, thick), middle, r, r); return; }
+            if (share <= 0) return;
+            double a = share * 2 * Math.PI;
+            var way = new StreamGeometry();
+            using (var g = way.Open()) { g.BeginFigure(new Point(middle.X, middle.Y - r), false, false); g.ArcTo(new Point(middle.X + r * Math.Sin(a), middle.Y - r * Math.Cos(a)), new Size(r, r), 0, share > .5, SweepDirection.Clockwise, true, false); }
+            to.DrawGeometry(null, new Pen(Ink, thick), way);
+        }
+    }
+
 
     /// The places of a hall, taken ones lit.
     public class Slots : FrameworkElement
