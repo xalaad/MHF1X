@@ -55,6 +55,7 @@ namespace Mhx
     class Copy
     {
         public string File, Id, Title, Mod;
+        public bool? Original;              // of Patch.Fits: the one ISO the mod is made from
         public Game Game;
         static readonly Dictionary<string, Copy> Known = new Dictionary<string, Copy>();
 
@@ -103,8 +104,11 @@ namespace Mhx
             catch (Exception) { return null; }
         }
 
-        /// A file of the disc, by its way through the folders. At most 2 MB.
-        static byte[] Inside(string file, string way)
+        /// The first 2,048 bytes of a file of the disc. null = not there.
+        public static byte[] Start(string file, string way) { return Inside(file, way, 2048); }
+
+        /// A file of the disc, by its way through the folders. At most 2 MB, or only its first bytes.
+        static byte[] Inside(string file, string way, int first = 0)
         {
             using (var f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {
@@ -124,6 +128,7 @@ namespace Mhx
                     }
                     if (at < 0) return null;
                 }
+                if (first > 0) size = size < first ? -1 : first;
                 return size < 0 || size > 2 << 20 ? null : Read(sector, at, size);
             }
         }

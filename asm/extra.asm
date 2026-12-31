@@ -91,7 +91,9 @@ ExtraEnd:
 .definelabel WorldNow, Changes + CHANGES_MOST*16
 .definelabel WorldLast, WorldNow + WORLD_MOST*W_SIZE
 .definelabel WorldWay, WorldLast + WORLD_MOST*W_SIZE        ; 9 floats turn, 3 way, 3 sizes
-.definelabel ExtraFree, WorldWay + 64
+.definelabel BoneFirst, WorldWay + 64                       ; per bucket the first bone of the last frame
+.definelabel BoneNext, BoneFirst + BONE_BUCKETS*4            ; per matrix the next one of its bucket
+.definelabel ExtraFree, BoneNext + MATRICES_MOST*4
 .if ExtraFree > EXTRA_START + EXTRA_SIZE
     .error "the extra memory is full"
 .endif

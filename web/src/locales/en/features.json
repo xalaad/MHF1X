@@ -460,6 +460,7 @@
       "short": "On Android and Windows",
       "text": "Freedom, Freedom 2, Freedom Unite and Portable 3rd, each with all your versions. Choose your hunter's name and a server: MHX writes both into PPSSPP and starts the game.",
       "details": [
+        "It makes MHF1X from your original ISO with one button, and updates it later.",
         "Several ISOs of one game stand under Version.",
         "Keyboard and controller work in it, F9 plays.",
         "It changes nothing else in PPSSPP."
@@ -483,7 +484,7 @@
       "text": "One switch, and every network of your PC has its address to copy. Phones and other PCs join without the internet. It also finds other servers around you.",
       "details": [
         "Wi-Fi, Ethernet and hotspot at the same time.",
-        "If Windows asks, allow it on private networks.",
+        "On a cable, or with no network at all, the PC opens a Wi-Fi of its own.",
         "Others with MHX find it by themselves."
       ],
       "link": "Get MHX"

@@ -20,7 +20,7 @@ import java.util.Map;
 /** What is in the folders the hunter opened for this app: PPSSPP's settings, and the games. */
 final class Files {
     static final class Entry { Uri uri, folder; String name; long time; boolean isFolder; }
-    static final class Copy { String uri, name, id, mod; Game game; long time; byte[] cover; boolean seen; }
+    static final class Copy { String uri, name, id, mod; Uri folder; Game game; long time; boolean original; } // original: the mod can be made from it
 
     private static final int DEEPEST = 4, MOST = 4000;
     private static final String NOT_IN = "SAVEDATA|PPSSPP_STATE|TEXTURES|SCREENSHOT|CHEATS|PLUGINS|FLASH0|DCIM|ANDROID";
@@ -99,8 +99,12 @@ final class Files {
         c.name = e.name;
         c.time = e.time;
         c.id = "";
+        c.folder = e.folder;
         try (ParcelFileDescriptor f = from.openFileDescriptor(e.uri, "r"); FileInputStream in = new FileInputStream(f.getFileDescriptor())) {
-            if (!e.name.toLowerCase(java.util.Locale.ROOT).endsWith(".chd")) c.id = new Disc(in.getChannel()).id();
+            if (!e.name.toLowerCase(java.util.Locale.ROOT).endsWith(".chd")) {
+                c.id = new Disc(in.getChannel()).id();
+                if (c.id.equals("ULUS10084")) try { Patch.check(in.getChannel()); c.original = true; } catch (Patch.Refused x) { /* another version, or changed */ }
+            }
         } catch (IOException | RuntimeException x) { /* not a disc, or one that is being written */ }
         c.game = Disc.game(c.id, e.name);
         c.mod = c.game != null && c.game.key.equals("F1") ? Disc.mod(e.name) : "";
@@ -109,15 +113,27 @@ final class Files {
         return c;
     }
 
-    /** The game's own big picture, from the hunter's own disc. */
-    void pictures(Copy c) {
-        if (c.seen) return;
-        c.seen = true;
-        try (ParcelFileDescriptor f = from.openFileDescriptor(Uri.parse(c.uri), "r"); FileInputStream in = new FileInputStream(f.getFileDescriptor())) {
-            if (c.name.toLowerCase(java.util.Locale.ROOT).endsWith(".chd")) return;
-            Disc d = new Disc(in.getChannel());
-            c.cover = d.inside("PSP_GAME/PIC1.PNG");
-        } catch (IOException | RuntimeException x) { /* without pictures */ }
+    /** Makes the game with the mod beside the original. It gets its name when every part of it is checked. */
+    void make(Copy original, Patch patch, byte[] what, Patch.Progress progress) throws IOException {
+        String name = patch.file(), part = name + ".part";
+        for (Entry e : inside(original.folder)) {
+            if (e.name.equals(name)) throw new Patch.Refused(name + " is there already. Delete it first to make it again.");
+            if (e.name.equals(part)) DocumentsContract.deleteDocument(from, e.uri); // left behind when the app was closed
+        }
+        Uri made = DocumentsContract.createDocument(from, original.folder, "application/octet-stream", part);
+        if (made == null) throw new IOException("Android made no file");
+        try {
+            try (ParcelFileDescriptor iso = from.openFileDescriptor(Uri.parse(original.uri), "r"); FileInputStream in = new FileInputStream(iso.getFileDescriptor());
+                 OutputStream out = from.openOutputStream(made, "w")) {
+                if (out == null) throw new IOException("Android made no file");
+                Patch.check(in.getChannel());
+                Patch.apply(in.getChannel(), what, out, progress);
+            }
+            if (DocumentsContract.renameDocument(from, made, name) == null) throw new IOException("No name");
+        } catch (IOException | RuntimeException e) {
+            try { DocumentsContract.deleteDocument(from, made); } catch (IOException | RuntimeException x) { /* the next time */ }
+            throw e;
+        }
     }
 
     byte[] read(Uri file) throws IOException {

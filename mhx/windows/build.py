@@ -7,13 +7,16 @@ ROOT = Path(__file__).resolve().parents[2]
 FROM, SHARED = ROOT / "mhx/windows", ROOT / "mhx/shared"
 NET = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319"
 LIBRARIES = ["System.dll", "System.Core.dll", "System.Drawing.dll", "System.Windows.Forms.dll", "System.Web.Extensions.dll", "System.Xml.dll", "System.Xaml.dll",
+             "Microsoft.CSharp.dll", "System.Runtime.dll", "System.Runtime.WindowsRuntime.dll", "System.Runtime.InteropServices.WindowsRuntime.dll",
              "WPF/PresentationCore.dll", "WPF/PresentationFramework.dll", "WPF/WindowsBase.dll"]
+
+WINDOWS = [Path(os.environ["WINDIR"]) / "System32/WinMetadata" / f"Windows.{part}.winmd" for part in ("Devices", "Foundation", "Networking", "Security")]  # its own Wi-Fi
 
 test = Path(sys.argv[2]) if sys.argv[1:2] == ["--test"] else None
 out = (test or ROOT / "output") / "MHX.exe"
 out.parent.mkdir(exist_ok=True)
 run = subprocess.run([str(NET / "csc.exe"), "/nologo", "/optimize", "/warn:4", "/codepage:65001", f"/target:{'exe' if test else 'winexe'}", f"/out:{out}", *(["/define:TEST"] if test else []),
-                      *(f"/r:{NET / name}" for name in LIBRARIES), f"/resource:{FROM / 'Window.xaml'},Window.xaml", f"/resource:{FROM / 'icon.ico'},icon.ico",
+                      *(f"/r:{path}" for path in [*(NET / name for name in LIBRARIES), *WINDOWS]), f"/resource:{FROM / 'Window.xaml'},Window.xaml", f"/resource:{FROM / 'icon.ico'},icon.ico",
                       *(f"/resource:{f},{f.name}" for f in [*sorted((SHARED / "fonts").glob("*.ttf")), *sorted((SHARED / "games").glob("*.jpg"))]),
                       f"/win32icon:{FROM / 'icon.ico'}", f"/win32manifest:{FROM / 'app.manifest'}", *map(str, sorted(FROM.glob("*.cs")))], capture_output=True, text=True, errors="replace")
 print(run.stdout.strip())

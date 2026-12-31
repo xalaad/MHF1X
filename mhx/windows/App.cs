@@ -14,7 +14,7 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyDescription("Monster Hunter on the PSP, online from one window")]
 [assembly: AssemblyCompany("Aoratos")]
 [assembly: AssemblyCopyright("Made by Aoratos, MIT License. https://github.com/xalaad/MHF1X")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 namespace Mhx
 {
@@ -29,6 +29,7 @@ namespace Mhx
 #if TEST
             return Test.Run(args);
 #else
+            if (args.Length > 0 && args[0] == Firewall.Argument) return Firewall.Set(args); // started by MHX itself, with the rights for it
             bool first;
             using (new Mutex(true, @"Local\MHX", out first))
             using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\MHX-Show"))
@@ -59,7 +60,7 @@ namespace Mhx
                 window.Closing += (o, e) =>
                 {
                     if (leaving) return;
-                    if (!(core.Store.Hosting && core.Store.Stay) && !core.Store.Tell) { leaving = true; app.Shutdown(); return; }
+                    if (!((core.Store.Hosting || core.Hotspot.On) && core.Store.Stay) && !core.Store.Tell) { leaving = true; app.Shutdown(); return; }
                     e.Cancel = true;
                     window.Hide();
                     if (!told) sign.ShowBalloonTip(5000, "MHX keeps running", core.Store.Hosting ? "Your server stays on. To stop it, right-click this icon." : "It tells you when a hunter comes online. To stop it, right-click this icon.", Forms.ToolTipIcon.Info);

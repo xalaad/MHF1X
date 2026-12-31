@@ -64,6 +64,7 @@ public final class MainActivity extends Activity implements Core.Screen {
     @Override public void onBackPressed() { page.evaluateJavascript("back()", went -> { if (!"true".equals(went)) moveTaskToBack(true); }); }
 
     @Override public void show(String what, Object value) {
+        if (what.equals("state")) { boolean making = Json.get(value, "making") instanceof Integer && (Integer) Json.get(value, "making") >= 0; runOnUiThread(() -> page.setKeepScreenOn(making)); }
         String call = "show(" + Json.write(what) + "," + Json.write(value) + ")";
         runOnUiThread(() -> { if (ready && !isDestroyed()) page.evaluateJavascript(call, null); });
     }

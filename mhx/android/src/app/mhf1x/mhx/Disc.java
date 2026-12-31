@@ -79,8 +79,16 @@ final class Disc {
         return all;
     }
 
-    /** A file of the disc by its way through the folders, at most 2 MB. null = not there. */
-    byte[] inside(String way) throws IOException {
+    boolean packed() { return block != 0; }
+
+    /** The first 2,048 bytes of a file of the disc. null = not there. */
+    byte[] start(String way) throws IOException { int[] f = find(way); return f == null || f[1] < 2048 ? null : sector(f[0]); }
+
+    /** A file of the disc, at most 2 MB. null = not there. */
+    byte[] inside(String way) throws IOException { int[] f = find(way); return f == null || f[1] < 0 || f[1] > 2 << 20 ? null : sectors(f[0], f[1]); }
+
+    /** Where a file of the disc is, by its way through the folders, and its size. */
+    private int[] find(String way) throws IOException {
         ByteBuffer top = ByteBuffer.wrap(sector(16)).order(ByteOrder.LITTLE_ENDIAN);
         int at = top.getInt(158), size = top.getInt(166);
         for (String name : way.split("/")) {
@@ -95,6 +103,6 @@ final class Disc {
             }
             if (at < 0) return null;
         }
-        return size < 0 || size > 2 << 20 ? null : sectors(at, size);
+        return new int[] { at, size };
     }
 }

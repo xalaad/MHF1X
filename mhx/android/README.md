@@ -14,6 +14,7 @@ It needs the Android SDK (platform 36, build tools 36.1.0) and Java 17 or newer,
 | `assets/index.html` | what it shows |
 | `Core.java` | the hunter, the games, the servers, and Play |
 | `Files.java`, `Ini.java`, `Disc.java` | the folders you opened, PPSSPP's settings, and what an ISO, CSO or CHD holds |
+| `Patch.java` | makes the game with the mod from your own ISO and the patch of the website |
 | `Server.java`, `Net.java`, `Game.java`, `Json.java` | public servers and their reports, the search in your network, the games and halls |
 | `Host.java`, `HostService.java` | the phone's own server, which goes on while you play |
 

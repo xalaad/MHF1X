@@ -139,7 +139,9 @@ final class Server {
         }
     }
 
-    static String fetch(String address) throws IOException {
+    static String fetch(String address) throws IOException { return new String(load(address, 3 << 20), StandardCharsets.UTF_8); }
+
+    static byte[] load(String address, int most) throws IOException {
         for (int hops = 0; hops < 4; hops++) {
             if (!isWeb(address)) throw new IOException("Not a web address");
             HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
@@ -153,11 +155,11 @@ final class Server {
                 if (code != 200) throw new IOException("Answer " + code);
                 ByteArrayOutputStream all = new ByteArrayOutputStream();
                 byte[] b = new byte[16384];
-                long end = System.nanoTime() + 15000000000L;
+                long end = System.nanoTime() + (most > 4 << 20 ? 90000000000L : 15000000000L);
                 try (InputStream in = c.getInputStream()) {
-                    for (int n; (n = in.read(b)) > 0;) { all.write(b, 0, n); if (all.size() > 3 << 20 || System.nanoTime() > end) throw new IOException("Too much"); }
+                    for (int n; (n = in.read(b)) > 0;) { all.write(b, 0, n); if (all.size() > most || System.nanoTime() > end) throw new IOException("Too much"); }
                 }
-                return new String(all.toByteArray(), StandardCharsets.UTF_8);
+                return all.toByteArray();
             } finally { c.disconnect(); }
         }
         throw new IOException("Too many redirects");

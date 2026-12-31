@@ -61,6 +61,9 @@ namespace Mhx
                 case "use": // made-up networks: "address/mask address/mask"
                     core.Host.Use(get("at").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(a => a.Split('/')).Select(a => new Address { Ip = IPAddress.Parse(a[0]), Mask = IPAddress.Parse(a[1]) }));
                     return new { open = core.Host.Open, problems = core.Host.Problems };
+                case "wifi": core.OpenHotspot(get("on") == "yes"); System.Threading.Thread.Sleep(2500); core.LookAtNetworks(); return new { on = core.Hotspot.On, problem = core.Hotspot.Problem, address = core.HotspotAddress, open = core.Host.Open, name = core.Store.HotspotName, password = core.Store.HotspotPassword };
+                case "firewall": // made-up rules: "allows profiles protocol;..."
+                    return new { opens = Firewall.LetsIn(get("rules").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Select(r => r.Split(' ')).Select(r => new Rule { Program = @"C:\x\A.exe", On = true, In = true, Allows = r[0] == "yes", Profiles = int.Parse(r[1]), Protocol = int.Parse(r[2]) }), @"c:\X\a.exe", 6), real = Firewall.Shut(core.Ppsspp.Program) };
                 case "network": core.Store.Networks[get("id")] = get("on") == "yes"; core.LookAtNetworks(); return new { open = core.Host.Open };
                 case "list": return Server.FromList(get("text")).Select(Tell);
                 case "report": { var s = new Server { Host = "x" }; s.Take(get("text")); return Tell(s); }
@@ -71,6 +74,9 @@ namespace Mhx
                 case "remove": core.Remove(core.Public.First(s => s.Host == get("host"))); return new { all = core.Public.Select(s => s.Host) };
                 case "public": core.AskPublic().Wait(); return core.Public.Select(Tell);
                 case "search": { var c = System.Diagnostics.Stopwatch.StartNew(); core.SearchLocal().Wait(); return new { ms = c.ElapsedMilliseconds, found = core.Local.Select(Tell) }; }
+                case "patch": // the newest mod, made from an ISO
+                    core.Newest = Patch.Newest();
+                    { double share = 0; core.Changed += () => share = Math.Max(share, core.Making); return new { newest = core.Newest.Name, file = core.Make(get("file"), get("folder")), share, chosen = core.Store.Game, there = core.Games.Any(g => g.File == core.Store.Game && g.Mod == "MHF1X " + core.Newest.Name) }; }
                 case "log": lock (core.Log) return core.Log.Select(e => e.Text).ToArray();
                 default: throw new Exception("Unknown question");
             }
@@ -85,7 +91,7 @@ namespace Mhx
             core.Ppsspp.Ini = Path.Combine(folder, "ppsspp.ini");
             File.WriteAllText(core.Ppsspp.Ini, "[SystemParam]\nNickName = Aria\n[Network]\nproAdhocServer = socom.cc\n");
             Func<string, string, string, string, Copy> copy = (key, file, id, mod) => new Copy { File = @"C:\Games\PSP\" + file, Id = id, Game = Game.ByKey(key), Title = Game.ByKey(key).Name, Mod = mod };
-            core.Games = new[] { copy("F1", "MHF1X_v1.20.2.iso", "ULUS10084", "MHF1X 1.20.2"), copy("F1", "MHF1X_v1.21.5.iso", "ULUS10084", "MHF1X 1.21.5"), copy("F1", "Monster Hunter Freedom.iso", "ULUS10084", ""), copy("F2", "Monster Hunter Freedom 2.iso", "ULUS10266", ""), copy("FU", "Monster Hunter Freedom Unite.cso", "ULES01213", ""), copy("P3", "Monster Hunter Portable 3rd.iso", "ULJM05800", "") };
+            core.Games = new[] { copy("F1", "MHF1X_v1.21.6.iso", "ULUS10084", "MHF1X 1.21.6"), copy("F1", "MHF1X_v1.22.0.iso", "ULUS10084", "MHF1X 1.22.0"), copy("F1", "Monster Hunter Freedom.iso", "ULUS10084", ""), copy("F2", "Monster Hunter Freedom 2.iso", "ULUS10266", ""), copy("FU", "Monster Hunter Freedom Unite.cso", "ULES01213", ""), copy("P3", "Monster Hunter Portable 3rd.iso", "ULJM05800", "") };
             Func<string, string, Address> at = (ip, mask) => new Address { Ip = IPAddress.Parse(ip), Mask = IPAddress.Parse(mask) };
             if (disc != null) core.Games = new[] { Copy.Read(disc) }.Concat(core.Games).ToArray();
             core.Networks = new[] {
@@ -115,6 +121,7 @@ namespace Mhx
                 server("psi-hate.com", "Psi-Hate", "Minnesota USA", 189, all(none, none, none)),
                 server("sayaakanlawan.my.id", "SayaAkanLawan!", "Indonesia", 261, all(none, none, none)) };
             core.Public[4].Custom = true;
+            core.Newest = new Patch { Name = "1.22.1", Number = new Version(1, 22, 1) };
             core.Local = new[] { new Server { Host = "192.168.1.34", Local = true, Ms = 3, Found = "192.168.1.50", Reports = true, Halls = all(new[] { hall("Public, Hall C", new[] { "Pip" }) }, none, none) } };
             core.Store.Server = "socom.cc";
             core.Store.Hosting = core.Store.Tell = true;
@@ -143,7 +150,11 @@ namespace Mhx
             var tabs = (TabControl)window.FindName("Tabs");
             if (disc != null) for (int i = 0; i < 20; i++) { Thread.Sleep(20); window.Dispatcher.Invoke(new Action(() => { }), DispatcherPriority.ApplicationIdle); }
             for (int i = 0; i < 5; i++) { tabs.SelectedIndex = i; shoot("tab" + (i + 1)); }
+            core.Hotspot.On = true; core.Shut = new[] { "MHX", "PPSSPP" }; core.Store.HotspotName = "MHX-W2JC"; core.Store.HotspotPassword = "k7mfp2wqzt";
+            tabs.SelectedIndex = 2; view.Draw(); shoot("wifi");
+            core.Hotspot.On = false; core.Shut = new string[0]; view.Draw();
             tabs.SelectedIndex = 0;
+            core.Making = .42; view.Draw(); shoot("making"); core.Making = -1; view.Draw();
             ((ListBox)window.FindName("Library")).SelectedIndex = 3;
             shoot("missing");
             ((ListBox)window.FindName("Library")).SelectedIndex = 0;

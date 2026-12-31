@@ -14,7 +14,7 @@ namespace Mhx
     /// What is kept between two starts, in %LOCALAPPDATA%\MHX\settings.json.
     public class Store
     {
-        public string Program, Ini, Game, Server, Name;
+        public string Program, Ini, Game, Server, Name, HotspotName, HotspotPassword;
         public bool Hosting, Tell, Stay = true, Sounds = true;
         public List<string> Places = new List<string>();                        // ISOs and folders that were added
         public Dictionary<string, bool> Networks = new Dictionary<string, bool>(); // where the server was switched on or off by hand
@@ -37,6 +37,8 @@ namespace Mhx
         public Store Store = new Store();
         public readonly Ppsspp Ppsspp = new Ppsspp();
         public readonly Host Host = new Host(HostPort);
+        public readonly Hotspot Hotspot = new Hotspot();
+        public string[] Shut = new string[0];                       // programs the firewall keeps guests out of
         public Network[] Networks = new Network[0];
         public Server[] Public = new Server[0], Local = new Server[0];
         public Copy[] Games = new Copy[0];
@@ -49,6 +51,8 @@ namespace Mhx
         readonly CancellationTokenSource stop = new CancellationTokenSource();
         readonly SemaphoreSlim askNow = new SemaphoreSlim(0, 1), searchNow = new SemaphoreSlim(0, 1);
         DateTime listed;
+        public volatile Patch Newest;                               // the newest patch. null = the website did not say yet
+        public double Making = -1;                                  // how much of the new game is written. -1 = none is made
 
         // ---- Kept between two starts
 
@@ -85,10 +89,31 @@ namespace Mhx
             Host.Use(Store.Hosting ? Offered : new Address[0]);
         }
 
+        /// This PC's own Wi-Fi. The server goes on with it: that is what it is for.
+        public void OpenHotspot(bool on)
+        {
+            if (!on) { Hotspot.Stop(); return; }
+            if (string.IsNullOrEmpty(Store.HotspotName) || (Store.HotspotPassword ?? "").Length < 8)
+            {
+                Store.HotspotName = "MHX-" + Mhx.Hotspot.Letters(4).ToUpperInvariant();
+                Store.HotspotPassword = Mhx.Hotspot.Letters(10);
+            }
+            Store.Hosting = true;
+            Keep();
+            Hotspot.Start(Store.HotspotName, Store.HotspotPassword);
+            LookAtNetworks();
+        }
+        /// Where phones in the own Wi-Fi find the server. "" = not yet.
+        public string HotspotAddress { get { var n = Hotspot.On ? Networks.FirstOrDefault(x => x.Up && x.Kind == Kind.Hotspot) : null; return n == null ? "" : n.Addresses[0].ToString(); } }
+
+        public void LookAtFirewall() { Shut = Firewall.Shut(Ppsspp.Program != null && File.Exists(Ppsspp.Program) ? Ppsspp.Program : null); }
+        public void LetGuestsIn() { try { Firewall.Ask(Ppsspp.Program); } finally { LookAtFirewall(); } }
+
         // ---- Watching
 
         public void Watch()
         {
+            Hotspot.Changed += () => { LookAtNetworks(); Changed(); };
             NetworkChange.NetworkAddressChanged += (o, e) => { Now(searchNow); Now(askNow); };
             Loop(async () =>
             {
@@ -101,8 +126,11 @@ namespace Mhx
             {
                 LookForGames();
                 Changed();
+                LookAtFirewall();
+                Changed();
                 await Task.Delay(60000, stop.Token);
             });
+            Loop(async () => { try { Newest = Patch.Newest(); } catch (Exception) { } Changed(); await Task.Delay(Newest == null ? 60000 : 6 * 3600000, stop.Token); });
             Loop(async () => { await AskPublic(); await askNow.WaitAsync(Watched ? 30000 : 120000, stop.Token); });
             Loop(async () => { await SearchLocal(); await searchNow.WaitAsync(Watched ? 25000 : 120000, stop.Token); });
         }
@@ -122,12 +150,30 @@ namespace Mhx
         }
         static void Now(SemaphoreSlim which) { try { which.Release(); } catch (SemaphoreFullException) { } }
         public void Refresh() { Now(askNow); Now(searchNow); }
-        public void End() { stop.Cancel(); Host.Use(new Address[0]); }
+        public void End() { stop.Cancel(); Hotspot.Stop(); Host.Use(new Address[0]); }
 
         public void LookForGames()
         {
             Ppsspp.Find();
             Games = Ppsspp.Games(Store.Places.ToArray()).Select(Copy.Read).Where(c => c != null).ToArray();
+        }
+
+        /// Makes the game with the newest mod from the original, into that folder, and chooses it.
+        public string Make(string iso, string folder)
+        {
+            var patch = Newest;
+            if (patch == null) throw new Problem("The website does not answer. Is this PC online?");
+            Making = 0;
+            Changed();
+            var told = DateTime.UtcNow;
+            string made;
+            try { made = patch.Make(iso, folder, share => { Making = share; if ((DateTime.UtcNow - told).TotalMilliseconds > 150) { told = DateTime.UtcNow; Changed(); } }); }
+            finally { Making = -1; Changed(); }
+            Store.Places.Add(made);
+            Store.Game = made;
+            Keep();
+            LookForGames();
+            return made;
         }
 
         // ---- Public servers
@@ -296,7 +342,7 @@ namespace Mhx
                 Store.Hosting = true;
                 LookAtNetworks();
                 server = Best;
-                if (server == "") throw new Problem("This PC is in no network that the server is offered in. Look under Local network.");
+                if (server == "") throw new Problem("This PC is in no network that the server is offered in. Open its own Wi-Fi under Local network.");
                 string why;
                 if (Host.Problems.TryGetValue(server, out why)) throw new Problem(why);
             }

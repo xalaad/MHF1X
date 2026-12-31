@@ -1,4 +1,4 @@
-"""Tests MHX without its window, on a made-up PPSSPP folder and port 27399. python mhx/windows/test.py EMPTY_FOLDER [--online]"""
+"""Tests MHX without its window, on a made-up PPSSPP folder and port 27399. python mhx/windows/test.py EMPTY_FOLDER [--online] [--wifi]"""
 import http.server, json, socket, struct, subprocess, sys, threading, time, zlib
 from pathlib import Path
 
@@ -93,6 +93,17 @@ def settings():
     taken = socket.socket(); taken.bind((PC, 27399)); taken.listen(1); full = say("host", on="yes"); assert PC not in full["open"] and "Another server" in full["problems"][PC], full
     taken.close(); assert PC in say("host", on="yes")["open"]; say("host", on="no"); print("settings fine")
 
+def firewall():
+    for rules, opens in (("", False), ("yes 4 6", False), ("yes 4 6;yes 2 256", True), ("yes 2147483647 6", True), ("yes 2147483647 6;no 2 6", False), ("yes 6 17", False)):
+        f = say("firewall", rules=rules); assert f["opens"] == opens, (rules, f)
+    assert "MHX" in f["real"], f; print("firewall fine", f["real"])
+
+def wifi():
+    """Opens the PC's own Wi-Fi for some seconds"""
+    w = say("wifi", on="yes"); print("wifi", {k: v for k, v in w.items() if k != "password"}); assert w["on"] and w["address"] and w["address"] in w["open"] and len(w["password"]) == 10 and w["name"].startswith("MHX-"), w
+    again = say("wifi", on="no"); assert not again["on"] and not again["address"] and w["address"] not in again["open"], again
+    say("host", on="no"); print("wifi fine")
+
 def hosting():
     two = say("use", at="127.0.0.1/255.0.0.0 127.0.0.2/255.0.0.0"); assert sorted(two["open"]) == ["127.0.0.1", "127.0.0.2"] and not two["problems"], two
     a, b, c, d = Guest(b"Anna"), Guest("Čeněk".encode(), me="127.0.0.8", ip="127.0.0.2"), Guest(b"Unite", game=b"ULES01213"), Guest(b"Paris", game=b"ULES00318", me="127.0.0.7")
@@ -154,7 +165,7 @@ def reports():
     print("reports fine")
 
 try:
-    settings(); hosting(); reports()
+    settings(); firewall(); hosting(); reports()
     program.stdin.close(); assert program.wait(10) == 0; program = start()
     s = say("state"); assert s["custom"][0]["Name"] == "Mine" and not s["hosting"]      # kept for the next start
     if "--online" in sys.argv:
@@ -162,6 +173,7 @@ try:
     else: assert say("add", host="127.0.0.1", name="Mine")["all"] == ["127.0.0.1"]      # the list is empty until the internet was asked
     assert "127.0.0.1" not in say("remove", host="127.0.0.1")["all"]
     t = time.time(); found = say("search"); print("search", found["ms"], "ms", [f["host"] for f in found["found"]])
+    if "--wifi" in sys.argv: wifi()
     print("ALL PASS")
 finally:
     program.kill()

@@ -266,14 +266,19 @@ SmoothCollect:
     addiu   s4, s4, PIECE_SIZE
 
 ; (a0 = the finished list): puts matrices and flat pieces halfway between the last frame and this one into the
-; list. v0 = how many. The two frames mostly draw the bones in the same order; some come and go.
-; t0 = matrix of this frame, t1 = how many left, t2 and t3 the same for the last frame, t4 = the one to compare,
-; t5 = tries left, t8 = near misses left, t9 = how many are changed
+; list. v0 = how many.
+; People in town share their models, and they come into view and leave it, so a bone's place in the list says
+; little. Every bone looks at the one behind its neighbour's partner first. If that is far away or something else,
+; it takes the nearest one of all that draw the same.
+; t0 = matrix of this frame, t1 = how many left, t2 = the next in order of the last frame, t3 = behind its last,
+; t4 = the one to compare, t5 = the nearest one, f17 = how far it is, t6 = key, t7 = command, t8 = the next to try,
+; t9 = how many are changed, s0 = matrices of the last frame, s1 = 1 if only one draws the same
 SmoothBlend:
-    addiu   sp, sp, -0x10
-    sw      ra, 0x0C(sp)
-    sw      a0, 0x08(sp)
-    sw      s0, 0x04(sp)
+    addiu   sp, sp, -0x20
+    sw      ra, 0x1C(sp)
+    sw      a0, 0x18(sp)
+    sw      s0, 0x14(sp)
+    sw      s1, 0x10(sp)
     li      v1, SmoothCounts
     sll     v0, a0, 2
     addu    v0, v0, v1
@@ -294,58 +299,148 @@ SmoothBlend:
 @@rooms:
     jal     WorldBlend
     nop
+    bnez    v1, @@matrices_done     ; the camera has jumped: what it looks at stays where it is, too
     move    t9, v0
-    lui     v0, 0x3F00              ; 0.5
-    mtc1    v0, f10
-    li.s    f11, 0.3                ; in order: turned by up to 95 degrees or so
-    li.s    f12, 0.9                ; out of order: 30
-    li.s    f14, 2.5
-    li.s    f15, 1.2
-    li.s    f16, 5.0
-    li.s    f18, 150.0
     beqz    t1, @@matrices_done
     nop
+    jal     BoneIndex
+    move    s0, t2
+    lui     v0, 0x3F00              ; 0.5
+    mtc1    v0, f10
+    li.s    f11, 0.3                ; the same one for sure: turned by up to 95 degrees or so
+    li.s    f12, 0.9                ; else: 30
+    li.s    f13, BONE_NEAR
+    li.s    f14, 2.5
+    li.s    f15, 1.2
+    li.s    f16, 155.0              ; how far it may have gone
+    li.s    f18, 305.0              ; in order
 @@matrix:
     lw      t7, M_COMMAND(t0)
     li      v1, 0x2A
     srl     v0, t7, 24
     bne     v0, v1, @@next          ; WorldBlend's
-    nop
-@@last_bone:
-    beqz    t3, @@matrices_done
+    lw      t6, M_KEY(t0)
+    beqz    t6, @@next              ; nothing is drawn with it
+    li      t5, 0
+    li      s1, 0
+@@in_order:
+    sltu    v0, t2, t3
+    beqz    v0, @@search
     lw      v0, M_COMMAND(t2)
     srl     v0, v0, 24
     beq     v0, v1, @@bone_there
-    nop
-    addiu   t3, t3, -1
-    b       @@last_bone
+    lw      v0, M_KEY(t2)
+    b       @@in_order
     addiu   t2, t2, M_SIZE
 @@bone_there:
+    bne     v0, t6, @@search
+    lw      v1, M_COMMAND(t2)
+    bne     v1, t7, @@search
+    nop
+    jal     @@compare
     move    t4, t2
-    move    t5, t3
-    sltiu   v0, t5, MATCH_WINDOW
-    beqzl   v0, @@limited
-    li      t5, MATCH_WINDOW
-@@limited:
-    li      t8, 4
-    li      s0, 0
-    lw      t6, M_KEY(t0)
+    beqz    v0, @@search
+    c.le.s  f2, f13
+    mov.s   f17, f2
+    bc1t    @@take
+    move    t5, t4
+@@search:
+    jal     BoneBucket
+    nop
+    lw      t8, 0(v0)
+    li      s1, 0
+    move    a1, t8
+@@count:                            ; how many draw the same?
+    beqz    a1, @@counted
+    nop
+    lw      v0, M_KEY(a1)
+    bne     v0, t6, @@count_next
+    lw      v1, M_COMMAND(a1)
+    beql    v1, t7, @@count_next
+    addiu   s1, s1, 1
+@@count_next:
+    subu    v0, a1, s0
+    srl     v0, v0, 4
+    li      v1, BoneNext
+    addu    v0, v0, v1
+    b       @@count
+    lw      a1, 0(v0)
+@@counted:
+    xori    s1, s1, 1
+    sltiu   s1, s1, 1
 @@try:
-    beqz    t5, @@none
+    beqz    t8, @@tried
+    move    t4, t8
+    subu    v0, t8, s0
+    srl     v0, v0, 4
+    li      v1, BoneNext
+    addu    v0, v0, v1
+    lw      t8, 0(v0)
     lw      v0, M_KEY(t4)
-    bne     v0, t6, @@other
+    bne     v0, t6, @@try
     lw      v1, M_COMMAND(t4)
-    beq     v1, t7, @@compare
+    bne     v1, t7, @@try
     nop
-@@other:
-    addiu   t5, t5, -1
+    beq     t4, t2, @@try           ; that was the one in order
+    nop
+    jal     @@compare
+    nop
+    beqz    v0, @@try
+    nop
+    beqz    t5, @@nearest
+    c.lt.s  f2, f17
+    nop
+    bc1f    @@try
+    nop
+@@nearest:
+    mov.s   f17, f2
     b       @@try
-    addiu   t4, t4, M_SIZE
-@@none:
-    beqz    s0, @@next              ; the one in order has jumped: it is not the partner of the next either
+    move    t5, t4
+@@tried:
+    beqz    t5, @@next
     nop
-    addiu   t2, t2, M_SIZE
-    addiu   t3, t3, -1
+@@take:
+    addiu   t2, t5, M_SIZE
+    li      a3, 12
+    move    a1, t0
+    move    a2, t5
+    li      v1, 0
+@@same:
+    lw      v0, M_NUMBERS(a1)
+    lw      t4, M_NUMBERS(a2)
+    addiu   a1, a1, 4
+    addiu   a2, a2, 4
+    xor     v0, v0, t4
+    addiu   a3, a3, -1
+    bnez    a3, @@same
+    or      v1, v1, v0
+    beqz    v1, @@next              ; it stands still
+    lw      a1, M_AT(t0)
+    li      v0, 1
+    sw      v0, M_CHANGED(t0)
+    addiu   t9, t9, 1
+    move    a2, t0
+    li      a3, 12                  ; every corner of the model gets halfway: nothing comes apart
+@@half:
+    lw      v0, M_NUMBERS(a2)
+    lw      v1, M_NUMBERS(t5)
+    srl     t4, v0, 24
+    sll     v0, v0, 8
+    sll     v1, v1, 8
+    mtc1    v0, f4
+    mtc1    v1, f5
+    addiu   a2, a2, 4
+    addiu   t5, t5, 4
+    add.s   f4, f4, f5
+    mul.s   f4, f4, f10
+    addiu   a3, a3, -1
+    mfc1    v0, f4
+    nop
+    srl     v0, v0, 8
+    ins     v0, t4, 24, 8
+    sw      v0, 0(a1)
+    bnez    a3, @@half
+    addiu   a1, a1, 4
 @@next:
     addiu   t1, t1, -1
     bnez    t1, @@matrix
@@ -353,20 +448,22 @@ SmoothBlend:
 @@matrices_done:
     move    s0, t9
     jal     FlatBlend
-    lw      a0, 0x08(sp)
+    lw      a0, 0x18(sp)
     addu    v0, v0, s0
-    lw      s0, 0x04(sp)
-    lw      ra, 0x0C(sp)
+    lw      s1, 0x10(sp)
+    lw      s0, 0x14(sp)
+    lw      ra, 0x1C(sp)
     jr      ra
-    addiu   sp, sp, 0x10
+    addiu   sp, sp, 0x20
 
-; Are t0 and t4 the same thing, a frame apart? The one next in order may have turned far, others not. Nothing
-; may have grown or moved too far: then it is another one with the same model, or the camera has jumped.
+; Are t0 and t4 the same thing, a frame apart? v0 = 1 yes, f2 = how far it has gone. The next in order, one that
+; is near, and the only one may have turned far, others not. Nothing may have grown or gone too far: then it is
+; another one with the same model.
 @@compare:
     mtc1    zero, f0                ; how much they point the same way
     mtc1    zero, f1                ; size of this one
-    mtc1    zero, f2                ; size of the other
-    mtc1    zero, f6                ; the sum of the differences
+    mtc1    zero, f2
+    mtc1    zero, f6                ; size of the other
     li      a3, 9
     move    a1, t0
     move    a2, t4
@@ -384,35 +481,10 @@ SmoothBlend:
     mul.s   f7, f4, f4
     add.s   f1, f1, f7
     mul.s   f7, f5, f5
-    add.s   f2, f2, f7
-    sub.s   f5, f5, f4
-    abs.s   f5, f5
     addiu   a3, a3, -1
     bnez    a3, @@turn
-    add.s   f6, f6, f5
-    bne     t4, t2, @@strict
-    mov.s   f8, f12
-    li      s0, 1
-    mov.s   f8, f11
-    b       @@sizes
-    mov.s   f9, f14
-@@strict:
-    mov.s   f9, f15
-@@sizes:
-    mul.s   f7, f1, f8
-    c.le.s  f7, f0
-    nop
-    bc1f    @@miss
-    mul.s   f7, f1, f9
-    c.le.s  f2, f7
-    nop
-    bc1f    @@miss
-    mul.s   f7, f2, f9
-    c.le.s  f1, f7
-    nop
-    bc1f    @@miss
+    add.s   f6, f6, f7
     li      a3, 3
-    mtc1    zero, f2                ; the largest difference of the place
 @@place:
     lw      v0, M_NUMBERS(a1)
     lw      v1, M_NUMBERS(a2)
@@ -424,7 +496,6 @@ SmoothBlend:
     addiu   a2, a2, 4
     sub.s   f5, f5, f4
     abs.s   f5, f5
-    add.s   f6, f6, f5
     c.lt.s  f2, f5
     nop
     bc1fl   @@not_farther
@@ -434,60 +505,94 @@ SmoothBlend:
     addiu   a3, a3, -1
     bnez    a3, @@place
     nop
-    mov.s   f3, f18                 ; a place is in the map: 150, in order 300
-    bnel    t4, t2, @@limit
+    mov.s   f3, f16
+    mov.s   f8, f11
+    mov.s   f9, f14
+    bne     t4, t2, @@by_place
+    c.le.s  f2, f13
+    b       @@judge
+    mov.s   f3, f18
+@@by_place:
+    bnez    s1, @@judge
     nop
-    add.s   f3, f3, f3
-@@limit:
-    add.s   f3, f3, f16
+    bc1t    @@judge
+    nop
+    mov.s   f8, f12
+    mov.s   f9, f15
+@@judge:
     c.le.s  f2, f3
+    mul.s   f7, f1, f8
+    bc1f    @@another
+    li      v0, 0
+    c.le.s  f7, f0
+    mul.s   f7, f1, f9
+    bc1f    @@another
     nop
-    bc1f    @@miss
-    subu    v0, t4, t2              ; the last frame's go on behind it
-    srl     v0, v0, 6
-    subu    t3, t3, v0
-    addiu   t3, t3, -1
-    addiu   t2, t4, M_SIZE
-    mtc1    zero, f4
-    c.eq.s  f6, f4
-    lw      a1, M_AT(t0)
-    bc1t    @@next                  ; it stands still
-    move    a2, t0
+    c.le.s  f6, f7
+    mul.s   f7, f6, f9
+    bc1f    @@another
+    nop
+    c.le.s  f1, f7
+    nop
+    bc1f    @@another
+    nop
     li      v0, 1
-    sw      v0, M_CHANGED(t0)
-    addiu   t9, t9, 1
-    li      a3, 12                  ; every corner of the model gets halfway: nothing comes apart
-@@half:
-    lw      v0, M_NUMBERS(a2)
-    lw      v1, M_NUMBERS(t4)
-    srl     t5, v0, 24
-    sll     v0, v0, 8
-    sll     v1, v1, 8
-    mtc1    v0, f4
-    mtc1    v1, f5
-    addiu   a2, a2, 4
-    addiu   t4, t4, 4
-    add.s   f4, f4, f5
-    mul.s   f4, f4, f10
-    addiu   a3, a3, -1
-    mfc1    v0, f4
+@@another:
+    jr      ra
     nop
-    srl     v0, v0, 8
-    ins     v0, t5, 24, 8
-    sw      v0, 0(a1)
-    bnez    a3, @@half
-    addiu   a1, a1, 4
-    b       @@next
+
+; (t6 = key, t7 = command): v0 = where the first bone that draws the same is written down, or another one
+BoneBucket:
+    srl     v0, t6, 10
+    xor     v0, v0, t6
+    srl     v0, v0, 2
+    addu    v0, v0, t7
+    andi    v0, v0, BONE_BUCKETS - 1
+    sll     v0, v0, 2
+    li      v1, BoneFirst
+    jr      ra
+    addu    v0, v0, v1
+
+; (t2 = matrices of the last frame, t3 = how many): writes down which bones draw what, in their order.
+; t3 = behind the last one
+BoneIndex:
+    move    t8, ra
+    li      v0, BoneFirst
+    li      v1, BONE_BUCKETS
+@@empty:
+    sw      zero, 0(v0)
+    addiu   v1, v1, -1
+    bnez    v1, @@empty
+    addiu   v0, v0, 4
+    sll     t3, t3, 6
+    addu    t3, t3, t2
+    li      t5, 0x2A
+    beq     t3, t2, @@done
+    move    t4, t3
+@@bone:
+    addiu   t4, t4, -M_SIZE
+    lw      t7, M_COMMAND(t4)
+    srl     v0, t7, 24
+    bne     v0, t5, @@bone_next
+    lw      t6, M_KEY(t4)
+    jal     BoneBucket
     nop
-@@miss:
-    addiu   t8, t8, -1
-    beqz    t8, @@none
+    lw      a1, 0(v0)
+    sw      t4, 0(v0)
+    subu    v0, t4, t2
+    srl     v0, v0, 4
+    li      v1, BoneNext
+    addu    v0, v0, v1
+    sw      a1, 0(v0)
+@@bone_next:
+    bne     t4, t2, @@bone
     nop
-    b       @@other
+@@done:
+    jr      t8
     nop
 
 ; What stands in the world: the map, effects, and where the models are. t0, t1 = this frame's matrices and how many,
-; t2, t3 = the last one's; all four are kept. v0 = how many are changed.
+; t2, t3 = the last one's; all four are kept. v0 = how many are changed, v1 = 1 if the camera has jumped.
 ; Things with the same model (puffs of dust) come and go and change their order, so they are matched by their
 ; place: either as seen from the camera (what goes with the hunter), or as the camera's own way moves what stands
 ; still. That way comes from the map, which is always the first matrix. If the camera jumps, nothing here moves.
@@ -605,7 +710,7 @@ WorldBlend:
     li.s    f1, 1.0
     c.lt.s  f1, f0
     lwc1    f4, 0(a0)
-    bc1t    @@done
+    bc1t    @@jumped
     lwc1    f5, 16(a0)
     lwc1    f6, 32(a0)
     add.s   f4, f4, f5
@@ -613,7 +718,7 @@ WorldBlend:
     li.s    f5, 2.949
     c.lt.s  f4, f5
     nop
-    bc1t    @@done
+    bc1t    @@jumped
     nop
 @@lists:
     li      s0, WorldNow
@@ -770,6 +875,8 @@ WorldBlend:
     bne     s0, s1, @@thing
     nop
 @@done:
+    li      v1, 0
+@@out:
     move    v0, t9
     lw      ra, 0x1C(sp)
     lw      s0, 0x18(sp)
@@ -778,6 +885,9 @@ WorldBlend:
     lw      s3, 0x0C(sp)
     jr      ra
     addiu   sp, sp, 0x20
+@@jumped:
+    b       @@out
+    li      v1, 1
 
 ; (a0 = one of this frame, a1 = one of the last): f0 = how far apart, with the difference in size
 @@distance:
@@ -918,7 +1028,8 @@ WorldBlend:
 ; (a0 = the finished list): menus, texts and the HUD. v0 = how many pieces are changed.
 ; First every piece looks for itself in the last frame. Another digit or letter in its place is no partner.
 ; Then those move that go the same way as a neighbour, as a page, a line or a number does, and single ones that
-; go a short way.
+; go a short way. What goes far in its first frame is not on its way but jumps: a cursor, and the lines of a menu,
+; which are drawn in another order after it.
 ; t0 = piece, t1 = left, t2 and t3 the same for the last frame, s0 = the first, s1 = the last
 FlatBlend:
     addiu   sp, sp, -0x10
@@ -1013,6 +1124,7 @@ FlatBlend:
     li.s    f11, 1.5
     li.s    f12, 24.0               ; alone
     li.s    f13, 160.0              ; together
+    li.s    f14, 8.0                ; farther only if it was on its way in the last frame
     li      t8, Changes
     move    t0, s0
 @@move:
@@ -1050,6 +1162,20 @@ FlatBlend:
     c.lt.s  f0, f11
     lw      t6, PIECE_MOVED(t0)
     bc1t    @@move_next
+    c.le.s  f0, f14
+    lh      v0, PIECE_MOVED(t0)
+    bc1t    @@gliding
+    lh      v1, PIECE_MOVED(t4)
+    mult    v0, v1
+    mflo    a1
+    lh      v0, PIECE_MOVED+2(t0)
+    lh      v1, PIECE_MOVED+2(t4)
+    mult    v0, v1
+    mflo    v0
+    addu    v0, v0, a1
+    blez    v0, @@move_next         ; it did not go that way before: a jump, as of a cursor to the next line
+    nop
+@@gliding:
     li      t7, 0                   ; neighbours that go the same way
     li      v1, 2                   ; neighbours that are the same as before
     move    a1, t0

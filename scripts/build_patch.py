@@ -4,6 +4,7 @@
 The original ISO is only read, never written.
 """
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -26,6 +27,7 @@ ASM = ROOT / "asm"
 OUT = ROOT / "output"
 WEB_PATCH = ROOT / "web/public/patch/mhf1x.xdelta"
 WEB_VERSION = ROOT / "web/src/data/patch.json"
+WEB_LATEST = ROOT / "web/public/patch/latest.json"  # what the MHX apps ask for
 VERSION = (ROOT / "VERSION").read_text().strip()
 
 ELF_BASE = 0x0880326C
@@ -350,6 +352,7 @@ def main():
     WEB_PATCH.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(patch, WEB_PATCH)
     WEB_VERSION.write_text(json.dumps({"version": VERSION, "size": patch.stat().st_size}) + "\n", newline="\n")
+    WEB_LATEST.write_text(json.dumps({"version": VERSION, "size": patch.stat().st_size, "sha256": hashlib.sha256(patch.read_bytes()).hexdigest()}) + "\n", newline="\n")
     print("OK: %s" % WEB_PATCH)
 
 

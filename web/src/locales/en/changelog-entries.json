@@ -1,5 +1,45 @@
 [
   {
+    "version": "1.22.1",
+    "date": "2026-12-31",
+    "title": "60 FPS without flicker, and MHX patches your game",
+    "source": "/releases/tag/v1.22.1",
+    "changes": [
+      {
+        "kind": "fixed",
+        "text": "With 60 FPS, bodies and arms flickered while running in town, when other people came into view.",
+        "link": {
+          "href": "/features/#60-fps-test",
+          "name": "60 FPS (test)"
+        }
+      },
+      {
+        "kind": "fixed",
+        "text": "With 60 FPS, the lines of a menu flickered when going up and down."
+      },
+      {
+        "kind": "fixed",
+        "text": "The opening movie flickered with 60 FPS. It now starts when your hunter is loaded, and movies stay as they are."
+      },
+      {
+        "kind": "new",
+        "text": "MHX makes the modded game itself, on the phone and on the PC: one button takes your original ISO and the newest patch, and later updates it.",
+        "link": {
+          "href": "/mhx/",
+          "name": "Get MHX Connect"
+        }
+      },
+      {
+        "kind": "new",
+        "text": "MHX for Windows can open its own Wi-Fi, so that phones can join a PC on a cable or without any network. It also says when the firewall keeps guests out, and can let them in."
+      },
+      {
+        "kind": "better",
+        "text": "MHX always shows the title picture of the game, and has a new page about itself with clearer links."
+      }
+    ]
+  },
+  {
     "version": "1.22.0",
     "date": "2026-12-31",
     "title": "60 FPS for everything that moves",

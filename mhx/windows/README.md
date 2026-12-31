@@ -4,7 +4,7 @@ The Windows program that plays Monster Hunter for the PSP together. How to use i
 [the main guide](../../README.md#mhx-connect). The phone has [its own](../android/README.md). Made by Aoratos.
 
     python mhx/windows/build.py                    output/MHX.exe, and web/public/download/MHX.zip for the website
-    python mhx/windows/test.py EMPTY_FOLDER        tests it on a made-up PPSSPP; --online also asks the real servers
+    python mhx/windows/test.py EMPTY_FOLDER        tests it on a made-up PPSSPP; --online also asks the real servers, --wifi opens its own Wi-Fi for some seconds
 
 It needs only what every Windows 10 and 11 has: .NET Framework 4.8 and its C# 5 compiler.
 
@@ -14,8 +14,11 @@ It needs only what every Windows 10 and 11 has: .NET Framework 4.8 and its C# 5 
 | `Core.cs` | watches networks and servers, writes down who comes and goes, keeps the settings |
 | `Games.cs` | the games, their halls, and what an ISO holds |
 | `Networks.cs` | the PC's networks and the search in them |
+| `Hotspot.cs` | the PC's own Wi-Fi, for when there is no network that the phones share |
+| `Firewall.cs` | whether the Windows Firewall lets guests in, and the one click that changes it |
 | `Servers.cs` | public servers and their reports |
 | `Host.cs` | the PC's own server |
+| `Patch.cs` | makes the game with the mod from your own ISO and the patch of the website |
 | `Ppsspp.cs` | finds PPSSPP, changes its settings, starts the game |
 | `Window.xaml`, `Window.cs`, `Look.cs` | the window, what it shows, and its patterns and sounds |
 | `Pad.cs` | the controller |

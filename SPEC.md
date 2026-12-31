@@ -165,7 +165,7 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 • Whetstone (github.com/vallode/mhfu-blacksmith): MHFU, MIT license. Has monster health and damage numbers; design reference only, its addresses do not apply here.
 • mhfu_damage_numbers (github.com/pggkun/mhfu_damage_numbers): MHFU, no license; learn from only.
 
-6. Known Limits (1.22.0)
+6. Known Limits (1.22.1)
 
 • Tested online: two players, on one PC and with a second device. Each sees only their own damage numbers. Not yet tested in the running game: more than two players, the health of the others beside their names, the bug fixes and the event quests.
 • Left and right wing: confirmed from the skeleton for Kut-Ku, Garuga and Rathalos, not for Rathian.
@@ -194,6 +194,7 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 
 7. Changes
 
+• 1.22.1: at 60 FPS, bones are paired by the nearest of the same model, so people who come into view no longer make the hunter flicker (section 8). Flat pieces that jump far in one step, like a cursor and the lines of a menu, are no longer drawn halfway. 60 pictures only with a loaded character and never in movies. MHX makes the patched game itself from web/public/patch/latest.json and mhf1x.xdelta.
 • 1.22.0: 60 FPS made anew (section 8), in 3 MB of extra memory. Roll Protection in the Play tab: Normal, Longer, Long (6, 8 or 10 steps) and Auto, which is Normal at 30 FPS and Long with 60 FPS (section 9). Debug builds with a movement table, a log and the button delay, scripts/read_log.py and scripts/motions.py.
 • 1.21.6: The armor search (asm/search.asm, asm/ways.asm, and findWays in web/src/lib/armor.ts, by the same rules). Pieces of a part that give the same points are one class. A way says which points each part has to bring; it is listed only if no class with less, and no part of the places, would be enough. Any piece with at least these points can stand on a place, as long as the others are still needed. Order: pieces missing, number of pieces, pieces not owned, defense. The ways are in gaps 33-57 of the table of letters, the materials of a piece in gap 58. Rarity goes to 7, the highest any armor has. Long lines in Materials move there and back (DrawFitted). Wishlist button beside Drops. A server's list is asked for twice and the shorter time shown, as the first holds the opening of the screen.
 • 1.21.5: The online screen in steps: servers, then worlds and halls with names, private code, search in the Wi-Fi and help, in place of the list of halls. 1.21.0 to 1.21.4, never published, had a wrong highlight, and on Windows showed no server at all and took any address in the Wi-Fi for one (see PPSSPP on Windows in 5). Circle opened the screen again instead of leaving: it also talks to the staff, and the hunter is moved after the menu in the same frame, so the screen now waits until circle is up. The help said localhost for the device that is the server, which keeps others out of the hunts.
@@ -242,6 +243,8 @@ What the game does
 
 What the mod does (made anew in 1.22.0)
 • The finished list is drawn twice: at the first refresh with everything halfway between the last frame and this one, at the second with its own values. smooth.asm says when, smooth_blend.asm what: SmoothCollect follows the list and keeps its matrices and flat pieces, SmoothBlend pairs them with those of the frame before and writes the halfway ones, SmoothRestore puts the list back.
+• Pairing bones: people in a town share models, and they come into view and leave it. A bone looks at the one behind its neighbour's partner first, and if that is over 40 away or something else, it takes the nearest of all with the same model and number (BoneIndex: 256 buckets). Until 1.22.0 only the next 48 were searched, so whenever somebody came or left, all drawn after them, the hunter last, stood still for a picture while the camera went halfway: 15 to 22 pixels, seen as a flicker. If the camera itself jumps, bones do not go halfway either.
+• Not at 60: until a character is loaded (save +0x4998 is 0xFF), and during movies (graphics object +0x801A0 = 1). A movie's thread shows its pictures by itself with sceDisplaySetFrameBuf, and the game's are black then.
 • No value the logic reads is changed, so hits, timers, saves and online play stay as they are.
 • If a frame was not drawn in time, it rests (REST_LEAST to REST_MOST in config.asm), longer each time.
 • The pictures in between need the extra memory: 3 MB at 0x09AF8980 (EXTRA_START, EXTRA_SIZE). The game's program asks for that much more, and extra_gate.asm reads it from the disc in the first frame. ExtraState is -1 when it is there. Without it, the game draws as it always did.

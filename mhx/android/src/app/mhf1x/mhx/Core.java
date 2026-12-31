@@ -10,7 +10,6 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Base64;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -41,7 +40,9 @@ final class Core {
     private volatile boolean serving, asking, searching;
     private volatile List<Server> servers = Collections.emptyList(), around = Collections.emptyList();
     private volatile List<Net.Address> networks = Collections.emptyList();
-    private long askedAt, searchedAt;
+    private long askedAt, searchedAt, newestAt;
+    private volatile Patch newest;      // null = the website did not say yet
+    private volatile int making = -1;   // percent of the new game. -1 = none is made
 
     private Core(Context app) {
         this.app = app;
@@ -61,6 +62,7 @@ final class Core {
             long now = System.currentTimeMillis();
             if (screen != null && now - askedAt > 45000) ask();
             if (screen != null && now - searchedAt > 25000) search();
+            if (screen != null && now - newestAt > (newest == null ? 60000 : 6 * 3600000)) { newestAt = now; work.execute(() -> { try { newest = Patch.newest(Patch.SITE); tell(); } catch (IOException | RuntimeException e) { /* asked again later */ } }); }
             if (screen != null || serving) clock.postDelayed(this, 4000);
         }
     };
@@ -270,6 +272,36 @@ final class Core {
         try { app.startActivity(go); } catch (ActivityNotFoundException | SecurityException e) { note("PPSSPP could not be started. Open it and choose the game there: name and server are set.", true); }
     }
 
+    /** The game with the newest mod, from the original in one of the folders. */
+    private void make() {
+        Patch patch = newest;
+        Files.Copy original = null;
+        for (Files.Copy c : files.copies) if (c.original) original = c;
+        if (patch == null || making >= 0) return;
+        if (original == null) { note("Open the folder with your original Monster Hunter Freedom, USA, as an ISO.", true); return; }
+        Files.Copy from = original;
+        making = 0;
+        tell();
+        work.execute(() -> {
+            String said;
+            boolean bad = true;
+            try {
+                files.make(from, patch, patch.load(Patch.SITE), share -> {
+                    int now = (int) (share * 100);
+                    if (now != making) { making = now; Screen s = screen; if (s != null) s.show("making", now); }
+                });
+                said = patch.file() + " is ready, beside your original.";
+                bad = false;
+            } catch (Patch.Refused e) { said = e.getMessage(); }
+            catch (IOException | RuntimeException e) { said = "The game could not be made. It needs 750 MB of free space, and the folder has to be open to MHX."; }
+            making = -1;
+            files.look(trees());
+            if (!bad) for (Files.Copy c : files.copies) if (c.name.equals(patch.file())) { keep("copy F1", c.uri); keep("game", "F1"); }
+            note(said, bad);
+            tell();
+        });
+    }
+
     String ppsspp() { String p = program(); return p == null ? PPSSPP[1] : p; }
 
     // ---- To and from the screen
@@ -287,12 +319,11 @@ final class Core {
             case "add": work.execute(() -> add(v)); break;
             case "remove": remove(v); break;
             case "forget": close(v); break;
+            case "make": make(); break;
             case "play": inTurn.execute(() -> play(Json.get(q, "closed") == Boolean.TRUE)); break;
             default: tell();
         }
     }
-
-    private static String picture(byte[] png) { return png == null ? null : "data:image/png;base64," + Base64.encodeToString(png, Base64.NO_WRAP); }
 
     private void tell() {
         if (screen == null) return;
@@ -305,14 +336,15 @@ final class Core {
                 Files.Copy c = chosen(g);
                 List<Object> copies = new ArrayList<>();
                 for (Files.Copy o : files.copies) if (o.game == g) copies.add(Json.of("uri", o.uri, "title", o.mod.isEmpty() ? "Original" : o.mod, "file", o.name));
-                if (c != null && g == chosen) files.pictures(c);
-                games.add(Json.of("key", g.key, "name", g.name, "title", g.title, "copies", copies, "copy", c == null ? null : c.uri, "cover", c == null || g != chosen ? null : picture(c.cover)));
+                games.add(Json.of("key", g.key, "name", g.name, "title", g.title, "copies", copies, "copy", c == null ? null : c.uri));
             }
             for (List<Server> some : new List[] { around, servers }) for (Server o : some) all.add(Json.of("host", o.host, "name", o.name, "place", o.place, "ms", o.ms, "local", o.local, "custom", o.custom, "halls", o.show()));
             for (Host.Person p : host.people()) people.add(Json.of("name", p.name, "game", p.game == null ? "" : p.game.name, "hall", p.hall));
             for (Net.Address a : networks) nets.add(Json.of("name", a.name, "ip", a.toString(), "open", host.open().contains(a.toString())));
             for (Uri t : trees()) { String[] way = String.valueOf(t.getLastPathSegment()).split(":"); folders.add(Json.of("uri", t.toString(), "name", way.length > 1 ? way[1] : "The whole storage")); }
-            s.show("state", Json.of("name", kept("name", ""), "game", chosen.key, "server", kept("server", ""), "games", games, "servers", all, "asking", asking, "searching", searching,
+            boolean original = false;
+            for (Files.Copy c : files.copies) original |= c.original;
+            s.show("state", Json.of("newest", newest == null ? "" : newest.name, "original", original, "making", making, "name", kept("name", ""), "game", chosen.key, "server", kept("server", ""), "games", games, "servers", all, "asking", asking, "searching", searching,
                 "hosting", serving, "problem", host.problem(), "networks", nets, "people", people, "folders", folders, "ppsspp", program() != null, "settings", !files.settings.isEmpty(), "version", version()));
         });
     }

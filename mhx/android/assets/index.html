@@ -65,7 +65,12 @@ nav i { position: absolute; top: 4px; left: 50%; margin-left: 12px; font: 700 12
 .who { display: flex; flex-wrap: wrap; gap: 6px; } .who span { background: #4a2c1a; padding: 1px 9px; }
 .switch { position: relative; width: 62px; height: 34px; background: #140c07; border: 1px solid #6b7f55; flex: none; } .switch::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 26px; background: var(--dust); transition: translate .15s; }
 .switch[aria-checked=true] { background: #15803a; border-color: #7fe09a; } .switch[aria-checked=true]::after { translate: 28px; background: #fff; }
-.links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .links .btn { padding: 6px 8px; }
+.full { fill: currentColor; stroke: none; }
+.link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px 8px 8px; background: var(--leather); border: 1px solid #8a6243; } .link > svg { width: 17px; height: 17px; color: var(--dust); } .link b, .link small { display: block; }
+.tile { display: grid; place-content: center; width: 44px; height: 44px; flex: none; background: linear-gradient(#1f9c3f, #0e5f23); border: 1px solid #7fe09a; } .tile.dark { background: #140c07; border-color: #8a6243; color: var(--jade); }
+.fact { display: flex; gap: 12px; } .fact b, .fact small { display: block; }
+.about { position: relative; padding: 70px 14px 14px; display: flex; align-items: center; gap: 14px; border: 2px solid var(--gold); overflow: hidden; background: #120b06; } .about .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .38; mask-image: linear-gradient(#000 40%, #0003); } .about > :not(.art) { position: relative; } .about h1 { font-size: 30px; color: var(--gold); }
+.bar { height: 16px; background: #120b06; border: 1px solid #8a6243; } .bar i { display: block; height: 100%; background: linear-gradient(#24b13f, #0c631d); }
 .ip { font: 700 21px Body; letter-spacing: .02em; }
 .step { display: flex; gap: 12px; align-items: center; } .step > b { font: 20px Carved; width: 34px; height: 34px; line-height: 34px; text-align: center; background: #15803a; flex: none; }
 #shade { position: fixed; inset: 0; background: #000a; display: flex; align-items: flex-end; justify-content: center; } #shade[hidden] { display: none; } #shade { animation: fade .18s; } @keyframes fade { from { opacity: 0; } }
@@ -101,7 +106,9 @@ nav i { position: absolute; top: 4px; left: 50%; margin-left: 12px; font: 700 12
 const $ = (id) => document.getElementById(id);
 const ICONS = {
   play: "M7 4l13 8-13 8z", online: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18", near: "M4 9a12 12 0 0 1 16 0M7 13a7.500 7.500 0 0 1 10 0M12 18h.01",
-  set: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4", down: "M6 9l6 6 6-6", copy: "M8 8h12v12H8zM16 8V4H4v12h4", fresh: "M20 11a8 8 0 1 0-1 5M20 5v6h-6", folder: "M3 6h6l2 2h10v11H3z", plus: "M12 5v14M5 12h14", code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16", flag: "M5 21V4h13l-3 4 3 4H5" };
+  set: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4", down: "M6 9l6 6 6-6", copy: "M8 8h12v12H8zM16 8V4H4v12h4", fresh: "M20 11a8 8 0 1 0-1 5M20 5v6h-6", folder: "M3 6h6l2 2h10v11H3z", plus: "M12 5v14M5 12h14", hammer: "M13 5l6 6-3 3-6-6zM12 10l-8 8 2.500 2.500 8-8M10 8L7 5",
+  news: "M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 16v4h16v-4", bug: "M8.500 8a3.500 3.500 0 0 1 7 0zM7 8h10v6a5 5 0 0 1-10 0zM12 11v8M3 13h4M17 13h4M4 6l3 3M20 6l-3 3M4 20l3.500-3M20 20l-3.500-3", out: "M8 5h11v11M19 5L6 18",
+  shield: "M12 3l8 3v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6zM9 12l2 2 4-4", github: "M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" };
 const TABS = [["play", "Play"], ["online", "Online"], ["near", "Nearby"], ["set", "Settings"]];
 let s = null, tab = "play", last = "", name = null, onShade = null;
 const send = (what, more) => MHX.send(JSON.stringify({ do: what, ...more }));
@@ -117,7 +124,7 @@ function h(tag, props, ...inside) {
 }
 function icon(name) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICONS[name]); svg.append(p); return svg;
+  svg.setAttribute("viewBox", name === "github" ? "0 0 16 16" : "0 0 24 24"); if (name === "github") svg.setAttribute("class", "full"); svg.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICONS[name]); svg.append(p); return svg;
 }
 /** Makes the drawn elements like the new ones and leaves alone what is the same: no flicker, and a tap or a scroll goes on. */
 function morph(to, kids) {
@@ -183,6 +190,18 @@ function choose(title, list, now, pick) {
   open(() => [h("h2", null, title), ...list.map(([value, text, more]) => h("button.pick", { "aria-pressed": String(value === now), on: () => { shut(); pick(value); } }, h("span.grow", null, h("b", null, text), more ? h("small", null, "  " + more) : null))), h("button.btn.wide", { on: shut }, "Close")]);
 }
 
+const parts = (v) => (/(\d+)\.(\d+)\.(\d+)/.exec(v) || [0, 0, 0, 0]).slice(1).map(Number);
+const older = (a, b) => { const [x, y] = [parts(a), parts(b)], i = x.findIndex((n, k) => n !== y[k]); return i >= 0 && x[i] < y[i]; };
+/** The game with the newest mod, made on this phone. */
+function forge(g) {
+  if (g.key !== "F1" || !s.newest && s.making < 0) return null;
+  if (s.making >= 0) return h("div.panel", null, h("div.row", null, h("h2.grow", null, "Making your game"), h("b.jade", null, s.making + "%")), h("div.bar", { role: "progressbar", "aria-label": "Making your game", "aria-valuenow": String(s.making) }, h("i", { style: `width:${s.making}%` })), h("small", null, "Keep MHX open. Your original stays as it is."));
+  const newest = g.copies.map((c) => c.title).filter((t) => t.startsWith("MHF1X")).reduce((a, b) => older(a, b) ? b : a, "");
+  if (newest && !older(newest, s.newest)) return null;
+  return h("div.panel.brown", null, h("div.row", null, h("div.tile", null, icon("hammer")), h("div.grow", null, h("b", null, `${newest ? "Update to" : "Get"} MHF1X ${s.newest}`), h("br"), h("small", null, s.original ? "Made from your original ISO. Needs 750 MB." : "Open the folder with your original ISO, USA, first."))),
+    h("button.btn.go.wide", { on: () => send(s.original ? "make" : "folder") }, icon(s.original ? "hammer" : "folder"), s.original ? "Patch my game" : "Open the folder"));
+}
+
 const online = (key) => { const n = s.servers.reduce((all, x) => all + count(x, key), 0); return h(n ? "small.jade.live" : "small", null, n ? many(n, "hunter") : s.asking ? "Looking…" : "Nobody online"); };
 /** The game in the middle of the row of pictures is the chosen one. */
 function pick(key) { if (key !== s.game) { s.game = key; send("game", { value: key }); redraw(); } center(true); }
@@ -205,13 +224,14 @@ const PAGES = {
     const field = h("input.field", { id: "name", value: now, maxlength: 16, placeholder: "Your hunter's name", "aria-label": "Your hunter's name", autocomplete: "off", autocapitalize: "words", spellcheck: "false", enterkeyhint: "done" });
     field.oninput = (e) => { name = e.target.value; send("name", { value: name }); redraw(); };
     field.onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
-    const stages = h("div.stages", { id: "stages", "aria-label": "Swipe to choose a game" }, s.games.map((x) => h("div.stage", { "aria-current": String(x.key === s.game) }, h("img", { src: x.cover || cover(x), alt: "" }), h("div.row", null, h("b.grow.cut", null, x.title), online(x.key)))));
+    const stages = h("div.stages", { id: "stages", "aria-label": "Swipe to choose a game" }, s.games.map((x) => h("div.stage", { "aria-current": String(x.key === s.game) }, h("img", { src: cover(x), alt: "" }), h("div.row", null, h("b.grow.cut", null, x.title), online(x.key)))));
     stages.onscroll = () => { clearTimeout(stages.timer); stages.timer = setTimeout(swiped, 130); };
     return [h("div.play", null,
       h("div", null,
         stages,
         h("div.games", { role: "group", "aria-label": "Games" }, s.games.map((x) => h(`button${x.copies.length ? "" : ".away"}`, { "aria-pressed": String(x.key === s.game), "aria-label": x.title, on: () => pick(x.key) }, h("img", { src: cover(x), alt: "" }), h("span.cut", null, x.name.replace("Freedom Unite", "Unite"))))),
-        g.copies.length > 1 ? h("button.field", { on: () => choose("Version", g.copies.map((c) => [c.uri, c.title, c.file]), g.copy, (value) => send("copy", { value })) }, h("span.grow.cut", null, h("b", null, copy.title), h("small", null, "  " + copy.file)), icon("down")) : null),
+        g.copies.length > 1 ? h("button.field", { on: () => choose("Version", g.copies.map((c) => [c.uri, c.title, c.file]), g.copy, (value) => send("copy", { value })) }, h("span.grow.cut", null, h("b", null, copy.title), h("small", null, "  " + copy.file)), icon("down")) : null,
+        forge(g)),
       h("div", null,
         steps.length ? h("div.panel.brown", null, h("h2", null, "Before the first hunt"), steps.map(([a, b, c, f], i) => h("div.step", null, h("b", null, String(i + 1)), h("div.grow", null, h("b", null, a), h("br"), h("small", null, b)), h("button.btn", { on: f }, c)))) : null,
         h("div.panel", null, h("h2", null, "Hunter"), field, h("small.bad", null, !now || fine ? "" : "3 to 16 letters, digits, - or _"), h("h2", null, "Server"),
@@ -238,15 +258,20 @@ const PAGES = {
       around.length ? h("div.list", null, order(around).map(serverRow)) : h("p.dim", null, s.searching ? "Searching your network…" : "No other server in your network. Phones and PCs with MHX or PPSSPP's own server show up here.")];
   },
   set() {
+    const link = (to, sign, title, text) => h("button.link", { on: () => send(to) }, h("span.tile", null, icon(sign)), h("span.grow", null, h("b", null, title), h("small", null, text)), icon("out"));
+    const fact = (sign, title, text) => h("div.fact", null, h("span.tile.dark", null, icon(sign)), h("div", null, h("b", null, title), h("small", null, text)));
     return [h("div.panel", null, h("h1", null, "Folders"), s.folders.length ? s.folders.map((f) => h("div.row.hall", null, icon("folder"), h("span.grow.cut", null, f.name), h("button.btn", { on: () => send("forget", { value: f.uri }) }, "Remove"))) : h("p.dim", null, "None yet."),
         h("button.btn.wide", { on: () => send("folder") }, icon("plus"), "Open a folder"),
         h("p", null, "PPSSPP's settings: ", s.settings ? h("b.jade", null, "found") : h("b.bad", null, "not found")),
         s.settings ? null : h("p.dim", null, "If PPSSPP keeps its files to itself, open PPSSPP, Settings, System, and choose a folder for its memory stick. Then open that folder here.")),
-      h("div.panel.brown", null, h("h2", null, "What MHX changes"), h("p", null, "Your name and the server in ppsspp.ini, nothing else. The first time it keeps a copy beside it, ppsspp.ini.before-mhx."),
+      h("div.panel.brown", null, h("h2", null, "What MHX does"),
+        fact("set", "PPSSPP", "Changes only your name and the server. The settings from before stay beside them as ppsspp.ini.before-mhx."),
+        fact("hammer", "Your ISO", "Is only read. The game with the mod is a new file beside it, made on this phone. Only the patch is loaded, from the MHF1X website."),
+        fact("shield", "Its own server", "Takes only devices of your own network. In a public Wi-Fi, leave it off."),
         h("button.btn.wide", { on: () => send("info") }, "PPSSPP's page in Android")),
-      h("div.panel", null, h("div.row", null, h("img", { src: "icon.png", alt: "", width: 64 }), h("div.grow", null, h("h1", null, "MHX"), h("div", null, "Made by ", h("b.amber", null, "Aoratos")), h("small", null, "Version " + s.version))),
-        h("div.links", null, [["github", "GitHub", "code"], ["news", "New versions", "down"], ["problem", "Report a problem", "flag"], ["site", "Website", "online"]].map(([to, text, sign]) => h("button.btn", { on: () => send(to) }, icon(sign), text))),
-        h("p.dim", null, "Free and open, MIT License. Made by fans, with no connection to Capcom. The titles of the games belong to Capcom."))];
+      h("div.about", null, h("img.art", { src: "F1.jpg", alt: "" }), h("img", { src: "icon.png", alt: "", width: 72 }), h("div.grow", null, h("h1", null, "MHX"), h("div", null, "Made by ", h("b.amber", null, "Aoratos")), h("small", null, "Version " + s.version))),
+      h("div.list", null, link("github", "github", "GitHub", "The source of the mod and MHX"), link("news", "news", "New versions", "What changed, and downloads"), link("site", "online", "Website", "Monsters, quests, gear, guides"), link("problem", "bug", "Report a problem", "Tell what went wrong")),
+      h("p.dim", null, "Free and open, MIT License. Made by fans, with no connection to Capcom. The titles of the games belong to Capcom.")];
   },
 };
 
@@ -305,8 +330,9 @@ for (let i = 0; i < 9; i++) { const e = h("i"); e.style.cssText = `left:${(i * 3
 /** From the app: "state", "note", or "close" before PPSSPP's settings change. */
 function show(what, value) {
   if (what === "state") { s = value; draw(); return; }
+  if (what === "making") { if (s) { s.making = value; draw(); } return; }
   if (what === "note") { const n = $("note"); n.textContent = value.text; n.className = value.bad ? "bad" : ""; n.hidden = false; clearTimeout(show.timer); show.timer = setTimeout(() => { n.hidden = true; }, value.bad ? 7000 : 4000); return; }
-  if (what === "depart") { const d = $("depart"); d.replaceChildren(h("img", { src: game().cover || cover(game()), alt: "" }), "Departing…"); d.hidden = false; setTimeout(() => { d.hidden = true; }, 3500); return; }
+  if (what === "depart") { const d = $("depart"); d.replaceChildren(h("img", { src: cover(game()), alt: "" }), "Departing…"); d.hidden = false; setTimeout(() => { d.hidden = true; }, 3500); return; }
   open(() => [h("h2", null, "Close PPSSPP first"), h("p", null, "Name or server are new, and PPSSPP reads them only when it starts. If it is open, swipe it away from your recent apps, or stop it on its page."),
     h("button.btn.wide", { on: () => send("info") }, "PPSSPP's page: Force stop"),
     h("button.btn.go.wide", { on: () => { shut(); send("play", { closed: true }); } }, icon("play"), "It is closed: play")]);

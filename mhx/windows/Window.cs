@@ -32,7 +32,7 @@ namespace Mhx
     public class NetRow : Row { public string Title { get; set; } public string Device { get; set; } public string Icon { get; set; } public string Label { get; set; } public Brush Color { get; set; } public double Fade { get; set; } public bool Up { get; set; } public AddressRow[] Addresses { get; set; } internal Action<bool> Turn; internal bool Now; public bool On { get { return Now; } set { Turn(value); } } }
     public class AddressRow { public string Ip { get; set; } public string State { get; set; } public Brush Color { get; set; } }
     public class PersonRow : Row { public string Name { get; set; } public string Where { get; set; } public string Ip { get; set; } public string Warning { get; set; } public Visibility Warned { get; set; } }
-    public class GameRow : Row { public string Title { get; set; } public string Name { get; set; } public string Tail { get; set; } public double Fade { get; set; } public ImageSource Icon { get; set; } internal ImageSource Cover; internal string From; }
+    public class GameRow : Row { public string Title { get; set; } public string Name { get; set; } public string Tail { get; set; } public double Fade { get; set; } public ImageSource Icon { get; set; } }
     public class CopyRow : Row { public string Title { get; set; } public string Tail { get; set; } public string File { get; set; } }
     public class LogRow { public string Time { get; set; } public string Text { get; set; } public string Where { get; set; } public Brush Color { get; set; } public Brush WhereColor { get; set; } }
 
@@ -43,7 +43,7 @@ namespace Mhx
         readonly Core core;
         readonly ObservableCollection<Row> views = new ObservableCollection<Row>(), servers = new ObservableCollection<Row>(), nets = new ObservableCollection<Row>(), people = new ObservableCollection<Row>(), around = new ObservableCollection<Row>(), games = new ObservableCollection<Row>(), versions = new ObservableCollection<Row>(), busiest = new ObservableCollection<Row>(), places = new ObservableCollection<Row>();
         readonly Brush bone, dust, jade, amber, ember;
-        bool drawing, waiting, typed, busy;
+        bool drawing, waiting, typed, busy, wifiAsked;
         string logged = "", halls = "", placeHalls = "", order = "Hunters";
         readonly Pad pad = new Pad();
 
@@ -62,6 +62,7 @@ namespace Mhx
                 Window.Icon = icons.OrderBy(f => f.PixelWidth).First(f => f.PixelWidth >= 32);
                 Find<Image>("Logo2").Source = Find<Image>("Logo").Source = icons.OrderByDescending(f => f.PixelWidth).First();
             }
+            Find<Image>("AboutArt").Source = Look.Title("F1");
             bone = Ink("Bone"); dust = Ink("Dust"); jade = Ink("Jade"); amber = Ink("Amber"); ember = Ink("Ember");
 
             Click("Small", () => Window.WindowState = WindowState.Minimized);
@@ -177,6 +178,10 @@ namespace Mhx
             var host = Find<CheckBox>("Hosting");
             host.Click += (o, e) => { core.Store.Hosting = host.IsChecked == true; core.Keep(); Away(core.LookAtNetworks); };
             Click("Search", core.Refresh);
+            var wifi = Find<CheckBox>("OwnWifi");
+            wifi.Click += (o, e) => { bool turn = wifi.IsChecked == true; wifiAsked = turn; Away(() => core.OpenHotspot(turn)); };
+            Click("LetIn", () => Away(core.LetGuestsIn));
+            Click("CopyWifi", () => Copy(core.Store.HotspotPassword));
             // The buttons inside the lines
             Find<ItemsControl>("Nets").AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((o, e) => { var b = e.OriginalSource as Button; if (b != null) Copy((string)b.Tag); }));
             Find<ListBox>("Around").AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((o, e) => { var b = e.OriginalSource as Button; if (b != null) PlayAt((string)b.Tag); }));
@@ -198,6 +203,7 @@ namespace Mhx
                 Draw();
             };
             Click("AddThis", AddIso);
+            Click("Forge", Forge);
             Find<ItemsControl>("Busy").AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((o, e) => { var b = e.OriginalSource as Button; if (b != null) PlayAt((string)b.Tag); }));
             Click("AddIso", AddIso);
             Click("AddFolder", () =>
@@ -212,6 +218,35 @@ namespace Mhx
             });
             Click("ChooseProgram", () => { var f = Ask("The PPSSPP program", "PPSSPP|PPSSPP*.exe"); if (f != null) { core.Ppsspp.Program = f; core.Ppsspp.Ini = null; Away(() => { core.LookForGames(); core.Keep(); }); } });
             Click("ChooseIni", () => { var f = Ask("PPSSPP's settings: PSP\\SYSTEM\\ppsspp.ini", "PPSSPP settings|ppsspp.ini"); if (f != null) { core.Ppsspp.Ini = f; typed = false; Away(() => { core.LookForGames(); core.Keep(); }); } });
+        }
+        /// The game with the newest mod, from the original that is here, or from the one that is chosen now.
+        async void Forge()
+        {
+            if (core.Making >= 0 || core.Newest == null) return;
+            var here = Copies(Seen).FirstOrDefault(Patch.Fits);
+            var iso = here != null ? here.File : Ask("Your original Monster Hunter Freedom, USA", "PSP games|*.iso");
+            if (iso == null) return;
+            var folder = Path.GetDirectoryName(iso);
+            for (int tries = 0; tries < 2; tries++)
+                try
+                {
+                    var into = folder;
+                    var made = await Task.Run(() => core.Make(iso, into));
+                    seen = Game.ByKey("F1");
+                    Say(Path.GetFileName(made) + " is ready, beside your original. Press Play.", false);
+                    break;
+                }
+                catch (UnauthorizedAccessException)
+                {   // a folder that cannot be written to
+                    using (var ask = new System.Windows.Forms.FolderBrowserDialog { Description = "Where the new game goes. The folder of your original cannot be written to." })
+                    {
+                        if (tries > 0 || ask.ShowDialog() != System.Windows.Forms.DialogResult.OK) { Say("No game was made.", true); break; }
+                        folder = ask.SelectedPath;
+                    }
+                }
+                catch (Problem e) { Say(e.Message, true); break; }
+                catch (Exception e) { Say("The game could not be made: " + e.Message, true); break; }
+            Draw();
         }
         void AddIso()
         {
@@ -524,6 +559,17 @@ namespace Mhx
             Find<CheckBox>("Hosting").IsChecked = on;
             Text("HostingAbout").Text = !on ? "Off. Switch it on, and phones and PCs in your networks find this PC. It needs no internet, and the game can stay closed here."
                 : open.Length == 0 ? "Waiting for a network." : "On. It is found at " + string.Join(" and ", open) + ".";
+            Find<FrameworkElement>("Door").Visibility = on && core.Shut.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            Text("DoorAbout").Text = "The Windows Firewall keeps guests away from " + string.Join(" and ", core.Shut) + " in some of your networks, cable or Wi-Fi.";
+            bool own = core.Hotspot.On;
+            var there = core.HotspotAddress;
+            if (core.Hotspot.Problem != "") wifiAsked = false;
+            Find<CheckBox>("OwnWifi").IsChecked = own || wifiAsked;
+            Text("OwnWifiAbout").Text = core.Hotspot.Problem != "" ? core.Hotspot.Problem : own ? "On. Join this Wi-Fi with the phones. It has no internet, so stay connected if the phone asks." : wifiAsked ? "Opening…"
+                : "For phones when this PC is on a cable, when they do not see each other, or with no network at all.";
+            Text("OwnWifiAbout").Foreground = core.Hotspot.Problem != "" ? ember : dust;
+            Find<FrameworkElement>("OwnWifiCard").Visibility = own ? Visibility.Visible : Visibility.Collapsed;
+            Find<TextBox>("WifiName").Text = core.Store.HotspotName ?? ""; Find<TextBox>("WifiPassword").Text = core.Store.HotspotPassword ?? "";
             Text("LocalCount").Text = who.Length > 0 ? who.Length.ToString() : "";
             Fill<NetRow>(nets, core.Networks.Select(n => n.Id), (r, i) =>
             {
@@ -545,7 +591,7 @@ namespace Mhx
 
             Text("PeopleTitle").Text = who.Length == 0 ? "Hunters here" : Many(who.Length, "hunter") + " here";
             Find<StackPanel>("Steps").Visibility = who.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-            Text("Step1").Text = "1.  In PPSSPP, open Settings, Networking. Enable networking and add the ad hoc server " + (open.FirstOrDefault() ?? (core.Best == "" ? "of this PC" : core.Best)) + (open.Length > 1 ? " (or the one of your network)" : "") + ".";
+            Text("Step1").Text = "1.  In PPSSPP, open Settings, Networking. Enable networking and add the ad hoc server " + (there != "" ? there : open.FirstOrDefault() ?? (core.Best == "" ? "of this PC" : core.Best)) + (there != "" ? " (for phones in the Wi-Fi " + core.Store.HotspotName + ")" : open.Length > 1 ? " (or the one of your network)" : "") + ".";
             Fill<PersonRow>(people, who.Select((p, i) => p.Ip + p.Name + "#" + who.Take(i).Count(o => o.Ip == p.Ip && o.Name == p.Name)), (r, i) =>
             {
                 var p = who[i];
@@ -573,9 +619,7 @@ namespace Mhx
                 var mine = Copies(game);
                 r.Title = game.Name; r.Name = game.Short; r.Fade = mine.Length > 0 ? 1 : .45;
                 r.Tail = mine.Length == 0 ? "Not here yet" : mine.Length > 1 ? mine.Length + " versions" : About(mine[0]);
-                var from = mine.Length == 0 ? null : mine[0].File;
-                if (r.Icon == null) r.Icon = r.Cover = Look.Title(game.Key);
-                if (from != r.From) { r.From = from; r.Cover = r.Icon; if (from != null) Pictures(mine[0], r); }
+                if (r.Icon == null) r.Icon = Look.Title(game.Key);
                 r.Told(r.Tail);
             });
             var game0 = Seen;
@@ -595,7 +639,19 @@ namespace Mhx
             Find<ComboBox>("Version").ToolTip = chosen == null ? null : chosen.File;
             Find<StackPanel>("Ready").Visibility = chosen != null ? Visibility.Visible : Visibility.Collapsed;
             Find<StackPanel>("Missing").Visibility = chosen == null ? Visibility.Visible : Visibility.Collapsed;
-            Find<Image>("Backdrop").Source = Find<Image>("Cover").Source = row.Cover;
+            Find<Image>("Backdrop").Source = Find<Image>("Cover").Source = row.Icon;
+            bool making = core.Making >= 0, first = game0.Key == "F1";
+            var newest = core.Newest;
+            var forge = Find<StackPanel>("ForgePart");
+            var had = copies.Length == 0 ? new Version(0, 0) : Number(copies[0]);
+            forge.Visibility = first && (making || newest != null) ? Visibility.Visible : Visibility.Collapsed;
+            bool wanted = making || newest != null && had < newest.Number;
+            Find<Button>("Forge").Visibility = wanted && !making ? Visibility.Visible : Visibility.Collapsed;
+            Find<StackPanel>("ForgeRun").Visibility = making ? Visibility.Visible : Visibility.Collapsed;
+            Find<ProgressBar>("ForgeBar").Value = core.Making;
+            Text("ForgeShare").Text = making ? (int)(core.Making * 100) + "%" : "";
+            Text("ForgeName").Text = newest == null ? "" : (had.Major > 0 ? "Update to " : "Get ") + "MHF1X " + newest.Name;
+            Text("ForgeAbout").Text = making ? "Your original stays as it is." : !wanted ? "This is the newest MHF1X." : copies.Any(Patch.Fits) ? "Made from your original ISO. Needs 750 MB." : "Choose your original ISO, USA. Needs 750 MB.";
             Text("CoverName").Text = row.Title;
             int online = core.Public.Where(p => p.Up).Sum(p => p.Hunters(game0.Key));
             Text("CoverAbout").Text = core.Asked == DateTime.MinValue ? "" : online == 0 ? "Nobody online now" : Many(online, "hunter") + " online now";
@@ -613,15 +669,6 @@ namespace Mhx
         }
 
         static string About(Copy g) { return (g.Mod != "" ? g.Mod + ", " : "") + g.Region; }
-
-        /// The big picture on the person's own disc, read in the background. Until then, and without one, the title of the game.
-        async void Pictures(Copy g, GameRow row)
-        {
-            var found = await Task.Run(() => Look.Picture(g.Picture("PIC1.PNG")));
-            if (row.From != g.File || found == null) return;
-            row.Cover = found;
-            Draw();
-        }
 
         void DrawLog()
         {

@@ -46,7 +46,7 @@ class Guest:
 
 def main():
     with tempfile.TemporaryDirectory() as t:
-        subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", t, *map(str, (SRC / f"{n}.java" for n in "Json Game Host Net Server Ini Disc".split())), str(ROOT / "mhx/android/test/Say.java")], check=True)
+        subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", t, *map(str, (SRC / f"{n}.java" for n in "Json Game Host Net Server Ini Disc Patch".split())), str(ROOT / "mhx/android/test/Say.java")], check=True)
         app = subprocess.Popen([shutil.which("java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", t, "app.mhf1x.mhx.Say"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
 
         def say(**q):

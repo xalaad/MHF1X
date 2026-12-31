@@ -7,7 +7,7 @@
 A free mod for Monster Hunter Freedom 1 (PSP, USA, ULUS-10084), and a complete guide to the game
 
 [![Website](https://img.shields.io/badge/website-mhf1x.vercel.app-24b152?style=for-the-badge)](https://mhf1x.vercel.app)
-[![Version](https://img.shields.io/badge/version-1.22.0-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
+[![Version](https://img.shields.io/badge/version-1.22.1-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
 [![License](https://img.shields.io/badge/license-MIT-7a5243?style=for-the-badge)](LICENSE)
 
 [**Patch your game**](https://mhf1x.vercel.app/patcher/) · [**MHX Connect for Android**](https://mhf1x.vercel.app/download/MHX.apk) · [**for Windows**](https://mhf1x.vercel.app/download/MHX.zip) · [Monsters](https://mhf1x.vercel.app/monsters/) · [Quests](https://mhf1x.vercel.app/quests/) · [Weapons](https://mhf1x.vercel.app/weapons/) · [Armor](https://mhf1x.vercel.app/armor/) · [Items](https://mhf1x.vercel.app/items/) · [Kitchen](https://mhf1x.vercel.app/kitchen/) · [Changelog](https://mhf1x.vercel.app/changelog/) · [Releases](https://github.com/xalaad/MHF1X/releases)
@@ -64,13 +64,19 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 4. In the village, press START and choose **MHF1X Options** to pick what you want to see.
 5. Press triangle on a quest at the counter for its drops, and on a weapon at the smith for its materials.
 
-## What is new in 1.22.0
+## What is new in 1.22.1
+
+- **60 FPS**: no more flicker on bodies and arms while running in town, on the lines of menus, and in the opening movie. It now starts when your hunter is loaded.
+- **MHX makes the modded game itself**: one button takes your original ISO and the patch from the website, on the phone and on the PC, and later updates it.
+- **MHX for Windows** can open its own Wi-Fi, for a PC on a cable or without any network, and says when the firewall keeps guests out.
+
+## What was new in 1.22.0
 
 - [**60 FPS**](#60-fps) is made anew: monsters, hunters, the camera, menus and numbers all move smoothly. Still a test, and off at first.
 - **Roll Protection**: how long a roll or hop keeps you safe. Auto keeps the original at 30 FPS and gives you more with 60 FPS.
 - For developers: a [debug build](CONTRIBUTING.md#debug-builds) with a table and a log of every movement, attack and dodge.
 
-## What was new in 1.21.6
+### 1.21.6
 
 - The **armor search** shows every way to get your skills, with the needed pieces only. The other places say Any, and
   each piece can be changed for another that fits. The website's search does the same.
@@ -340,6 +346,10 @@ Portable 3rd. Made by Aoratos.
 3. Enter your name, choose a server and press **Play**. If name or server are new, MHX asks you to close PPSSPP first,
    because PPSSPP reads its settings only when it starts.
 
+**The mod, without a PC**: with your original ISO (USA) in the folder of your games, choose Freedom and press
+**Patch my game**. MHX loads the newest patch from the website, makes the new game beside your original, and checks every
+part of it. It needs 750 MB. When a new version is out, the same place says **Update to**.
+
 **Your phone as the server**: switch it on under Nearby, in a Wi-Fi or on the phone's own hotspot. It goes on while you
 play, with a line among your notifications. Others with MHX find it by themselves; without it, they enter the address it
 shows in PPSSPP. How it is built: [mhx/android](mhx/android/README.md).
@@ -352,6 +362,8 @@ shows in PPSSPP. How it is built: [mhx/android](mhx/android/README.md).
 2. Choose one of the four games, your hunter's name and a server. If you have several ISOs of a game, pick one under
    **Version**: the newest mod is on top, your original at the end.
 3. Press **Play**. MHX saves the name and the server in PPSSPP and starts the game.
+
+No MHF1X yet, or an older one? Press **Get MHF1X** beside the picture of the game: MHX makes it from your original ISO.
 
 | | |
 |---|---|
@@ -373,7 +385,10 @@ The hunters in these pictures are made up.
 MHX has nothing to do with Capcom. The title pictures of the games in it belong to Capcom.
 
 Windows may warn about an unknown publisher, because the program is not signed. When you switch the server on, the firewall
-asks once: allow it for private networks. Only devices of the networks you switched on get in. How it is built:
+asks once: allow it for private and public networks. If it still keeps guests out, MHX says so, and **Let guests in** changes
+it. When the PC is on a cable and the phones do not find it, or there is no network at all, switch on **Own Wi-Fi of this PC**:
+the phones join it with the name and password shown there. The PC needs Wi-Fi for that, but no connection and no internet.
+Only devices of the networks you switched on get in. How it is built:
 [mhx/windows](mhx/windows/README.md).
 
 ## Bug fixes

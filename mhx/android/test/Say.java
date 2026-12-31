@@ -43,6 +43,17 @@ final class Say {
                             a = Json.of("id", d.id(), "icon", icon == null ? 0 : icon.length, "mod", Disc.mod(Json.text(q, "file")));
                         }
                         break;
+                    case "patch":
+                        Patch patch = Patch.newest(Json.text(q, "site"));
+                        byte[] what = patch.load(Json.text(q, "site"));
+                        try (RandomAccessFile f = new RandomAccessFile(Json.text(q, "file"), "r"); java.io.OutputStream out = new java.io.FileOutputStream(Json.text(q, "to"))) {
+                            Patch.check(f.getChannel());
+                            double[] share = { 0 };
+                            if (Json.get(q, "cut") == Boolean.TRUE) what = java.util.Arrays.copyOf(what, what.length / 2);
+                            Patch.apply(f.getChannel(), what, out, s -> share[0] = s);
+                            a = Json.of("version", patch.name, "share", share[0]);
+                        } catch (Patch.Refused e) { a = Json.of("refused", e.getMessage()); }
+                        break;
                     case "public":
                         List<Object> p = new ArrayList<>();
                         for (Server s : Server.directory()) { s.ms = Net.knock(s.host, Host.PORT, 3000); boolean ok = s.readReport(); int n = 0; for (Game g : Game.ALL) n += s.hunters(g.key); p.add(Json.of("host", s.host, "ms", s.ms, "report", ok, "hunters", n)); }

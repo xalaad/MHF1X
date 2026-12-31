@@ -4,6 +4,25 @@ Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters a
 
 [Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [Technical notes](SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
 
+## [1.22.1](https://github.com/xalaad/MHF1X/releases/tag/v1.22.1): 60 FPS without flicker, and MHX patches your game
+
+December 31, 2026
+
+**New**
+
+- MHX makes the modded game itself, on the phone and on the PC: one button takes your original ISO and the newest patch, and later updates it. [Get MHX Connect](https://mhf1x.vercel.app/mhx/)
+- MHX for Windows can open its own Wi-Fi, so that phones can join a PC on a cable or without any network. It also says when the firewall keeps guests out, and can let them in.
+
+**Better**
+
+- MHX always shows the title picture of the game, and has a new page about itself with clearer links.
+
+**Fixed**
+
+- With 60 FPS, bodies and arms flickered while running in town, when other people came into view. [60 FPS (test)](https://mhf1x.vercel.app/features/#60-fps-test)
+- With 60 FPS, the lines of a menu flickered when going up and down.
+- The opening movie flickered with 60 FPS. It now starts when your hunter is loaded, and movies stay as they are.
+
 ## [1.22.0](https://github.com/xalaad/MHF1X/releases/tag/v1.22.0): 60 FPS for everything that moves
 
 December 31, 2026

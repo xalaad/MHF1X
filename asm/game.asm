@@ -132,6 +132,7 @@ STATE_HALL_MEAL equ 0x1E            ; does nothing in the game, and is never set
 PLAYER_X        equ 0x230           ; float x, y, z
 PLAYER_SPOT     equ 0x534           ; spot or 0
 SAVE_ROOM       equ 0x4998          ; u8
+SAVE_ROOM_NONE  equ 0xFF            ; no character is loaded
 ROOM_HALL       equ 0x18
 ROOM_VILLAGE    equ 0x57
 SetUpKitchen    equ 0x09A5AEC0      ; these take the kitchen, *KITCHEN_PTR
@@ -586,6 +587,7 @@ SMOOTH_REFRESH_DONE equ 0x088493A8
 GFX_PTR         equ 0x0897A2D0
 GFX_LIST        equ 4               ; the list that is being filled, 0 or 1
 GFX_END         equ 0x80198         ; behind both lists
+GFX_MOVIE       equ 0x801A0         ; u8, 1 = a movie is on the screen
 HOOK_WINDOW_1   equ 0x0888D30C      ; jal UpdateNetWindow
 HOOK_WINDOW_2   equ 0x0888D39C      ; jal UpdateNetWindow
 HOOK_WINDOW_3   equ 0x0889E454      ; jal UpdateSaveWindow
@@ -635,7 +637,8 @@ W_PLACE         equ 12              ; 3 floats, from the camera
 W_MOVED         equ 24              ; 3 floats, after the camera's way
 W_SIZE          equ 48
 WORLD_MOST      equ 250
-MATCH_WINDOW    equ 48
+BONE_BUCKETS    equ 256             ; bones of the last frame, by what is drawn with them
+BONE_NEAR       equ 40.0            ; a step of a frame: nobody else with the same model is that near
 REST_LEAST      equ 2               ; frames without it after one that took too long
 REST_MOST       equ 90
 REST_FORGET     equ 120             ; after so many frames in time the next rest is a short one again

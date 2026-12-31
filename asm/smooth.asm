@@ -7,7 +7,7 @@
 ; second with its own. No value of the game changes: hits, timers, saves and online play stay as they are.
 ;
 ; Here is when what is drawn. What goes halfway, and how, is in smooth_blend.asm, in the memory behind the
-; game's. Without that (ExtraState) the game draws as it always did.
+; game's. Without that (ExtraState), before a character is loaded and during movies the game draws as it always did.
 
 .org GAPS + 17*512
 .area GAP_SIZE
@@ -126,6 +126,17 @@ SmoothStart:
     li      v0, SettingValues
     lbu     v0, OPT_SMOOTH(v0)
     beqz    v0, @@off
+    lui     v1, hi(SAVE_PTR)
+    lw      v1, lo(SAVE_PTR)(v1)
+    beqz    v1, @@off
+    nop
+    lbu     v1, SAVE_ROOM(v1)
+    li      v0, SAVE_ROOM_NONE      ; the opening, the title and its menus: until a character is loaded
+    beq     v0, v1, @@off
+    lui     v0, hi(GFX_MOVIE)
+    addu    v0, v0, s0
+    lbu     v0, lo(GFX_MOVIE)(v0)   ; a movie goes to the screen by itself, and the game's pictures stay hidden
+    bnez    v0, @@off
     nop
     li      v0, ExtraState
     lw      v0, 0(v0)
