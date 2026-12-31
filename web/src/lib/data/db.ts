@@ -2,6 +2,8 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync, type SQLInputValue, type StatementSync } from "node:sqlite";
+import game from "#locale/game.json" with { type: "json" };
+import { type GameTexts, translate } from "./translate";
 
 export const FILE = join(process.cwd(), "data/mhf1.db");
 
@@ -15,6 +17,7 @@ function database() {
   if (open?.made !== made) {
     open?.db.close();
     open = { db: new DatabaseSync(FILE, { readOnly: true, timeout: WAIT }), made, statements: new Map() };
+    translate(open.db, game as GameTexts);
   }
   return open;
 }

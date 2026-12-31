@@ -1,9 +1,13 @@
-import { capital, dropRank, HALL_OF, plural, RANK_ORDER, rankOf } from "../labels";
+import { capital, dropRank, HALL_OF, RANK_ORDER, rankOf } from "../labels";
 import type { Haul } from "../odds";
 import type { Counter, Drop, ItemName, Level, MonsterLine, QuestLine, Rank, Zones } from "../types";
 import { all, one } from "./db";
 import { dropsOf, tellApart } from "./drops";
 import { questsWith } from "./quests";
+import words from "#locale/data.json" with { type: "json" };
+import { countOf, fillIn } from "../text.ts";
+
+const texts = words.monsters;
 
 export interface Carves {
   part: string;
@@ -106,20 +110,20 @@ function lootOf(monster: number, quests: QuestLine[], hunted: Set<number>): Loot
   // What is carved in the training school stays there
   const carved = columns.map(({ rank, level }) => (rank === "training" ? [] : carvesOf(monster, level)));
   carved.forEach((carves, at) => carves.forEach(({ part, carves: times, drops }) => drops.forEach(({ item, count, chance }) =>
-    fill(`carve ${part}`, times ? `Carve ${part.toLowerCase()}` : part, times ? `${plural(times, "carve")}, one item each` : "From each piece that falls off in the fight", at, item, count, { chance }))));
+    fill(`carve ${part}`, times ? fillIn(texts.carvePart, { part: part.toLowerCase() }) : part, times ? fillIn(texts.carvesOneItemEach, { carves: countOf(texts.nCarves, times) }) : texts.fromEachPieceThatFalls, at, item, count, { chance }))));
   const paid = (condition: string, title: (deed: string) => string, note: string) => columns.forEach(({ list }, at) => {
     for (const { deed, count, chance, quest_slug, quest_name, counter, stars, quests: n, ...item } of rewardsWhere(condition, list.filter((q) => hunted.has(q.id)).map((q) => q.id)))
       fill(`reward ${deed}`, title(deed), note, at, item, count, { chance, quest: { slug: quest_slug, name: quest_name, rank: rankOf({ counter, stars, level: columns[at].level }), stars }, quests: n });
   });
-  paid(`CASE WHEN r.monster = ${monster} THEN r.condition END`, capital, "One of these at the end of the quest");
-  paid("CASE WHEN r.monster IS NULL THEN 'all' END", () => "Quest rewards", "The best chance of each, and where");
+  paid(`CASE WHEN r.monster = ${monster} THEN r.condition END`, capital, texts.oneOfTheseAtThe);
+  paid("CASE WHEN r.monster IS NULL THEN 'all' END", () => texts.questRewards, texts.theBestChanceOfEach);
 
   const used = columns.map((_, at) => [...groups.values()].some((g) => g.rows.some((r) => r.cells[at])));
   const kept = <T,>(list: T[]) => list.filter((_, at) => used[at]);
   return {
     ranks: kept(columns.map(({ rank, list }, at) => ({
-      rank, where: list.length === 1 ? list[0].name : plural(list.length, "quest"),
-      hauls: carved[at].filter((c) => c.carves).map((c) => ({ id: c.part, title: `${c.part}, ${plural(c.carves!, "carve")}`, how: "carve" as const, times: c.carves!, drops: c.drops, always: null, on: true })),
+      rank, where: list.length === 1 ? list[0].name : countOf(texts.nQuests, list.length),
+      hauls: carved[at].filter((c) => c.carves).map((c) => ({ id: c.part, title: `${c.part}, ${countOf(texts.nCarves, c.carves!)}`, how: "carve" as const, times: c.carves!, drops: c.drops, always: null, on: true })),
     }))),
     groups: [...groups.values()].map((g) => ({ ...g, notes: kept(g.notes), rows: tellApart(g.rows).map((r) => ({ ...r, cells: kept(r.cells) })) })),
   };

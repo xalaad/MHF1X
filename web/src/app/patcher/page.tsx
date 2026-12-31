@@ -3,32 +3,37 @@ import { JsonLd } from "@/components/json-ld";
 import { PageHead } from "@/components/page-head";
 import { Patcher } from "@/components/patcher";
 import { absolute, AUTHOR, GAME, NAME, pageMetadata, SOURCE, VERSION } from "@/lib/site";
+import words from "#locale/pages.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
+import { richText } from "@/lib/rich-text";
+
+const texts = words.patcher;
 
 export const metadata = pageMetadata({
-  title: `${NAME} patcher: patch your ISO in the browser`,
-  description: `Put ${NAME} ${VERSION} into your own ${GAME} ISO (USA, ULUS-10084), right in your browser. Nothing is uploaded, and the result plays in PPSSPP on PC and Android.`,
+  title: fillIn(texts.namePatcherPatchYourIso, { name: NAME }),
+  description: fillIn(texts.putNameVersionIntoYour, { name: NAME, version: VERSION, game: GAME }),
   path: "/patcher/",
 });
 
 const QUESTIONS = [
-  ["Is my save safe?", "Yes, your save works with the mod and opens in the original game again. There, the box shows its first 300 places only. Keep a copy anyway."],
-  ["Does it work on my phone?", "It should in PPSSPP for Android, but only PPSSPP on Windows has been tested. Patching needs about 750 MB of free space."],
-  ["Does it work on a real PSP?", "That has not been tested. It needs custom firmware, because the patched game is not signed."],
-  ["Which versions of the game work?", "Only the USA version, ULUS-10084. The European (ULES-00318) and Japanese (ULJM-05066) versions don't."],
-  ["Why does my browser download a file at the end?", "It doesn't: the Save button only writes the finished game from your browser to your disk. Chrome and Edge on a computer can write it there directly."],
-  ["How do I update?", "Patch your original ISO again. An ISO that already has the mod is refused."],
-  ["Can you give me the ISO?", "No. You need your own copy of the game."],
+  [texts.isMySaveSafe, texts.yesYourSaveWorksWith],
+  [texts.doesItWorkOnMy, texts.itShouldInPpssppFor],
+  [texts.doesItWorkOnA, texts.thatHasNotBeenTested],
+  [texts.whichVersionsOfTheGame, texts.onlyTheUsaVersionUlus],
+  [texts.whyDoesMyBrowserDownload, texts.itDoesntTheSaveButton],
+  [texts.howDoIUpdate, texts.patchYourOriginalIsoAgain],
+  [texts.canYouGiveMeThe, texts.noYouNeedYourOwn],
 ];
 
 export default function PatcherPage() {
   return (
     <>
-      <PageHead title="Patcher" path="/patcher/">
-        <p>Patch your own ISO once, right here. It never leaves your device. <Link href="/changelog/" className="link">What is new in {VERSION}</Link></p>
+      <PageHead title={texts.patcher} path="/patcher/">
+        <p>{richText(texts.patchYourOwnIsoOnce, { link: (inner) => <Link href="/changelog/" className="link">{inner}</Link>, version: VERSION })}</p>
       </PageHead>
       <Patcher />
       <section className="mt-10">
-        <h2 className="carved text-2xl">Questions</h2>
+        <h2 className="carved text-2xl">{texts.questions}</h2>
         <div className="mt-3 gap-x-10 md:columns-2">
           {QUESTIONS.map(([question, answer]) => (
             <details key={question} className="break-inside-avoid border-b border-slate">

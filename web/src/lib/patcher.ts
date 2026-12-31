@@ -1,3 +1,7 @@
+import words from "#locale/patcher.json" with { type: "json" };
+import { fillIn } from "./text.ts";
+
+const texts = words.isoCheck;
 // Applies the xdelta (VCDIFF, RFC 3284) patch to an ISO inside the browser.
 // Works on Blobs and copies nothing big: the result is made of slices of the
 // original file plus the mod's own bytes. Supports what scripts/vcdiff.py writes.
@@ -7,8 +11,8 @@ const BOOT_FILE = ["PSP_GAME", "SYSDIR", "EBOOT.BIN"];
 const ISO_SIZE = 741277696;
 const GAME_ID = "ULUS-10084";
 const OTHER_VERSIONS: Record<string, string> = {
-  "ULES-00318": "the European version",
-  "ULJM-05066": "the Japanese version, Monster Hunter Portable",
+  "ULES-00318": texts.theEuropeanVersion,
+  "ULJM-05066": texts.theJapaneseVersionMonsterHunter,
 };
 
 /** Its message tells the visitor what is wrong and what to do. */
@@ -54,23 +58,23 @@ async function findFile(iso: Blob, path: string[]): Promise<Place | null> {
 export async function identify(iso: Blob): Promise<void> {
   const magic = text(await bytes(iso, 0, 4));
   if (magic === "CISO" || magic === "ZISO") {
-    throw new PatchError("This is a compressed copy (CSO). Convert it to an ISO first, then choose the ISO.");
+    throw new PatchError(texts.thisIsACompressedCopy);
   }
   if (magic === "MCom") {
-    throw new PatchError("This is a compressed copy (CHD). Convert it to an ISO first, then choose the ISO.");
+    throw new PatchError(texts.thisIsACompressedCopy2);
   }
   if (/^(PK|7z|Rar)/.test(magic)) {
-    throw new PatchError("This is an archive. Extract the ISO from it, then choose the ISO.");
+    throw new PatchError(texts.thisIsAnArchiveExtract);
   }
-  if (text(await bytes(iso, 16 * SECTOR + 1, 5)) !== "CD001") throw new PatchError("This file is not a PSP game ISO.");
+  if (text(await bytes(iso, 16 * SECTOR + 1, 5)) !== "CD001") throw new PatchError(texts.thisFileIsNotA);
 
   const disc = await findFile(iso, ["UMD_DATA.BIN"]);
   const id = disc ? text(await bytes(iso, disc.offset, 10)) : "";
   if (id in OTHER_VERSIONS) {
-    throw new PatchError(`This is ${OTHER_VERSIONS[id]} (${id}). The mod only works with the USA version, ${GAME_ID}.`);
+    throw new PatchError(fillIn(texts.thisIsOtherVersionsId, { other_versions: OTHER_VERSIONS[id], id, game_id: GAME_ID }));
   }
   if (id !== GAME_ID) {
-    throw new PatchError(`This is a different game${id ? ` (${id})` : ""}. The mod needs Monster Hunter Freedom, USA, ${GAME_ID}.`);
+    throw new PatchError(fillIn(texts.thisIsADifferentGame, { more: id ? ` (${id})` : "", game_id: GAME_ID }));
   }
 
   const boot = await findFile(iso, BOOT_FILE);
@@ -79,11 +83,11 @@ export async function identify(iso: Blob): Promise<void> {
     // The original's is encrypted, so somebody has replaced it.
     const mod = text(program).match(/(?:MHF1 HUD|Freedom Reforged|MHF1X) (\d[\w.-]*)/);
     throw new PatchError(mod
-      ? `This ISO already has the mod, version ${mod[1]}. To update it, choose your original ISO.`
-      : "This ISO has already been modified. Choose your original, unmodified ISO.");
+      ? fillIn(texts.thisIsoAlreadyHasThe, { mod: mod[1] })
+      : texts.thisIsoHasAlreadyBeen);
   }
   if (iso.size !== ISO_SIZE) {
-    throw new PatchError("This is the right game, but the ISO is not a complete, unmodified copy: its size is different.");
+    throw new PatchError(texts.thisIsTheRightGame);
   }
 }
 
@@ -138,7 +142,7 @@ const COPY = 19;
 export async function applyPatch(
   iso: Blob, patch: Bytes, progress: (share: number) => void = () => {}, write?: (piece: Bytes) => Promise<void>,
 ): Promise<Blob | null> {
-  const damaged = () => new PatchError("The patch did not arrive in one piece. Reload the page and try again.");
+  const damaged = () => new PatchError(texts.thePatchDidNotArrive);
   if (patch[0] !== 0xd6 || patch[1] !== 0xc3 || patch[2] !== 0xc4 || patch[3] || patch[4]) throw damaged();
 
   const parts: BlobPart[] = [];
@@ -189,7 +193,7 @@ export async function applyPatch(
       made += piece.length;
     }
     if (made !== total || check !== expected) {
-      throw new PatchError("This is the right game, but not a clean copy: some of its data is different. Make a new ISO from your disc.");
+      throw new PatchError(texts.thisIsTheRightGame2);
     }
     done += total;
     window.at = codeEnd + addressSize;

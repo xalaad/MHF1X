@@ -1,18 +1,21 @@
 "use client";
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { plural } from "@/lib/labels";
 import { askOwn, keepServer } from "@/lib/own-servers";
 import { hunters, type OwnServerNow } from "@/lib/servers";
 import { Icon } from "./icons";
+import words from "#locale/online.json" with { type: "json" };
+import { countOf, fillIn } from "@/lib/text";
 
-const STEPS = ["Which server?", "Does it answer?", "What do you call it?"];
+const texts = words.addServer;
+
+const STEPS = [texts.whichServer, texts.doesItAnswer, texts.whatDoYouCallIt];
 
 /** What the look at a server found, in a sentence. */
 function found(now: OwnServerNow) {
-  if (!now.answers) return "It does not answer now. You can add it anyway, and it shows up once it does.";
-  const inFreedom = `${plural(hunters(now), "hunter")} in Monster Hunter Freedom now`;
-  return now.report ? `It answers, and its live data was found: ${inFreedom}, ${plural(now.players ?? 0, "player")} in all games.` : `It answers: ${inFreedom}. It publishes no live data, so its halls are asked directly.`;
+  if (!now.answers) return texts.itDoesNotAnswerNow;
+  const inFreedom = fillIn(texts.huntersInMonsterHunterFreedom, { hunters: countOf(texts.nHunters, hunters(now)) });
+  return now.report ? fillIn(texts.itAnswersAndItsLive, { inFreedom, players: countOf(texts.nPlayers, now.players ?? 0) }) : fillIn(texts.itAnswersInfreedomItPublishes, { inFreedom });
 }
 
 /** Adds a server of one's own choice in three steps: its address, a look at it, a name. */
@@ -59,14 +62,14 @@ export function AddServer({ close, added }: { close: () => void; added: (host: s
   return (
     <dialog ref={dialog} className="sheet from-side panel" aria-labelledby="add-server" onClose={close} onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}>
       <div className="flex items-center justify-between bg-weave pl-3">
-        <h2 id="add-server" className="carved text-2xl">Add a server</h2>
-        <button type="button" className="shut" onClick={() => dialog.current?.close()}>Close<Icon name="close" className="size-4" /></button>
+        <h2 id="add-server" className="carved text-2xl">{texts.addAServer}</h2>
+        <button type="button" className="shut" onClick={() => dialog.current?.close()}>{texts.close}<Icon name="close" className="size-4" /></button>
       </div>
       <form onSubmit={next} className="p-4" noValidate>
-        <ol aria-label="Steps" className="mb-5 flex gap-1.5">{STEPS.map((title, n) => <li key={title} aria-current={n === step ? "step" : undefined} className={`h-1.5 flex-1 ${n <= step ? "bg-jade" : "bg-weave-light"}`}><span className="sr-only">{title}</span></li>)}</ol>
+        <ol aria-label={texts.steps} className="mb-5 flex gap-1.5">{STEPS.map((title, n) => <li key={title} aria-current={n === step ? "step" : undefined} className={`h-1.5 flex-1 ${n <= step ? "bg-jade" : "bg-weave-light"}`}><span className="sr-only">{title}</span></li>)}</ol>
         <h3 className="text-xl font-bold">{step + 1}. {STEPS[step]}</h3>
         {step === 0 && (
-          <label className="mt-2 block">The address of the ad hoc server, as you would enter it in PPSSPP
+          <label className="mt-2 block">{texts.theAddressOfTheAd}
             <input className={`${field} mt-2`} value={host} onChange={(e) => setHost(e.target.value)} placeholder="play.example.com" autoCapitalize="none" autoComplete="off" spellCheck={false} inputMode="url" maxLength={300} />
           </label>
         )}
@@ -74,22 +77,22 @@ export function AddServer({ close, added }: { close: () => void; added: (host: s
           <>
             <p className="mt-2 font-bold break-words">{now.host}</p>
             <p className={now.answers ? "text-note" : "text-most"}>{found(now)}</p>
-            <label className="mt-4 block text-dust">Live data (data.json or status.xml), if it is somewhere else
+            <label className="mt-4 block text-dust">{texts.liveDataDataJsonOr}
               <input className={`${field} mt-2`} value={report} onChange={(e) => setReport(e.target.value)} placeholder="https://" autoCapitalize="none" autoComplete="off" spellCheck={false} inputMode="url" maxLength={300} />
             </label>
           </>
         )}
         {step === 2 && (
-          <label className="mt-2 block">A name for your list. It stays on this device
+          <label className="mt-2 block">{texts.aNameForYourList}
             <input className={`${field} mt-2`} value={name} onChange={(e) => setName(e.target.value)} placeholder={now?.host} maxLength={40} autoComplete="off" />
           </label>
         )}
-        <p role="status" className="mt-3 min-h-7 text-most">{busy ? <span className="text-dust">Asking the server…</span> : problem}</p>
+        <p role="status" className="mt-3 min-h-7 text-most">{busy ? <span className="text-dust">{texts.askingTheServer}</span> : problem}</p>
         <div className="mt-2 flex justify-between gap-3">
-          {step > 0 ? <button type="button" className="button quiet" disabled={busy} onClick={() => { setStep(step - 1); setProblem(""); }}>Back</button> : <span />}
-          <button type="submit" className="button" disabled={busy}>{step === 2 ? "Add it" : step === 1 && report.trim() !== now?.report ? "Look there" : "Next"}</button>
+          {step > 0 ? <button type="button" className="button quiet" disabled={busy} onClick={() => { setStep(step - 1); setProblem(""); }}>{texts.back}</button> : <span />}
+          <button type="submit" className="button" disabled={busy}>{step === 2 ? texts.addIt : step === 1 && report.trim() !== now?.report ? texts.lookThere : texts.next}</button>
         </div>
-        <p className="mt-6 text-base text-dust">A server in your own Wi-Fi cannot be seen from a website. MHX on your phone or PC finds those by itself.</p>
+        <p className="mt-6 text-base text-dust">{texts.aServerInYourOwn}</p>
       </form>
     </dialog>
   );

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type KeyboardEvent, type MouseEvent, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { QuestDetails } from "@/lib/data/quests";
 import { useHunter } from "@/lib/hunter";
-import { dropsLike, money, plural, RANK_ORDER, RANK_TEXT, rankOf, RANKS } from "@/lib/labels";
+import { dropsLike, money, RANK_ORDER, RANK_TEXT, rankOf, RANKS, term } from "@/lib/labels";
 import { monsterPicture } from "@/lib/paths";
 import { asset } from "@/lib/site";
 import type { QuestLine } from "@/lib/types";
@@ -15,6 +15,10 @@ import { Pick } from "./pick";
 import { RankMark } from "./rank-mark";
 import { QuestSide } from "./quest-view";
 import { Failed, ListShimmer } from "./states";
+import words from "#locale/quests.json" with { type: "json" };
+import { countOf, fillIn } from "@/lib/text";
+
+const texts = words.questBoard;
 
 /** All empty: every quest there is. */
 const NONE = { rank: "", stars: "", monster: "", place: "", text: "" };
@@ -124,41 +128,41 @@ export function QuestBoard({ quests }: { quests: QuestLine[] }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
-        <Find label="Find a quest" value={filters.text} onChange={(text) => change({ text })} placeholder="Quest, monster or place" className="max-sm:col-span-2" />
-        <Pick label="Monster" tiles value={monster} onChange={(slug) => change({ monster: slug })} options={[{ value: "", label: "Any monster" },
+        <Find label={texts.findAQuest} value={filters.text} onChange={(text) => change({ text })} placeholder={texts.questMonsterOrPlace} className="max-sm:col-span-2" />
+        <Pick label={texts.monster} tiles value={monster} onChange={(slug) => change({ monster: slug })} options={[{ value: "", label: texts.anyMonster },
           ...monsters.map(([slug, name]) => ({ value: slug, label: name, mark: <img src={asset(monsterPicture(slug, "small"))} alt="" width={320} height={207} loading="lazy" className="h-8 w-auto" /> }))]} />
-        <Pick label="Place" value={place} onChange={(name) => change({ place: name })} options={[{ value: "", label: "Any place" }, ...places.map((name) => ({ value: name, label: name }))]} />
-        <button type="button" className={`choice max-sm:col-span-2 ${filtered ? "" : "max-sm:hidden"}`} disabled={!filtered} onClick={() => change(NONE)}>Show all {quests.length}</button>
+        <Pick label={texts.place} value={place} onChange={(name) => change({ place: name })} options={[{ value: "", label: texts.anyPlace }, ...places.map((name) => ({ value: name, label: term(name) }))]} />
+        <button type="button" className={`choice max-sm:col-span-2 ${filtered ? "" : "max-sm:hidden"}`} disabled={!filtered} onClick={() => change(NONE)}>{fillIn(texts.showAllN, { n: quests.length })}</button>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <div className="scroll-row max-w-full" role="group" aria-label="Rank">
+        <div className="scroll-row max-w-full" role="group" aria-label={texts.rank}>
           {RANK_ORDER.map((name) => (
-            <button key={name} type="button" disabled={!byRank.has(name) && rank !== name} aria-pressed={name === rank} title={`${RANK_TEXT[name]}: ${plural(byRank.get(name)?.length ?? 0, "quest")}`} onClick={() => change({ rank: name === rank ? "" : name })} className={`choice rank-tab rank-${name}`}>{RANKS[name]}</button>
+            <button key={name} type="button" disabled={!byRank.has(name) && rank !== name} aria-pressed={name === rank} title={`${RANK_TEXT[name]}: ${countOf(texts.nQuests, byRank.get(name)?.length ?? 0)}`} onClick={() => change({ rank: name === rank ? "" : name })} className={`choice rank-tab rank-${name}`}>{RANKS[name]}</button>
           ))}
         </div>
-        <div className="scroll-row max-w-full" role="group" aria-label="Stars">
+        <div className="scroll-row max-w-full" role="group" aria-label={texts.stars}>
           {STARS.map((n) => (
-            <button key={n} type="button" disabled={!byStars.has(n) && stars !== String(n)} aria-pressed={stars === String(n)} aria-label={plural(n, "star")} title={plural(byStars.get(n)?.length ?? 0, "quest")}
+            <button key={n} type="button" disabled={!byStars.has(n) && stars !== String(n)} aria-pressed={stars === String(n)} aria-label={countOf(texts.nStars, n)} title={countOf(texts.nQuests, byStars.get(n)?.length ?? 0)}
               onClick={() => change({ stars: stars === String(n) ? "" : String(n) })} className="choice numbers px-2.5!">{n}★</button>
           ))}
         </div>
-        <p className="numbers ml-auto text-dust" role="status">{plural(count, "quest")}</p>
+        <p className="numbers ml-auto text-dust" role="status">{countOf(texts.nQuests, count)}</p>
       </div>
 
       <div className="mt-2 grid gap-3 lg:h-[calc(100dvh-15.8rem)] lg:min-h-[26rem] lg:grid-cols-[minmax(0,1fr)_27rem] xl:h-[calc(100dvh-15.8rem)] xl:grid-cols-[minmax(0,1fr)_30rem]">
         <div ref={list} className="min-w-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-2" onKeyDown={move}>
           {shelves.map(({ rank: name, level, all }) => (
             <details key={`${name} ${level} ${folded}`} open={!folded}>
-              <summary className={`shelf rank-${name}`}><h2 className="contents">{RANKS[name]} <span className="numbers" aria-label={plural(level, "star")}>{level}★</span><span className="numbers ml-auto text-base font-normal text-dust">{plural(all.length, "quest")}</span></h2></summary>
+              <summary className={`shelf rank-${name}`}><h2 className="contents">{RANKS[name]} <span className="numbers" aria-label={countOf(texts.nStars, level)}>{level}★</span><span className="numbers ml-auto text-base font-normal text-dust">{countOf(texts.nQuests, all.length)}</span></h2></summary>
               <ul className="grid gap-1.5 pt-1.5 pb-3 sm:grid-cols-2">
                 {all.map((quest) => <Card key={quest.id} quest={quest} twin={quest.twin ? twins.get(quest.twin) : undefined} done={done.has(quest.id)} open={quest.slug === shown} onOpen={open} />)}
               </ul>
             </details>
           ))}
-          {!count && <p className="py-8">No quest has all of that. <button type="button" className="link min-h-11" onClick={() => change(NONE)}>Show all quests</button></p>}
+          {!count && <p className="py-8">{texts.noQuestHasAllOf}{" "}<button type="button" className="link min-h-11" onClick={() => change(NONE)}>{texts.showAllQuests}</button></p>}
         </div>
         {wide !== false && (
-          <aside key={answer.data?.slug} aria-label="The chosen quest" className="panel overflow-y-auto overscroll-contain max-lg:hidden">
+          <aside key={answer.data?.slug} aria-label={texts.theChosenQuest} className="panel overflow-y-auto overscroll-contain max-lg:hidden">
             <Chosen answer={answer} slug={shown} onOpen={open} />
           </aside>
         )}
@@ -182,10 +186,10 @@ function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void
     if (!open) dialog.current?.close();
   }, [open]);
   return (
-    <dialog ref={dialog} className="sheet from-side panel" aria-label="The chosen quest" onClose={onClose} onClick={(event) => event.target === event.currentTarget && onClose()}>
+    <dialog ref={dialog} className="sheet from-side panel" aria-label={texts.theChosenQuest} onClose={onClose} onClick={(event) => event.target === event.currentTarget && onClose()}>
       <div className="sticky top-0 z-10 flex items-center justify-between bg-weave pl-3">
-        <strong className="text-note">Quest</strong>
-        <button type="button" className="tool" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
+        <strong className="text-note">{texts.quest}</strong>
+        <button type="button" className="tool" aria-label={texts.close} onClick={onClose}><Icon name="close" /></button>
       </div>
       {children}
     </dialog>
@@ -219,10 +223,10 @@ function Card({ quest, twin, done, open, onOpen }: CardProps) {
           {!faces.length && <Icon name="plan" className="size-9 text-ember/70" />}
         </span>
         <span className="min-w-0 flex-1">
-          <strong className="flex justify-between gap-2">{quest.name}{done && <span role="img" aria-label="Done" title="Done" className="text-jade"><Icon name="check" className="size-5" /></span>}</strong>
-          <span className="mt-0.5 flex flex-wrap items-center gap-1.5"><RankMark rank={rankOf(quest)} stars={quest.stars} />{twin && <><span className="text-base">and</span><RankMark rank={rankOf(twin)} stars={twin.stars} /></>}</span>
+          <strong className="flex justify-between gap-2">{quest.name}{done && <span role="img" aria-label={texts.done} title={texts.done} className="text-jade"><Icon name="check" className="size-5" /></span>}</strong>
+          <span className="mt-0.5 flex flex-wrap items-center gap-1.5"><RankMark rank={rankOf(quest)} stars={quest.stars} />{twin && <><span className="text-base">{texts.and}</span><RankMark rank={rankOf(twin)} stars={twin.stars} /></>}</span>
           <span className="mt-0.5 line-clamp-2 text-base">{quest.goal}</span>
-          <span className="flex flex-wrap justify-between gap-x-3 text-base text-[#e4cdb0]"><span>{[quest.place, dropsLike(quest)].filter(Boolean).join(", ")}</span><span className="numbers">{money(quest.reward)}</span></span>
+          <span className="flex flex-wrap justify-between gap-x-3 text-base text-[#e4cdb0]"><span>{[term(quest.place), dropsLike(quest)].filter(Boolean).join(", ")}</span><span className="numbers">{money(quest.reward)}</span></span>
         </span>
       </Link>
     </li>

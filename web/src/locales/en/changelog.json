@@ -1,0 +1,21 @@
+{
+  "changeList": {
+    "kindOfChange": "Kind of change",
+    "all": "All",
+    "searchTheChanges": "Search the changes",
+    "farmSmith117": "Farm, smith, 1.17…",
+    "noChangeFitsTryAnother": "No change fits. Try another word, or all kinds.",
+    "newest": "Newest",
+    "linkToVersion": "Link to {version}",
+    "onGithub": "On GitHub"
+  },
+  "kinds": {
+    "new": "New",
+    "better": "Better",
+    "fixed": "Fixed"
+  },
+  "feed": {
+    "title": "{name} versions",
+    "whatIsNew": "What is new in {name}"
+  }
+}

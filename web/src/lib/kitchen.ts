@@ -1,5 +1,8 @@
 // What a meal does, worked out the way the game rolls it. The same as asm/kitchen.asm in the mod.
 import type { Kitchen } from "./types";
+import words from "#locale/town.json" with { type: "json" };
+
+const texts = words.kitchen;
 
 export interface Chef {
   /** Numbers of the rows in the game's tables. */
@@ -9,8 +12,8 @@ export interface Chef {
   level: number;
 }
 
-export const GROUPS = ["Meat", "Vegetable", "Fish", "Bran", "Oil", "Milk", "Drink"];
-export const STATS = ["", "Attack", "Defense", "Health", "Stamina"];
+export const GROUPS = texts.foods;
+export const STATS = ["", ...texts.stats];
 export const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const ALL = 65362; // the values the game's random number can have
 
@@ -30,7 +33,7 @@ export function skillsOf(kitchen: Kitchen, set: number, level: number): { id: nu
 export const felyneName = (kitchen: Kitchen, id: number) =>
   kitchen.skills[id].replace(/^Felyne ?/, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/ ?\[H(i)?\]/, " (Hi)").replace(/ ?\[Lo?\]/, " (Lo)");
 
-export const RARITIES = ["Common", "Uncommon", "Rare", "Very rare"];
+export const RARITIES = texts.rarities;
 /** The first level of each of the three rows of weights. */
 export const RARITY_LEVELS = [1, 4, 7];
 /** 0 to 3, by how often a skill comes up over all cats and levels. The same steps as asm/cats.asm. */
@@ -94,4 +97,4 @@ export function moveFood(kitchen: Kitchen, food: number, from: number, to: numbe
 }
 
 export const tasteName = (kitchen: Kitchen, taste: number) =>
-  kitchen.tastes[taste].map((n, i) => ({ n, name: GROUPS[i] })).filter(({ n }) => n).sort((a, b) => b.n - a.n).map(({ n, name }) => `${name} ${"★".repeat(n)}`).join(", ") || "Nothing";
+  kitchen.tastes[taste].map((n, i) => ({ n, name: GROUPS[i] })).filter(({ n }) => n).sort((a, b) => b.n - a.n).map(({ n, name }) => `${name} ${"★".repeat(n)}`).join(", ") || texts.nothing;

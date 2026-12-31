@@ -3,7 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { addUp, fits, type Found, goodSkills, type Outfit, pointsFor, rarityOf, skillKey, stageOfAll, TORSO_INC, type Way, type Wish } from "@/lib/armor";
 import type { ArmorSet } from "@/lib/data/gear";
-import { PART_ORDER, PARTS, plural, signed, STAGES } from "@/lib/labels";
+import { PART_ORDER, PARTS, signed, STAGES } from "@/lib/labels";
 import { setPicture } from "@/lib/paths";
 import { asset } from "@/lib/site";
 import type { Gender, Hunter, Part, Piece, Tree } from "@/lib/types";
@@ -15,11 +15,15 @@ import { Pick } from "./pick";
 import { type Items, PieceNeeds, PiecesHint, Resistances } from "./piece-card";
 import { GearPicture } from "./picture";
 import { RarityFilter, RarityMark } from "./rarity";
+import words from "#locale/armor.json" with { type: "json" };
+import { countOf, fillIn, number } from "@/lib/text";
+
+const texts = words.piecePicker;
 
 const LIST = "max-h-[60dvh] min-h-0 flex-1 overflow-y-auto overscroll-contain lg:max-h-none";
 const MIXES = 8;
-const SORTS = { defense: "Defense", rarity: "Rarity", name: "Name" };
-const SET_SORTS = { game: "As in the game", defense: "Strongest", rarity: "Rarest" };
+const SORTS = { defense: texts.defense, rarity: texts.rarity, name: texts.name };
+const SET_SORTS = { game: texts.asInTheGame, defense: texts.strongest, rarity: texts.rarest };
 
 interface Props {
   part: Part;
@@ -53,14 +57,14 @@ export function PiecePicker({ part, pieces, trees, items, gender, outfit, onChoo
     .sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : sort === "rarity" ? b.rarity - a.rarity || b.defense - a.defense : b.defense - a.defense));
   return (
     <>
-      <div className="flex gap-px py-2" role="group" aria-label="Part of the body">
+      <div className="flex gap-px py-2" role="group" aria-label={texts.partOfTheBody}>
         {PART_ORDER.map((name) => (
           <button key={name} type="button" className="choice grid flex-1 place-items-center px-0" aria-pressed={name === part} aria-label={PARTS[name]} title={PARTS[name]} onClick={() => onPart(name)}><Icon name={name} /></button>
         ))}
       </div>
       <div className="flex gap-2 pb-2">
-        <Find label={`Find a piece for the ${PARTS[part].toLowerCase()}`} value={text} onChange={setText} placeholder="Name or skill" />
-        <Pick label="Sort by" className="w-36 shrink-0" value={sort} onChange={(key) => setSort(key as keyof typeof SORTS)} options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))} />
+        <Find label={fillIn(texts.findAPieceForThe, { parts: PARTS[part].toLowerCase() })} value={text} onChange={setText} placeholder={texts.nameOrSkill} />
+        <Pick label={texts.sortBy} className="w-36 shrink-0" value={sort} onChange={(key) => setSort(key as keyof typeof SORTS)} options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))} />
       </div>
       <RarityFilter of={here.map((piece) => piece.rarity)} value={rarity} onChange={setRarity} />
       <ul ref={list} className={`${LIST} relative`}>
@@ -82,13 +86,13 @@ export function PiecePicker({ part, pieces, trees, items, gender, outfit, onChoo
                   {worn && more !== 0 && <span className={`text-base ${more > 0 ? "text-jade" : "text-most"}`}>{signed(more)}</span>}
                 </span>
               </button>
-              <button type="button" className="tool h-auto!" aria-expanded={open === piece.id} aria-controls={`needs-${piece.id}`} aria-label={`Materials of ${piece.name}`} onClick={() => setOpen(open === piece.id ? null : piece.id)}><Icon name="next" className={`size-5 transition-transform ${open === piece.id ? "-rotate-90" : "rotate-90"}`} /></button></div>
+              <button type="button" className="tool h-auto!" aria-expanded={open === piece.id} aria-controls={`needs-${piece.id}`} aria-label={fillIn(texts.materialsOfName, { name: piece.name })} onClick={() => setOpen(open === piece.id ? null : piece.id)}><Icon name="next" className={`size-5 transition-transform ${open === piece.id ? "-rotate-90" : "rotate-90"}`} /></button></div>
               {open === piece.id && <PieceNeeds piece={piece} gender={gender} items={items} />}
             </li>
           );
         })}
       </ul>
-      {!found.length && <p className="p-3">Nothing fits. Try another word, or the other kind of hunter.</p>}
+      {!found.length && <p className="p-3">{texts.nothingFitsTryAnotherWord}</p>}
     </>
   );
 }
@@ -127,14 +131,14 @@ export function SetPicker({ sets, byId, trees, items, hunter, gender, outfit, on
   return (
     <>
       <div className="flex gap-2 py-2">
-        <Find label="Find a set by its name or skill" value={text} onChange={setText} placeholder="Name or skill" />
-        <Pick label="Sort by" className="w-40 shrink-0" value={sort} onChange={(key) => setSort(key as keyof typeof SET_SORTS)} options={Object.entries(SET_SORTS).map(([value, label]) => ({ value, label }))} />
+        <Find label={texts.findASetByIts} value={text} onChange={setText} placeholder={texts.nameOrSkill} />
+        <Pick label={texts.sortBy} className="w-40 shrink-0" value={sort} onChange={(key) => setSort(key as keyof typeof SET_SORTS)} options={Object.entries(SET_SORTS).map(([value, label]) => ({ value, label }))} />
       </div>
       <RarityFilter of={all.map((one) => one.rarity)} value={rarity} onChange={setRarity} />
-      <p className="sr-only" role="status">{plural(found.length, "set")}</p>
+      <p className="sr-only" role="status">{countOf(texts.nSets, found.length)}</p>
       {mixes.length > 0 && (
-        <div className="scroll-row mb-2 items-center gap-1" role="group" aria-label="Mix sets for a skill">
-          <span className="shrink-0 text-note">Mix sets for</span>
+        <div className="scroll-row mb-2 items-center gap-1" role="group" aria-label={texts.mixSetsForASkill}>
+          <span className="shrink-0 text-note">{texts.mixSetsFor}</span>
           {mixes.map((s) => <button key={skillKey(s)} type="button" className="choice m-0! shrink-0" onClick={() => onMix(s)}>{s.name}</button>)}
         </div>
       )}
@@ -146,20 +150,20 @@ export function SetPicker({ sets, byId, trees, items, hunter, gender, outfit, on
               <span className="suit-stage">
                 <img src={asset(setPicture(set.slug, gender))} alt="" width={220} height={360} loading="lazy" />
                 <RarityMark rarity={rarity} className="absolute top-0 left-0" />
-                {pieces.length < 5 && <span className="absolute top-0 right-0 bg-[#1d110acc] px-1.5 text-base">{plural(pieces.length, "piece")}</span>}
+                {pieces.length < 5 && <span className="absolute top-0 right-0 bg-[#1d110acc] px-1.5 text-base">{countOf(texts.nPieces, pieces.length)}</span>}
               </span>
               <span className="suit-text">
                 <strong className="block text-lg leading-tight">{set.name}</strong>
-                <span className="numbers block text-base"><strong className="text-note">{totals.defense}</strong> <span className="text-dust">Defense</span></span>
+                <span className="numbers block text-base"><strong className="text-note">{totals.defense}</strong> <span className="text-dust">{texts.defense}</span></span>
                 <span className="suit-stats numbers"><Resistances of={totals.resistance} /></span>
-                <span className="block text-base text-jade">{skills.slice(0, 2).join(", ")}{skills.length > 2 && ` and ${skills.length - 2} more`}</span>
-                <span className="block text-base text-dust">{stage === null ? "Not from the smith" : STAGES[stage]}</span>
+                <span className="block text-base text-jade">{skills.slice(0, 2).join(", ")}{skills.length > 2 && fillIn(texts.andNMore, { n: skills.length - 2 })}</span>
+                <span className="block text-base text-dust">{stage === null ? texts.notFromTheSmith : STAGES[stage]}</span>
               </span>
             </button>
           </li>
         ))}
       </ul>
-      {!found.length && <p className="p-3">No whole set{rarity && ` of rarity ${rarity}`} has “{text}” in its name or skills.{mixes.length > 0 && " Mix one above."}</p>}
+      {!found.length && <p className="p-3">{fillIn(texts.noWholeSetMoreHas, { more: rarity && fillIn(texts.ofRarityRarity, { rarity }), text, more2: mixes.length > 0 && texts.mixOneAbove })}</p>}
     </>
   );
 }
@@ -185,11 +189,11 @@ export function FoundWays({ found: { ways, options }, owned, ...rest }: FoundPro
     <div className={LIST}>
       {[...Map.groupBy(ways.slice(0, shown), (way) => way.stage)].map(([stage, same]) => (
         <section key={stage} aria-label={STAGES[stage]}>
-          <h3 className="bar-title sticky top-0 z-1 text-base">{stage === 0 && owned.length ? "What you own, and Village quests" : STAGES[stage]}</h3>
+          <h3 className="bar-title sticky top-0 z-1 text-base">{stage === 0 && owned.length ? texts.whatYouOwnAndVillage : STAGES[stage]}</h3>
           <ul>{same.map((way) => <FoundWay key={way.key} way={way} options={options} have={have} open={open === way.key} onOpen={(on) => setOpen(on ? way.key : null)} {...rest} />)}</ul>
         </section>
       ))}
-      {shown < ways.length && <button type="button" className="button my-2 w-full" onClick={() => setShown(shown + 2 * AT_ONCE)}>Show more of {ways.length.toLocaleString("en-US")}</button>}
+      {shown < ways.length && <button type="button" className="button my-2 w-full" onClick={() => setShown(shown + 2 * AT_ONCE)}>{fillIn(texts.showMoreOfN, { n: number(ways.length) })}</button>}
     </div>
   );
 }
@@ -218,23 +222,23 @@ function FoundWay({ way, options, wishes, have, trees, items, gender, open, onOp
             {PART_ORDER.map((part) => {
               const piece = outfit[part];
               return piece ? <GearPicture key={part} src={lookOf(piece, gender)} icon={part} rarity={piece.rarity} size={40} />
-                : <span key={part} className="any-piece" title={`${PARTS[part]}: any piece`}>Any</span>;
+                : <span key={part} className="any-piece" title={fillIn(texts.partsAnyPiece, { parts: PARTS[part] })}>{texts.any}</span>;
             })}
           </span>
           <span className="numbers block text-base">{pieces.map((piece) => `${piece.name} ${points(piece)}`).join(", ")}</span>
         </span>
         <span className="numbers text-right leading-tight">
-          <strong className="block text-2xl text-note">{pieces.length}</strong><span className="block text-base text-dust">{pieces.length === 1 ? "piece" : "pieces"}</span>
-          {mine > 0 && <span className="block text-base whitespace-nowrap text-jade">{mine} owned</span>}
+          <strong className="block text-2xl text-note">{pieces.length}</strong><span className="block text-base text-dust">{pieces.length === 1 ? texts.piece : texts.pieces}</span>
+          {mine > 0 && <span className="block text-base whitespace-nowrap text-jade">{fillIn(texts.mineOwned, { mine })}</span>}
         </span>
       </button>
       {open && (
         <div className="grid gap-1.5 px-2 pb-3">
           {pieces.map(({ part }) => ({ part, all: options(way, outfit, part) })).map(({ part, all }) => (
-            <Pick key={part} label={`${PARTS[part]}, ${plural(all.length, "piece")} that ${all.length === 1 ? "fits" : "fit"}`} className="w-full" value={String(outfit[part]!.id)} onChange={(id) => swap(all.find((piece) => piece.id === Number(id))!)}
-              options={all.map((piece) => ({ value: String(piece.id), label: piece.name, mark: <RarityMark rarity={piece.rarity} />, note: `${points(piece)}, ${have.has(piece.id) ? "you own it" : `Defense ${piece.defense}`}` }))} />
+            <Pick key={part} label={fillIn(texts.partsPiecesThatMore, { parts: PARTS[part], pieces: countOf(texts.nPieces, all.length), more: all.length === 1 ? "fits" : "fit" })} className="w-full" value={String(outfit[part]!.id)} onChange={(id) => swap(all.find((piece) => piece.id === Number(id))!)}
+              options={all.map((piece) => ({ value: String(piece.id), label: piece.name, mark: <RarityMark rarity={piece.rarity} />, note: `${points(piece)}, ${have.has(piece.id) ? texts.youOwnIt : fillIn(texts.defenseDefense, { defense: piece.defense })}` }))} />
           ))}
-          {free.length > 0 && <p className="text-base text-dust">{free.join(", ")}: any piece, as long as it takes no {wanted} points away.</p>}
+          {free.length > 0 && <p className="text-base text-dust">{fillIn(texts.freeAnyPieceAsLong, { free: free.join(", "), wanted })}</p>}
         </div>
       )}
     </li>

@@ -1,4 +1,5 @@
 import type { IconName } from "@/components/icons";
+import texts from "#locale/menu.json" with { type: "json" };
 
 export interface Page {
   href: string;
@@ -11,28 +12,28 @@ export interface Page {
 
 /** The pages in the menu, in their order. */
 export const PAGES: Page[] = [
-  { href: "/monsters/", name: "Monsters", about: "Hitzones in 3D, ailments and drops", icon: "hunt", all: "All monsters" },
-  { href: "/quests/", name: "Quests", about: "Rewards, maps and gathering points", icon: "plan", all: "The quest board" },
-  { href: "/weapons/", name: "Weapons", about: "Every upgrade path with its materials", icon: "sword", all: "All weapons" },
-  { href: "/armor/", name: "Armor", about: "Dress a hunter, find sets by skill", icon: "chest", all: "Dress a hunter" },
-  { href: "/items/", name: "Items", about: "Where to get them, what they make", icon: "item", all: "All items" },
+  { href: "/monsters/", ...texts.monsters, icon: "hunt" },
+  { href: "/quests/", ...texts.quests, icon: "plan" },
+  { href: "/weapons/", ...texts.weapons, icon: "sword" },
+  { href: "/armor/", ...texts.armor, icon: "chest" },
+  { href: "/items/", ...texts.items, icon: "item" },
 ];
 
 /** Those that share one place in the menu. */
 export const MORE: { name: string; about: string; icon: IconName; pages: Page[] }[] = [
-  { name: "Town", about: "Before the hunt: eat, harvest and meet others", icon: "town", pages: [
-    { href: "/kitchen/", name: "Kitchen", about: "What a meal does, and the Felyne skills", icon: "town" },
-    { href: "/farm/", name: "Farm", about: "Everything from one box", icon: "town" },
-    { href: "/gathering-hall/", name: "Gathering Hall", about: "Playing online together", icon: "town" },
+  { ...texts.town, icon: "town", pages: [
+    { href: "/kitchen/", ...texts.kitchen, icon: "town" },
+    { href: "/farm/", ...texts.farm, icon: "town" },
+    { href: "/gathering-hall/", ...texts.gatheringHall, icon: "town" },
   ] },
-  { name: "Mod", about: "MHF1X itself, and what plays it online", icon: "mod", pages: [
-    { href: "/patcher/", name: "Patcher", about: "Put the mod into your own ISO", icon: "mod" },
-    { href: "/mhx/", name: "MHX Connect", about: "Play together, on Android and Windows", icon: "mod" },
-    { href: "/features/", name: "Features", about: "What changes in the game", icon: "mod" },
-    { href: "/changelog/", name: "Changelog", about: "What is new in every version", icon: "mod" },
+  { ...texts.mod, icon: "mod", pages: [
+    { href: "/patcher/", ...texts.patcher, icon: "mod" },
+    { href: "/mhx/", ...texts.mhx, icon: "mod" },
+    { href: "/features/", ...texts.features, icon: "mod" },
+    { href: "/changelog/", ...texts.changelog, icon: "mod" },
   ] },
 ];
 
-export const HUNTER: Page = { href: "/hunter/", name: "Hunter", about: "Your save, your wishlist and the best quests for it", icon: "head" };
+export const HUNTER: Page = { href: "/hunter/", ...texts.hunter, icon: "head" };
 
 export const ALL = [...PAGES, HUNTER, ...MORE.flatMap((group) => group.pages)];

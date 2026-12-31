@@ -5,9 +5,13 @@ import { PageHead } from "@/components/page-head";
 import { RankMark } from "@/components/rank-mark";
 import type { Tab } from "@/components/tabs";
 import { monsterBySlug, type MonsterDetails, monsterLines } from "@/lib/data/monsters";
-import { capital, dropsLike, plural, rankOf } from "@/lib/labels";
+import { capital, dropsLike, rankOf, term } from "@/lib/labels";
 import { monsterPicture } from "@/lib/paths";
 import { GAME, pageMetadata } from "@/lib/site";
+import words from "#locale/pages.json" with { type: "json" };
+import { countOf, fillIn } from "@/lib/text";
+
+const texts = words.monstersSlug;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -21,11 +25,11 @@ export const generateStaticParams = () => monsterLines().map(({ slug }) => ({ sl
 export async function generateMetadata({ params }: Props) {
   const monster = monsterBySlug((await params).slug);
   if (!monster) notFound();
-  const best = monster.zones[0]?.best.join(" and ");
+  const best = monster.zones[0]?.best.map(term).join(" and ");
   return pageMetadata({
-    title: monster.large ? `${monster.name} weakness, hitzones and drops` : `${monster.name} drops and quests`,
-    description: `${monster.name} in ${GAME}: ${best ? `weak to ${best}, ` : ""}${monster.large ? "damage to every part, ailments, " : ""}` +
-      `all carves and quest rewards with their chances, and the ${plural(monster.quests.length, "quest")} where you meet it.`,
+    title: monster.large ? fillIn(texts.nameWeaknessHitzonesAndDrops, { name: monster.name }) : fillIn(texts.nameDropsAndQuests, { name: monster.name }),
+    description: fillIn(texts.nameInGameMoreMore2, { name: monster.name, game: GAME, more: best ? fillIn(texts.weakToBest, { best }) : "", more2: monster.large ? texts.damageToEveryPartAilments : "" }) +
+      fillIn(texts.allCarvesAndQuestRewards, { quests: countOf(texts.nQuests, monster.quests.length) }),
     path: `/monsters/${monster.slug}/`,
     image: monsterPicture(monster.slug, "share"),
   });
@@ -34,13 +38,13 @@ export async function generateMetadata({ params }: Props) {
 export default async function MonsterPage({ params }: Props) {
   const monster = monsterBySlug((await params).slug);
   if (!monster) notFound();
-  const size = `${monster.long.toFixed(1)} m long, ${monster.high.toFixed(1)} m high`;
+  const size = fillIn(texts.longMLongHighM, { long: monster.long.toFixed(1), high: monster.high.toFixed(1) });
   const more: Tab[] = [];
-  if (monster.ailments.length) more.push({ id: "ailments", label: "Ailments", content: <Ailments monster={monster} /> });
-  more.push({ id: "quests", label: plural(monster.quests.length, "quest"), content: <Quests monster={monster} /> });
+  if (monster.ailments.length) more.push({ id: "ailments", label: texts.ailments, content: <Ailments monster={monster} /> });
+  more.push({ id: "quests", label: countOf(texts.nQuests, monster.quests.length), content: <Quests monster={monster} /> });
   return (
     <>
-      <PageHead title={monster.name} trail={[{ name: "Monsters", path: "/monsters/" }]} path={`/monsters/${monster.slug}/`} />
+      <PageHead title={monster.name} trail={[{ name: texts.monsters, path: "/monsters/" }]} path={`/monsters/${monster.slug}/`} />
       <MonsterStage key={monster.slug} slug={monster.slug} name={monster.name} size={size} zones={monster.zones} loot={monster.loot} more={more} />
     </>
   );
@@ -52,26 +56,26 @@ function Ailments({ monster }: { monster: MonsterDetails }) {
       <ul className="grid gap-4">
         {["poison", "paralysis", "sleep"].map((name) => {
           const stats = monster.ailments.find((a) => a.name === name);
-          if (!stats) return <li key={name}><strong>{capital(name)}</strong><p className="text-dust">Has no effect</p></li>;
+          if (!stats) return <li key={name}><strong>{capital(name)}</strong><p className="text-dust">{texts.hasNoEffect}</p></li>;
           // What the first four times take, up to the most it can become
           const takes = [0, 1, 2, 3].map((time) => Math.min(stats.most, stats.needs + time * stats.rise));
           return (
             <li key={name}>
-              <p className="flex flex-wrap justify-between gap-x-3"><strong>{capital(name)}</strong><span className="text-dust">{plural(stats.seconds, "second")}{stats.damage ? `, ${stats.damage} damage` : ""}</span></p>
+              <p className="flex flex-wrap justify-between gap-x-3"><strong>{capital(name)}</strong><span className="text-dust">{countOf(texts.nSeconds, stats.seconds)}{stats.damage ? fillIn(texts.damageDamage, { damage: stats.damage }) : ""}</span></p>
               <ol className="numbers mt-1 grid grid-cols-4 gap-1 text-center leading-tight">
                 {takes.map((n, i) => (
                   <li key={i}>
                     <span className="flex h-16 items-end bg-[#07120f]"><span className="w-full bg-pick" style={{ height: `${(100 * n) / stats.most}%` }} /></span>
-                    <strong className="block text-xl">{n}</strong><span className="text-base text-dust">{TIMES[i]} time</span>
+                    <strong className="block text-xl">{n}</strong><span className="text-base text-dust">{fillIn(texts.timesTime, { times: TIMES[i] })}</span>
                   </li>
                 ))}
               </ol>
-              <p className="mt-1 text-base text-dust">Never more than {stats.most}</p>
+              <p className="mt-1 text-base text-dust">{fillIn(texts.neverMoreThanMost, { most: stats.most })}</p>
             </li>
           );
         })}
       </ul>
-      <p className="mt-4 border-t border-slate pt-3"><strong>{monster.capture ? "It can be captured." : "It can't be captured."}</strong></p>
+      <p className="mt-4 border-t border-slate pt-3"><strong>{monster.capture ? texts.itCanBeCaptured : texts.itCantBeCaptured}</strong></p>
     </>
   );
 }

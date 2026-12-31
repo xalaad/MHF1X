@@ -1,5 +1,8 @@
 // Patches beside the page, so that it stays smooth. The ISO is only read here, on the visitor's own device.
 import { applyPatch, identify, PatchError } from "./patcher";
+import words from "#locale/patcher.json" with { type: "json" };
+
+const texts = words.patcherWorker;
 
 export interface PatchJob {
   iso: File;
@@ -17,7 +20,7 @@ const tell = (news: PatchNews) => postMessage(news);
 async function load({ patch, size }: PatchJob) {
   const response = await fetch(patch).catch(() => null);
   const data = response?.ok ? new Uint8Array(await response.arrayBuffer()) : null;
-  if (data?.length !== size) throw new PatchError("The patch could not be loaded. Check your connection and try again.");
+  if (data?.length !== size) throw new PatchError(texts.thePatchCouldNotBe);
   return data;
 }
 
@@ -42,7 +45,7 @@ addEventListener("message", ({ data }: MessageEvent<PatchJob>) => {
   work(data).then((result) => tell({ step: "done", result })).catch((error) => {
     if (!(error instanceof PatchError)) console.error(error);
     const full = error instanceof DOMException && error.name === "QuotaExceededError";
-    tell({ step: "failed", reason: error instanceof PatchError ? error.message : full ? "There is not enough free space. The result needs about 750 MB."
-      : "The browser could not read or write the file. Close other programs that use it and try again." });
+    tell({ step: "failed", reason: error instanceof PatchError ? error.message : full ? texts.thereIsNotEnoughFree
+      : texts.theBrowserCouldNotRead });
   });
 });

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ClassMenu, WeaponHall } from "@/components/weapon-hall";
 import { weaponLines } from "@/lib/data/gear";
-import { CLASSES } from "@/lib/labels";
+import { CLASSES, term } from "@/lib/labels";
 
 interface Props {
   params: Promise<{ class: string }>;
@@ -19,7 +19,7 @@ export default async function ClassLayout({ params, children }: Props) {
   return (
     <>
       <ClassMenu chosen={slug} />
-      <WeaponHall weapons={weapons} name={kind.name}>{children}</WeaponHall>
+      <WeaponHall weapons={weapons} name={term(kind.name)}>{children}</WeaponHall>
     </>
   );
 }

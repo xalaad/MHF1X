@@ -1,20 +1,23 @@
+import words from "#locale/online.json" with { type: "json" };
+
+const texts = words.servers;
 /** The public ad hoc servers, as in asm/net.asm. */
 export const SERVERS: [host: string, place: string][] = [
-  ["socom.cc", "France"],
-  ["psp.mgn.pub", "Alaska, USA"],
-  ["eahub.eu", "France"],
-  ["psi-hate.com", "Minnesota, USA"],
-  ["jpa36a7.glddns.com", "Sao Paulo, Brazil"],
-  ["sayaakanlawan.my.id", "Indonesia"],
-  ["adhoc.gamesnexus.ovh", "Milan, Italy"],
+  ["socom.cc", texts.france],
+  ["psp.mgn.pub", texts.alaskaUsa],
+  ["eahub.eu", texts.france],
+  ["psi-hate.com", texts.minnesotaUsa],
+  ["jpa36a7.glddns.com", texts.saoPauloBrazil],
+  ["sayaakanlawan.my.id", texts.indonesia],
+  ["adhoc.gamesnexus.ovh", texts.milanItaly],
 ];
 
 /** The worlds of the mod. A hall's group is the world's letters, a 0 and the hall's number. */
 export const WORLDS: { name: string; group: string; about: string }[] = [
-  { name: "Public", group: "MHPSP0", about: "For everybody, also without the mod" },
-  { name: "Low Rank", group: "MHF1X2", about: "For hunters with MHF1X" },
-  { name: "High Rank", group: "MHF1X3", about: "For hunters with MHF1X" },
-  { name: "Events", group: "MHF1X4", about: "For hunters with MHF1X" },
+  { name: texts.public, group: "MHPSP0", about: texts.forEverybodyAlsoWithoutThe },
+  { name: texts.lowRank, group: "MHF1X2", about: texts.forHuntersWithMhf1x },
+  { name: texts.highRank, group: "MHF1X3", about: texts.forHuntersWithMhf1x },
+  { name: texts.events, group: "MHF1X4", about: texts.forHuntersWithMhf1x },
 ];
 export const HALLS = "ABCDEFGHIJ";
 export const MOST = 10;

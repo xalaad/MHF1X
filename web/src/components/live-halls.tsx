@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { plural } from "@/lib/labels";
 import { forgetServer, keepServer, type OwnServer, ownServers, useOwnNow } from "@/lib/own-servers";
 import { HALLS, hunters, isHost, MOST, type OwnServerNow, type ServerNow, type ServersNow, WORLDS } from "@/lib/servers";
 import { useAnswer } from "@/lib/use-answer";
 import { AddServer } from "./add-server";
+import words from "#locale/online.json" with { type: "json" };
+import { countOf, fillIn } from "@/lib/text";
+
+const texts = words.liveHalls;
 
 const EVERY = 45_000; // ms, while the page is in view
 
@@ -52,7 +55,7 @@ export function LiveHalls() {
   if (!data) {
     return (
       <div className="panel min-h-[32rem] p-4" aria-live="polite">
-        {failed ? <><p>The servers could not be asked just now.</p><button type="button" className="button mt-3" onClick={again}>Try again</button></> : <p className="text-dust">Asking the servers who is there…</p>}
+        {failed ? <><p>{texts.theServersCouldNotBe}</p><button type="button" className="button mt-3" onClick={again}>{texts.tryAgain}</button></> : <p className="text-dust">{texts.askingTheServersWhoIs}</p>}
       </div>
     );
   }
@@ -60,7 +63,7 @@ export function LiveHalls() {
   const silent = data.servers.length - open.length;
   const added: Line[] = own.filter(({ host }) => open.every((one) => one.host !== host)).map((server) => {
     const now = ownNow[server.host];
-    return { ...(now ?? { answers: false, halls: [], secret: 0 }), host: server.host, place: server.name === server.host ? "Added by you" : server.host, title: server.name, own: server, more: now ?? undefined, waiting: now === undefined };
+    return { ...(now ?? { answers: false, halls: [], secret: 0 }), host: server.host, place: server.name === server.host ? texts.addedByYou : server.host, title: server.name, own: server, more: now ?? undefined, waiting: now === undefined };
   });
   const lines: Line[] = [...open.map((one) => {
     const own = mine.find(({ host }) => host === one.host);
@@ -69,7 +72,7 @@ export function LiveHalls() {
   const server = lines.find(({ host }) => host === chosen) ?? lines[0];
   const adder = adding && <AddServer close={() => setAdding(false)} added={(host) => { setChosen(host); setWorld(null); setAdding(false); }} />;
   if (!server) {
-    return <div className="panel min-h-[32rem] p-4"><p>None of the {data.servers.length} public servers answers now.</p><div className="mt-3 flex flex-wrap gap-3"><button type="button" className="button" onClick={again}>Ask again</button><button type="button" className="button quiet" onClick={() => setAdding(true)}>Add a server</button></div>{adder}</div>;
+    return <div className="panel min-h-[32rem] p-4"><p>{fillIn(texts.noneOfTheNPublic, { n: data.servers.length })}</p><div className="mt-3 flex flex-wrap gap-3"><button type="button" className="button" onClick={again}>{texts.askAgain}</button><button type="button" className="button quiet" onClick={() => setAdding(true)}>{texts.addAServer}</button></div>{adder}</div>;
   }
   const inWorld = (n: number) => server.halls.filter((hall) => hall.world === n);
   const at = world ?? server.halls[0]?.world ?? 0;
@@ -78,43 +81,43 @@ export function LiveHalls() {
   return (
     <div className="panel">
       <div className="bar-title flex flex-wrap items-center justify-between gap-x-4">
-        <h2 aria-live="polite">{total ? `${plural(total, "hunter")} online now` : "Nobody is online now"}</h2>
-        <span className="flex gap-5"><button type="button" className="link min-h-11 font-normal" onClick={() => setAdding(true)}>Add a server</button><button type="button" className="link min-h-11 font-normal" onClick={again}>Refresh</button></span>
+        <h2 aria-live="polite">{total ? fillIn(texts.huntersOnlineNow, { hunters: countOf(texts.nHunters, total) }) : texts.nobodyIsOnlineNow}</h2>
+        <span className="flex gap-5"><button type="button" className="link min-h-11 font-normal" onClick={() => setAdding(true)}>{texts.addAServer}</button><button type="button" className="link min-h-11 font-normal" onClick={again}>{texts.refresh}</button></span>
       </div>
       <div className="grid lg:grid-cols-[19rem_1fr]">
-        <div role="group" aria-label="Servers" className="lg:border-r lg:border-slate">
+        <div role="group" aria-label={texts.servers} className="lg:border-r lg:border-slate">
           {lines.map((one) => (
             <button key={one.host} type="button" className="row" aria-pressed={one === server} onClick={() => { setChosen(one.host); setWorld(null); }}>
               <span className="min-w-0 leading-tight"><span className="block truncate">{one.title}</span><span className="block truncate text-base opacity-80">{one.place}</span></span>
-              <span className={`numbers ml-auto ${hunters(one) ? "text-note" : "text-dust"}`}>{one.answers ? hunters(one) : one.waiting ? "…" : "Off"}</span>
+              <span className={`numbers ml-auto ${hunters(one) ? "text-note" : "text-dust"}`}>{one.answers ? hunters(one) : one.waiting ? "…" : texts.off}</span>
             </button>
           ))}
-          {silent > 0 && <p className="px-3 py-2 text-base text-dust">{plural(silent, "server")} without an answer</p>}
+          {silent > 0 && <p className="px-3 py-2 text-base text-dust">{fillIn(texts.serversWithoutAnAnswer, { servers: countOf(texts.nServers, silent) })}</p>}
         </div>
         <div className="min-w-0">
           {server.own && (
             <div className="flex flex-wrap items-center gap-x-5 border-b border-slate px-3 py-1">
-              <p className="mr-auto min-w-0 break-words">{server.waiting ? "Asking it who is there…" : !server.answers ? "It does not answer the website now." : server.more?.players != null ? `${plural(server.more.players, "player")} in all games` : "It is asked directly"}{server.more?.others.map(({ name, hunters }) => `, ${hunters} in ${name}`)}</p>
-              {server.own === guest && <button type="button" className="link min-h-11" onClick={() => keepServer(guest)}>Keep it here</button>}
-              {server.own !== guest && <button type="button" className="link min-h-11" onClick={() => { if (guest?.host === server.host) setGuest(null); forgetServer(server.host); }}>Remove</button>}
+              <p className="mr-auto min-w-0 break-words">{server.waiting ? texts.askingItWhoIsThere : !server.answers ? texts.itDoesNotAnswerThe : server.more?.players != null ? fillIn(texts.playersInAllGames, { players: countOf(texts.nPlayers, server.more.players) }) : texts.itIsAskedDirectly}{server.more?.others.map(({ name, hunters }) => fillIn(texts.huntersInName, { hunters, name }))}</p>
+              {server.own === guest && <button type="button" className="link min-h-11" onClick={() => keepServer(guest)}>{texts.keepItHere}</button>}
+              {server.own !== guest && <button type="button" className="link min-h-11" onClick={() => { if (guest?.host === server.host) setGuest(null); forgetServer(server.host); }}>{texts.remove}</button>}
             </div>
           )}
-          <div role="group" aria-label="Worlds" className="grid grid-cols-2 border-b border-slate sm:grid-cols-4">
+          <div role="group" aria-label={texts.worlds} className="grid grid-cols-2 border-b border-slate sm:grid-cols-4">
             {WORLDS.map(({ name }, n) => {
               const count = inWorld(n).reduce((sum, hall) => sum + hall.hunters.length, 0);
               return <button key={name} type="button" className="row justify-between" aria-pressed={n === at} onClick={() => setWorld(n)}>{name}<span className={`numbers ${count ? "text-note" : "text-dust"}`}>{count}</span></button>;
             })}
           </div>
-          <p className="px-3 pt-2 text-base text-dust">{WORLDS[at].about}{server.secret > 0 && `. ${plural(server.secret, "private hall")} open on this server`}</p>
+          <p className="px-3 pt-2 text-base text-dust">{WORLDS[at].about}{server.secret > 0 && fillIn(texts.hallsOpenOnThisServer, { halls: countOf(texts.nPrivateHalls, server.secret) })}</p>
           <ul className="grid gap-x-6 p-3 sm:grid-cols-2">
             {[...HALLS].map((letter, n) => {
               const inside = inWorld(at).find(({ hall }) => hall === n)?.hunters ?? [];
               return (
                 <li key={letter} className="min-h-14 border-b border-weave-light py-1.5">
                   <div className="flex items-center gap-3">
-                    <h3 className={inside.length ? "font-bold" : "text-dust"}>Hall {letter}</h3>
+                    <h3 className={inside.length ? "font-bold" : "text-dust"}>{fillIn(texts.hallLetter, { letter })}</h3>
                     <span aria-hidden="true" className="flex gap-0.5">{Array.from({ length: MOST }, (_, i) => <span key={i} className={`h-3 w-2 ${i < inside.length ? (inside.length >= MOST ? "bg-most" : "bg-jade") : "bg-weave-light"}`} />)}</span>
-                    <span className={`numbers ml-auto ${inside.length ? "text-note" : "text-dust"}`}>{inside.length >= MOST ? "Full" : inside.length || "Empty"}</span>
+                    <span className={`numbers ml-auto ${inside.length ? "text-note" : "text-dust"}`}>{inside.length >= MOST ? texts.full : inside.length || texts.empty}</span>
                   </div>
                   {inside.length > 0 && <p className="text-base break-words">{inside.join(", ")}</p>}
                 </li>

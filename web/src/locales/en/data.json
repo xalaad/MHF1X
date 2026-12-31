@@ -1,0 +1,31 @@
+{
+  "items": {
+    "carvePart": "Carve {part}",
+    "combine": "Combine",
+    "giftOfTheVillageChief": "Gift of the Village Chief, once",
+    "supplyBox": "Supply box",
+    "inSuppliesQuestsForThe": "In {supplies} quests, for the quest only",
+    "shop": "Shop",
+    "priceZEachWhatIt": "{price}z each. What it has changes over time"
+  },
+  "menu": {
+    "countWeapons": "{count} weapons",
+    "nItems": "{n} items"
+  },
+  "monsters": {
+    "carvePart": "Carve {part}",
+    "nCarves": {
+      "one": "{n} carve",
+      "other": "{n} carves"
+    },
+    "carvesOneItemEach": "{carves}, one item each",
+    "fromEachPieceThatFalls": "From each piece that falls off in the fight",
+    "oneOfTheseAtThe": "One of these at the end of the quest",
+    "questRewards": "Quest rewards",
+    "theBestChanceOfEach": "The best chance of each, and where",
+    "nQuests": {
+      "one": "{n} quest",
+      "other": "{n} quests"
+    }
+  }
+}

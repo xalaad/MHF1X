@@ -1,0 +1,144 @@
+{
+  "mhxDownloads": {
+    "downloadForAndroid": "Download for Android",
+    "android8OrNewer0": "Android 8 or newer, 0.8 MB",
+    "downloadForWindows": "Download for Windows",
+    "windows10And11Unpack": "Windows 10 and 11, unpack and start"
+  },
+  "addServer": {
+    "whichServer": "Which server?",
+    "doesItAnswer": "Does it answer?",
+    "whatDoYouCallIt": "What do you call it?",
+    "itDoesNotAnswerNow": "It does not answer now. You can add it anyway, and it shows up once it does.",
+    "nHunters": {
+      "one": "{n} hunter",
+      "other": "{n} hunters"
+    },
+    "huntersInMonsterHunterFreedom": "{hunters} in Monster Hunter Freedom now",
+    "nPlayers": {
+      "one": "{n} player",
+      "other": "{n} players"
+    },
+    "itAnswersAndItsLive": "It answers, and its live data was found: {inFreedom}, {players} in all games.",
+    "itAnswersInfreedomItPublishes": "It answers: {inFreedom}. It publishes no live data, so its halls are asked directly.",
+    "addAServer": "Add a server",
+    "close": "Close",
+    "steps": "Steps",
+    "theAddressOfTheAd": "The address of the ad hoc server, as you would enter it in PPSSPP",
+    "liveDataDataJsonOr": "Live data (data.json or status.xml), if it is somewhere else",
+    "aNameForYourList": "A name for your list. It stays on this device",
+    "askingTheServer": "Asking the server…",
+    "back": "Back",
+    "addIt": "Add it",
+    "lookThere": "Look there",
+    "next": "Next",
+    "aServerInYourOwn": "A server in your own Wi-Fi cannot be seen from a website. MHX on your phone or PC finds those by itself."
+  },
+  "liveHalls": {
+    "theServersCouldNotBe": "The servers could not be asked just now.",
+    "tryAgain": "Try again",
+    "askingTheServersWhoIs": "Asking the servers who is there…",
+    "addedByYou": "Added by you",
+    "noneOfTheNPublic": "None of the {n} public servers answers now.",
+    "askAgain": "Ask again",
+    "addAServer": "Add a server",
+    "nHunters": {
+      "one": "{n} hunter",
+      "other": "{n} hunters"
+    },
+    "huntersOnlineNow": "{hunters} online now",
+    "nobodyIsOnlineNow": "Nobody is online now",
+    "refresh": "Refresh",
+    "servers": "Servers",
+    "off": "Off",
+    "nServers": {
+      "one": "{n} server",
+      "other": "{n} servers"
+    },
+    "serversWithoutAnAnswer": "{servers} without an answer",
+    "askingItWhoIsThere": "Asking it who is there…",
+    "itDoesNotAnswerThe": "It does not answer the website now.",
+    "nPlayers": {
+      "one": "{n} player",
+      "other": "{n} players"
+    },
+    "playersInAllGames": "{players} in all games",
+    "itIsAskedDirectly": "It is asked directly",
+    "huntersInName": ", {hunters} in {name}",
+    "keepItHere": "Keep it here",
+    "remove": "Remove",
+    "worlds": "Worlds",
+    "nPrivateHalls": {
+      "one": "{n} private hall",
+      "other": "{n} private halls"
+    },
+    "hallsOpenOnThisServer": ". {halls} open on this server",
+    "hallLetter": "Hall {letter}",
+    "full": "Full",
+    "empty": "Empty"
+  },
+  "playGuide": {
+    "mhf1xVVersionIso": "MHF1X_v{version}.iso",
+    "playAlone": "Play alone",
+    "straightIntoTheVillage": "Straight into the village",
+    "openItInPpsspp": "Open it in PPSSPP",
+    "putFileBesideYourOther": "Put <strong>{file}</strong> beside your other PSP games and start it from there.",
+    "loadYourSaveInThe": "Load your save in the game",
+    "yourOldSaveGoesOn": "Your old save goes on. Don't load an old savestate: it holds the old game's code and turns the mod off.",
+    "pressStartThenMhf1xOptions": "Press START, then MHF1X Options",
+    "almostEverythingIsOnAlready": "Almost everything is on already. Here you switch it, in towns and in quests.",
+    "seeWhatIsNewIn": "See what is new in your game",
+    "goOnline": "Go online",
+    "huntWithAnybody": "Hunt with anybody",
+    "getMhxConnect": "Get MHX Connect",
+    "itShowsWhoIsOnline": "It shows who is online and sets up PPSSPP for you.{downloads}",
+    "chooseGameNameAndServer": "Choose game, name and server, press Play",
+    "showMhxTheFolderWith": "Show MHX the folder with <strong>{file}</strong>. The server with the most hunters is a good start.",
+    "enterTheGatheringHallWith": "Enter the Gathering Hall with circle",
+    "inTheVillageCircleAt": "In the village, circle at its door means online. Choose the server that is set, then a hall. Your friends need the same three: server, world and hall.",
+    "withoutMhxConnect": "Without MHX Connect",
+    "inPpssppOpenSettingsNetworking": "In PPSSPP, open Settings, Networking. Turn on networking, enter the address of a server, for example <strong>socom.cc</strong>, and give yourself a nickname. Everybody enters the same address. <link>All servers, live</link>",
+    "inOneRoom": "In one room",
+    "noInternetNeeded": "No internet needed",
+    "oneDeviceIsTheServer": "One device is the server",
+    "installMhxConnectAndTurn": "Install MHX Connect and turn on its server: under Nearby on a phone, under Local network on a PC.{downloads}",
+    "theOthersJoinItsWi": "The others join its Wi-Fi or hotspot",
+    "mhxOnTheirDeviceFinds": "MHX on their device finds the server by itself. They choose it and press Play.",
+    "meetInTheSameHall": "Meet in the same hall",
+    "enterTheGatheringHallWith2": "Enter the Gathering Hall with circle and choose the same world and hall. For a hall of your own, take the world Private and the same five letters.",
+    "moreAboutMhxConnect": "More about MHX Connect",
+    "howDoYouWantTo": "How do you want to play?"
+  },
+  "ownServer": {
+    "thatIsNotAnAddress": "That is not an address. It looks like socom.cc or 185.10.20.30, without a port.",
+    "noServerHasThisName": "No server has this name. Is it spelled right?",
+    "thisAddressIsInA": "This address is in a private network, which a website cannot reach. MHX on your phone or PC can: add it there.",
+    "theLiveDataHasTo": "The live data has to be at an http or https address.",
+    "theLiveDataCanOnly": "The live data can only be read at the ports {reportPorts}.",
+    "tooMuch": "too much",
+    "freedom": "Freedom",
+    "freedom2": "Freedom 2",
+    "freedomUnite": "Freedom Unite",
+    "portable3rd": "Portable 3rd",
+    "notLiveData": "not live data",
+    "theAddressOfTheLive": "The address of the live data starts with http:// or https://.",
+    "tooManyServersAreBeing": "Too many servers are being asked just now. Try again in a moment."
+  },
+  "ownServers": {
+    "theServerCouldNotBe": "The server could not be asked just now. Try again in a moment."
+  },
+  "servers": {
+    "france": "France",
+    "alaskaUsa": "Alaska, USA",
+    "minnesotaUsa": "Minnesota, USA",
+    "saoPauloBrazil": "Sao Paulo, Brazil",
+    "indonesia": "Indonesia",
+    "milanItaly": "Milan, Italy",
+    "public": "Public",
+    "forEverybodyAlsoWithoutThe": "For everybody, also without the mod",
+    "lowRank": "Low Rank",
+    "forHuntersWithMhf1x": "For hunters with MHF1X",
+    "highRank": "High Rank",
+    "events": "Events"
+  }
+}

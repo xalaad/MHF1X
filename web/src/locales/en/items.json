@@ -1,0 +1,45 @@
+{
+  "itemList": {
+    "rarity": "Rarity",
+    "carry": "Carry",
+    "buy": "Buy",
+    "sell": "Sell",
+    "findAnItem": "Find an item",
+    "kind": "Kind",
+    "everyKind": "Every kind",
+    "anyRarity": "Any rarity",
+    "rarityN": "Rarity {n}",
+    "nItems": {
+      "one": "{n} item",
+      "other": "{n} items"
+    },
+    "item": "Item",
+    "noItemFitsTryFewer": "No item fits. Try fewer letters or another kind."
+  },
+  "itemSheet": {
+    "item": "Item",
+    "close": "Close"
+  },
+  "itemView": {
+    "huntAndCarve": "Hunt and carve",
+    "questRewards": "Quest rewards",
+    "gather": "Gather",
+    "otherWays": "Other ways",
+    "rarity": "Rarity",
+    "carry": "Carry",
+    "buy": "Buy",
+    "sell": "Sell",
+    "supplyItemOnlyForThe": "Supply item: only for the quest it is found in. No smith takes it.",
+    "whatItDoes": "What it does",
+    "aboutThisItem": "About this item",
+    "whereToGetIt": "Where to get it",
+    "usedForN": "Used for ({n})",
+    "usedFor": "Used for",
+    "noQuestMonsterPlaceOr": "No quest, monster, place or shop in the game gives it.",
+    "nMorePlaces": {
+      "one": "{n} more place",
+      "other": "{n} more places"
+    },
+    "upgrade": ", upgrade"
+  }
+}

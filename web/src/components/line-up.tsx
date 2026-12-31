@@ -7,6 +7,10 @@ import { asset } from "@/lib/site";
 import type { MonsterLine } from "@/lib/types";
 import { useDrag } from "@/lib/use-drag";
 import { Icon } from "./icons";
+import words from "#locale/armor.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
+
+const texts = words.lineUp;
 
 const TALL = 1.8; // m, a hunter
 const FIRST = "yian-kut-ku"; // the first one to stand before
@@ -26,12 +30,12 @@ export function LineUp({ monsters }: { monsters: MonsterLine[] }) {
   const walk = (way: number) => box.current!.scrollBy({ left: way * box.current!.clientWidth * 0.75, behavior: "smooth" });
 
   return (
-    <section aria-label="All monsters by size" className={`relative ${near ? "[--m:1.7rem] sm:[--m:2.4rem]" : "[--m:.85rem] sm:[--m:1.4rem]"}`}>
-      <div ref={box} {...drag} tabIndex={0} role="group" aria-label="Scroll to walk past the monsters"
+    <section aria-label={texts.allMonstersBySize} className={`relative ${near ? "[--m:1.7rem] sm:[--m:2.4rem]" : "[--m:.85rem] sm:[--m:1.4rem]"}`}>
+      <div ref={box} {...drag} tabIndex={0} role="group" aria-label={texts.scrollToWalkPastThe}
         className="line-up relative flex cursor-grab items-end overflow-x-auto overscroll-x-contain select-none active:cursor-grabbing">
         <div className="sticky left-0 z-10 flex shrink-0 flex-col items-center self-end bg-linear-to-r from-hide from-60% to-transparent pr-6 pl-2">
           <img src={asset(setPicture("leather", "male"))} alt="" draggable={false} style={{ height: `calc(${TALL} * var(--m))` }} className="w-auto max-w-none" />
-          <span className="flex h-16 flex-col items-center pt-2 leading-tight"><strong>You</strong><span className="numbers text-base text-dust">{TALL} m</span></span>
+          <span className="flex h-16 flex-col items-center pt-2 leading-tight"><strong>{texts.you}</strong><span className="numbers text-base text-dust">{TALL} m</span></span>
         </div>
         {kinds.map((kind) => {
           const [{ slug, long, high }] = kind;
@@ -44,20 +48,20 @@ export function LineUp({ monsters }: { monsters: MonsterLine[] }) {
               <span className="h-16 pt-2 text-center leading-tight">
                 <span className="block whitespace-nowrap">
                   {kind.slice(0, 2).map((m, i) => <span key={m.slug}>{i > 0 && ", "}<Link href={`/monsters/${m.slug}/`} prefetch={false} draggable={false} className="link font-bold">{m.name}</Link></span>)}
-                  {kind.length > 2 && ` and ${kind.length - 2} more`}
+                  {kind.length > 2 && fillIn(texts.andNMore, { n: kind.length - 2 })}
                 </span>
-                <span className="numbers text-base text-dust">{long.toFixed(1)} m long</span>
+                <span className="numbers text-base text-dust">{fillIn(texts.longMLong, { long: long.toFixed(1) })}</span>
               </span>
             </div>
           );
         })}
       </div>
       <div className="absolute top-3 right-2 flex bg-weave">
-        <button type="button" className="choice grid! place-items-center" aria-label="Back to the smaller ones" onClick={() => walk(-1)}><Icon name="back" className="size-5" /></button>
-        <button type="button" className="choice grid! place-items-center" aria-label="On to the bigger ones" onClick={() => walk(1)}><Icon name="next" className="size-5" /></button>
-        <button type="button" className="choice" aria-pressed={near} onClick={() => setNear(!near)}>Closer</button>
+        <button type="button" className="choice grid! place-items-center" aria-label={texts.backToTheSmallerOnes} onClick={() => walk(-1)}><Icon name="back" className="size-5" /></button>
+        <button type="button" className="choice grid! place-items-center" aria-label={texts.onToTheBiggerOnes} onClick={() => walk(1)}><Icon name="next" className="size-5" /></button>
+        <button type="button" className="choice" aria-pressed={near} onClick={() => setNear(!near)}>{texts.closer}</button>
       </div>
-      <p className="mt-2 text-base text-dust">The sizes are those of the game's models. In a quest a monster can be bigger or smaller, and some kinds share one model.</p>
+      <p className="mt-2 text-base text-dust">{texts.theSizesAreThoseOf}</p>
     </section>
   );
 }

@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { kept } from "./kept";
 import type { OwnServerNow } from "./servers";
 import { asset } from "./site";
+import words from "#locale/online.json" with { type: "json" };
+
+const texts = words.ownServers;
 
 export interface OwnServer { host: string; name: string; report: string }
 
@@ -18,7 +21,7 @@ export const forgetServer = (host: string) => ownServers.write({ servers: ownSer
 export async function askOwn(host: string, report: string): Promise<OwnServerNow> {
   const answer = await fetch(asset(`/api/server/?host=${encodeURIComponent(host)}&report=${encodeURIComponent(report)}&build=${process.env.BUILD}`)).catch(() => null);
   const said = await answer?.json().catch(() => null);
-  if (!answer?.ok) throw new Error(said?.error ?? "The server could not be asked just now. Try again in a moment.");
+  if (!answer?.ok) throw new Error(said?.error ?? texts.theServerCouldNotBe);
   return said;
 }
 

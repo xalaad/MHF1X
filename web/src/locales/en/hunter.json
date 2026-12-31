@@ -1,0 +1,84 @@
+{
+  "huntPlan": {
+    "nothingOnItYetOpen": "Nothing on it yet. Open a weapon, a piece of armor or an item and choose “Hunt for this”. Its materials and the best quests for them come together here.",
+    "forgeAWeapon": "Forge a weapon",
+    "dressAHunter": "Dress a hunter",
+    "youWant": "You want",
+    "takeNameOffTheWishlist": "Take {name} off the wishlist",
+    "materialsDoneOfNReady": "Materials, {done} of {n} ready",
+    "iHaveName": "I have {name}",
+    "pressAgainToTakeEverything": "Press again to take everything off",
+    "clearTheWishlist": "Clear the wishlist",
+    "goOnTheseQuests": "Go on these quests",
+    "youHaveEverythingOffTo": "You have everything. Off to the smith!",
+    "thePercentagesAreTheChance": "The percentages are the chance of one carve, reward or gathering, at the best spot of that quest. The wishlist is kept on this device only."
+  },
+  "hunterProfile": {
+    "yourWishlist": "Your wishlist",
+    "wishlist": "Wishlist",
+    "theSmithCanMakeN": "The smith can make {n}",
+    "quests": "Quests",
+    "items": "Items",
+    "gear": "Gear",
+    "aboutYourHunter": "About your hunter",
+    "upgradeFromYourGame": "Upgrade, from your game",
+    "fromYourGame": "From your game",
+    "hunterRankRank": "Hunter rank <strong>{rank}</strong>",
+    "pointsPointsTheNextStep": "{points} points, the next step is at {to}",
+    "pointsPoints": "{points} points",
+    "nHours": {
+      "one": "{n} hour",
+      "other": "{n} hours"
+    },
+    "hoursPlayed": "{hours} played",
+    "nameChangeTheArmor": "{name}, change the armor",
+    "defenseDefense": "Defense <strong>{defense}</strong>",
+    "toName": "To {name}",
+    "itCantBeUpgraded": "It can't be upgraded.",
+    "fromYourName": "From your {name}",
+    "yourBoxHasNotAll": "Your box has not all materials for anything new. Put something on your wishlist to see what it lacks.",
+    "whatToMake": "What to make",
+    "weapons": "Weapons",
+    "armor": "Armor",
+    "iCanPayForIt": "I can pay for it",
+    "nWithAllMaterialsIn": "{n} with all materials in your box. The smith may offer some only later in the story.",
+    "noneOfThese": "None of these.",
+    "rank": "Rank",
+    "nOfN2": "{n} of {n2}",
+    "allDone": "All done",
+    "theseAreLeftToDo": "These are left to do. The save doesn't keep event quests.",
+    "findAnItem": "Find an item",
+    "nKinds": {
+      "one": "{n} kind",
+      "other": "{n} kinds"
+    },
+    "kindsInYourBoxAnd": "{kinds} in your box and pouch",
+    "nWeapons": {
+      "one": "{n} weapon",
+      "other": "{n} weapons"
+    },
+    "nPieces": {
+      "one": "{n} piece",
+      "other": "{n} pieces"
+    },
+    "piecesOfArmor": "{pieces} of armor"
+  },
+  "planButton": {
+    "onYourWishlist": "On your wishlist",
+    "huntForThis": "Hunt for this"
+  },
+  "saveLoader": {
+    "theFileCouldNotBe": "The file could not be read. Close the game and try again.",
+    "noHunterInThereIt": "No hunter in there. It needs {save} from the folder ULUS10084, saved by the USA version.",
+    "yourSaveAndYourWishlist": "Your save and your wishlist are here.",
+    "yourSaveIsHereFor": "Your save is here. For the mod's wishlist, add {wishlist} too.",
+    "yourWishlistIsHere": "Your wishlist is here.",
+    "loadYourSave": "Load your save",
+    "inYourPpssppFolderOpen": "In your PPSSPP folder, open PSP, then SAVEDATA. Choose the whole folder SAVEDATA, or only <strong>{save}</strong> in ULUS10084 and, with the mod, <strong2>{wishlist}</strong2> beside it. The files are read in your browser and never sent anywhere.",
+    "loadItAgain": "Load it again",
+    "chooseTheFolder": "Choose the folder",
+    "chooseFiles": "Choose files",
+    "forgetMyHunter": "Forget my hunter",
+    "whichOneAreYou": "Which one are you?"
+  }
+}

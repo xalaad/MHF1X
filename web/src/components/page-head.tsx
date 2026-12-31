@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { absolute } from "@/lib/site";
 import { Icon } from "./icons";
 import { JsonLd } from "./json-ld";
+import words from "#locale/site.json" with { type: "json" };
 
 interface Crumb {
   name: string;
@@ -11,7 +12,7 @@ interface Crumb {
 
 /** The title of a page, and the way to it for search engines. The menus above show that way already. */
 export function PageHead({ title, trail = [], path, children }: { title: string; trail?: Crumb[]; path: string; children?: ReactNode }) {
-  const crumbs = [{ name: "Home", path: "/" }, ...trail, { name: title, path }];
+  const crumbs = [{ name: words.pageHead.home, path: "/" }, ...trail, { name: title, path }];
   const back = trail.at(-1);
   return (
     <header className="mb-3 flex flex-wrap items-baseline gap-x-4 pt-3">

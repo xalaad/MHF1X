@@ -1,0 +1,47 @@
+{
+  "ranks": {
+    "village": "Village",
+    "low": "Low Rank",
+    "high": "High Rank",
+    "g": "G Rank",
+    "event": "Event",
+    "treasure": "Treasure Hunt",
+    "training": "Training"
+  },
+  "rankTexts": {
+    "village": "Quests of the Village Chief",
+    "low": "Gathering Hall, Low Rank",
+    "high": "Gathering Hall, High Rank",
+    "g": "Gathering Hall, G Rank",
+    "event": "Event quests in the Gathering Hall",
+    "treasure": "Treasure hunts with Treshi",
+    "training": "Training school"
+  },
+  "stages": [
+    "Village quests",
+    "Low Rank and training",
+    "High Rank and Village 6★",
+    "G Rank"
+  ],
+  "drops": "{rank} drops",
+  "spots": {
+    "gathering": "Gathering",
+    "mining": "Mining",
+    "bug catching": "Bug catching"
+  },
+  "parts": {
+    "head": "Head",
+    "chest": "Chest",
+    "arms": "Arms",
+    "waist": "Waist",
+    "legs": "Legs"
+  },
+  "camp": "Camp",
+  "area": "Area {area}",
+  "money": "{zenny}z",
+  "fallenPieces": "From each piece that falls off in the fight",
+  "carves": {
+    "one": "{n} carve, one item each",
+    "other": "{n} carves, one item each"
+  }
+}

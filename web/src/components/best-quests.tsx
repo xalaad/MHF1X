@@ -6,6 +6,9 @@ import type { HuntPlan } from "@/lib/types";
 import type { Answer } from "@/lib/use-answer";
 import { RankMark } from "./rank-mark";
 import { Failed, ListShimmer } from "./states";
+import words from "#locale/quests.json" with { type: "json" };
+
+const texts = words.bestQuests;
 
 export const planPath = (needs: { id: number; count: number }[]) =>
   needs.length ? `/api/plan/?items=${needs.map((n) => `${n.id}x${n.count}`).join()}` : null;
@@ -14,7 +17,7 @@ export const planPath = (needs: { id: number; count: number }[]) =>
 export function BestQuests({ answer: { data, failed, slow, again } }: { answer: Answer<HuntPlan> }) {
   if (failed) return <Failed again={again} />;
   if (!data) return slow ? <ListShimmer lines={3} /> : <div className="min-h-40" />;
-  if (!data.quests.length) return <p className="p-3">No quest gives these. Look at each material for other ways.</p>;
+  if (!data.quests.length) return <p className="p-3">{texts.noQuestGivesTheseLook}</p>;
   return (
     <ol className="grid gap-2 sm:grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]">
       {data.quests.map((quest) => (

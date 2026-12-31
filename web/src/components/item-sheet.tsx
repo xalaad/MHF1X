@@ -7,6 +7,9 @@ import { useAnswer } from "@/lib/use-answer";
 import { Icon } from "./icons";
 import { ItemView } from "./item-view";
 import { Failed, ListShimmer } from "./states";
+import words from "#locale/items.json" with { type: "json" };
+
+const texts = words.itemSheet;
 
 const CHANGED = "item-shown";
 const PLACE = /^#item-(\d+)$/;
@@ -54,11 +57,11 @@ export function ItemSheet() {
 
   const ready = data && String(data.id) === id ? data : null;
   return (
-    <dialog ref={dialog} className="sheet from-side panel" aria-label={ready?.name ?? "Item"} onClose={close}
+    <dialog ref={dialog} className="sheet from-side panel" aria-label={ready?.name ?? texts.item} onClose={close}
       onClick={(event) => event.target === event.currentTarget && close()}>
       <div className="sticky top-0 z-10 flex items-center justify-between bg-weave pl-3">
         <h2 className="carved min-w-0 truncate text-2xl">{ready?.name ?? "…"}</h2>
-        <button type="button" className="shut" onClick={close}>Close<Icon name="close" className="size-4" /></button>
+        <button type="button" className="shut" onClick={close}>{texts.close}<Icon name="close" className="size-4" /></button>
       </div>
       {failed ? <Failed again={again} /> : ready ? <ItemView item={ready} short /> : slow && <ListShimmer lines={8} />}
     </dialog>

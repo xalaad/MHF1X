@@ -2,17 +2,21 @@ import { ItemList } from "@/components/item-list";
 import { PageHead } from "@/components/page-head";
 import { itemLines } from "@/lib/data/items";
 import { GAME, pageMetadata } from "@/lib/site";
+import words from "#locale/pages.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
+
+const texts = words.items;
 
 export const metadata = pageMetadata({
-  title: "All items and where to get them",
-  description: `All 667 items of ${GAME}: every monster, quest and gathering point that gives them, with the chance, and the gear they make.`,
+  title: texts.allItemsAndWhereTo,
+  description: fillIn(texts.all667ItemsOfGame, { game: GAME }),
   path: "/items/",
 });
 
 export default function ItemsPage() {
   return (
     <>
-      <PageHead title="Items" path="/items/"><p>Where each one comes from, the best chance first, and what it makes.</p></PageHead>
+      <PageHead title={texts.items} path="/items/"><p>{texts.whereEachOneComesFrom}</p></PageHead>
       <ItemList items={itemLines()} />
     </>
   );

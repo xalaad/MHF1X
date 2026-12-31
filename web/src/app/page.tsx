@@ -8,21 +8,25 @@ import { Patcher } from "@/components/patcher";
 import { monsterBySlug } from "@/lib/data/monsters";
 import { monsterPicture, weaponPicture } from "@/lib/paths";
 import { absolute, asset, AUTHOR, GAME, NAME, pageMetadata, SOURCE, VERSION } from "@/lib/site";
+import words from "#locale/pages.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
 
-const DESCRIPTION = `Free mod and guide for ${GAME} 1 (MHF1, PSP): every drop with its chance, monster weaknesses in 3D, all quests, weapon trees and armor skills.`;
+const texts = words.home;
+
+const DESCRIPTION = fillIn(texts.freeModAndGuideFor, { game: GAME });
 
 export const metadata: Metadata = {
-  ...pageMetadata({ title: `${NAME}, the ${GAME} mod`, description: DESCRIPTION, path: "/" }),
-  title: { absolute: `${NAME}: ${GAME} mod, quests, drops and weapon trees` },
+  ...pageMetadata({ title: fillIn(texts.nameTheGameMod, { name: NAME, game: GAME }), description: DESCRIPTION, path: "/" }),
+  title: { absolute: fillIn(texts.nameGameModQuestsDrops, { name: NAME, game: GAME }) },
 };
 
 const PREY = ["rathalos", "kirin", "gravios", "lao-shan-lung", "crimson-fatalis"];
 
 const CHOICES: { href: string; look: string; picture: string; name: string; about: string }[] = [
-  { href: "#patch", look: "green", picture: "/game/carving.webp", name: "Patch my game", about: `Version ${VERSION}, right on this page` },
-  { href: "/monsters/", look: "red", picture: monsterPicture("rathalos", "small"), name: "Hunt a monster", about: "Where to hit it, what it gives, which quest" },
-  { href: "#connect", look: "leaf", picture: "/screens/mhx-icon.png", name: "Hunt together", about: "MHX Connect for Android and Windows" },
-  { href: "/weapons/", look: "gold-gate", picture: weaponPicture(144), name: "Make gear", about: "Every path, material and the best quests" },
+  { href: "#patch", look: "green", picture: "/game/carving.webp", name: texts.patchMyGame, about: fillIn(texts.versionVersionRightOnThis, { version: VERSION }) },
+  { href: "/monsters/", look: "red", picture: monsterPicture("rathalos", "small"), name: texts.huntAMonster, about: texts.whereToHitItWhat },
+  { href: "#connect", look: "leaf", picture: "/screens/mhx-icon.png", name: texts.huntTogether, about: texts.mhxConnectForAndroidAnd },
+  { href: "/weapons/", look: "gold-gate", picture: weaponPicture(144), name: texts.makeGear, about: texts.everyPathMaterialAndThe },
 ];
 
 export default function Home() {
@@ -32,7 +36,7 @@ export default function Home() {
       <section className="dawn isolate grid items-center gap-x-8 gap-y-4 py-4 md:min-h-[calc(100svh-3.75rem)] md:grid-cols-[1fr_1.25fr]">
         <div>
           <h1 className="carved gold text-6xl leading-none sm:text-7xl lg:text-8xl">{NAME}</h1>
-          <p className="mt-3 max-w-[28ch] text-xl font-bold text-balance sm:text-2xl">{GAME}, with everything the game never told you</p>
+          <p className="mt-3 max-w-[28ch] text-xl font-bold text-balance sm:text-2xl">{fillIn(texts.gameWithEverythingTheGame, { game: GAME })}</p>
           <ul className="mt-6 hidden gap-2 md:grid"><Choices /></ul>
         </div>
         <HeroHunt prey={prey} />
@@ -40,38 +44,38 @@ export default function Home() {
       </section>
 
       <section className="mt-10">
-        <h2 className="carved mb-4 text-3xl">What it adds to your game</h2>
+        <h2 className="carved mb-4 text-3xl">{texts.whatItAddsToYour}</h2>
         <FeatureShow />
-        <Link href="/features/" className="button mt-4 w-full sm:w-auto">See every feature</Link>
+        <Link href="/features/" className="button mt-4 w-full sm:w-auto">{texts.seeEveryFeature}</Link>
       </section>
 
       <section id="connect" className="connect mt-16 grid scroll-mt-24 items-center gap-6 md:grid-cols-[1fr_1.25fr]">
         <div>
-          <h2 className="carved text-3xl">MHX Connect</h2>
-          <p className="mt-2 max-w-[42ch] text-lg">Hunt together on PPSSPP. See who is online in every hall, choose your game and press Play. Or make your phone or PC the server for the hunters around you.</p>
-          <p className="mt-2 max-w-[42ch] text-dust">For Freedom, Freedom 2, Freedom Unite and Portable 3rd.</p>
+          <h2 className="carved text-3xl">{texts.mhxConnect}</h2>
+          <p className="mt-2 max-w-[42ch] text-lg">{texts.huntTogetherOnPpssppSee}</p>
+          <p className="mt-2 max-w-[42ch] text-dust">{texts.forFreedomFreedom2Freedom}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {DOWNLOADS.map(({ file, name }) => <a key={file} href={asset(file)} download className="button">{name}</a>)}
           </div>
-          <Link href="/mhx/" className="link mt-2 inline-block min-h-11 py-2">How it works</Link>
+          <Link href="/mhx/" className="link mt-2 inline-block min-h-11 py-2">{texts.howItWorks}</Link>
         </div>
         <div className="devices">
-          <img src={asset("/screens/mhx.png")} alt="MHX on Windows: the four games, the server and its halls" width={1240} height={800} loading="lazy" />
-          <img src={asset("/screens/mhx-phone-play.jpg")} alt="MHX on a phone: the chosen game with Play" width={800} height={1720} loading="lazy" />
+          <img src={asset("/screens/mhx.png")} alt={texts.mhxOnWindowsTheFour} width={1240} height={800} loading="lazy" />
+          <img src={asset("/screens/mhx-phone-play.jpg")} alt={texts.mhxOnAPhoneThe} width={800} height={1720} loading="lazy" />
         </div>
       </section>
 
       <section id="patch" className="mt-16 scroll-mt-24">
         <div className="mb-4">
-          <h2 className="carved text-3xl">Patch your game</h2>
-          <p className="mt-2 max-w-[75ch]">You need your own ISO of the USA version. The patch takes seconds, your save goes on, and your original stays untouched.</p>
-          <Link href="/patcher/" className="link inline-block min-h-11 py-2">Questions about patching</Link>
-          <Link href="/changelog/" className="link ml-5 inline-block min-h-11 py-2">What is new in {VERSION}</Link>
+          <h2 className="carved text-3xl">{texts.patchYourGame}</h2>
+          <p className="mt-2 max-w-[75ch]">{texts.youNeedYourOwnIso}</p>
+          <Link href="/patcher/" className="link inline-block min-h-11 py-2">{texts.questionsAboutPatching}</Link>
+          <Link href="/changelog/" className="link ml-5 inline-block min-h-11 py-2">{fillIn(texts.whatIsNewInVersion, { version: VERSION })}</Link>
         </div>
         <Patcher />
       </section>
       <JsonLd data={{
-        "@type": "WebSite", name: NAME, alternateName: ["MHF1X mod", `${GAME} 1 guide`, "MHF1 guide"], url: absolute("/"), description: DESCRIPTION, inLanguage: "en",
+        "@type": "WebSite", name: NAME, alternateName: ["MHF1X mod", fillIn(texts.game1Guide, { game: GAME }), "MHF1 guide"], url: absolute("/"), description: DESCRIPTION, inLanguage: "en",
         author: { "@type": "Person", name: AUTHOR, url: SOURCE },
         about: { "@type": "VideoGame", name: GAME, alternateName: ["MHF1", `${GAME} 1`], gamePlatform: "PlayStation Portable", publisher: { "@type": "Organization", name: "Capcom" } },
       }} />

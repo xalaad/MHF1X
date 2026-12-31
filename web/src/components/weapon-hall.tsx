@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { WeaponLine } from "@/lib/data/gear";
-import { capital, CLASSES, plural } from "@/lib/labels";
+import { capital, CLASSES, term } from "@/lib/labels";
 import { weaponPath, weaponPicture } from "@/lib/paths";
 import { asset } from "@/lib/site";
 import { families, layTree, wayBack } from "@/lib/tree";
@@ -15,8 +15,12 @@ import { Find } from "./find";
 import { NeedList } from "./costs";
 import { hint } from "./hint";
 import { SHARPNESS, SharpnessBar, Special } from "./weapon-parts";
+import words from "#locale/weapons.json" with { type: "json" };
+import { countOf, fillIn } from "@/lib/text";
 
-const SORTS = { tree: "Upgrades", attack: "Attack", sharp: "Sharpness", rarity: "Rarity" };
+const texts = words.weaponHall;
+
+const SORTS = { tree: texts.upgrades, attack: texts.attack, sharp: texts.sharpness, rarity: texts.rarity };
 const [STEP_X, STEP_Y, WIDE, HIGH] = [78, 74, 64, 66]; // px, of the board
 
 /** Best colour first, then how much of it there is. */
@@ -30,9 +34,9 @@ export function WeaponHint({ weapon }: { weapon: WeaponLine }) {
   return (
     <>
       <p className={`rarity-${weapon.rarity} px-2 pt-1 text-lg font-bold text-(--rarity)`}>{weapon.name}</p>
-      <p className="numbers flex flex-wrap gap-x-3 px-2"><span>Attack {weapon.shown_attack}</span><Special values={weapon.special} /></p>
+      <p className="numbers flex flex-wrap gap-x-3 px-2"><span>{fillIn(texts.attackShownAttack, { shown_attack: weapon.shown_attack })}</span><Special values={weapon.special} /></p>
       {weapon.sharpness && <div className="px-2 pt-1"><SharpnessBar values={weapon.sharpness} plus={weapon.sharpness_plus} className="h-3" /></div>}
-      <p className="bar-title my-2 text-base">{weapon.forged ? "To forge it" : "To upgrade to it"}</p>
+      <p className="bar-title my-2 text-base">{weapon.forged ? texts.toForgeIt : texts.toUpgradeToIt}</p>
       <NeedList needs={weapon.needs} price={weapon.price} />
     </>
   );
@@ -60,16 +64,16 @@ export function WeaponHall({ weapons, name, children }: { weapons: WeaponLine[];
     <>
       {children}
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="flex" role="group" aria-label="Order">
+        <div className="flex" role="group" aria-label={texts.order}>
           {Object.entries(SORTS).filter(([key]) => (key !== "sharp" || weapons[0].sharpness) && (key !== "tree" || grows)).map(([key, label], i) => (
             <button key={key} type="button" className="choice px-3!" aria-pressed={sort === key || (!grows && sort === "tree" && !i)} onClick={() => setSort(key as keyof typeof SORTS)}>{label}</button>
           ))}
         </div>
-        <Find label="Find a weapon" value={text} onChange={setText} placeholder="Name" className="min-w-32 max-w-52 flex-1" />
+        <Find label={texts.findAWeapon} value={text} onChange={setText} placeholder={texts.name} className="min-w-32 max-w-52 flex-1" />
         {kinds.length > 0 && (
-          <Pick label="Element or ailment" className="w-44" value={kind} onChange={setKind} options={[{ value: "", label: "Any element" }, ...kinds.map((k) => ({ value: k, label: capital(k), mark: <ElementMark name={k} /> })), { value: "none", label: "No element" }]} />
+          <Pick label={texts.elementOrAilment} className="w-44" value={kind} onChange={setKind} options={[{ value: "", label: texts.anyElement }, ...kinds.map((k) => ({ value: k, label: capital(term(k)), mark: <ElementMark name={k} /> })), { value: "none", label: texts.noElement }]} />
         )}
-        <p className="text-base text-dust" role="status">{plural(found.length, "weapon")}</p>
+        <p className="text-base text-dust" role="status">{countOf(texts.nWeapons, found.length)}</p>
       </div>
       <Legend sharp={!!weapons[0].sharpness} />
       {sort === "tree" && grows ? <Board weapons={weapons} fits={fits} /> : (
@@ -77,7 +81,7 @@ export function WeaponHall({ weapons, name, children }: { weapons: WeaponLine[];
           {found.map((w) => <li key={w.id} style={{ width: WIDE + 8, height: HIGH + 6 }}><Knot weapon={w} /></li>)}
         </ul>
       )}
-      {!found.length && <p className="py-4">No {name.toLowerCase()} fits. <button type="button" className="link min-h-11" onClick={() => { setKind(""); setText(""); }}>Show all</button></p>}
+      {!found.length && <p className="py-4">{fillIn(texts.noNameFits, { name: name.toLowerCase() })}{" "}<button type="button" className="link min-h-11" onClick={() => { setKind(""); setText(""); }}>{texts.showAll}</button></p>}
     </>
   );
 }
@@ -85,9 +89,9 @@ export function WeaponHall({ weapons, name, children }: { weapons: WeaponLine[];
 /** What the signs on a weapon's tile mean. */
 const Legend = ({ sharp }: { sharp: boolean }) => (
   <ul className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-dust">
-    <li className="flex items-center gap-1">Rarity {[2, 3, 4, 5, 6, 7].map((n) => <span key={n} className={`rarity-${n} numbers grid size-6 place-items-center bg-(--rarity) text-sm font-bold text-[#1c1208]`}>{n}</span>)}</li>
-    <li className="flex items-center gap-1.5"><span className="relative size-4 bg-leather"><span className="knot-forge" /></span>Can be forged</li>
-    {sharp && <li className="flex items-center gap-1.5"><span className="h-1 w-6" style={{ background: SHARPNESS[3] }} />Best sharpness</li>}
+    <li className="flex items-center gap-1">{texts.rarity}{" "}{[2, 3, 4, 5, 6, 7].map((n) => <span key={n} className={`rarity-${n} numbers grid size-6 place-items-center bg-(--rarity) text-sm font-bold text-[#1c1208]`}>{n}</span>)}</li>
+    <li className="flex items-center gap-1.5"><span className="relative size-4 bg-leather"><span className="knot-forge" /></span>{texts.canBeForged}</li>
+    {sharp && <li className="flex items-center gap-1.5"><span className="h-1 w-6" style={{ background: SHARPNESS[3] }} />{texts.bestSharpness}</li>}
   </ul>
 );
 
@@ -160,7 +164,7 @@ function Belt({ weapons, chosen }: { weapons: WeaponLine[]; chosen: string }) {
     first.current = false;
   }, [chosen]);
   return (
-    <nav ref={box} {...drag} aria-label="Other weapons of the class" className="scroll-row relative mt-2 select-none [scrollbar-width:none]">
+    <nav ref={box} {...drag} aria-label={texts.otherWeaponsOfTheClass} className="scroll-row relative mt-2 select-none [scrollbar-width:none]">
       {weapons.map((w) => (
         <Link key={w.id} href={weaponPath(w)} prefetch={false} draggable={false} aria-label={w.name} aria-current={w.slug === chosen ? "page" : undefined} {...hint(() => <WeaponHint weapon={w} />)}
           className={`rarity-${w.rarity} hook group w-12 shrink-0 opacity-70 hover:opacity-100 aria-[current]:opacity-100`}>
@@ -173,9 +177,9 @@ function Belt({ weapons, chosen }: { weapons: WeaponLine[]; chosen: string }) {
 
 export function ClassMenu({ chosen }: { chosen: string }) {
   return (
-    <nav aria-label="Weapon class" className="scroll-row pt-2">
+    <nav aria-label={texts.weaponClass} className="scroll-row pt-2">
       {CLASSES.map(({ name, slug }) => (
-        <Link key={slug} href={`/weapons/${slug}/`} aria-current={slug === chosen ? "page" : undefined} className="choice flex shrink-0 items-center">{name}</Link>
+        <Link key={slug} href={`/weapons/${slug}/`} aria-current={slug === chosen ? "page" : undefined} className="choice flex shrink-0 items-center">{term(name)}</Link>
       ))}
     </nav>
   );

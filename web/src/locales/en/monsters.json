@@ -1,0 +1,84 @@
+{
+  "dropList": {
+    "onYourWishlist": "On your wishlist",
+    "item": "Item",
+    "inAQuest": "In a quest",
+    "theChanceToGetIt": "The chance to get it at least once in the quest",
+    "each": "Each",
+    "theChanceForEachReward": "The chance for each reward",
+    "nothing": "Nothing",
+    "always": "Always"
+  },
+  "hunterView": {
+    "theHunterIn3d": "The hunter in 3D"
+  },
+  "lootTable": {
+    "itDropsNothing": "It drops nothing.",
+    "whatToTake": "What to take",
+    "rank": "Rank",
+    "titleChanceOfEachItem": "{title}: chance of each item in percent",
+    "notInThisRank": "Not in this rank",
+    "nothing": "Nothing",
+    "tryYourLuckOnName": "Try your luck on {name}",
+    "carveIt": "Carve it",
+    "carve100": "Carve 100"
+  },
+  "modelView": {
+    "labelTurnItWithThe": "{label}. Turn it with the arrow keys."
+  },
+  "monsterHall": {
+    "view": "View",
+    "byKind": "By kind",
+    "bySize": "By size",
+    "findAMonster": "Find a monster",
+    "name": "Name",
+    "weakTo": "Weak to",
+    "noMonsterFits": "No monster fits.",
+    "showAll": "Show all",
+    "weakToBest": "Weak to {best}",
+    "noWeakElement": "No weak element",
+    "longMLongHighM": "{long} m long, {high} m high",
+    "nQuests": {
+      "one": "{n} quest",
+      "other": "{n} quests"
+    }
+  },
+  "monsterStage": {
+    "normal": "Normal",
+    "chestBroken": "Chest broken",
+    "hardened": "Hardened",
+    "cut": "Cut",
+    "imp": "Imp",
+    "shot": "Shot",
+    "fire": "Fire",
+    "wat": "Wat",
+    "thu": "Thu",
+    "dra": "Dra",
+    "whereToHit": "Where to hit",
+    "none": "none",
+    "bestElement": "Best element:",
+    "stateOfTheMonster": "State of the monster",
+    "percentOfTheDamageThat": "Percent of the damage that each part of {name} takes",
+    "part": "Part",
+    "colourByDamage": "Colour by {damage}",
+    "howMuchOfYourDamage": "How much of your damage gets through, in percent:",
+    "little": "little",
+    "some": "some",
+    "much": "much",
+    "most": "most",
+    "whatItGives": "What it gives",
+    "nameIn3d": "{name} in 3D",
+    "touchAPart": ", touch a part",
+    "dragToTurnMore": "Drag to turn{more}",
+    "standBesideIt": "Stand beside it",
+    "aboutName": "About {name}"
+  },
+  "monsterStrip": {
+    "otherMonsters": "Other monsters"
+  },
+  "preyStage": {
+    "nameIn3d": "{name} in 3D",
+    "monstersOfThisQuest": "Monsters of this quest",
+    "whereToHitIt": "Where to hit it"
+  }
+}

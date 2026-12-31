@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/site";
 import { Icon } from "./icons";
+import words from "#locale/site.json" with { type: "json" };
+
+const texts = words.music;
 
 const SETTING = "music";
 const VOLUME = 0.35;
@@ -76,7 +79,7 @@ export function Music() {
   }
 
   return (
-    <button ref={button} type="button" onClick={toggle} aria-pressed={playing} aria-label="Music" title={playing ? "Turn the music off" : "Turn the music on"}
+    <button ref={button} type="button" onClick={toggle} aria-pressed={playing} aria-label={texts.music} title={playing ? texts.turnTheMusicOff : texts.turnTheMusicOn}
       className="tool">
       <Icon name={playing ? "music" : "silent"} />
     </button>

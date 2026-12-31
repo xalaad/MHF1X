@@ -1,0 +1,94 @@
+{
+  "bestQuests": {
+    "noQuestGivesTheseLook": "No quest gives these. Look at each material for other ways."
+  },
+  "questBoard": {
+    "findAQuest": "Find a quest",
+    "questMonsterOrPlace": "Quest, monster or place",
+    "monster": "Monster",
+    "anyMonster": "Any monster",
+    "place": "Place",
+    "anyPlace": "Any place",
+    "showAllN": "Show all {n}",
+    "rank": "Rank",
+    "nQuests": {
+      "one": "{n} quest",
+      "other": "{n} quests"
+    },
+    "stars": "Stars",
+    "nStars": {
+      "one": "{n} star",
+      "other": "{n} stars"
+    },
+    "noQuestHasAllOf": "No quest has all of that.",
+    "showAllQuests": "Show all quests",
+    "theChosenQuest": "The chosen quest",
+    "quest": "Quest",
+    "close": "Close",
+    "done": "Done",
+    "and": "and"
+  },
+  "questView": {
+    "questCard": "Quest card",
+    "itsOwnPageWithThe": "Its own page, with the monsters in 3D",
+    "givesDropslike": "Gives {dropsLike}",
+    "goal": "Goal",
+    "location": "Location",
+    "failsIf": "Fails if",
+    "reward": "Reward",
+    "time": "Time",
+    "minutesMin": "{minutes} min",
+    "fee": "Fee",
+    "perFaint": "Per faint",
+    "alsoIn": "Also in",
+    "asName": "as <link>{name}</link>",
+    "rewards": "Rewards",
+    "carves": "Carves",
+    "gathering": "Gathering",
+    "supplies": "Supplies",
+    "tryYourLuck": "Try your luck",
+    "chooseWhatYouDoIn": "Choose what you do in the hunt, then finish it with the game's own chances.",
+    "finishItOnce": "Finish it once",
+    "finishIt100Times": "Finish it 100 times",
+    "whatThisQuestGives": "What this quest gives",
+    "threeOfTheseAndWith": "Three of these, and with luck up to six more. First the chance to get it in one quest, then for each reward.",
+    "oneOfTheseBesidesThe": "One of these, besides the quest reward.",
+    "giftOfTheVillageChief": "Gift of the Village Chief",
+    "onceWhenYouTalkTo": "Once, when you talk to them after the quest.",
+    "whatTheRewardIsFor": "What the reward is for",
+    "itPaysOnlyMoney": "It pays only money.",
+    "monster": "Monster",
+    "monsterInEveryRank": "{monster} in every rank",
+    "area": "Area",
+    "nPlaces": {
+      "one": "{n} place",
+      "other": "{n} places"
+    },
+    "noLimit": "no limit",
+    "nTimes": {
+      "one": "{n} time",
+      "other": "{n} times"
+    },
+    "carveThePart": "Carve the {part}",
+    "monsterCarveThePart": "{monster}: carve the {part}"
+  },
+  "rankMark": {
+    "nStars": {
+      "one": "{n} star",
+      "other": "{n} stars"
+    }
+  },
+  "roller": {
+    "whatYouDoInThe": "What you do in the hunt",
+    "onceMore": "Once more",
+    "always": "always",
+    "under1": "under 1",
+    "nothingThisTime": "Nothing this time.",
+    "questsOfManyTimes": "{quests} of {many} times",
+    "nPieces": {
+      "one": "{n} piece",
+      "other": "{n} pieces"
+    },
+    "piecesInAll": "{pieces} in all"
+  }
+}

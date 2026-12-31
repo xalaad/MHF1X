@@ -3,6 +3,10 @@
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/site";
 import { type Colour, type Company, Viewer } from "@/lib/viewer";
+import words from "#locale/monsters.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
+
+const texts = words.modelView;
 
 interface Props {
   /** The files of the models, without their endings. They are drawn together. */
@@ -117,7 +121,7 @@ export function ModelView({ models, label, turn = 0, tilt = 0, bounds, company, 
   return (
     <div className={`relative ${className}`}>
       {state !== "ready" && <div className={`absolute inset-0 grid place-items-center ${state === "loading" && !poster ? "shimmer" : ""}`}>{poster}</div>}
-      <canvas ref={canvas} role="img" tabIndex={0} aria-label={`${label}. Turn it with the arrow keys.`} hidden={state === "failed"}
+      <canvas ref={canvas} role="img" tabIndex={0} aria-label={fillIn(texts.labelTurnItWithThe, { label })} hidden={state === "failed"}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; }} onKeyDown={key}
         className={`absolute inset-0 size-full cursor-grab touch-pan-y transition-opacity duration-300 active:cursor-grabbing ${state === "ready" ? "" : "opacity-0"}`} />
     </div>

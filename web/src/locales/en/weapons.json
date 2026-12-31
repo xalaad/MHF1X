@@ -1,0 +1,62 @@
+{
+  "costs": {
+    "andNMore": "and {n} more",
+    "theSmithDoesntMakeIt": "The smith doesn't make it."
+  },
+  "weaponBench": {
+    "theSmithCantMakeIt": "The smith can't make it: it needs an item that doesn't exist in the game.",
+    "theSmithDoesntMakeIt": "The smith doesn't make it: it is bought, found or given.",
+    "materials": "Materials",
+    "wayToThisWeapon": "Way to this weapon",
+    "forgeIt": "Forge it",
+    "nSteps": {
+      "one": "{n} step",
+      "other": "{n} steps"
+    },
+    "fromNameSteps": "From {name}, {steps}",
+    "theLastStepPrice": "The last step, {price}",
+    "allSteps": "All {steps}",
+    "toForgeIt": "To forge it",
+    "quests": "Quests",
+    "nameIn3d": "{name} in 3D",
+    "besideAHunter": "Beside a hunter",
+    "aboutName": "About {name}",
+    "itsUpgrades": "Its upgrades",
+    "orIt": "Or it",
+    "it": "It",
+    "moreCanBecomeThisOpen": "{more} can become this. Open it for its materials."
+  },
+  "weaponHall": {
+    "upgrades": "Upgrades",
+    "attack": "Attack",
+    "sharpness": "Sharpness",
+    "rarity": "Rarity",
+    "attackShownAttack": "Attack {shown_attack}",
+    "toForgeIt": "To forge it",
+    "toUpgradeToIt": "To upgrade to it",
+    "order": "Order",
+    "findAWeapon": "Find a weapon",
+    "name": "Name",
+    "elementOrAilment": "Element or ailment",
+    "anyElement": "Any element",
+    "noElement": "No element",
+    "nWeapons": {
+      "one": "{n} weapon",
+      "other": "{n} weapons"
+    },
+    "noNameFits": "No {name} fits.",
+    "showAll": "Show all",
+    "canBeForged": "Can be forged",
+    "bestSharpness": "Best sharpness",
+    "otherWeaponsOfTheClass": "Other weapons of the class",
+    "weaponClass": "Weapon class"
+  },
+  "weaponParts": {
+    "roundOfTheBestIn": "{round}% of the best in its class, {best}",
+    "withSharpness1": " with Sharpness +1",
+    "sharpnessList": "Sharpness: {list}",
+    "sharpness": "Sharpness",
+    "sharpness1AddsMore": "Sharpness +1 adds {more}",
+    "fullSharpness1AddsNothing": "Full: Sharpness +1 adds nothing"
+  }
+}

@@ -4,6 +4,10 @@ import { get as getHttps } from "node:https";
 import { BlockList, isIPv4 } from "node:net";
 import { type Hall, HALLS, isHost, type OwnServerNow } from "../servers.ts";
 import { askServer, cleanName, hallOf } from "./adhoc.ts";
+import words from "#locale/online.json" with { type: "json" };
+import { fillIn } from "../text.ts";
+
+const texts = words.ownServer;
 
 /** Something the visitor can do something about. Its text is shown as it is. */
 export class Refused extends Error {}
@@ -30,10 +34,10 @@ const late = <T>(ms: number, then: T) => new Promise<T>((done) => setTimeout(don
 
 /** The IP to ask. Refuses names that lead into a private network. */
 async function ipOf(host: string, { allowed, patience }: Limits): Promise<string> {
-  if (!isHost(host)) throw new Refused("That is not an address. It looks like socom.cc or 185.10.20.30, without a port.");
+  if (!isHost(host)) throw new Refused(texts.thatIsNotAnAddress);
   const found = await Promise.race([lookup(host, { family: 4, all: true }).catch(() => []), late(patience, [])]);
-  if (!found.length) throw new Refused("No server has this name. Is it spelled right?");
-  if (!found.every(({ address }) => allowed(address))) throw new Refused("This address is in a private network, which a website cannot reach. MHX on your phone or PC can: add it there.");
+  if (!found.length) throw new Refused(texts.noServerHasThisName);
+  if (!found.every(({ address }) => allowed(address))) throw new Refused(texts.thisAddressIsInA);
   return found[0].address;
 }
 
@@ -41,8 +45,8 @@ async function ipOf(host: string, { allowed, patience }: Limits): Promise<string
 async function read(address: string, limits: Limits, hops = 2): Promise<string> {
   const url = new URL(address);
   const secure = url.protocol === "https:";
-  if (!secure && url.protocol !== "http:") throw new Refused("The live data has to be at an http or https address.");
-  if (!limits.reportPorts.includes(Number(url.port) || (secure ? 443 : 80))) throw new Refused(`The live data can only be read at the ports ${limits.reportPorts.join(", ")}.`);
+  if (!secure && url.protocol !== "http:") throw new Refused(texts.theLiveDataHasTo);
+  if (!limits.reportPorts.includes(Number(url.port) || (secure ? 443 : 80))) throw new Refused(fillIn(texts.theLiveDataCanOnly, { reportPorts: limits.reportPorts.join(", ") }));
   const ip = await ipOf(url.hostname, limits);
   return new Promise((done, fail) => {
     const ask = (secure ? getHttps : getHttp)(url, {
@@ -59,7 +63,7 @@ async function read(address: string, limits: Limits, hops = 2): Promise<string> 
       let size = 0;
       answer.on("data", (part: Buffer) => {
         size += part.length;
-        if (size > MOST_BYTES) answer.destroy(new Error("too much"));
+        if (size > MOST_BYTES) answer.destroy(new Error(texts.tooMuch));
         else parts.push(part);
       });
       answer.on("end", () => done(Buffer.concat(parts).toString("utf8")));
@@ -72,10 +76,10 @@ async function read(address: string, limits: Limits, hops = 2): Promise<string> 
 interface Told { name: string; ids: string[]; count: number; groups: { name: string; count: number; users: string[] }[] }
 
 const GAMES = [
-  { name: "Freedom", ids: ["ULUS10084", "ULES00318", "ULJM05066"], names: /^monster hunter( freedom| portable)?$/i, halls: /^(MHPSP|MHF1X)/ },
-  { name: "Freedom 2", ids: ["ULUS10266", "ULES00851", "ULJM05156"], names: /^monster hunter (2|freedom 2|portable 2nd)$/i, halls: /^$^/ },
-  { name: "Freedom Unite", ids: ["ULUS10391", "ULES01213", "ULJM05500"], names: /^monster hunter (2g|freedom unite|portable 2nd g)$/i, halls: /^MHP2Q/ },
-  { name: "Portable 3rd", ids: ["ULJM05800", "NPJH55800"], names: /^monster hunter (3|portable 3rd)$/i, halls: /^MHP3[QA]/ },
+  { name: texts.freedom, ids: ["ULUS10084", "ULES00318", "ULJM05066"], names: /^monster hunter( freedom| portable)?$/i, halls: /^(MHPSP|MHF1X)/ },
+  { name: texts.freedom2, ids: ["ULUS10266", "ULES00851", "ULJM05156"], names: /^monster hunter (2|freedom 2|portable 2nd)$/i, halls: /^$^/ },
+  { name: texts.freedomUnite, ids: ["ULUS10391", "ULES01213", "ULJM05500"], names: /^monster hunter (2g|freedom unite|portable 2nd g)$/i, halls: /^MHP2Q/ },
+  { name: texts.portable3rd, ids: ["ULJM05800", "NPJH55800"], names: /^monster hunter (3|portable 3rd)$/i, halls: /^MHP3[QA]/ },
 ];
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -84,7 +88,7 @@ const count = (value: unknown) => { const n = Number(value); return Number.isInt
 
 const fromJson = (page: string): Told[] => {
   const root = JSON.parse(page) as { games?: unknown } | null;
-  if (!Array.isArray(root?.games)) throw new Error("not live data");
+  if (!Array.isArray(root?.games)) throw new Error(texts.notLiveData);
   return list(root.games).slice(0, 500).map((game) => ({
     name: text(game.name), ids: Array.isArray(game.game_ids) ? game.game_ids.map(text) : [], count: count(game.usercount),
     groups: list(game.groups).slice(0, 300).map((group) => ({ name: text(group.name), count: count(group.usercount), users: list(group.users).slice(0, 32).map((user) => text(user.name)) })),
@@ -96,7 +100,7 @@ const attribute = (tag: string, name: string) => plain(tag.match(new RegExp(`\\s
 /** The pieces after each opening tag, with what the tag says. */
 const pieces = (xml: string, tag: string) => xml.split(`<${tag}`).slice(1).filter((piece) => /^[\s>]/.test(piece)).map((piece) => { const end = piece.indexOf(">"); return { says: piece.slice(0, end), inside: piece.slice(end + 1) }; });
 const fromXml = (page: string): Told[] => {
-  if (!/^\s*(<\?xml[^>]*>\s*)?(<\?[^>]*>\s*)*<prometheus[\s>]/.test(page)) throw new Error("not live data");
+  if (!/^\s*(<\?xml[^>]*>\s*)?(<\?[^>]*>\s*)*<prometheus[\s>]/.test(page)) throw new Error(texts.notLiveData);
   return pieces(page, "game").slice(0, 500).map(({ says, inside }) => ({
     name: attribute(says, "name"), ids: [], count: count(attribute(says, "usercount")),
     groups: pieces(inside, "group").slice(0, 300).map((group) => ({ name: attribute(group.says, "name"), count: count(attribute(group.says, "usercount")), users: pieces(group.inside, "user").slice(0, 32).map((user) => plain(user.inside.split("<")[0])) })),
@@ -127,7 +131,7 @@ export function understand(page: string): Pick<OwnServerNow, "halls" | "secret" 
 export async function ownServer(host: string, report: string, limits = LIMITS): Promise<OwnServerNow> {
   const ip = await ipOf(host, limits);
   const now: OwnServerNow = { host, place: "", answers: false, halls: [], secret: 0, report: "", players: null, others: [] };
-  if (report && !URL.canParse(report)) throw new Refused("The address of the live data starts with http:// or https://.");
+  if (report && !URL.canParse(report)) throw new Refused(texts.theAddressOfTheLive);
   const places = report ? [report] : [`https://${host}/data.json`, `http://${host}/data.json`, `http://${host}:27315/data.json`, `https://${host}/status.xml`, `http://${host}/status.xml`];
   const answers = await Promise.all(places.map((place) => read(place, limits).then((page) => ({ report: place, ...understand(page) })).catch((e) => { if (report && e instanceof Refused) throw e; return null; })));
   const good = answers.find((answer) => answer);
@@ -145,7 +149,7 @@ export function ownServerNow(host: string, report: string): Promise<OwnServerNow
   const key = `${host}\n${report}`;
   const had = known.get(key);
   if (had && had.until > Date.now()) return had.now;
-  if (asking >= MOST_AT_ONCE) return Promise.reject(new Refused("Too many servers are being asked just now. Try again in a moment."));
+  if (asking >= MOST_AT_ONCE) return Promise.reject(new Refused(texts.tooManyServersAreBeing));
   asking++;
   const now = ownServer(host, report).finally(() => asking--);
   known.delete(key);

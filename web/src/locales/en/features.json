@@ -1,0 +1,606 @@
+{
+  "featureArt": {
+    "capturedInTheGame": "Captured in the game",
+    "mhxOnWindowsWithMade": "MHX on Windows, with made-up hunters",
+    "mhxOnAndroidWithMade": "MHX on Android, with made-up hunters",
+    "drawnNotACapture": "Drawn, not a capture"
+  },
+  "groups": {
+    "hunt": "Hunt",
+    "drops": "Drops",
+    "smith": "Smith",
+    "town": "Town",
+    "online": "Online",
+    "mhx-connect": "MHX Connect",
+    "feel": "Feel"
+  },
+  "features": {
+    "monster-health": {
+      "title": "Monster health",
+      "short": "Name, health and bar",
+      "text": "Up to three large monsters in your area, with their exact health.",
+      "details": [
+        "Bottom left on the screen: name, exact health and a bar for each.",
+        "It is the monster's own health, so the hits of the others count too.",
+        "How dark its background is, you choose: Off, Low, Mid or High."
+      ],
+      "option": "HUD, Monster HP"
+    },
+    "breakable-parts": {
+      "title": "Breakable parts",
+      "short": "How much until it breaks",
+      "text": "An icon for each part with the damage that is left. Broken parts turn dark. For the tail, only cutting damage counts.",
+      "details": [
+        "The number is the damage that part still takes before it breaks.",
+        "An icon stands for each part: head, wings, tail and more.",
+        "Broken parts give more rewards: the drop list says which."
+      ],
+      "option": "HUD, Breakable parts"
+    },
+    "ailments": {
+      "title": "Ailments",
+      "short": "Poison, sleep, capture",
+      "text": "How close each monster is to poison, paralysis, sleep and being tranquilized, in percent.",
+      "details": [
+        "At 100% the monster is poisoned, paralyzed or asleep.",
+        "Tranquilizer at 100% and a trap together capture it.",
+        "Each hit with such a weapon or knife adds to it."
+      ],
+      "option": "HUD, Ailments",
+      "note": "with test monsters"
+    },
+    "damage-numbers": {
+      "title": "Damage numbers",
+      "short": "Every hit, by hitzone",
+      "text": "Grey, white, gold and orange for ever better hitzones. Elements and ailments have numbers of their own. Online, you see only yours.",
+      "details": [
+        "Grey is a bad place to hit, orange the best.",
+        "Fire is red, water blue, thunder pale yellow, dragon pink.",
+        "A number with a plus is poison, paralysis, sleep or tranquilizer."
+      ],
+      "option": "HUD, Damage numbers"
+    },
+    "sharpness-bar": {
+      "title": "Sharpness bar",
+      "short": "A line in the blade",
+      "text": "It gets shorter with each hit. When it runs out, the blade flashes and drops to the next colour.",
+      "details": [
+        "It sits in the blade beside the clock, where you look anyway.",
+        "Its length is what is left of the colour you have now.",
+        "When it flashes, hits bounce off sooner: time for a whetstone."
+      ],
+      "option": "Hunt, Sharpness Bar",
+      "note": "with the blade enlarged"
+    },
+    "party-health": {
+      "title": "Party health",
+      "short": "Your friends' health",
+      "text": "Beside their names in an online quest. It works for hunters without the mod too.",
+      "details": [
+        "Shown beside each name while you hunt.",
+        "The game sends it anyway, so nobody else needs the mod.",
+        "You see at once who needs a Lifepowder."
+      ],
+      "option": "Hunt, Party Health",
+      "card": {
+        "title": "Party",
+        "lines": [
+          [
+            "Hunter 1",
+            "150/150"
+          ],
+          [
+            "Hunter 2",
+            "88/130"
+          ],
+          [
+            "Hunter 3",
+            "24/100"
+          ]
+        ]
+      }
+    },
+    "hold-to-gather": {
+      "title": "Hold to gather",
+      "short": "One button, held",
+      "text": "Hold circle to keep gathering or carving. Supplies come out of the box without a wait.",
+      "details": [
+        "The same for gathering spots and for carving.",
+        "Square stands up.",
+        "Fast Supplies takes away the wait after each item."
+      ],
+      "option": "Play, Hold to Gather and Fast Supplies"
+    },
+    "longer-carving": {
+      "title": "Longer carving",
+      "short": "75 seconds for giants",
+      "text": "Instead of 60, after Lao-Shan Lung and Fatalis, when you hunt alone.",
+      "details": [
+        "15 seconds more for the longest bodies in the game.",
+        "Only alone: online, the others' games end it after 60.",
+        "After all other monsters, the time stays as it was."
+      ],
+      "option": "Play, Longer Carving"
+    },
+    "quest-time": {
+      "title": "Quest time",
+      "short": "How fast were you?",
+      "text": "The time the quest took, under the reward money at its end.",
+      "details": [
+        "Shown on the page with your reward.",
+        "Good for comparing weapons and armor.",
+        "It counts from the start of the quest to its end."
+      ],
+      "option": "Hunt, Quest Time"
+    },
+    "quest-rewards": {
+      "title": "Quest rewards",
+      "short": "Every chance, beforehand",
+      "text": "Press triangle on a quest at the counter: all it pays, for finishing it and for each broken part.",
+      "details": [
+        "A yellow line is an item you always get.",
+        "L and R change between rewards, carves, gathering and weakness.",
+        "Treasure hunts show what each number of points pays."
+      ],
+      "option": "Hunt, Drop List",
+      "link": "Quest board"
+    },
+    "carves": {
+      "title": "Carves",
+      "short": "What each monster gives",
+      "text": "For large and small monsters, with the tail on its own. Also from the START menu during a quest.",
+      "details": [
+        "Chances for the rank of the quest you look at.",
+        "The tail has its own list, and so do pieces that fall off.",
+        "In a quest: START, then the drop list."
+      ],
+      "link": "Monsters"
+    },
+    "weakness": {
+      "title": "Weakness",
+      "short": "Hitzones in colour",
+      "text": "How much each part takes from every kind of damage, on a drawing of the monster, and how well ailments work.",
+      "details": [
+        "Left and right change the kind of damage.",
+        "Square shows the ailments, and whether it can be captured.",
+        "18 drawings, each part coloured by the damage it takes."
+      ],
+      "link": "Try it on Rathalos"
+    },
+    "gathering": {
+      "title": "Gathering",
+      "short": "Area by area",
+      "text": "What each area of the map gives, how many places there are and how often each can be used.",
+      "details": [
+        "Left and right go to the next area.",
+        "Ore, plants and bugs each with their chances.",
+        "It changes with the rank of the quest."
+      ]
+    },
+    "materials-at-the-smith": {
+      "title": "Materials at the smith",
+      "short": "Where to get the rest",
+      "text": "Press triangle on a piece at the smith, or in the shop for ready-made gear: what it needs, how many you have, and the best places to get the others.",
+      "details": [
+        "Box and pouch are counted together.",
+        "The best chance comes first. The word in brackets is the quest level.",
+        "Square puts the piece on your wishlist."
+      ],
+      "link": "Weapons"
+    },
+    "wishlist": {
+      "title": "Wishlist",
+      "short": "10 pieces, added up",
+      "text": "Square on any piece at the smith puts it on the list. It turns green once you have everything for it, and the first line adds up all that is missing, with where to get it. Shared by all your characters.",
+      "details": [
+        "Ten places for weapons and armor.",
+        "X on a material shows where it comes from.",
+        "It has a file of its own on the memory stick."
+      ],
+      "option": "Hunt, Drop List",
+      "link": "Your wishlist"
+    },
+    "armor-set-search": {
+      "title": "Armor set search",
+      "short": "By up to three skills",
+      "text": "Choose up to three skills, blademaster or gunner, and the highest rarity. It shows every way to get them with the needed pieces only, the easiest first. Square puts what you lack on the wishlist.",
+      "details": [
+        "What you own, or can make first, comes first.",
+        "Any: every piece fits there that takes no points away.",
+        "Up and down choose the place, left and right the piece."
+      ],
+      "option": "Hunt, Drop List",
+      "link": "Try the search",
+      "card": {
+        "title": "Sharpness +1, way 1 of 7",
+        "lines": [
+          [
+            "Black Belt Mail",
+            "You have it"
+          ],
+          [
+            "Gravios Tasset+",
+            "Can be made"
+          ],
+          [
+            "Cephalos Greaves",
+            "Can be made"
+          ],
+          [
+            "Head, arms",
+            "Any piece"
+          ]
+        ]
+      }
+    },
+    "the-smith-in-a-quest": {
+      "title": "The smith in a quest",
+      "short": "Square in the START menu",
+      "text": "Materials, wishlist and armor sets open during a quest too, so you can look up what is still missing where you stand. L and R change the tab.",
+      "details": [
+        "Three tabs: Materials, Wishlist and Armor Sets.",
+        "No need to abandon a quest only to look something up.",
+        "Nothing can be forged there, only looked up."
+      ],
+      "option": "Hunt, Drop List",
+      "card": {
+        "title": "START, then square",
+        "lines": [
+          [
+            "Materials"
+          ],
+          [
+            "Wishlist",
+            "3 pieces"
+          ],
+          [
+            "Armor Sets",
+            "3 skills"
+          ]
+        ]
+      }
+    },
+    "bigger-boxes": {
+      "title": "Bigger boxes",
+      "short": "Up to 500 places",
+      "text": "Three pages instead of one for items and for equipment, and one more with each of the two books. Saves still open in the original game, which shows the first 300.",
+      "details": [
+        "300 places at first, 400 with one book, 500 with both.",
+        "The same for equipment and for items.",
+        "In the original game, such a save shows its first 300 places."
+      ]
+    },
+    "item-sets": {
+      "title": "Item sets",
+      "short": "Five sets for your pouch",
+      "text": "Register what you carry at the item box, and load it again with one press.",
+      "details": [
+        "Loading one fills your pouch from the box.",
+        "A name in red: the box has not enough of it.",
+        "The sets have a file of their own on the memory stick."
+      ],
+      "option": "Hunt, Item Sets"
+    },
+    "farm-menu": {
+      "title": "Farm menu",
+      "short": "One press for all of it",
+      "text": "Harvest everything, plant, fertilize and run the machines from one box, with a report of what you got and paid.",
+      "details": [
+        "At the farm's entrance, and in the Gathering Hall.",
+        "Ore, bugs, mushrooms, honey, crops, fish and three machines.",
+        "Machines you can't pay for are left out."
+      ],
+      "option": "Town, Farm Menu",
+      "link": "Try the farm menu"
+    },
+    "meal-forecast": {
+      "title": "Meal forecast",
+      "short": "Know before you eat",
+      "text": "What two foods do together, and every Felyne skill they can bring, with its chance.",
+      "details": [
+        "Shown while you order.",
+        "Health, stamina, attack and defense, up or down.",
+        "The chances are the game's own, for your cats."
+      ],
+      "option": "Town, Meal Forecast",
+      "link": "Try the kitchen"
+    },
+    "felyne-skills": {
+      "title": "Felyne skills",
+      "short": "Before you hire",
+      "text": "The three skills of each cat, coloured by rarity, with their chances at level 1, 4 and 7.",
+      "details": [
+        "Shown when you hire a cat, send one away or change the shift.",
+        "Rarer skills stand out by their colour.",
+        "The site has all 28 skills with what they do."
+      ],
+      "option": "Town, Felyne Skills",
+      "link": "All 28 skills"
+    },
+    "boxes-nearby": {
+      "title": "Boxes nearby",
+      "short": "Beside the elder and the shop",
+      "text": "The barrel beside the village elder and your house's box in the Gathering Hall are item boxes.",
+      "details": [
+        "In the village: at the fence beside the elder.",
+        "In the hall: your house's box, beside the shop.",
+        "No more way back to your house before each quest."
+      ],
+      "option": "Town, Item Box and Kitchen"
+    },
+    "meals-in-the-hall": {
+      "title": "Meals in the hall",
+      "short": "Order at the table",
+      "text": "Circle at a table of the Gathering Hall asks whether to sit or to order, also online.",
+      "details": [
+        "No way back to your house before an online quest.",
+        "Choose to sit, and all is as in the original.",
+        "One option switches it together with the boxes nearby."
+      ],
+      "option": "Town, Item Box and Kitchen",
+      "link": "Gathering Hall"
+    },
+    "true-attack": {
+      "title": "True attack",
+      "short": "288 is really 60",
+      "text": "The attack the game calculates with, in brackets behind the one it shows.",
+      "details": [
+        "Every weapon class multiplies the number it shows.",
+        "A Great Sword with 288 and a Sword and Shield with 84 both have 60.",
+        "So you can compare weapons of two classes."
+      ],
+      "option": "Game, True Attack"
+    },
+    "ps2-bonuses": {
+      "title": "PS2 bonuses",
+      "short": "Without the PS2",
+      "text": "What only a link to the PlayStation 2 game unlocked: more equipment in three steps, the farm's extras, and by luck a richer shop, a wandering chef and gifts.",
+      "details": [
+        "Steps: at once, after one village quest, and after another at 5 stars.",
+        "The farm gets its extras without a cable.",
+        "The chef, the richer shop and the gifts come by luck after quests."
+      ],
+      "option": "Town, PS2 Bonuses",
+      "card": {
+        "title": "New at the smith",
+        "lines": [
+          [
+            "At once"
+          ],
+          [
+            "After Horn of the Monoblos"
+          ],
+          [
+            "After A Giant Dragon Invades!"
+          ]
+        ]
+      }
+    },
+    "servers-in-the-game": {
+      "title": "Servers in the game",
+      "short": "Who is where, before you connect",
+      "text": "Every server that answers, with its ping, its place and the hunters in each of the five worlds. A server in your own Wi-Fi is found by itself and shown in blue. X opens its halls.",
+      "details": [
+        "The one set in PPSSPP has a yellow mark.",
+        "For another one, a card says what to enter, and notices the change.",
+        "Square looks again, and Help says why a connection fails."
+      ],
+      "option": "Town, Online Gathering Hall",
+      "link": "Who is online now"
+    },
+    "list-of-halls": {
+      "title": "List of halls",
+      "short": "See who is where",
+      "text": "All halls with the hunters in each, on every server that answers, in five worlds. A private code for friends, a search in your Wi-Fi, and help when the connection fails.",
+      "details": [
+        "Public, Low Rank, High Rank, Events and Private, ten halls each.",
+        "Left and right change the world.",
+        "A private hall opens with the same five letters for all."
+      ],
+      "option": "Town, Online Gathering Hall",
+      "link": "Try the list",
+      "note": "with the names blurred"
+    },
+    "see-the-others": {
+      "title": "See the others",
+      "short": "Before the quest starts",
+      "text": "Up to three other hunters appear in the hall as soon as they are there, not only those of your own quest.",
+      "details": [
+        "As soon as they enter, without a quest in common.",
+        "Those with the mod see you too.",
+        "In the original, only hunters of the same quest appear."
+      ]
+    },
+    "event-quests": {
+      "title": "Event quests",
+      "short": "All 19, in English",
+      "text": "The quests that Japan could download, on the Gathering Hall's list, with new English texts.",
+      "details": [
+        "No download, no code: they are simply there.",
+        "Alone or together with others.",
+        "The site shows the rewards of all 19."
+      ],
+      "link": "Quest board"
+    },
+    "treasure-hunts-alone": {
+      "title": "Treasure hunts alone",
+      "short": "All five, offline",
+      "text": "Treshi offers them without a connection too, once your story has reached them.",
+      "details": [
+        "Talk to Treshi in the Gathering Hall.",
+        "Points pay for better rewards, row by row.",
+        "The drop list shows what every row can give."
+      ],
+      "option": "Hunt, Treasure Hunts"
+    },
+    "mhx-on-your-phone": {
+      "title": "MHX on your phone",
+      "short": "Android, no PC needed",
+      "text": "Swipe to your game, see who is online, and press Play. MHX sets your name and the server in PPSSPP and starts the game with it. It works alone, without a PC.",
+      "details": [
+        "Android 8 or newer, with PPSSPP installed.",
+        "If name or server are new, close PPSSPP first: MHX asks you to.",
+        "Free, without ads or an account."
+      ],
+      "link": "Get MHX for Android"
+    },
+    "your-phone-as-the-server": {
+      "title": "Your phone as the server",
+      "short": "Wi-Fi or its own hotspot",
+      "text": "One switch, and hunters in your Wi-Fi or on your hotspot join your phone, even without the internet. Others with MHX find it by themselves, and it goes on while you play.",
+      "details": [
+        "You find it under Nearby in the app.",
+        "A notification shows that it is running.",
+        "It is only for your own network, never for the internet."
+      ],
+      "link": "Get MHX for Android"
+    },
+    "four-games-one-play-button": {
+      "title": "Four games, one Play button",
+      "short": "On Android and Windows",
+      "text": "Freedom, Freedom 2, Freedom Unite and Portable 3rd, each with all your versions. Choose your hunter's name and a server: MHX writes both into PPSSPP and starts the game.",
+      "details": [
+        "Several ISOs of one game stand under Version.",
+        "Keyboard and controller work in it, F9 plays.",
+        "It changes nothing else in PPSSPP."
+      ],
+      "link": "Get MHX"
+    },
+    "all-servers-with-their-halls": {
+      "title": "All servers with their halls",
+      "short": "Ping, hunters and names",
+      "text": "Public servers with their ping, how full they were at the last looks, and who is in which hall. Click a heading to sort.",
+      "details": [
+        "The servers around you stand first.",
+        "Names of the hunters, hall by hall.",
+        "F5 asks them all again."
+      ],
+      "link": "Get MHX"
+    },
+    "your-pc-as-the-server": {
+      "title": "Your PC as the server",
+      "short": "Wi-Fi, Ethernet, hotspot",
+      "text": "One switch, and every network of your PC has its address to copy. Phones and other PCs join without the internet. It also finds other servers around you.",
+      "details": [
+        "Wi-Fi, Ethernet and hotspot at the same time.",
+        "If Windows asks, allow it on private networks.",
+        "Others with MHX find it by themselves."
+      ],
+      "link": "Get MHX"
+    },
+    "add-any-server": {
+      "title": "Add any server",
+      "short": "In three steps",
+      "text": "Enter an address, and MHX checks that it answers and looks for its live data by itself.",
+      "details": [
+        "First the address, then the check, then a name of your own.",
+        "It stays in your list on this device.",
+        "Live data shows its halls, where it has them."
+      ],
+      "link": "Get MHX"
+    },
+    "who-came-and-left": {
+      "title": "Who came and left",
+      "short": "With a message, if you like",
+      "text": "A list of the hunters who came online and left, by hall and server. It can tell you when somebody arrives.",
+      "details": [
+        "Every hunter with hall and server.",
+        "The message comes only if you want it.",
+        "For all servers that publish who is there."
+      ],
+      "link": "Get MHX"
+    },
+    "60-fps-test": {
+      "title": "60 FPS (test)",
+      "short": "Twice the pictures",
+      "text": "One picture between every two of the game's 30, so movement gets smooth. Speed, hits and timers stay as they are. Off until you turn it on.",
+      "details": [
+        "Up to one sixtieth of a second more delay.",
+        "It needs twice the drawing work.",
+        "When a device is too slow, it goes back to 30 by itself."
+      ],
+      "option": "View, 60 FPS",
+      "note": "with PPSSPP's counter in the corner"
+    },
+    "camera-and-map": {
+      "title": "Camera and map",
+      "short": "Wider view, smaller map",
+      "text": "A view of 58 or 65 degrees instead of 50, the camera's height when a quest starts, and three sizes for the map.",
+      "details": [
+        "Camera height: Low, Normal or High.",
+        "Map: Normal, Medium or Small.",
+        "All as in the original until you change it."
+      ],
+      "option": "View"
+    },
+    "buttons-that-count": {
+      "title": "Buttons that count",
+      "short": "No more lost taps",
+      "text": "The original loses very short taps, and triangle and circle when you tap them for exactly two frames. Now every press counts.",
+      "details": [
+        "Two quick presses count as two.",
+        "It matters most for triangle and circle.",
+        "Nothing to set, it is always on."
+      ]
+    },
+    "yian-garuga": {
+      "title": "Yian Garuga",
+      "short": "Arrives alive",
+      "text": "It no longer arrives dead in its two quests, and a save with that problem is repaired.",
+      "details": [
+        "In The Rage of Yian Garuga and Revenge of the Garuga.",
+        "The original can store it as dead, and then the quest is lost.",
+        "Your save is repaired the next time you take the quest."
+      ],
+      "link": "Yian Garuga"
+    },
+    "friendship": {
+      "title": "Friendship",
+      "short": "Keeps growing",
+      "text": "It keeps growing with the same hunter on another PSP or emulator, after you have exchanged Guild Cards once more.",
+      "details": [
+        "In the original it stops when a hunter changes the device.",
+        "One new exchange of Guild Cards connects you again."
+      ],
+      "card": {
+        "title": "Guild Card",
+        "lines": [
+          [
+            "Friendship",
+            "★★★☆☆"
+          ],
+          [
+            "New device",
+            "still friends"
+          ]
+        ]
+      }
+    },
+    "one-options-screen": {
+      "title": "One options screen",
+      "short": "In START, everywhere",
+      "text": "Every feature can be switched, in towns and in quests, and your choices are kept.",
+      "details": [
+        "Press START, then MHF1X Options.",
+        "Tabs: HUD, Hunt, Play, View, Game and Town.",
+        "Kept on the memory stick, beside your saves."
+      ]
+    }
+  },
+  "view": {
+    "kinds": "Kinds of features",
+    "all": "All",
+    "bigger": "Show the picture bigger",
+    "smaller": "Smaller picture",
+    "open": "{title}: all about it",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "backTo": "Back to {title}",
+    "nextTo": "Next: {title}",
+    "count": "{n} of {all}",
+    "stop": "Stop going on by itself",
+    "goOn": "Go on by itself",
+    "option": "In the MHF1X options: <strong>{option}</strong>"
+  }
+}

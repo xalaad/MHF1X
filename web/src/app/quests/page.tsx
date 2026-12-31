@@ -2,17 +2,21 @@ import { PageHead } from "@/components/page-head";
 import { QuestBoard } from "@/components/quest-board";
 import { questLines } from "@/lib/data/quests";
 import { GAME, pageMetadata } from "@/lib/site";
+import words from "#locale/pages.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
+
+const texts = words.quests;
 
 export const metadata = pageMetadata({
-  title: "All quests with their rewards",
-  description: `All 265 quests of ${GAME}: village, Gathering Hall, treasure hunts, training and events, with rewards, carves and gathering points in percent.`,
+  title: texts.allQuestsWithTheirRewards,
+  description: fillIn(texts.all265QuestsOfGame, { game: GAME }),
   path: "/quests/",
 });
 
 export default function QuestsPage() {
   return (
     <>
-      <PageHead title="Quest board" path="/quests/"><p>All quests in one list. Take a card to see all it gives.</p></PageHead>
+      <PageHead title={texts.questBoard} path="/quests/"><p>{texts.allQuestsInOneList}</p></PageHead>
       <QuestBoard quests={questLines()} />
     </>
   );

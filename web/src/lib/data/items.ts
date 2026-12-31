@@ -4,6 +4,10 @@ import type { Counter, ItemDetails, ItemRow, Level, Part, Source, SpotKind, Use 
 import { all, one } from "./db";
 import { nameOf } from "./drops";
 import { pieceLook } from "./gear";
+import words from "#locale/data.json" with { type: "json" };
+import { fillIn } from "../text.ts";
+
+const texts = words.items;
 
 export const itemLines = () => all<ItemRow>("SELECT * FROM items ORDER BY name, id").map((item) => ({ ...item, name: nameOf(item.id) }));
 
@@ -19,7 +23,7 @@ export function sourcesOf(item: number): Source[] {
     SELECT DISTINCT m.name, m.slug, c.part, q.counter, q.level, d.count, d.chance FROM drops d JOIN carves c ON c.table_id = d.table_id JOIN monsters m ON m.id = c.monster
     JOIN quest_monsters x ON x.monster = m.id JOIN quests q ON q.id = x.quest AND q.level = c.level WHERE d.item = ? AND q.counter <> 'training'`, item),
     (c) => `${c.slug} ${c.part} ${c.count} ${c.chance}`,
-    (c) => ({ kind: "carve", title: c.name, note: c.part === "Fallen shell" ? c.part : `Carve ${c.part.toLowerCase()}`, path: `/monsters/${c.slug}/`, count: c.count, chance: c.chance }));
+    (c) => ({ kind: "carve", title: c.name, note: c.part === "Fallen shell" ? c.part : fillIn(texts.carvePart, { part: c.part.toLowerCase() }), path: `/monsters/${c.slug}/`, count: c.count, chance: c.chance }));
   const rewards = all<{ name: string; slug: string; counter: Counter; stars: number; level: Level; condition: string; monster: string | null; count: number; chance: number }>(`
     SELECT q.name, q.slug, q.counter, q.stars, q.level, r.condition, m.name AS monster, d.count,
       CASE WHEN r.always_item = d.item AND r.always_count = d.count THEN 100 ELSE d.chance END AS chance
@@ -33,13 +37,13 @@ export function sourcesOf(item: number): Source[] {
     (s) => `${s.place} ${s.area} ${s.kind} ${s.count} ${s.chance}`,
     (s) => ({ kind: "spot", title: `${s.place}, ${areaName(s.area).toLowerCase()}`, note: SPOTS[s.kind], path: null, count: s.count, chance: s.chance }));
   const mixes = all<{ a: string; b: string }>("SELECT a.name AS a, b.name AS b FROM mixes m JOIN items a ON a.id = m.first JOIN items b ON b.id = m.second WHERE m.result = ?", item)
-    .map((m): Source => ({ kind: "mix", title: `${m.a} + ${m.b}`, note: "Combine", path: null, ranks: [], count: 1, chance: null }));
+    .map((m): Source => ({ kind: "mix", title: `${m.a} + ${m.b}`, note: texts.combine, path: null, ranks: [], count: 1, chance: null }));
   const gifts = all<{ name: string; slug: string; counter: Counter; stars: number; level: Level; count: number }>("SELECT q.name, q.slug, q.counter, q.stars, q.level, g.count FROM gifts g JOIN quests q ON q.id = g.quest WHERE g.item = ?", item)
-    .map((g): Source => ({ kind: "gift", title: g.name, note: "Gift of the Village Chief, once", path: `/quests/${g.slug}/`, ranks: [rankOf(g)], stars: g.stars, count: g.count, chance: 100 }));
+    .map((g): Source => ({ kind: "gift", title: g.name, note: texts.giftOfTheVillageChief, path: `/quests/${g.slug}/`, ranks: [rankOf(g)], stars: g.stars, count: g.count, chance: 100 }));
   const supplies = all<{ n: number }>("SELECT count(*) AS n FROM supplies WHERE item = ?", item)[0].n;
-  const supply: Source[] = supplies ? [{ kind: "supply", title: "Supply box", note: `In ${supplies} quests, for the quest only`, path: null, ranks: [], count: 1, chance: null }] : [];
+  const supply: Source[] = supplies ? [{ kind: "supply", title: texts.supplyBox, note: fillIn(texts.inSuppliesQuestsForThe, { supplies }), path: null, ranks: [], count: 1, chance: null }] : [];
   const price = one<{ buy: number }>("SELECT buy FROM items WHERE id = ?", item)?.buy;
-  const shop: Source[] = price ? [{ kind: "shop", title: "Shop", note: `${price}z each. What it has changes over time`, path: null, ranks: [], count: 1, chance: null }] : [];
+  const shop: Source[] = price ? [{ kind: "shop", title: texts.shop, note: fillIn(texts.priceZEachWhatIt, { price }), path: null, ranks: [], count: 1, chance: null }] : [];
   return [...gifts, ...carves.sort(byChance), ...rewards.sort(byChance), ...spots.sort(byChance), ...mixes, ...shop, ...supply];
 }
 

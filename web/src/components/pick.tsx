@@ -2,6 +2,10 @@
 
 import { type KeyboardEvent, type ReactNode, type ToggleEvent, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "./icons";
+import words from "#locale/site.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
+
+const texts = words.pick;
 
 export interface Option {
   value: string;
@@ -112,7 +116,7 @@ export function Pick({ label, value, options, onChange, tiles = false, className
             {searched && (
               <label className="flex items-center gap-2 border-b border-slate bg-[#07120f] px-2.5">
                 <Icon name="search" className="size-5 shrink-0 text-jade" />
-                <input value={text} onChange={(e) => { setText(e.target.value); setAt(0); }} placeholder="Type to find" aria-label={`Find in ${label}`} aria-controls={`${id}list`}
+                <input value={text} onChange={(e) => { setText(e.target.value); setAt(0); }} placeholder={texts.typeToFind} aria-label={fillIn(texts.findInLabel, { label })} aria-controls={`${id}list`}
                   aria-activedescendant={found.length ? `${id}${at}` : undefined} autoComplete="off" spellCheck={false} className="min-h-11 w-full min-w-0 bg-transparent outline-none placeholder:text-dust" />
               </label>
             )}
@@ -129,7 +133,7 @@ export function Pick({ label, value, options, onChange, tiles = false, className
                   </div>
                 </div>
               ))}
-              {!found.length && <p className="col-span-full p-3 text-dust">Nothing is called that.</p>}
+              {!found.length && <p className="col-span-full p-3 text-dust">{texts.nothingIsCalledThat}</p>}
             </div>
           </>
         )}

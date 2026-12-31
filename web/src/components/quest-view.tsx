@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { QuestDetails } from "@/lib/data/quests";
-import { areaName, capital, carveCount, dropsLike, money, plural, rankOf, RANKS, SPOTS } from "@/lib/labels";
+import { areaName, capital, carveCount, dropsLike, money, rankOf, RANKS, SPOTS, term } from "@/lib/labels";
 import type { Haul } from "@/lib/odds";
 import { monsterPicture } from "@/lib/paths";
 import { asset } from "@/lib/site";
@@ -13,11 +13,16 @@ import { ItemLink } from "./item-link";
 import { RankMark } from "./rank-mark";
 import { Roller } from "./roller";
 import { type Tab, Tabs } from "./tabs";
+import words from "#locale/quests.json" with { type: "json" };
+import { countOf, fillIn } from "@/lib/text";
+import { richText } from "@/lib/rich-text";
+
+const texts = words.questView;
 
 /** The card of a quest as it hangs on its own page. */
 export function QuestCard({ quest }: { quest: QuestDetails }) {
   return (
-    <section className="quest-card p-6 lg:sticky lg:top-18" aria-label="Quest card">
+    <section className="quest-card p-6 lg:sticky lg:top-18" aria-label={texts.questCard}>
       <QuestRank quest={quest} className="justify-center" />
       <div className="mt-3"><QuestFacts quest={quest} /></div>
       <Request quest={quest} />
@@ -52,7 +57,7 @@ export function QuestSide({ quest, onOpen }: { quest: QuestDetails; onOpen: (slu
       </div>
       <QuestTabs quest={quest} className="mt-2" />
       <div className="px-3 pb-2"><Request quest={quest} /></div>
-      <Link href={`/quests/${quest.slug}/`} prefetch={false} className="button quiet mx-3 mb-3 flex">Its own page, with the monsters in 3D</Link>
+      <Link href={`/quests/${quest.slug}/`} prefetch={false} className="button quiet mx-3 mb-3 flex">{texts.itsOwnPageWithThe}</Link>
     </>
   );
 }
@@ -60,26 +65,26 @@ export function QuestSide({ quest, onOpen }: { quest: QuestDetails; onOpen: (slu
 const QuestRank = ({ quest, className = "" }: { quest: QuestDetails; className?: string }) => (
   <p className={`flex flex-wrap items-center gap-2 font-bold text-note ${className}`}>
     <RankMark rank={rankOf(quest)} stars={quest.stars} />
-    {dropsLike(quest) && <span className="text-base font-normal text-ember">Gives {dropsLike(quest)}</span>}
+    {dropsLike(quest) && <span className="text-base font-normal text-ember">{fillIn(texts.givesDropslike, { dropsLike: dropsLike(quest) })}</span>}
   </p>
 );
 
 function QuestFacts({ quest, onOpen }: { quest: QuestDetails; onOpen?: (slug: string) => void }) {
   const { twin } = quest;
-  const long: [string, string][] = [["Goal", quest.goal], ["Location", quest.place], ["Fails if", quest.failure]];
-  const short: [string, string][] = [["Reward", money(quest.reward)], ["Time", `${quest.minutes} min`], ["Fee", money(quest.fee)], ["Per faint", quest.faint ? `−${money(quest.faint)}` : money(0)]];
+  const long: [string, string][] = [[texts.goal, quest.goal], [texts.location, term(quest.place)], [texts.failsIf, quest.failure]];
+  const short: [string, string][] = [[texts.reward, money(quest.reward)], [texts.time, fillIn(texts.minutesMin, { minutes: quest.minutes })], [texts.fee, money(quest.fee)], [texts.perFaint, quest.faint ? `−${money(quest.faint)}` : money(0)]];
   return (
     <dl className="grid grid-cols-[auto_1fr_auto_1fr] gap-x-3 gap-y-0.5 leading-snug">
       {long.map(([name, value]) => <div key={name} className="contents"><dt className="text-ember">{name}</dt><dd className="col-span-3">{value}</dd></div>)}
       {short.map(([name, value]) => <div key={name} className="contents"><dt className="text-ember">{name}</dt><dd className="numbers">{value}</dd></div>)}
       {twin && (
         <div className="contents">
-          <dt className="text-ember">Also in</dt>
-          <dd className="col-span-3"><RankMark rank={rankOf(twin)} stars={twin.stars} /> as <Link href={`/quests/${twin.slug}/`} prefetch={false} className="link" onClick={(e) => {
+          <dt className="text-ember">{texts.alsoIn}</dt>
+          <dd className="col-span-3"><RankMark rank={rankOf(twin)} stars={twin.stars} />{" "}{richText(texts.asName, { link: (inner) => <Link href={`/quests/${twin.slug}/`} prefetch={false} className="link" onClick={(e) => {
             if (!onOpen || e.ctrlKey || e.metaKey || e.shiftKey) return;
             e.preventDefault();
             onOpen(twin.slug);
-          }}>{twin.name}</Link></dd>
+          }}>{inner}</Link>, name: twin.name })}</dd>
         </div>
       )}
     </dl>
@@ -95,17 +100,17 @@ const Request = ({ quest }: { quest: QuestDetails }) => (
 
 /** All it gives, and a try at it. */
 export function QuestTabs({ quest, className = "panel" }: { quest: QuestDetails; className?: string }) {
-  const tabs: Tab[] = [{ id: "rewards", label: "Rewards", content: <Rewards quest={quest} /> }];
-  if (quest.carves.length) tabs.push({ id: "carves", label: "Carves", content: <CarveList quest={quest} /> });
-  if (quest.areas.length) tabs.push({ id: "gathering", label: "Gathering", content: <Gathering quest={quest} /> });
-  if (quest.supplies.length) tabs.push({ id: "supplies", label: "Supplies", content: <Supplies quest={quest} /> });
-  tabs.push({ id: "roll", label: "Try your luck", content: (
+  const tabs: Tab[] = [{ id: "rewards", label: texts.rewards, content: <Rewards quest={quest} /> }];
+  if (quest.carves.length) tabs.push({ id: "carves", label: texts.carves, content: <CarveList quest={quest} /> });
+  if (quest.areas.length) tabs.push({ id: "gathering", label: texts.gathering, content: <Gathering quest={quest} /> });
+  if (quest.supplies.length) tabs.push({ id: "supplies", label: texts.supplies, content: <Supplies quest={quest} /> });
+  tabs.push({ id: "roll", label: texts.tryYourLuck, content: (
     <>
-      <p className="mb-3 text-dust">Choose what you do in the hunt, then finish it with the game's own chances.</p>
-      <Roller hauls={haulsOf(quest)} once="Finish it once" many="Finish it 100 times" />
+      <p className="mb-3 text-dust">{texts.chooseWhatYouDoIn}</p>
+      <Roller hauls={haulsOf(quest)} once={texts.finishItOnce} many={texts.finishIt100Times} />
     </>
   ) });
-  return <Tabs key={quest.slug} label="What this quest gives" tabs={tabs} className={className} />;
+  return <Tabs key={quest.slug} label={texts.whatThisQuestGives} tabs={tabs} className={className} />;
 }
 
 /** What the roller can roll: the rewards, broken parts and the carves of the large monsters. Counts and points are for the visitor to choose. */
@@ -119,7 +124,7 @@ function haulsOf(quest: QuestDetails): Haul[] {
     ...quest.carves.filter((c) => c.large).flatMap((c) => {
       const times = quest.monsters.find((m) => m.slug === c.slug)?.count ?? 0;
       return c.parts.filter((part) => part.carves && times).map((part): Haul => ({
-        id: `carve ${c.slug} ${part.part}`, title: `${alone ? "C" : `${c.monster}: c`}arve the ${part.part.toLowerCase()}`, how: "carve", times: part.carves! * times,
+        id: `carve ${c.slug} ${part.part}`, title: fillIn(alone ? texts.carveThePart : texts.monsterCarveThePart, { monster: c.monster, part: part.part.toLowerCase() }), how: "carve", times: part.carves! * times,
         drops: part.drops, always: null, on: true,
       }));
     }),
@@ -132,19 +137,19 @@ function Rewards({ quest }: { quest: QuestDetails }) {
     id: String(reward.id), label: reward.monster && !alone ? `${reward.monster} ${reward.condition}` : capital(reward.condition), content: (
       <>
         <p className="text-base text-dust">
-          {reward.condition === "Quest completed" ? "Three of these, and with luck up to six more. First the chance to get it in one quest, then for each reward." : "One of these, besides the quest reward."}
+          {reward.condition === "Quest completed" ? texts.threeOfTheseAndWith : texts.oneOfTheseBesidesThe}
         </p>
         <DropList drops={reward.drops} always={reward.always} perQuest={reward.condition === "Quest completed"} />
       </>
     ),
   }));
-  if (quest.gift) choices.push({ id: "gift", label: "Gift of the Village Chief", content: <><p className="text-base text-dust">Once, when you talk to them after the quest.</p><DropList drops={[quest.gift]} /></> });
-  return choices.length ? <Choices label="What the reward is for" choices={choices} /> : <p>It pays only money.</p>;
+  if (quest.gift) choices.push({ id: "gift", label: texts.giftOfTheVillageChief, content: <><p className="text-base text-dust">{texts.onceWhenYouTalkTo}</p><DropList drops={[quest.gift]} /></> });
+  return choices.length ? <Choices label={texts.whatTheRewardIsFor} choices={choices} /> : <p>{texts.itPaysOnlyMoney}</p>;
 }
 
 function CarveList({ quest }: { quest: QuestDetails }) {
   return (
-    <Choices label="Monster" choices={quest.carves.map(({ slug, monster, parts }) => ({
+    <Choices label={texts.monster} choices={quest.carves.map(({ slug, monster, parts }) => ({
       id: slug, label: <><img src={asset(monsterPicture(slug, "small"))} alt="" width={320} height={207} loading="lazy" className="h-7 w-auto" />{monster}</>, content: (
         <>
           <div className="grid gap-x-8 gap-y-4 sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
@@ -155,7 +160,7 @@ function CarveList({ quest }: { quest: QuestDetails }) {
               </section>
             ))}
           </div>
-          <Link href={`/monsters/${slug}/`} className="link mt-2 inline-flex min-h-11 items-center">{monster} in every rank</Link>
+          <Link href={`/monsters/${slug}/`} className="link mt-2 inline-flex min-h-11 items-center">{fillIn(texts.monsterInEveryRank, { monster })}</Link>
         </>
       ),
     }))} />
@@ -164,13 +169,13 @@ function CarveList({ quest }: { quest: QuestDetails }) {
 
 function Gathering({ quest }: { quest: QuestDetails }) {
   return (
-    <Choices label="Area" choices={quest.areas.map(({ area, spots }) => ({
+    <Choices label={texts.area} choices={quest.areas.map(({ area, spots }) => ({
       id: String(area), label: areaName(area), content: (
         <div className="grid gap-x-8 gap-y-4 sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
           {spots.map(({ kind, uses, drops }, at) => (
             <section key={at}>
               <h2 className="flex flex-wrap items-baseline justify-between gap-x-3"><strong className="text-note">{SPOTS[kind]}</strong>
-                <span className="text-base text-dust">{plural(uses.length, "place")}, {uses.map((n) => (n === null ? "no limit" : plural(n, "time"))).join(" and ")}</span></h2>
+                <span className="text-base text-dust">{countOf(texts.nPlaces, uses.length)}, {uses.map((n) => (n === null ? texts.noLimit : countOf(texts.nTimes, n))).join(" and ")}</span></h2>
               <DropList drops={drops} />
             </section>
           ))}

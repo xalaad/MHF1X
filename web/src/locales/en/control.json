@@ -1,0 +1,22 @@
+{
+  "control": {
+    "control": "Control"
+  },
+  "controlRoom": {
+    "database": "Database",
+    "madeNN2Mb": "Made {n}, {n2} MB",
+    "rebuildTheData": "Rebuild the data",
+    "rebuildDataAndPictures": "Rebuild data and pictures",
+    "working": "Working…",
+    "failedTheOldDataStays": "Failed. The old data stays in use.",
+    "done": "Done.",
+    "checksPassed": "Checks passed",
+    "noCheck": "No {check}",
+    "tables": "Tables",
+    "findRows": "Find rows",
+    "anyTextOrNumberIn": "Any text or number in this table",
+    "back": "Back",
+    "totalRowsPageNOf": "{total} rows, page {n} of {max}",
+    "next": "Next"
+  }
+}

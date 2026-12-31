@@ -2,15 +2,19 @@ import { FeatureTiles } from "@/components/feature-tiles";
 import { PageHead } from "@/components/page-head";
 import { FEATURES } from "@/data/features";
 import { GAME, pageMetadata } from "@/lib/site";
+import words from "#locale/pages.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
+
+const texts = words.features;
 
 const count = FEATURES.reduce((sum, group) => sum + group.features.length, 0);
 
 export const metadata = pageMetadata({
-  title: "MHF1X features: all that the mod changes",
-  description: `All ${count} features of the free MHF1X mod for ${GAME}: monster health, damage numbers, drop chances, farm menu, meal forecast, online halls, 60 FPS and more.`,
+  title: texts.mhf1xFeaturesAllThatThe,
+  description: fillIn(texts.allCountFeaturesOfThe, { count, game: GAME }),
   path: "/features/",
 });
 
 export default function FeaturesPage() {
-  return <><PageHead title="Features" path="/features/"><p>{count} features of the mod and of MHX Connect, its app for Android and Windows. Almost everything in the game can be switched. Tap one to see more.</p></PageHead><FeatureTiles /></>;
+  return <><PageHead title={texts.features} path="/features/"><p>{fillIn(texts.countFeaturesOfTheMod, { count })}</p></PageHead><FeatureTiles /></>;
 }

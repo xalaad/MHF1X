@@ -1,0 +1,67 @@
+{
+  "monsters": {
+    "name": "Monsters",
+    "about": "Hitzones in 3D, ailments and drops",
+    "all": "All monsters"
+  },
+  "quests": {
+    "name": "Quests",
+    "about": "Rewards, maps and gathering points",
+    "all": "The quest board"
+  },
+  "weapons": {
+    "name": "Weapons",
+    "about": "Every upgrade path with its materials",
+    "all": "All weapons"
+  },
+  "armor": {
+    "name": "Armor",
+    "about": "Dress a hunter, find sets by skill",
+    "all": "Dress a hunter"
+  },
+  "items": {
+    "name": "Items",
+    "about": "Where to get them, what they make",
+    "all": "All items"
+  },
+  "kitchen": {
+    "name": "Kitchen",
+    "about": "What a meal does, and the Felyne skills"
+  },
+  "farm": {
+    "name": "Farm",
+    "about": "Everything from one box"
+  },
+  "gatheringHall": {
+    "name": "Gathering Hall",
+    "about": "Playing online together"
+  },
+  "patcher": {
+    "name": "Patcher",
+    "about": "Put the mod into your own ISO"
+  },
+  "mhx": {
+    "name": "MHX Connect",
+    "about": "Play together, on Android and Windows"
+  },
+  "features": {
+    "name": "Features",
+    "about": "What changes in the game"
+  },
+  "changelog": {
+    "name": "Changelog",
+    "about": "What is new in every version"
+  },
+  "hunter": {
+    "name": "Hunter",
+    "about": "Your save, your wishlist and the best quests for it"
+  },
+  "town": {
+    "name": "Town",
+    "about": "Before the hunt: eat, harvest and meet others"
+  },
+  "mod": {
+    "name": "Mod",
+    "about": "MHF1X itself, and what plays it online"
+  }
+}

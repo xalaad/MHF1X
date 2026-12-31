@@ -6,9 +6,13 @@ import type { PatchJob, PatchNews } from "@/lib/patcher.worker";
 import { asset, PATCH_SIZE, VERSION } from "@/lib/site";
 import { Icon } from "./icons";
 import { PlayGuide } from "./play-guide";
+import words from "#locale/patcher.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
 
-const RESULT = `MHF1X_v${VERSION}.iso`;
-const STEPS = [["Choose", "Your own ISO"], ["Patch", "Takes seconds"], ["Play", "Alone or online"]];
+const texts = words.patcher;
+
+const RESULT = fillIn(texts.mhf1xVVersionIso, { version: VERSION });
+const STEPS = [[texts.choose, texts.yourOwnIso], [texts.patch, texts.takesSeconds], [texts.play, texts.aloneOrOnline]];
 const size = (bytes: number) => `${Math.round(bytes / 2 ** 20)} MB`;
 
 type State =
@@ -46,7 +50,7 @@ export function Patcher() {
       if (typeof window.showSaveFilePicker === "function") setState({ step: "checked", iso });
       else patch(iso);
     } catch (error) {
-      setState({ step: "failed", reason: error instanceof PatchError ? error.message : "The browser could not read the file. Close other programs that use it and try again." });
+      setState({ step: "failed", reason: error instanceof PatchError ? error.message : texts.theBrowserCouldNotRead });
     }
   }
 
@@ -59,7 +63,7 @@ export function Patcher() {
     }
     const there = await target.getFile();
     if (there.name === iso.name && there.size === iso.size && there.lastModified === iso.lastModified) {
-      setState({ step: "failed", reason: "That is your original ISO. Keep it, and save the patched game under another name." });
+      setState({ step: "failed", reason: texts.thatIsYourOriginalIso });
       return;
     }
     patch(iso, target);
@@ -75,7 +79,7 @@ export function Patcher() {
       else if (data.step === "failed") setState(data);
       else setState({ step: "done", url: data.result && URL.createObjectURL(data.result) });
     };
-    made.onerror = () => setState({ step: "failed", reason: "The patcher could not start. Reload the page and try again." });
+    made.onerror = () => setState({ step: "failed", reason: texts.thePatcherCouldNotStart });
     made.postMessage({ iso, target, patch: new URL(asset("/patch/mhf1x.xdelta"), location.href).href, size: PATCH_SIZE } satisfies PatchJob);
   }
 
@@ -102,33 +106,33 @@ export function Patcher() {
       <div className="anvil-body" aria-live="polite">
         {at === 0 && (
           <>
-            {state.step === "failed" && <p role="alert" className="mb-4 border-l-4 border-most bg-[#0008] p-3"><strong>That did not work.</strong> {state.reason}</p>}
+            {state.step === "failed" && <p role="alert" className="mb-4 border-l-4 border-most bg-[#0008] p-3"><strong>{texts.thatDidNotWork}</strong> {state.reason}</p>}
             <button type="button" className="anvil-drop" data-over={over || undefined} onClick={() => input.current?.click()}>
               <img src={asset("/game/carving.webp")} alt="" />
-              <span className="carved text-2xl">{over ? "Let it go" : "Choose your ISO"}</span>
-              <span className="max-sm:hidden">or drop it here</span>
+              <span className="carved text-2xl">{over ? texts.letItGo : texts.chooseYourIso}</span>
+              <span className="max-sm:hidden">{texts.orDropItHere}</span>
             </button>
             <ul className="anvil-needs">
-              {["Monster Hunter Freedom, USA, ULUS-10084", "Complete and unmodified", "750 MB of free space"].map((need) => <li key={need}><Icon name="check" className="size-5 shrink-0 text-jade" />{need}</li>)}
+              {[texts.monsterHunterFreedomUsaUlus, texts.completeAndUnmodified, texts.n750MbOfFreeSpace].map((need) => <li key={need}><Icon name="check" className="size-5 shrink-0 text-jade" />{need}</li>)}
             </ul>
           </>
         )}
         {at === 1 && iso && (
           <>
             <div className="anvil-files">
-              <p><small>Your ISO</small><strong className="break-all">{iso.name}</strong><span className="text-jade">{size(iso.size)}, the right game</span></p>
+              <p><small>{texts.yourIso}</small><strong className="break-all">{iso.name}</strong><span className="text-jade">{fillIn(texts.sizeTheRightGame, { size: size(iso.size) })}</span></p>
               <Icon name="next" className="size-8 text-note" />
-              <p className="new"><small>New, beside it</small><strong className="break-all">{RESULT}</strong><span className="text-dust">Your original stays as it is</span></p>
+              <p className="new"><small>{texts.newBesideIt}</small><strong className="break-all">{RESULT}</strong><span className="text-dust">{texts.yourOriginalStaysAsIt}</span></p>
             </div>
             {state.step === "checked" ? (
               <>
-                <button type="button" className="button anvil-go" onClick={() => save(iso)}>Patch and save</button>
-                <p className="mt-2 text-center text-dust">You choose where the new game goes.</p>
+                <button type="button" className="button anvil-go" onClick={() => save(iso)}>{texts.patchAndSave}</button>
+                <p className="mt-2 text-center text-dust">{texts.youChooseWhereTheNew}</p>
               </>
             ) : (
               <div className="mt-5">
-                <p className="numbers flex justify-between text-lg"><span>{share < 1 ? "Forging your game, and checking every part" : "Last check"}</span><strong>{Math.floor(share * 100)}%</strong></p>
-                <progress className="anvil-bar" value={share} aria-label="Patching" />
+                <p className="numbers flex justify-between text-lg"><span>{share < 1 ? texts.forgingYourGameAndChecking : texts.lastCheck}</span><strong>{Math.floor(share * 100)}%</strong></p>
+                <progress className="anvil-bar" value={share} aria-label={texts.patching} />
               </div>
             )}
           </>
@@ -138,17 +142,17 @@ export function Patcher() {
             {state.step === "done" && (
               <div className="anvil-done">
                 <Icon name="check" className="size-10 shrink-0" />
-                <p className="grow"><strong className="carved block text-2xl">{url ? "Your game is ready" : "Your game is saved"}</strong>{url ? "It passed every check. Save it, then choose how to play." : "It passed every check. Now choose how to play."}</p>
-                {url && <a className="button" href={url} download={RESULT}>Save the game</a>}
+                <p className="grow"><strong className="carved block text-2xl">{url ? texts.yourGameIsReady : texts.yourGameIsSaved}</strong>{url ? texts.itPassedEveryCheckSave : texts.itPassedEveryCheckNow}</p>
+                {url && <a className="button" href={url} download={RESULT}>{texts.saveTheGame}</a>}
               </div>
             )}
             <PlayGuide />
           </>
         )}
-        {now > 0 && state.step !== "working" && !guide && <button type="button" className="link mt-4 min-h-11" onClick={() => input.current?.click()}>Choose another ISO</button>}
+        {now > 0 && state.step !== "working" && !guide && <button type="button" className="link mt-4 min-h-11" onClick={() => input.current?.click()}>{texts.chooseAnotherIso}</button>}
       </div>
-      <p className="anvil-foot">Your game never leaves this device. Only the patch, {Math.ceil(PATCH_SIZE / 1024)} KB, comes from here.</p>
-      <input ref={input} type="file" accept=".iso" className="sr-only" tabIndex={-1} aria-label="Your ISO" onChange={(event) => { choose(event.target.files?.[0]); event.target.value = ""; }} />
+      <p className="anvil-foot">{fillIn(texts.yourGameNeverLeavesThis, { ceil: Math.ceil(PATCH_SIZE / 1024) })}</p>
+      <input ref={input} type="file" accept=".iso" className="sr-only" tabIndex={-1} aria-label={texts.yourIso} onChange={(event) => { choose(event.target.files?.[0]); event.target.value = ""; }} />
     </div>
   );
 }

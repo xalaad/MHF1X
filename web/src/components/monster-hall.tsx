@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { capital, ELEMENTS, KINDS, plural } from "@/lib/labels";
+import { capital, ELEMENTS, KINDS, term } from "@/lib/labels";
 import { monsterPicture } from "@/lib/paths";
 import { asset } from "@/lib/site";
 import type { MonsterLine } from "@/lib/types";
@@ -10,6 +10,10 @@ import { Find } from "./find";
 import { ElementMark } from "./element-mark";
 import { hint } from "./hint";
 import { LineUp } from "./line-up";
+import words from "#locale/monsters.json" with { type: "json" };
+import { countOf, fillIn } from "@/lib/text";
+
+const texts = words.monsterHall;
 
 /** Every monster by its kind, to be found by its name or by what it is weak to. Or all of them in a row by size. */
 export function MonsterHall({ monsters }: { monsters: MonsterLine[] }) {
@@ -21,17 +25,17 @@ export function MonsterHall({ monsters }: { monsters: MonsterLine[] }) {
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="flex" role="group" aria-label="View">
-          <button type="button" className="choice" aria-pressed={view === "kind"} onClick={() => setView("kind")}>By kind</button>
-          <button type="button" className="choice" aria-pressed={view === "size"} onClick={() => setView("size")}>By size</button>
+        <div className="flex" role="group" aria-label={texts.view}>
+          <button type="button" className="choice" aria-pressed={view === "kind"} onClick={() => setView("kind")}>{texts.byKind}</button>
+          <button type="button" className="choice" aria-pressed={view === "size"} onClick={() => setView("size")}>{texts.bySize}</button>
         </div>
         {view === "kind" && (
           <>
-            <Find label="Find a monster" value={text} onChange={setText} placeholder="Name" className="min-w-32 max-w-52 flex-1" />
-            <div className="flex items-center" role="group" aria-label="Weak to">
-              <span className="mr-2 text-dust">Weak to</span>
+            <Find label={texts.findAMonster} value={text} onChange={setText} placeholder={texts.name} className="min-w-32 max-w-52 flex-1" />
+            <div className="flex items-center" role="group" aria-label={texts.weakTo}>
+              <span className="mr-2 text-dust">{texts.weakTo}</span>
               {ELEMENTS.map((element) => element.toLowerCase()).map((name) => (
-                <button key={name} type="button" className="choice grid! min-w-11 place-items-center px-2!" aria-label={capital(name)} title={capital(name)} aria-pressed={weak === name} onClick={() => setWeak(weak === name ? null : name)}><ElementMark name={name} /></button>
+                <button key={name} type="button" className="choice grid! min-w-11 place-items-center px-2!" aria-label={capital(term(name))} title={capital(term(name))} aria-pressed={weak === name} onClick={() => setWeak(weak === name ? null : name)}><ElementMark name={name} /></button>
               ))}
             </div>
           </>
@@ -41,7 +45,7 @@ export function MonsterHall({ monsters }: { monsters: MonsterLine[] }) {
         <div className="flex flex-wrap gap-x-5 gap-y-2">
           {kinds.map(({ kind, list }) => (
             <section key={kind} className="max-sm:w-full">
-              <h2 className="carved mb-1 border-b border-slate text-lg">{kind}</h2>
+              <h2 className="carved mb-1 border-b border-slate text-lg">{term(kind)}</h2>
               <ul className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap">
                 {list.map((m) => (
                   <li key={m.slug} className="sm:w-[5.9rem]">
@@ -57,7 +61,7 @@ export function MonsterHall({ monsters }: { monsters: MonsterLine[] }) {
           ))}
         </div>
       )}
-      {!kinds.length && <p>No monster fits. <button type="button" className="link min-h-11" onClick={() => { setText(""); setWeak(null); }}>Show all</button></p>}
+      {!kinds.length && <p>{texts.noMonsterFits}{" "}<button type="button" className="link min-h-11" onClick={() => { setText(""); setWeak(null); }}>{texts.showAll}</button></p>}
     </>
   );
 }
@@ -68,8 +72,8 @@ function MonsterHint({ monster: { slug, name, large, best, long, high, quests } 
       <img src={asset(monsterPicture(slug, "small"))} alt="" width={320} height={207} className="w-full" />
       <p className="px-2 text-lg font-bold">{name}</p>
       <p className="px-2 pb-1 text-base text-dust">
-        {large && <span className="block">{best.length ? `Weak to ${best.join(" and ")}` : "No weak element"}</span>}
-        <span className="numbers block">{long.toFixed(1)} m long, {high.toFixed(1)} m high</span>{plural(quests, "quest")}
+        {large && <span className="block">{best.length ? fillIn(texts.weakToBest, { best: best.join(" and ") }) : texts.noWeakElement}</span>}
+        <span className="numbers block">{fillIn(texts.longMLongHighM, { long: long.toFixed(1), high: high.toFixed(1) })}</span>{countOf(texts.nQuests, quests)}
       </p>
     </>
   );

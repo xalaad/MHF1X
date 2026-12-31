@@ -21,6 +21,10 @@ import { PlanButton } from "./plan-button";
 import { RarityMark } from "./rarity";
 import { SkillSearch } from "./skill-search";
 import { Failed, ListShimmer } from "./states";
+import words from "#locale/armor.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
+
+const texts = words.armorBuilder;
 
 export interface Wardrobe {
   pieces: Piece[];
@@ -30,9 +34,9 @@ export interface Wardrobe {
 }
 
 const HAIR = 9;
-const PLAIN_SET = "Leather";
+const PLAIN_SET = "leather"; // the beginning of its slug
 const FIRST_SET = "rathalos-blademaster";
-const MODES = { set: "Whole sets", piece: "Piece by piece", skill: "Mix by skill" };
+const MODES = { set: texts.wholeSets, piece: texts.pieceByPiece, skill: texts.mixBySkill };
 
 export const lookOf = (piece: Piece, gender: Gender) => {
   const look = piece.looks[gender === "male" ? 0 : 1];
@@ -53,7 +57,7 @@ function Builder({ wardrobe: { pieces, sets, trees, items: list } }: { wardrobe:
   const picker = useRef<HTMLDivElement>(null);
   const byId = useMemo(() => new Map(pieces.map((piece) => [piece.id, piece])), [pieces]);
   const outfitOf = (ids: number[]): Outfit => Object.fromEntries(ids.flatMap((id) => { const p = byId.get(id); return p ? [[p.part, p]] : []; }));
-  const leather = useMemo(() => outfitOf(sets.find((s) => s.name === PLAIN_SET)!.pieces), [byId]);
+  const leather = useMemo(() => outfitOf(sets.find((s) => s.slug.startsWith(PLAIN_SET))!.pieces), [byId]);
   const [start] = useState(() => new URLSearchParams(location.search));
   const [gender, setGender] = useState<Gender>(start.get("hunter")?.includes("female") ? "female" : "male");
   const [hunter, setHunter] = useState<Hunter>(start.get("hunter")?.includes("gunner") ? "gunner" : "blademaster");
@@ -102,8 +106,8 @@ function Builder({ wardrobe: { pieces, sets, trees, items: list } }: { wardrobe:
   }
 
   const goal: Goal = {
-    key: `armor ${wear}`, name: chosen.length === 1 ? chosen[0].name : `${chosen[0]?.name ?? "Armor"} and ${chosen.length - 1} more`,
-    note: "Armor", path: `/armor/${query}`, picture: chosen[0] ? lookOf(chosen[0], gender) : null,
+    key: `armor ${wear}`, name: chosen.length === 1 ? chosen[0].name : fillIn(texts.moreAndNMore, { more: chosen[0]?.name ?? texts.armor, n: chosen.length - 1 }),
+    note: texts.armor, path: `/armor/${query}`, picture: chosen[0] ? lookOf(chosen[0], gender) : null,
     needs: chosen.flatMap((piece) => piece.needs.map(([id, count]) => ({ id, count }))),
   };
 
@@ -114,16 +118,16 @@ function Builder({ wardrobe: { pieces, sets, trees, items: list } }: { wardrobe:
           <HunterView outfit={outfit} leather={leather} gender={gender} hair={hair} className={`stage glow rarity-${rarityOf(chosen)} h-[44dvh] lg:h-full`}
             poster={worn && <img src={asset(setPicture(worn.slug, gender))} alt="" width={220} height={360} className="h-full w-auto object-contain py-3" />} />
           <div className="absolute top-1 left-1 grid justify-items-start gap-1">
-            {mine && <button type="button" className="choice" onClick={() => dressAs(mine)}>As {mine.name}</button>}
-            <button type="button" className="choice" onClick={surprise}>Surprise me</button>
+            {mine && <button type="button" className="choice" onClick={() => dressAs(mine)}>{fillIn(texts.asName, { name: mine.name })}</button>}
+            <button type="button" className="choice" onClick={surprise}>{texts.surpriseMe}</button>
           </div>
           {!outfit.head?.looks[gender === "male" ? 0 : 1] && (
-            <button type="button" className="choice absolute top-1 right-1" onClick={() => setHair((hair % HAIR) + 1)}>Hair</button>
+            <button type="button" className="choice absolute top-1 right-1" onClick={() => setHair((hair % HAIR) + 1)}>{texts.hair}</button>
           )}
         </div>
         <div className="grid grid-cols-2 [&_.choice]:px-1">
-          {(["male", "female"] as const).map((g) => <button key={g} type="button" className="choice m-0!" aria-pressed={g === gender} onClick={() => become(hunter, g)}>{g === "male" ? "Male" : "Female"}</button>)}
-          {(["blademaster", "gunner"] as const).map((h) => <button key={h} type="button" className="choice m-0!" aria-pressed={h === hunter} onClick={() => become(h, gender)}>{h === "gunner" ? "Gunner" : "Blademaster"}</button>)}
+          {(["male", "female"] as const).map((g) => <button key={g} type="button" className="choice m-0!" aria-pressed={g === gender} onClick={() => become(hunter, g)}>{g === "male" ? texts.male : texts.female}</button>)}
+          {(["blademaster", "gunner"] as const).map((h) => <button key={h} type="button" className="choice m-0!" aria-pressed={h === hunter} onClick={() => become(h, gender)}>{h === "gunner" ? texts.gunner : texts.blademaster}</button>)}
         </div>
         <ul>
           {PART_ORDER.map((name) => {
@@ -134,13 +138,13 @@ function Builder({ wardrobe: { pieces, sets, trees, items: list } }: { wardrobe:
                   {...(piece && hint(() => <PiecesHint name={piece.name} pieces={[piece]} trees={trees} items={items} />))}>
                   <GearPicture src={piece ? lookOf(piece, gender) : null} icon={name} rarity={piece?.rarity} size={40} />
                   <span className="min-w-0 flex-1 leading-tight">
-                    <span className={`block ${piece ? "font-bold" : "text-dust"}`}>{piece?.name ?? "Nothing, shown in leather"}</span>
-                    <span className="text-base text-dust">{PARTS[name]}{piece && `, defense ${piece.defense}`}</span>
+                    <span className={`block ${piece ? "font-bold" : "text-dust"}`}>{piece?.name ?? texts.nothingShownInLeather}</span>
+                    <span className="text-base text-dust">{PARTS[name]}{piece && fillIn(texts.defenseDefense, { defense: piece.defense })}</span>
                   </span>
                   {piece && <RarityMark rarity={piece.rarity} />}
                 </button>
                 {piece && (
-                  <button type="button" className="tool" aria-label={`Take off ${piece.name}`} onClick={() => setOutfit(takeOff(outfit, name))}><Icon name="close" className="size-4" /></button>
+                  <button type="button" className="tool" aria-label={fillIn(texts.takeOffName, { name: piece.name })} onClick={() => setOutfit(takeOff(outfit, name))}><Icon name="close" className="size-4" /></button>
                 )}
               </li>
             );
@@ -149,7 +153,7 @@ function Builder({ wardrobe: { pieces, sets, trees, items: list } }: { wardrobe:
       </div>
 
       <div ref={picker} className="panel flex min-h-0 min-w-0 scroll-mt-16 flex-col md:max-lg:row-span-2">
-        <div className="scroll-row border-b border-slate" role="group" aria-label="How to choose">
+        <div className="scroll-row border-b border-slate" role="group" aria-label={texts.howToChoose}>
           {Object.entries(MODES).map(([name, label]) => (
             <button key={name} type="button" aria-pressed={mode === name} className="row w-auto shrink-0 px-4" onClick={() => setMode(name as keyof typeof MODES)}>{label}</button>
           ))}
@@ -162,7 +166,7 @@ function Builder({ wardrobe: { pieces, sets, trees, items: list } }: { wardrobe:
       <div className="panel lg:overflow-y-auto">
         {chosen.length > 0 && (
           <div className={`rarity-${rarityOf(chosen)} worn-title`}>
-            <p className="flex items-center justify-between gap-2 text-xl leading-tight font-bold">{worn ? `${worn.name} set` : chosen.length === 1 ? chosen[0].name : "Your own mix"}<RarityMark rarity={rarityOf(chosen)} /></p>
+            <p className="flex items-center justify-between gap-2 text-xl leading-tight font-bold">{worn ? fillIn(texts.nameSet, { name: worn.name }) : chosen.length === 1 ? chosen[0].name : texts.yourOwnMix}<RarityMark rarity={rarityOf(chosen)} /></p>
             <p className="text-base leading-tight text-dust"><Facts pieces={chosen} /></p>
           </div>
         )}

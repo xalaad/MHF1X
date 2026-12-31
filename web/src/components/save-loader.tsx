@@ -3,6 +3,11 @@
 import { type DragEvent, useRef, useState } from "react";
 import { keepHunter } from "@/lib/hunter";
 import { type Hunter, readHunters, readWishes, type Wish } from "@/lib/save";
+import words from "#locale/hunter.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
+import { richText } from "@/lib/rich-text";
+
+const texts = words.saveLoader;
 
 const [SAVE, WISHLIST] = ["MHPSP.BIN", "MHF1XWSH.BIN"];
 const MOST = 1 << 20; // bytes: neither file is that big
@@ -27,17 +32,17 @@ export function SaveLoader({ loaded, onWishes }: { loaded: boolean; onWishes: (w
       for (const file of saves) if (!hunters.length) hunters = readHunters(new Uint8Array(await file.arrayBuffer()));
       for (const file of all.filter((f) => f.size < 100)) wishes ??= readWishes(new Uint8Array(await file.arrayBuffer()));
     } catch {
-      setMessage("The file could not be read. Close the game and try again.");
+      setMessage(texts.theFileCouldNotBe);
       return;
     }
     if (!hunters.length && !wishes) {
-      setMessage(`No hunter in there. It needs ${SAVE} from the folder ULUS10084, saved by the USA version.`);
+      setMessage(fillIn(texts.noHunterInThereIt, { save: SAVE }));
       return;
     }
     if (wishes) onWishes(wishes);
     if (hunters.length === 1) keepHunter(hunters[0]);
     setChoices(hunters.length > 1 ? hunters : []);
-    setMessage(hunters.length ? (wishes ? "Your save and your wishlist are here." : `Your save is here. For the mod's wishlist, add ${WISHLIST} too.`) : "Your wishlist is here.");
+    setMessage(hunters.length ? (wishes ? texts.yourSaveAndYourWishlist : fillIn(texts.yourSaveIsHereFor, { wishlist: WISHLIST })) : texts.yourWishlistIsHere);
   }
 
   const drop = {
@@ -46,22 +51,22 @@ export function SaveLoader({ loaded, onWishes }: { loaded: boolean; onWishes: (w
     onDrop: (event: DragEvent) => { event.preventDefault(); setOver(false); take(event.dataTransfer.files); },
   };
   return (
-    <section {...drop} aria-label="Load your save" className={`border-2 border-dashed p-3 ${over ? "border-note bg-pick/30" : "border-slate bg-weave/80"}`}>
+    <section {...drop} aria-label={texts.loadYourSave} className={`border-2 border-dashed p-3 ${over ? "border-note bg-pick/30" : "border-slate bg-weave/80"}`}>
       {!loaded && (
         <>
-          <h2 className="carved text-xl">Load your save</h2>
+          <h2 className="carved text-xl">{texts.loadYourSave}</h2>
           <p className="mb-3 max-w-[65ch] text-dust">
-            In your PPSSPP folder, open PSP, then SAVEDATA. Choose the whole folder SAVEDATA, or only <strong className="text-bone">{SAVE}</strong> in ULUS10084 and, with the mod, <strong className="text-bone">{WISHLIST}</strong> beside it. The files are read in your browser and never sent anywhere.
+            {richText(texts.inYourPpssppFolderOpen, { strong: (inner) => <strong className="text-bone">{inner}</strong>, save: SAVE, strong2: (inner) => <strong className="text-bone">{inner}</strong>, wishlist: WISHLIST })}
           </p>
         </>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={`button ${loaded ? "quiet" : ""}`} onClick={() => folder.current!.click()}>{loaded ? "Load it again" : "Choose the folder"}</button>
-        <button type="button" className="button quiet" onClick={() => files.current!.click()}>Choose files</button>
-        {loaded && <button type="button" className="link min-h-11 px-2 text-dust" onClick={() => { keepHunter(null); onWishes([]); setMessage(""); }}>Forget my hunter</button>}
+        <button type="button" className={`button ${loaded ? "quiet" : ""}`} onClick={() => folder.current!.click()}>{loaded ? texts.loadItAgain : texts.chooseTheFolder}</button>
+        <button type="button" className="button quiet" onClick={() => files.current!.click()}>{texts.chooseFiles}</button>
+        {loaded && <button type="button" className="link min-h-11 px-2 text-dust" onClick={() => { keepHunter(null); onWishes([]); setMessage(""); }}>{texts.forgetMyHunter}</button>}
       </div>
       {choices.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2"><span>Which one are you?</span>
+        <div className="mt-3 flex flex-wrap items-center gap-2"><span>{texts.whichOneAreYou}</span>
           {choices.map((hunter, i) => <button key={i} type="button" className="choice m-0!" onClick={() => { keepHunter(hunter); setChoices([]); }}>{hunter.name}</button>)}
         </div>
       )}

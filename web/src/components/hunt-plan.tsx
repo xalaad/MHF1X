@@ -13,6 +13,10 @@ import { ItemLink } from "./item-link";
 import { RankMark } from "./rank-mark";
 import { GearPicture } from "./picture";
 import { Failed, ListShimmer } from "./states";
+import words from "#locale/hunter.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
+
+const texts = words.huntPlan;
 
 /** What the visitor wants to make: all materials added up, to tick off, and the quests for the rest. */
 export function HuntPlanner() {
@@ -33,10 +37,10 @@ export function HuntPlanner() {
   if (!goals.length) {
     return (
       <div className="p-2">
-        <p>Nothing on it yet. Open a weapon, a piece of armor or an item and choose “Hunt for this”. Its materials and the best quests for them come together here.</p>
+        <p>{texts.nothingOnItYetOpen}</p>
         <div className="mt-3 flex flex-wrap gap-3">
-          <Link href="/weapons/" className="button">Forge a weapon</Link>
-          <Link href="/armor/" className="button quiet">Dress a hunter</Link>
+          <Link href="/weapons/" className="button">{texts.forgeAWeapon}</Link>
+          <Link href="/armor/" className="button quiet">{texts.dressAHunter}</Link>
         </div>
       </div>
     );
@@ -45,7 +49,7 @@ export function HuntPlanner() {
   return (
     <div className="grid gap-4 md:grid-cols-[20rem_1fr] md:items-start">
       <div>
-        <h2 className="bar-title">You want</h2>
+        <h2 className="bar-title">{texts.youWant}</h2>
         <ul>
           {goals.map((goal) => (
             <li key={goal.key} className="flex items-center border-b border-weave-light">
@@ -53,18 +57,18 @@ export function HuntPlanner() {
                 <GearPicture src={goal.picture} icon="gear" size={40} />
                 <span className="leading-tight"><span className="block font-bold">{goal.name}</span><span className="text-base text-dust">{goal.note}</span></span>
               </Link>
-              <button type="button" className="tool" aria-label={`Take ${goal.name} off the wishlist`} onClick={() => toggleGoal(goal)}><Icon name="close" className="size-5" /></button>
+              <button type="button" className="tool" aria-label={fillIn(texts.takeNameOffTheWishlist, { name: goal.name })} onClick={() => toggleGoal(goal)}><Icon name="close" className="size-5" /></button>
             </li>
           ))}
         </ul>
-        <h2 className="bar-title mt-3">Materials, {done} of {needs.length} ready</h2>
+        <h2 className="bar-title mt-3">{fillIn(texts.materialsDoneOfNReady, { done, n: needs.length })}</h2>
         {all.failed ? <Failed again={all.again} /> : !all.data ? all.slow && <ListShimmer /> : (
           <ul>
             {all.data.needs.map(({ item, count, best }) => {
               const enough = ready.has(item.id);
               return (
                 <li key={item.id} className="flex min-h-12 items-center border-b border-weave-light py-1.5">
-                  <button type="button" role="checkbox" aria-checked={enough} disabled={owned(item.id) >= count} aria-label={`I have ${item.name}`} onClick={() => toggleHave(item.id)} className="tool">
+                  <button type="button" role="checkbox" aria-checked={enough} disabled={owned(item.id) >= count} aria-label={fillIn(texts.iHaveName, { name: item.name })} onClick={() => toggleHave(item.id)} className="tool">
                     <span className={`grid size-6 place-items-center border ${enough ? "border-jade bg-pick text-white" : "border-dust"}`}>{enough && <Icon name="check" className="size-4" />}</span>
                   </button>
                   <ItemIcon item={item} />
@@ -78,13 +82,13 @@ export function HuntPlanner() {
             })}
           </ul>
         )}
-        <button type="button" className="row justify-center text-dust" onBlur={() => setSure(false)} onClick={() => (sure ? clearPlan() : setSure(true))}>{sure ? "Press again to take everything off" : "Clear the wishlist"}</button>
+        <button type="button" className="row justify-center text-dust" onBlur={() => setSure(false)} onClick={() => (sure ? clearPlan() : setSure(true))}>{sure ? texts.pressAgainToTakeEverything : texts.clearTheWishlist}</button>
       </div>
       <div>
-        <h2 className="bar-title mb-2">Go on these quests</h2>
-        {done === needs.length ? <p>You have everything. Off to the smith!</p> : <BestQuests answer={rest} />}
+        <h2 className="bar-title mb-2">{texts.goOnTheseQuests}</h2>
+        {done === needs.length ? <p>{texts.youHaveEverythingOffTo}</p> : <BestQuests answer={rest} />}
         <p className="mt-4 max-w-[65ch] text-base text-dust">
-          The percentages are the chance of one carve, reward or gathering, at the best spot of that quest. The wishlist is kept on this device only.
+          {texts.thePercentagesAreTheChance}
         </p>
       </div>
     </div>

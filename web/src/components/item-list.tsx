@@ -1,24 +1,28 @@
 "use client";
 
 import { useDeferredValue, useEffect, useState } from "react";
-import { EFFECTS } from "@/data/effects";
-import { ITEM_GROUPS, itemGroup, plural } from "@/lib/labels";
+import { ALWAYS, EFFECTS } from "@/data/effects";
+import { ITEM_GROUPS, itemGroup, term } from "@/lib/labels";
 import type { ItemRow } from "@/lib/types";
 import { Find } from "./find";
 import { ItemIcon } from "./item-icon";
 import { ItemLink } from "./item-link";
 import { showItem } from "./item-sheet";
 import { Pick } from "./pick";
+import words from "#locale/items.json" with { type: "json" };
+import { countOf, fillIn } from "@/lib/text";
+
+const texts = words.itemList;
 
 type Column = "id" | "name" | "rarity" | "carry" | "buy" | "sell";
 const COLUMNS: { id: Column; name: string; className: string }[] = [
-  { id: "rarity", name: "Rarity", className: "max-sm:hidden w-20" }, { id: "carry", name: "Carry", className: "max-md:hidden w-20" },
-  { id: "buy", name: "Buy", className: "max-md:hidden w-24" }, { id: "sell", name: "Sell", className: "w-20 sm:w-24" },
+  { id: "rarity", name: texts.rarity, className: "max-sm:hidden w-20" }, { id: "carry", name: texts.carry, className: "max-md:hidden w-20" },
+  { id: "buy", name: texts.buy, className: "max-md:hidden w-24" }, { id: "sell", name: texts.sell, className: "w-20 sm:w-24" },
 ];
 const RARITIES = [1, 2, 3, 4, 5, 6, 7];
 
 /** What an item does, short enough for a line. */
-const inShort = (item: ItemRow) => EFFECTS[item.id]?.slice(0, 2).map((e) => (e.value === "Always" ? e.name : `${e.name} ${e.value}`)).join(", ");
+const inShort = (item: ItemRow) => EFFECTS[item.id]?.slice(0, 2).map((e) => (e.value === ALWAYS ? e.name : `${e.name} ${e.value}`)).join(", ");
 
 /** The item box: every item with its icon, to sort and to sift. A row opens the item at the side. */
 export function ItemList({ items }: { items: ItemRow[] }) {
@@ -43,14 +47,14 @@ export function ItemList({ items }: { items: ItemRow[] }) {
   return (
     <>
       <div className="grid grid-cols-2 items-center gap-2 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
-        <Find label="Find an item" value={text} onChange={setText} placeholder="Find an item" className="max-sm:col-span-2" />
-        <Pick label="Kind" value={group} onChange={setGroup} options={[{ value: "", label: "Every kind" }, ...ITEM_GROUPS.map((g) => ({ value: g, label: g }))]} />
-        <Pick label="Rarity" value={rarity} onChange={setRarity} options={[{ value: "", label: "Any rarity" }, ...RARITIES.map((n) => ({ value: String(n), label: `Rarity ${n}` }))]} />
-        <p className="numbers text-dust max-sm:col-span-2 sm:min-w-20 sm:text-right" role="status">{plural(found.length, "item")}</p>
+        <Find label={texts.findAnItem} value={text} onChange={setText} placeholder={texts.findAnItem} className="max-sm:col-span-2" />
+        <Pick label={texts.kind} value={group} onChange={setGroup} options={[{ value: "", label: texts.everyKind }, ...ITEM_GROUPS.map((g) => ({ value: g, label: term(g) }))]} />
+        <Pick label={texts.rarity} value={rarity} onChange={setRarity} options={[{ value: "", label: texts.anyRarity }, ...RARITIES.map((n) => ({ value: String(n), label: fillIn(texts.rarityN, { n }) }))]} />
+        <p className="numbers text-dust max-sm:col-span-2 sm:min-w-20 sm:text-right" role="status">{countOf(texts.nItems, found.length)}</p>
       </div>
       <div className="panel mt-3">
         <table className="ledger">
-          <thead><tr>{head("name", "Item", "")}{COLUMNS.map((c) => head(c.id, c.name, `number ${c.className}`))}</tr></thead>
+          <thead><tr>{head("name", texts.item, "")}{COLUMNS.map((c) => head(c.id, c.name, `number ${c.className}`))}</tr></thead>
           <tbody>
             {found.map((item) => (
               <tr key={item.id} onClick={(event) => !(event.target as HTMLElement).closest("a") && showItem(item.id)} className="cursor-pointer">
@@ -71,7 +75,7 @@ export function ItemList({ items }: { items: ItemRow[] }) {
             ))}
           </tbody>
         </table>
-        {!found.length && <p className="p-3">No item fits. Try fewer letters or another kind.</p>}
+        {!found.length && <p className="p-3">{texts.noItemFitsTryFewer}</p>}
       </div>
     </>
   );

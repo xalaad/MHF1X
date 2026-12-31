@@ -1,0 +1,116 @@
+{
+  "armorBuilder": {
+    "wholeSets": "Whole sets",
+    "pieceByPiece": "Piece by piece",
+    "mixBySkill": "Mix by skill",
+    "armor": "Armor",
+    "moreAndNMore": "{more} and {n} more",
+    "asName": "As {name}",
+    "surpriseMe": "Surprise me",
+    "hair": "Hair",
+    "male": "Male",
+    "female": "Female",
+    "gunner": "Gunner",
+    "blademaster": "Blademaster",
+    "nothingShownInLeather": "Nothing, shown in leather",
+    "defenseDefense": ", defense {defense}",
+    "takeOffName": "Take off {name}",
+    "howToChoose": "How to choose",
+    "nameSet": "{name} set",
+    "yourOwnMix": "Your own mix"
+  },
+  "armorTotals": {
+    "defense": "Defense",
+    "skills": "Skills",
+    "noSkillPointsYet": "No skill points yet.",
+    "nMoreForName": "{n} more for {name}"
+  },
+  "lineUp": {
+    "allMonstersBySize": "All monsters by size",
+    "scrollToWalkPastThe": "Scroll to walk past the monsters",
+    "you": "You",
+    "andNMore": " and {n} more",
+    "longMLong": "{long} m long",
+    "backToTheSmallerOnes": "Back to the smaller ones",
+    "onToTheBiggerOnes": "On to the bigger ones",
+    "closer": "Closer",
+    "theSizesAreThoseOf": "The sizes are those of the game's models. In a quest a monster can be bigger or smaller, and some kinds share one model."
+  },
+  "pieceCard": {
+    "blademasterAndGunner": "Blademaster and gunner",
+    "blademaster": "Blademaster",
+    "gunner": "Gunner",
+    "notAllFromTheSmith": ". Not all from the smith",
+    "materialsStages": ". Materials: {stages}",
+    "nameResistance": "{name} resistance",
+    "theSmithDoesntMakeIt": "The smith doesn't make it.",
+    "allAboutIt": "All about it",
+    "defenseReduce": "Defense {reduce}",
+    "allNPiecesNeed": "All {n} pieces need",
+    "itNeeds": "It needs",
+    "materialsForAllPrice": "Materials for all, {price}"
+  },
+  "piecePicker": {
+    "defense": "Defense",
+    "rarity": "Rarity",
+    "name": "Name",
+    "asInTheGame": "As in the game",
+    "strongest": "Strongest",
+    "rarest": "Rarest",
+    "partOfTheBody": "Part of the body",
+    "findAPieceForThe": "Find a piece for the {parts}",
+    "nameOrSkill": "Name or skill",
+    "sortBy": "Sort by",
+    "materialsOfName": "Materials of {name}",
+    "nothingFitsTryAnotherWord": "Nothing fits. Try another word, or the other kind of hunter.",
+    "findASetByIts": "Find a set by its name or skill",
+    "nSets": {
+      "one": "{n} set",
+      "other": "{n} sets"
+    },
+    "mixSetsForASkill": "Mix sets for a skill",
+    "mixSetsFor": "Mix sets for",
+    "nPieces": {
+      "one": "{n} piece",
+      "other": "{n} pieces"
+    },
+    "andNMore": " and {n} more",
+    "notFromTheSmith": "Not from the smith",
+    "ofRarityRarity": " of rarity {rarity}",
+    "mixOneAbove": " Mix one above.",
+    "noWholeSetMoreHas": "No whole set{more} has “{text}” in its name or skills.{more2}",
+    "whatYouOwnAndVillage": "What you own, and Village quests",
+    "showMoreOfN": "Show more of {n}",
+    "any": "Any",
+    "partsAnyPiece": "{parts}: any piece",
+    "piece": "piece",
+    "pieces": "pieces",
+    "mineOwned": "{mine} owned",
+    "partsPiecesThatMore": "{parts}, {pieces} that {more}",
+    "youOwnIt": "you own it",
+    "defenseDefense": "Defense {defense}",
+    "freeAnyPieceAsLong": "{free}: any piece, as long as it takes no {wanted} points away."
+  },
+  "rarity": {
+    "rarityRarity": "Rarity {rarity}",
+    "rarity": "Rarity",
+    "rarityRarityCount": "Rarity {rarity}: {count}"
+  },
+  "skillSearch": {
+    "anyRarity": "Any rarity",
+    "rarityUpToR": "Rarity up to {r}",
+    "skillN": "Skill {n}",
+    "anotherSkillIfYouLike": "Another skill, if you like",
+    "chooseASkill": "Choose a skill",
+    "rarity": "Rarity",
+    "showsEveryWayToGet": "Shows every way to get a skill, with the needed pieces only. The other places stay free. Up to three skills together.",
+    "searching": "Searching…",
+    "nWays": {
+      "one": "{n} way",
+      "other": "{n} ways"
+    },
+    "whatYouOwnCountsToo": ". What you own counts too",
+    "waysTheEasiestToGet": "{ways}, the easiest to get first{more}",
+    "noArmorHasAllOf": "No armor has all of these for this hunter. Take one skill away, or allow rarer pieces."
+  }
+}

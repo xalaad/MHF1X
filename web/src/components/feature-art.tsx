@@ -1,21 +1,24 @@
 import type { Feature, Shots } from "@/data/features";
 import { asset } from "@/lib/site";
 import { Icon } from "./icons";
+import words from "#locale/features.json" with { type: "json" };
 
-const COLOURS = { note: "text-note", jade: "text-jade", most: "text-most", dust: "text-dust", ember: "text-ember", lit: "lit" };
+const texts = words.featureArt;
 
-const FROM = { game: "Captured in the game", window: "MHX on Windows, with made-up hunters", phone: "MHX on Android, with made-up hunters" };
+const COLOURS = { note: "text-note", jade: "text-jade", most: "text-most", dust: "text-dust", ember: "text-ember", lit: "lit", none: "" };
+
+const FROM = { game: texts.capturedInTheGame, window: texts.mhxOnWindowsWithMade, phone: texts.mhxOnAndroidWithMade };
 
 /** Where the picture of a feature comes from. */
-export function artSource(art: Feature["art"]) {
-  return "shots" in art ? FROM[art.kind] + (art.note ? `, ${art.note}` : "") : "Drawn, not a capture";
+export function artSource({ art, note }: Feature) {
+  return "shots" in art ? FROM[art.kind] + (note ? `, ${note}` : "") : texts.drawnNotACapture;
 }
 
 /** The picture of a feature, always 16 to 9. A big one keeps what is drawn at a readable size. */
-export function FeatureArt({ art, big }: { art: Feature["art"]; big?: boolean }) {
+export function FeatureArt({ of: { art, card }, big }: { of: Feature; big?: boolean }) {
   return (
     <div className="art" aria-hidden="true">
-      {"shots" in art ? <Pictures art={art} /> : <div className={`@container ${big ? "art-card" : "size-full"}`}>{draw(art)}</div>}
+      {"shots" in art ? <Pictures art={art} /> : <div className={`@container ${big ? "art-card" : "size-full"}`}>{draw(art, card)}</div>}
     </div>
   );
 }
@@ -24,7 +27,7 @@ function Pictures({ art: { shots, kind } }: { art: Shots }) {
   return <div className={`art-${kind}`}>{shots.map((file) => <img key={file} src={asset(`/screens/${file}`)} alt="" loading="lazy" />)}</div>;
 }
 
-function draw(art: Exclude<Feature["art"], Shots>) {
+function draw(art: Exclude<Feature["art"], Shots>, card: Feature["card"]) {
   if ("pictures" in art) {
     return (
       <div className="flex size-full items-center justify-center bg-[radial-gradient(#2c4a40,#0b1814_75%)] p-[4%]">
@@ -35,9 +38,9 @@ function draw(art: Exclude<Feature["art"], Shots>) {
   if ("scene" in art) return SCENES[art.scene];
   return (
     <div className="flex size-full flex-col text-[6.6cqw] leading-tight">
-      <p className="bar-title px-[4%]! py-[2%]!">{art.title}</p>
-      {art.lines.map(([text, value, colour], i) => (
-        <p key={i} className={`flex justify-between gap-2 px-[4%] py-[1.6%] whitespace-nowrap ${colour ? COLOURS[colour] : ""}`}><span className="truncate">{text}</span><span>{value}</span></p>
+      <p className="bar-title px-[4%]! py-[2%]!">{card!.title}</p>
+      {card!.lines.map(([text, value], i) => (
+        <p key={i} className={`flex justify-between gap-2 px-[4%] py-[1.6%] whitespace-nowrap ${COLOURS[art.colours[i] ?? "none"]}`}><span className="truncate">{text}</span><span>{value}</span></p>
       ))}
     </div>
   );

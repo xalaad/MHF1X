@@ -1,5 +1,7 @@
 import { anchor, CHANGELOG, KINDS } from "@/data/changelog";
 import { absolute, NAME } from "@/lib/site";
+import { fillIn, LOCALE } from "@/lib/text";
+import words from "#locale/changelog.json" with { type: "json" };
 
 export const dynamic = "force-static";
 
@@ -13,7 +15,7 @@ export function GET() {
     return `<item><title>${safe(`${NAME} ${version}: ${title}`)}</title><link>${url}</link><guid>${url}</guid><pubDate>${new Date(date!).toUTCString()}</pubDate><description>${safe(lines)}</description></item>`;
   });
   return new Response(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${NAME} versions</title><link>${absolute("/changelog/")}</link><description>What is new in ${NAME}</description><language>en</language>${items.join("")}</channel></rss>`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${fillIn(words.feed.title, { name: NAME })}</title><link>${absolute("/changelog/")}</link><description>${fillIn(words.feed.whatIsNew, { name: NAME })}</description><language>${LOCALE.code}</language>${items.join("")}</channel></rss>`,
     { headers: { "content-type": "application/rss+xml; charset=utf-8" } },
   );
 }

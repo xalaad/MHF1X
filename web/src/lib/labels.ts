@@ -1,19 +1,18 @@
 import type { Counter, Level, Part, Rank, SpotKind } from "./types";
+import texts from "#locale/labels.json" with { type: "json" };
+import terms from "#locale/terms.json" with { type: "json" };
+import { countOf, fillIn, number } from "./text.ts";
 
-export const RANKS: Record<Rank, string> = {
-  village: "Village", low: "Low Rank", high: "High Rank", g: "G Rank", event: "Event", treasure: "Treasure Hunt", training: "Training",
-};
+
+export const RANKS: Record<Rank, string> = texts.ranks;
 export const RANK_ORDER = Object.keys(RANKS) as Rank[];
-export const RANK_TEXT: Record<Rank, string> = {
-  village: "Quests of the Village Chief", low: "Gathering Hall, Low Rank", high: "Gathering Hall, High Rank", g: "Gathering Hall, G Rank",
-  event: "Event quests in the Gathering Hall", treasure: "Treasure hunts with Treshi", training: "Training school",
-};
+export const RANK_TEXT: Record<Rank, string> = texts.rankTexts;
 
 /** The hall's ranks as the drop tables name them. */
 export const HALL_OF: Partial<Record<Level, Rank>> = { low: "low", middle: "high", high: "g" };
 
 /** How far a hunter must be for an item: where its easiest source is. */
-export const STAGES = ["Village quests", "Low Rank and training", "High Rank and Village 6★", "G Rank"];
+export const STAGES = texts.stages;
 export const stageOf = ({ counter, stars, level }: { counter: Counter; stars: number; level: Level }): number =>
   counter === "hall" ? (stars < 4 ? 1 : stars < 6 ? 2 : 3) : counter === "training" || counter === "treasure" ? 1
     : counter === "village" ? (stars < 6 ? 0 : 2) : level === "low" ? 1 : level === "middle" ? 2 : 3;
@@ -28,7 +27,7 @@ export const dropRank = (counter: Counter, level: Level): Rank => (counter === "
 
 /** The hall's rank whose drops a quest has, where that is not plain from its own. */
 export const dropsLike = ({ counter, stars, level }: Listed) =>
-  HALL_OF[level] && (counter === "event" || (counter === "village" && level !== "low") || (counter === "hall" && HALL_OF[level] !== rankOf({ counter, stars, level }))) ? `${RANKS[HALL_OF[level]]} drops` : null;
+  HALL_OF[level] && (counter === "event" || (counter === "village" && level !== "low") || (counter === "hall" && HALL_OF[level] !== rankOf({ counter, stars, level }))) ? fillIn(texts.drops, { rank: RANKS[HALL_OF[level]] }) : null;
 
 /** Ranks in order. An event with the drops of a rank that is there already adds nothing. */
 export function ranksOf(quests: { counter: Counter; level: Level }[]): Rank[] {
@@ -37,7 +36,7 @@ export function ranksOf(quests: { counter: Counter; level: Level }[]): Rank[] {
   return RANK_ORDER.filter((rank) => found.has(rank));
 }
 
-export const SPOTS: Record<SpotKind, string> = { gathering: "Gathering", mining: "Mining", "bug catching": "Bug catching" };
+export const SPOTS: Record<SpotKind, string> = texts.spots;
 
 export const CLASSES = [
   { name: "Great Sword", slug: "great-sword" }, { name: "Sword and Shield", slug: "sword-and-shield" },
@@ -46,7 +45,7 @@ export const CLASSES = [
 ] as const;
 export const classSlug = (name: string) => CLASSES.find((c) => c.name === name)!.slug;
 
-export const PARTS: Record<Part, string> = { head: "Head", chest: "Chest", arms: "Arms", waist: "Waist", legs: "Legs" };
+export const PARTS: Record<Part, string> = texts.parts;
 export const PART_ORDER = Object.keys(PARTS) as Part[];
 
 export const DAMAGE = ["Cut", "Impact", "Shot", "Fire", "Water", "Thunder", "Dragon"] as const;
@@ -65,14 +64,12 @@ export const KINDS = {
   Neopterons: ["vespoid", "hornetaur"],
 };
 
-export const areaName = (area: number) => (area === 0 ? "Camp" : `Area ${area}`);
+export const areaName = (area: number) => (area === 0 ? texts.camp : fillIn(texts.area, { area }));
 
-export const money = (zenny: number) => `${zenny.toLocaleString("en-US")}z`;
-
-export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+export const money = (zenny: number) => fillIn(texts.money, { zenny: number(zenny) });
 
 export const carveCount = (carves: number | null) =>
-  carves === null ? "From each piece that falls off in the fight" : `${plural(carves, "carve")}, one item each`;
+  carves === null ? texts.fallenPieces : countOf(texts.carves, carves);
 
 /** Not in a file of the browser: the pages of the items are made on the server. */
 export const chanceText = (percent: number) => `${percent < 1 ? "<1" : percent}%`;
@@ -103,3 +100,6 @@ const GROUPS: [string, number[]][] = [
 export const itemGroup = ({ kind, icon }: { kind: number; icon: number }): string =>
   kind === 2 ? "Ammunition" : kind === 1 ? "Used in the hunt" : GROUPS.find(([, icons]) => icons.includes(icon))?.[0] ?? "Other";
 export const ITEM_GROUPS = ["Used in the hunt", "Ammunition", ...GROUPS.map(([name]) => name), "Other"];
+
+/** How a fixed word of the game is shown: an element, a kind of weapon, a place. The code and the database know it by its English name. */
+export const term = (word: string): string => (terms as Record<string, string>)[word] ?? word;

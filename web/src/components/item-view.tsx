@@ -1,25 +1,29 @@
 import Link from "next/link";
 import { EFFECTS } from "@/data/effects";
-import { plural, chanceText } from "@/lib/labels";
+import { chanceText, term } from "@/lib/labels";
 import type { ItemDetails, Source, Use } from "@/lib/types";
 import { Chance } from "./drop-list";
 import { ItemIcon } from "./item-icon";
 import { GearPicture } from "./picture";
 import { RankMark } from "./rank-mark";
 import { Tabs } from "./tabs";
+import words from "#locale/items.json" with { type: "json" };
+import { countOf, fillIn } from "@/lib/text";
+
+const texts = words.itemView;
 
 const FEW = 5;
 /** So the game marks what stays in the quest. */
 const SUPPLY = "(Supply Item)";
 const KINDS: [string, Source["kind"][]][] = [
-  ["Hunt and carve", ["carve"]], ["Quest rewards", ["gift", "reward"]], ["Gather", ["spot"]], ["Other ways", ["shop", "mix", "supply"]],
+  [texts.huntAndCarve, ["carve"]], [texts.questRewards, ["gift", "reward"]], [texts.gather, ["spot"]], [texts.otherWays, ["shop", "mix", "supply"]],
 ];
 
 /** All about an item: what it does, where it comes from with the best chance first, and what it makes. */
 export function ItemView({ item, short = false }: { item: ItemDetails; short?: boolean }) {
   const Heading = short ? "h3" : "h2";
   const effects = EFFECTS[item.id];
-  const facts = [["Rarity", String(item.rarity)], ["Carry", String(item.carry)], ["Buy", item.buy ? `${item.buy}z` : "–"], ["Sell", item.sell ? `${item.sell}z` : "–"]];
+  const facts = [[texts.rarity, String(item.rarity)], [texts.carry, String(item.carry)], [texts.buy, item.buy ? `${item.buy}z` : "–"], [texts.sell, item.sell ? `${item.sell}z` : "–"]];
   const from = <Sources item={item} wide={!short} />;
   const makes = <Uses uses={item.uses} wide={!short} />;
   return (
@@ -28,7 +32,7 @@ export function ItemView({ item, short = false }: { item: ItemDetails; short?: b
         <ItemIcon item={item} size={48} />
         <p className="min-w-0 leading-snug">{item.text.replace(SUPPLY, "")}</p>
       </div>
-      {item.text.includes(SUPPLY) && <p className="rank rank-event mt-3 px-3! py-1.5! whitespace-normal!">Supply item: only for the quest it is found in. No smith takes it.</p>}
+      {item.text.includes(SUPPLY) && <p className="rank rank-event mt-3 px-3! py-1.5! whitespace-normal!">{texts.supplyItemOnlyForThe}</p>}
       <dl className="mt-3 grid grid-cols-4 gap-1 text-center leading-tight">
         {facts.map(([name, value]) => (
           <div key={name} className={`tally rarity-${item.rarity}`}><dt className="text-base text-dust">{name}</dt><dd className={`numbers text-lg font-bold ${name === "Rarity" ? "text-(--rarity)" : ""}`}>{value}</dd></div>
@@ -36,7 +40,7 @@ export function ItemView({ item, short = false }: { item: ItemDetails; short?: b
       </dl>
       {effects && (
         <section className="mt-3">
-          <Heading className="bar-title">What it does</Heading>
+          <Heading className="bar-title">{texts.whatItDoes}</Heading>
           <dl>
             {effects.map(({ name, value, note }) => (
               <div key={name} className="flex min-h-10 items-center justify-between gap-3 border-b border-weave-light px-2 py-1 leading-tight">
@@ -47,9 +51,9 @@ export function ItemView({ item, short = false }: { item: ItemDetails; short?: b
         </section>
       )}
       {short && item.uses.length
-        ? <Tabs key={item.id} label="About this item" className="mt-4" tabs={[{ id: "from", label: "Where to get it", content: from }, { id: "makes", label: `Used for (${item.uses.length})`, content: makes }]} />
-        : <section className="mt-4"><Heading className="bar-title">Where to get it</Heading><div className="pt-2">{from}</div></section>}
-      {!short && item.uses.length > 0 && <section className="mt-4"><Heading className="bar-title">Used for</Heading>{makes}</section>}
+        ? <Tabs key={item.id} label={texts.aboutThisItem} className="mt-4" tabs={[{ id: "from", label: texts.whereToGetIt, content: from }, { id: "makes", label: fillIn(texts.usedForN, { n: item.uses.length }), content: makes }]} />
+        : <section className="mt-4"><Heading className="bar-title">{texts.whereToGetIt}</Heading><div className="pt-2">{from}</div></section>}
+      {!short && item.uses.length > 0 && <section className="mt-4"><Heading className="bar-title">{texts.usedFor}</Heading>{makes}</section>}
     </div>
   );
 }
@@ -66,7 +70,7 @@ function placesOf(sources: Source[]): Place[] {
 }
 
 function Sources({ item, wide }: { item: ItemDetails; wide: boolean }) {
-  if (!item.sources.length) return <p className="p-2">No quest, monster, place or shop in the game gives it.</p>;
+  if (!item.sources.length) return <p className="p-2">{texts.noQuestMonsterPlaceOr}</p>;
   return (
     <div className={wide ? "grid gap-x-8 gap-y-4 md:grid-cols-2" : "grid gap-4"}>
       {KINDS.map(([title, kinds]) => {
@@ -78,7 +82,7 @@ function Sources({ item, wide }: { item: ItemDetails; wide: boolean }) {
             <PlaceList places={places.slice(0, FEW)} />
             {places.length > FEW && (
               <details>
-                <summary className="min-h-11 py-2 text-dust">{plural(places.length - FEW, "more place")}</summary>
+                <summary className="min-h-11 py-2 text-dust">{countOf(texts.nMorePlaces, places.length - FEW)}</summary>
                 <PlaceList places={places.slice(FEW)} />
               </details>
             )}
@@ -118,7 +122,7 @@ const Uses = ({ uses, wide }: { uses: Use[]; wide: boolean }) => (
           {use.item ? <ItemIcon item={use.item} /> : <GearPicture src={use.picture} size={44} />}
           <span className="min-w-0 leading-tight">
             <strong className="block truncate">{use.name}</strong>
-            <span className="block text-base text-dust">{use.kind}{use.upgrade ? ", upgrade" : ""}</span>
+            <span className="block text-base text-dust">{term(use.kind)}{use.upgrade ? texts.upgrade : ""}</span>
           </span>
           <span className="numbers ml-auto font-bold">×{use.count}</span>
         </Link>

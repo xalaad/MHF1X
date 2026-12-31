@@ -5,9 +5,14 @@ import { Sharpness, Strength } from "@/components/weapon-parts";
 import { WeaponBench } from "@/components/weapon-bench";
 import { twin } from "@/lib/data/db";
 import { allWeapons, classBest, targetsOf, weaponBySlug } from "@/lib/data/gear";
-import { capital, classSlug, ELEMENTS, money } from "@/lib/labels";
+import { capital, classSlug, ELEMENTS, money, term } from "@/lib/labels";
 import { monsterPicture, weaponPath } from "@/lib/paths";
 import { asset, GAME, pageMetadata } from "@/lib/site";
+import words from "#locale/pages.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
+import { richText } from "@/lib/rich-text";
+
+const texts = words.weaponsClassWeapon;
 
 const ELEMENT = new Set<string>(ELEMENTS.map((name) => name.toLowerCase()));
 
@@ -27,9 +32,9 @@ export async function generateMetadata({ params }: Props) {
   const weapon = await weaponOf(params);
   const materials = weapon.ways[0].total.slice(0, 4).map((c) => c.item.name).join(", ");
   return pageMetadata({
-    title: `${weapon.name}, ${weapon.class}${twin("weapons", weapon)}: materials`,
-    description: `${weapon.name}, a ${weapon.class} of ${GAME}: attack ${weapon.shown_attack} (true ${weapon.attack}), rarity ${weapon.rarity}. ` +
-      `${materials ? `Needs ${materials}. ` : ""}Every way to it, and the best quests for its materials.`,
+    title: fillIn(texts.nameClassTwinMaterials, { name: weapon.name, class: term(weapon.class), twin: twin("weapons", weapon) }),
+    description: fillIn(texts.nameAClassOfGame, { name: weapon.name, class: term(weapon.class), game: GAME, shown_attack: weapon.shown_attack, attack: weapon.attack, rarity: weapon.rarity }) +
+      fillIn(texts.moreEveryWayToIt, { more: materials ? fillIn(texts.needsMaterials, { materials }) : "" }),
     path: weaponPath(weapon),
   });
 }
@@ -40,24 +45,24 @@ export default async function WeaponPage({ params }: Props) {
   const targets = targetsOf(weapon.special);
   const about = (
     <>
-      <PageHead title={weapon.name} trail={[{ name: "Weapons", path: "/weapons/" }, { name: weapon.class, path: `/weapons/${classSlug(weapon.class)}/` }]} path={weaponPath(weapon)}>
+      <PageHead title={weapon.name} trail={[{ name: texts.weapons, path: "/weapons/" }, { name: term(weapon.class), path: `/weapons/${classSlug(weapon.class)}/` }]} path={weaponPath(weapon)}>
         <p className="leading-snug">{weapon.text}</p>
       </PageHead>
       <div className="grid gap-2.5">
-        <Strength label="Attack" value={weapon.shown_attack} best={best.attack}><span className="text-dust"> (true {weapon.attack})</span></Strength>
-        {Object.entries(weapon.special).map(([name, value]) => <Strength key={name} label={capital(name)} value={value} best={best[name]} />)}
+        <Strength label={texts.attack} value={weapon.shown_attack} best={best.attack}><span className="text-dust">{" "}{fillIn(texts.trueAttack, { attack: weapon.attack })}</span></Strength>
+        {Object.entries(weapon.special).map(([name, value]) => <Strength key={name} label={capital(term(name))} value={value} best={best[name]} />)}
         {weapon.sharpness && <Sharpness values={weapon.sharpness} plus={weapon.sharpness_plus!} />}
-        <p className="flex flex-wrap gap-x-5 text-dust"><span>Rarity <strong className={`rarity-${weapon.rarity} text-(--rarity)`}>{weapon.rarity}</strong></span>
-          {weapon.defense > 0 && <span>Defense <strong className="text-bone">+{weapon.defense}</strong></span>}
-          {weapon.buy > 0 && !weapon.ways[0].total.length && <span>Price <strong className="text-bone">{money(weapon.buy)}</strong></span>}</p>
-        {weapon.sharpness && weapon.sharpness.join() !== weapon.sharpness_plus!.join() && <p><Link href="/armor/?skill=artisan" className="link text-base text-dust">Armor for Sharpness +1</Link></p>}
+        <p className="flex flex-wrap gap-x-5 text-dust"><span>{richText(texts.rarityRarity, { strong: (inner) => <strong className={`rarity-${weapon.rarity} text-(--rarity)`}>{inner}</strong>, rarity: weapon.rarity })}</span>
+          {weapon.defense > 0 && <span>{richText(texts.defenseDefense, { strong: (inner) => <strong className="text-bone">{inner}</strong>, defense: weapon.defense })}</span>}
+          {weapon.buy > 0 && !weapon.ways[0].total.length && <span>{richText(texts.pricePrice, { strong: (inner) => <strong className="text-bone">{inner}</strong>, price: money(weapon.buy) })}</span>}</p>
+        {weapon.sharpness && weapon.sharpness.join() !== weapon.sharpness_plus!.join() && <p><Link href="/armor/?skill=artisan" className="link text-base text-dust">{texts.armorForSharpness1}</Link></p>}
       </div>
     </>
   );
   const good = {
-    id: "good", label: "Good against", content: targets.map(({ name, monsters }) => (
+    id: "good", label: texts.goodAgainst, content: targets.map(({ name, monsters }) => (
       <section key={name} className="mb-4">
-        <h2 className="mb-1 font-bold text-note">{ELEMENT.has(name) ? `${capital(name)} hurts these most` : `Least ${name} needed`}</h2>
+        <h2 className="mb-1 font-bold text-note">{ELEMENT.has(name) ? fillIn(texts.nameHurtsTheseMost, { name: capital(term(name)) }) : fillIn(texts.leastNameNeeded, { name: term(name) })}</h2>
         <ul className="grid grid-cols-3 gap-1">
           {monsters.map((m) => (
             <li key={m.slug}><Link href={`/monsters/${m.slug}/`} className="lair block h-full p-1 text-center text-sm leading-tight"><img src={asset(monsterPicture(m.slug, "small"))} alt="" width={320} height={207} loading="lazy" className="w-full" />{m.name}</Link></li>

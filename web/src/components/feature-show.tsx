@@ -2,19 +2,27 @@
 
 import Link from "next/link";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { FEATURES } from "@/data/features";
+import { type Feature, FEATURES } from "@/data/features";
+import { richText } from "@/lib/rich-text";
+import { fillIn } from "@/lib/text";
+import words from "#locale/features.json" with { type: "json" };
 import { artSource, FeatureArt } from "./feature-art";
+import { FeatureView, fly } from "./feature-view";
 import { Icon } from "./icons";
 
-const GROUPS = FEATURES.map(({ name, features }) => ({
-  name,
+const texts = words.view;
+
+const GROUPS = FEATURES.map(({ id, name, features }) => ({
+  id, name,
   // Real pictures first
   features: [...features].sort((a, b) => worth(a.art) - worth(b.art)),
 }));
 
-function worth(art: (typeof FEATURES)[number]["features"][number]["art"]) {
+function worth(art: Feature["art"]) {
   return "shots" in art ? 0 : 1;
 }
+
+const ALL = GROUPS.flatMap((g) => g.features);
 
 /** All features: a tab for each group, a whole picture, and the next one by itself until somebody chooses. */
 export function FeatureShow() {
@@ -22,7 +30,8 @@ export function FeatureShow() {
   const [runs, setRuns] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
-  const full = useRef<HTMLDialogElement>(null);
+  const stage = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState<Feature | null>(null);
   const chosen = useRef(false);
   const { features } = GROUPS[group];
   const feature = features[at];
@@ -40,6 +49,7 @@ export function FeatureShow() {
     setRuns(false);
     setShown([group, at]);
   }
+  const small = () => stage.current?.querySelector(".art");
   function next() {
     setShown(([g, i]) => (i + 1 < GROUPS[g].features.length ? [g, i + 1] : [(g + 1) % GROUPS.length, 0]));
   }
@@ -51,39 +61,42 @@ export function FeatureShow() {
     choose(to);
     (tabs.current!.children[to] as HTMLElement).focus();
   }
-  function enlarge() {
-    choose(group, at);
-    full.current!.showModal();
+  /** What is open in the big view is chosen here too. */
+  function show(feature: Feature | null) {
+    setOpen(feature);
+    if (!feature) return;
+    const group = GROUPS.findIndex((g) => g.features.includes(feature));
+    choose(group, GROUPS[group].features.indexOf(feature));
   }
 
   return (
     <div ref={box} className="show" onPointerEnter={(e) => e.pointerType === "mouse" && setRuns(false)} onPointerLeave={() => setRuns(!chosen.current)}>
-      <div ref={tabs} role="tablist" aria-label="Kinds of features" className="show-tabs scroll-row" onKeyDown={arrows}>
+      <div ref={tabs} role="tablist" aria-label={texts.kinds} className="show-tabs scroll-row" onKeyDown={arrows}>
         {GROUPS.map((g, i) => (
-          <button key={g.name} type="button" role="tab" id={`show-${i}`} aria-selected={i === group} aria-controls="show" tabIndex={i === group ? 0 : -1} onClick={() => choose(i)}>
+          <button key={g.id} type="button" role="tab" id={`show-${i}`} aria-selected={i === group} aria-controls="show" tabIndex={i === group ? 0 : -1} onClick={() => choose(i)}>
             {g.name}<span>{g.features.length}</span>
           </button>
         ))}
       </div>
       <div id="show" role="tabpanel" aria-labelledby={`show-${group}`} className="grid lg:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)]">
         <div className="min-w-0">
-          <button key={feature.title} type="button" className="show-stage" aria-label={`${feature.title}: show the picture bigger`} onClick={enlarge}>
-            <FeatureArt art={feature.art} big />
+          <button key={feature.id} ref={stage} type="button" className="show-stage" aria-label={fillIn(texts.open, { title: feature.title })} onClick={() => fly(() => show(feature), { from: small() })}>
+            <FeatureArt of={feature} big />
             <span className="show-big"><Icon name="plus" className="size-5" /></span>
           </button>
-          <div key={`${feature.title} text`} className="show-text">
+          <div key={`${feature.id} text`} className="show-text">
             <h3 className="carved text-2xl">{feature.title}</h3>
             <p className="mt-1 max-w-[75ch]">{feature.text}</p>
             <p className="mt-2 flex flex-wrap items-center gap-x-6 text-base text-dust">
-              {feature.link && <Link href={feature.link.href} className="link py-2 text-lg">{feature.link.name}</Link>}
-              {feature.option && <span>In the options: <strong className="text-note">{feature.option}</strong></span>}
-              <span>{artSource(feature.art)}</span>
+              {feature.href && <Link href={feature.href} className="link py-2 text-lg">{feature.link}</Link>}
+              {feature.option && <span>{richText(texts.option, { strong: (inner) => <strong className="text-note">{inner}</strong>, option: feature.option })}</span>}
+              <span>{artSource(feature)}</span>
             </p>
           </div>
         </div>
         <ul className="show-list">
           {features.map((f, i) => (
-            <li key={f.title}>
+            <li key={f.id}>
               <button type="button" className="show-row" aria-pressed={i === at} onClick={() => choose(group, i)}>
                 <strong>{f.title}</strong><span>{f.short}</span>
               </button>
@@ -92,10 +105,7 @@ export function FeatureShow() {
           ))}
         </ul>
       </div>
-      <dialog ref={full} className="show-full" aria-label={feature.title} onClick={() => full.current!.close()}>
-        <FeatureArt art={feature.art} big />
-        <button type="button" className="shut">Close<Icon name="close" className="size-4" /></button>
-      </dialog>
+      <FeatureView features={ALL} shown={open} onShow={show} small={small} />
     </div>
   );
 }

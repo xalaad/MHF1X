@@ -1,0 +1,85 @@
+{
+  "error": {
+    "somethingWentWrongHere": "Something went wrong here",
+    "thisPageStoppedWorkingNothing": "This page stopped working. Nothing of yours is lost.",
+    "tryAgain": "Try again",
+    "toTheFirstPage": "To the first page"
+  },
+  "layout": {
+    "nameTheGameMod": "{name}, the {game} mod",
+    "github": "GitHub",
+    "releases": "Releases",
+    "guideToTheMod": "Guide to the mod",
+    "reportAProblem": "Report a problem",
+    "skipToTheContent": "Skip to the content",
+    "nameOnGithub": "{name} on GitHub",
+    "aboutName": "About {name}",
+    "versionVersionWhatIsNew": "Version {version}: what is new",
+    "nameIsAFreeMod": "{name} is a free mod made by fans, not affiliated with or endorsed by Capcom. {game}, its artwork, music and data belong to Capcom. You need your own copy of the game. Made by <link>{author}</link>."
+  },
+  "manifest": {
+    "nameTheGameMod": "{name}, the {game} mod"
+  },
+  "notFound": {
+    "pageNotFound": "Page not found",
+    "questFailed": "Quest failed",
+    "thereIsNoPageAt": "There is no page at this address.",
+    "backToTheQuestBoard": "Back to the quest board"
+  },
+  "find": {
+    "countFound": "{count} found",
+    "emptyTheSearch": "Empty the search"
+  },
+  "heroHunt": {
+    "nameIn3d": "{name} in 3D",
+    "allAboutIt": "All about it",
+    "bestElementList": ". Best element: {list}",
+    "turnItAndTouchA": "Turn it, and touch a part to see where it hurts{more}",
+    "monster": "Monster"
+  },
+  "music": {
+    "music": "Music",
+    "turnTheMusicOff": "Turn the music off",
+    "turnTheMusicOn": "Turn the music on"
+  },
+  "navigation": {
+    "main": "Main",
+    "moreOfName": "More of {name}",
+    "nQuests": {
+      "one": "{n} quest",
+      "other": "{n} quests"
+    },
+    "nStars": {
+      "one": "{n} star",
+      "other": "{n} stars"
+    },
+    "nOnTheWishlist": "{n} on the wishlist",
+    "more": "More",
+    "allPages": "All pages",
+    "github": "GitHub"
+  },
+  "pick": {
+    "typeToFind": "Type to find",
+    "findInLabel": "Find in {label}",
+    "nothingIsCalledThat": "Nothing is called that."
+  },
+  "search": {
+    "search": "Search",
+    "ctrlK": "Ctrl K",
+    "searchEverything": "Search everything",
+    "monsterQuestItemWeaponArmor": "Monster, quest, item, weapon, armor or skill",
+    "close": "Close",
+    "lookFor": "Look for",
+    "all": "All",
+    "nothingIsCalledAskedTry": "Nothing is called “{asked}”. Try a shorter part of the name, like “Rath”.",
+    "results": "Results"
+  },
+  "states": {
+    "loading": "Loading",
+    "thisCouldNotBeLoaded": "This could not be loaded. Check your connection.",
+    "tryAgain": "Try again"
+  },
+  "pageHead": {
+    "home": "Home"
+  }
+}

@@ -10,6 +10,11 @@ import { Icon, type IconName } from "./icons";
 import { ItemIcon } from "./item-icon";
 import { GearPicture } from "./picture";
 import { Failed, ListShimmer } from "./states";
+import words from "#locale/site.json" with { type: "json" };
+import { fillIn } from "@/lib/text";
+import { term } from "@/lib/labels";
+
+const texts = words.search;
 
 const OPEN = "open-search";
 const ICONS: Record<Found["kind"], IconName> = { Monster: "hunt", Quest: "plan", Weapon: "sword", Armor: "chest", Skill: "mod", Item: "gear" };
@@ -26,8 +31,8 @@ export function SearchButton() {
     <button type="button" onClick={openSearch} aria-keyshortcuts="Control+K"
       className="tool xl:flex xl:w-44 xl:items-center xl:gap-2 xl:border xl:border-slate xl:bg-[#07120f] xl:px-3">
       <Icon name="search" className="size-5" />
-      <span className="sr-only xl:not-sr-only">Search</span>
-      <kbd className="ml-auto hidden font-body text-sm xl:inline">Ctrl K</kbd>
+      <span className="sr-only xl:not-sr-only">{texts.search}</span>
+      <kbd className="ml-auto hidden font-body text-sm xl:inline">{texts.ctrlK}</kbd>
     </button>
   );
 }
@@ -86,25 +91,25 @@ export function Search() {
   }
 
   return (
-    <dialog ref={dialog} aria-label="Search" onClose={() => { setOpen(false); setText(""); }}
+    <dialog ref={dialog} aria-label={texts.search} onClose={() => { setOpen(false); setText(""); }}
       onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
       className="panel m-auto mt-[max(1rem,8dvh)] w-[min(44rem,calc(100%-1rem))] p-0 text-bone backdrop:bg-[#060302c8]">
       <div className="flex items-center border-b border-slate">
         <Icon name="search" className="ml-3 size-6 shrink-0 text-jade" />
-        <input type="text" inputMode="search" role="combobox" aria-expanded={Boolean(found?.length)} aria-controls="found" aria-autocomplete="list" aria-label="Search everything"
+        <input type="text" inputMode="search" role="combobox" aria-expanded={Boolean(found?.length)} aria-controls="found" aria-autocomplete="list" aria-label={texts.searchEverything}
           aria-activedescendant={found?.length ? `found-${chosen}` : undefined} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={key}
-          placeholder="Monster, quest, item, weapon, armor or skill" autoFocus autoComplete="off" spellCheck={false}
+          placeholder={texts.monsterQuestItemWeaponArmor} autoFocus autoComplete="off" spellCheck={false}
           className="min-h-14 w-full min-w-0 bg-transparent px-3 text-xl outline-none placeholder:text-base placeholder:text-dust" />
-        <button type="button" className="tool" aria-label="Close" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
+        <button type="button" className="tool" aria-label={texts.close} onClick={() => dialog.current?.close()}><Icon name="close" /></button>
       </div>
-      <div className="scroll-row border-b border-slate" role="group" aria-label="Look for">
-        {KINDS.map((name) => <button key={name} type="button" className="row w-auto shrink-0 grow justify-center px-2.5" aria-pressed={kind === name} onClick={() => setKind(name)}>{name || "All"}</button>)}
+      <div className="scroll-row border-b border-slate" role="group" aria-label={texts.lookFor}>
+        {KINDS.map((name) => <button key={name} type="button" className="row w-auto shrink-0 grow justify-center px-2.5" aria-pressed={kind === name} onClick={() => setKind(name)}>{name ? term(name) : texts.all}</button>)}
       </div>
       <div className="h-[min(30rem,60dvh)] overflow-y-auto overscroll-contain">
         {failed ? <Failed again={again} /> : slow && !data ? <ListShimmer picture /> : asked && data?.length === 0 ? (
-          <p className="p-5">Nothing is called “{asked}”. Try a shorter part of the name, like “Rath”.</p>
+          <p className="p-5">{fillIn(texts.nothingIsCalledAskedTry, { asked })}</p>
         ) : (
-          <ul id="found" role="listbox" aria-label="Results">
+          <ul id="found" role="listbox" aria-label={texts.results}>
             {found?.map((entry, i) => (
               <li key={entry.path} id={`found-${i}`} role="option" aria-selected={i === chosen}>
                 <Link href={entry.path} tabIndex={-1} onMouseMove={() => choose(i)} onClick={() => dialog.current?.close()}
@@ -112,7 +117,7 @@ export function Search() {
                   {asked && (entry.kind === "Item" && entry.picture ? <ItemIcon item={iconOf(entry.picture)} size={36} /> : <GearPicture src={entry.picture || null} icon={ICONS[entry.kind]} size={44} />)}
                   <span className="min-w-0">
                     <span className="block truncate font-bold">{asked ? <Lit name={entry.name} words={asked} /> : entry.name}</span>
-                    <span className="block truncate text-base text-dust">{asked ? `${entry.kind}, ${entry.note}` : entry.note}</span>
+                    <span className="block truncate text-base text-dust">{asked ? `${term(entry.kind)}, ${entry.note}` : entry.note}</span>
                   </span>
                 </Link>
               </li>

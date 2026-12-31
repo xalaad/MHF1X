@@ -457,6 +457,8 @@ and commit that file:
 On your own computer, `/control/` makes the data again from the ISO, shows the checks and lets you look into every table.
 It is there with `npm run dev`, or with `CONTROL=1`, and never under a public address.
 
+All texts of the site are in `web/src/locales/en/`, ready for more languages: [how to add one](web/src/locales/README.md).
+
 ## Build
 
 You need Python 3.11 or newer and [armips](https://github.com/Kingcom/armips) 0.11.0, on the
@@ -485,7 +487,7 @@ Default settings, positions and colour limits are set in `asm/config.asm`.
 - `scripts/gamedata.py`: reads those tables. `scripts/drops.py`: where the quests are on the disc.
 - `scripts/materials.py`: where every item comes from, for the Materials screen.
 - `scripts/weakness.py`: the damage each part of a monster takes, and its drawing, made from the models on your disc.
-- `CHANGELOG.md`: what is new in every version, made from `web/src/data/changelog.ts`.
+- `CHANGELOG.md`: what is new in every version, made from `web/src/locales/en/changelog-entries.json`.
 - `SPEC.md`: the game's addresses and structures, and the known limits, with the changes of every version.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to help.
