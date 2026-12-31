@@ -32,7 +32,10 @@
 | `weakness.asm` | the drop list's Weakness tab |
 | `smith.asm` | opens the materials screens at the smith and in quests; the wishlist |
 | `screens.asm`, `screens_draw.asm` | the materials screens: materials, wishlist, armor sets |
-| `smooth.asm` | 60 FPS: the pictures in between |
+| `smooth.asm`, `smooth_blend.asm` | 60 FPS: when each picture is drawn, and what is halfway in it |
+| `extra.asm`, `extra_gate.asm` | the 3 MB behind the game's memory: what is in it, and how it gets there |
+| `dodge.asm` | how long a roll or hop is safe; in debug builds also the ways to `debug.asm` |
+| `debug.asm` | only in debug builds: the movement table, the log and the button delay |
 | `search.asm`, `ways.asm` | the search for armor sets; `ways.asm` has which pieces fit, and the order |
 | `settings.asm` | the Options screen, its tabs, and their file |
 | `settings_texts.asm` | the texts of the options, in gaps of the game's table of letters |
@@ -67,6 +70,48 @@ The build stops if any other byte changes.
 ## Adding a setting or a tab
 
 The steps are at the top of `asm/settings.asm`. Both are one more row in a table. Always add at the end, because the saved file goes by position.
+
+## Debug builds
+
+    python scripts/build_patch.py your_game.iso --debug
+
+This makes `output/MHF1X_debug.iso`. It leaves the website's patch alone, and nothing of it is in a normal build:
+everything stands between `.if DEBUG_BUILD` and `.endif`. Never release one.
+
+**In the game:** Options, View, **Movement Table**: Off, Table, or Table and log. In a quest you then see your last
+movements on the left, and those of the nearest large monster on the right.
+
+| You see | It means |
+|---|---|
+| `0.28   28    32  2-7` | kind and number of the action, movement, its frames, and in which of them you are safe |
+| the same on the right | there, the last part says in which frames the attack can hit |
+| green, red | now: you are safe, or its attack can hit |
+| `Roll`, `Dodge 2`, `Dodge 3` | which of the game's three dodges it was |
+| `THROUGH` | an attack touched you while a dodge kept you safe. The game's own test for hits decides that |
+| `HIT 31` | it got you, and the health you lost |
+| `60 FPS: 91 ms, whole 107, x27` | from the button to the first picture of a dodge and to the finished one, average of 27 |
+
+With 60 FPS on, the table counts 60 frames a second. The delay starts when the PSP looks at the buttons: controller,
+computer and screen come on top.
+
+**The log** is `PSP/SAVEDATA/MHF1XLOG.CSV` on the memory stick, one line for each movement of yours and of every monster in
+the area, always in steps of the game's logic (30 a second). Its first line names the columns. For a summary:
+
+    python scripts/read_log.py path/to/PSP/SAVEDATA/MHF1XLOG.CSV
+
+**All movements** of the hunter and the monsters, with their lengths, from your own ISO: `python scripts/motions.py`.
+They are game data: don't publish them.
+
+**The extra memory:** `--test-memory` fills what is free of it with a pattern and looks through it again and again, so you
+find out if the game or the system writes there. Both switches work together, and with `--check`.
+
+When you add to `debug.asm`:
+
+- It is in the extra memory. Call it from elsewhere only through a small function that looks at `ExtraState` first, like
+  `DebugTick` in `dodge.asm`.
+- Look at every register the code around your call still needs, `a0` to `a3` too. A lost `a0` before `SmoothCollect`
+  crashed a debug build, and only with 60 FPS on.
+- Some of it runs in interrupts (`DebugEvent`): no files and no drawing there.
 
 ## Changing the website
 
@@ -106,13 +151,14 @@ Before a pull request: `npm run check` and `npm run build`, then look at the pag
 ## Before a pull request
 
     python scripts/build_patch.py --check
+    python scripts/build_patch.py --check --debug
 
 This needs armips but no ISO. Then build with your ISO, play a quest with the change, and say in
 the pull request what you tested and on what (PPSSPP version, or PSP model and firmware).
 
 ## Releasing
 
-1. Change `VERSION` and run `python scripts/build_patch.py` with your ISO.
+1. Change `VERSION` and run `python scripts/build_patch.py` with your ISO, without `--debug` or `--test-memory`.
 2. Describe the version in `web/src/locales/en/changelog-entries.json` for players and in `SPEC.md` for developers, and run `npm run changelog` in `web/`.
 3. Commit, including `web/public/patch/` and `web/src/data/patch.json`: the website uses them. Every push to `main` updates the live site.
 4. Make a release with the tag `v` and the version, with the text of `node scripts/changelog.mjs --notes`. Attach the `.xdelta` file from `output/`. Never attach an ISO.

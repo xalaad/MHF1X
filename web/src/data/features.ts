@@ -99,6 +99,7 @@ const LIST: { id: FeatureGroup["id"]; features: Pick<Feature, "id" | "href" | "a
   ] },
   { id: "feel", features: [
     { id: "60-fps-test", art: game("fps") },
+    { id: "roll-protection", art: { colours: [null, null, "jade"] } },
     { id: "camera-and-map", art: { scene: "angle" } },
     { id: "buttons-that-count", art: { scene: "buttons" } },
     { id: "yian-garuga", href: "/monsters/yian-garuga/", art: { pictures: ["/game/monsters/yian-garuga-small.webp"] } },

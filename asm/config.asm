@@ -34,6 +34,9 @@ DEFAULT_MAP_SIZE equ 0              ; 0 the game's, 1 medium, 2 small
 DEFAULT_RAW     equ 1
 DEFAULT_LINK    equ 1
 DEFAULT_SMOOTH  equ 0               ; 60 FPS
+DODGE_AUTO      equ 3
+DEFAULT_DODGE   equ DODGE_AUTO      ; roll protection: 0 the game's, 1 longer, 2 long, 3 long with 60 FPS, else the game's
+DEBUG_LIVE_MOST equ 16              ; attacks seen in one frame (debug.asm)
 DEFAULT_HALL    equ 1               ; 0 the game picks the online hall, 1 a list
 
 ; The list of online Gathering Halls
@@ -264,6 +267,8 @@ WISH_HINT_Y     equ DROPS_HINT_QUEST_Y
 WAYS_MOST       equ 1000            ; the skill with the most has 932. In gaps of the table of letters:
 WAY_SIZE        equ 8               ; u8 class x 5, u8 0, u16 its place: the lower the easier to get
 W_ORDER         equ 6
+EXTRA_SIZE      equ 0x300000        ; 3 MB. About 2 MB stay free behind it, for stacks and the network
+EXTRA_TRIES     equ 60              ; frames in which it is tried to read what goes there
 WAYS_GAP        equ 33              ; the first one, as in build_patch.py
 WAYS_IN_GAP     equ 40
 WAYS_CODE       equ 0x480           ; bytes of ways.asm
@@ -273,3 +278,19 @@ SCROLL_SPEED    equ 17              ; a letter every 2^17 microseconds
 SCROLL_WAIT     equ 12              ; so many steps at each end
 SMITH_HINT_X    equ 378             ; in the piece's card, beside the amount
 SMITH_HINT_Y    equ 184
+
+; Debug builds: how long a button takes (debug.asm)
+LAG_DODGE       equ 1               ; what happened: the dodge begins in the game
+LAG_DRAWN       equ 2               ; the drawing of the finished list begins
+LAG_BETWEEN     equ 3               ; the picture in between is handed over
+LAG_FRAME       equ 4               ; the game's own is
+LAG_REFRESH     equ 5
+LAG_STAGE       equ 0               ; DebugTimes: 1 the dodge began, 2 its picture is being drawn
+LAG_NEXT        equ 4               ; what the next refresh shows: 1 in between, 2 the game's own; + 2 with the dodge
+LAG_FROM        equ 8               ; the time of the press
+LAG_AT_DODGE    equ 12              ; microseconds from then on
+LAG_AT_FIRST    equ 16
+LAG_AT_FULL     equ 20
+LAG_READY       equ 24
+LAG_SHOWN       equ 28              ; how many pictures in between were seen, and how many of the game's own
+LAG_MOST        equ 60000           ; a later dodge waited for another movement: not in the averages (30 to 53 ms are usual)

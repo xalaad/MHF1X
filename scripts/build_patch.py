@@ -31,6 +31,8 @@ VERSION = (ROOT / "VERSION").read_text().strip()
 ELF_BASE = 0x0880326C
 ELF_SIZE = 1190128
 ELF_HOOKS = {
+    0x088032B4: 0x012F4980, 0x0888D30C: 0x0E22C1F7, 0x0888D39C: 0x0E22C1F7, 0x0889E454: 0x0E22C1FF, 0x0889E4D4: 0x0E22C1F9,
+    0x08858624: 0x0E22C1E9,
     0x08818C04: 0x54A00003, 0x08818C08: 0x30A2FFFF,
     0x08819858: 0x0E209579, 0x088198B8: 0x0E20671D, 0x08819DF8: 0x0E20719E, 0x08826128: 0x0E209EF2, 0x0881D4A4: 0x0E211952,
     0x08821A90: 0x0E211952, 0x08821AE0: 0x0E63A4B6, 0x08837884: 0x0E210130, 0x0883796C: 0x0E210130,
@@ -59,13 +61,14 @@ ELF_HOOKS = {
 }  # address: original instruction
 MOD = (0x088C1510, 0x117A0)  # as in game.asm
 EVENT_AREA = (0x088B2E80, 0x4070)  # an event quest while the game runs, then code
+EXTRA_ROOM = 0x300000  # on the disc, as EXTRA_SIZE in config.asm
 REST = (EVENT_AREA[0] + drops.READ, EVENT_AREA[1] - drops.READ)
 GAPS = [(0x088B6FB4 + 512 * n, 320) for n in range(83)]  # unused codes in the table of letters, as in game.asm
 WAY_GAPS = GAPS[33:59]  # empty here: the materials screens write there (WAYS_GAP and MATS_GAP in config.asm)
 OVL_ENTRY = 56  # game_sub.ovl in DATA.BIN
 OVL_BASE = 0x09A5AB80
 OVL_SIZE = 551040
-OVL_HOOKS = {0x09A71D28: 0x0E69C7B6, 0x09A5C2D8: 0x0E20D012, 0x09A5F220: 0x0E211952, 0x09A5F330: 0x0E211952}
+OVL_HOOKS = {0x09A70700: 0x0E69C1C8, 0x09A70874: 0x0E6993A0, 0x09A70890: 0x0E699290, 0x09A71D28: 0x0E69C7B6, 0x09A5C2D8: 0x0E20D012, 0x09A5F220: 0x0E211952, 0x09A5F330: 0x0E211952}
 LOBBY_ENTRY = 51  # lobby_task.ovl
 LOBBY_BASE = 0x098D4F80
 LOBBY_SIZE = 417664
@@ -105,6 +108,7 @@ TASK_SIZE = 1563008
 TASK_HOOKS = {
     0x098DC19C: 0x50600014, 0x098DC1A0: 0xAC801108, 0x099D70C0: 0x8442471C, 0x099D70C4: 0x14400009,
     0x099D70C8: 0x00000000, 0x098FA2BC: 0x0E63C542,
+    0x098F39BC: 0x0E636E8E, 0x098F50F8: 0x0E6369C0, 0x098F8B90: 0x0E22A46B,
 }
 
 
@@ -157,8 +161,9 @@ def check_changes(original, new, base, hooks, *areas):
 
 
 def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), sectors=b"", quests_path="",
-             weakness_path="", skills=b"\0\0\0", screens_paths=("", "", "")):
-    """Return patched copies of BOOT.BIN, game_sub.ovl, lobby_task.ovl and game_task.ovl, and the code of the materials and online screens."""
+             weakness_path="", skills=b"\0\0\0", screens_paths=("", "", "", ""), test_memory=False, debug=False):
+    """Return patched copies of BOOT.BIN, game_sub.ovl, lobby_task.ovl and game_task.ovl, and the code of the materials and online screens
+    and of the extra memory."""
     check_source()
     check_original(elf, ELF_BASE, ELF_SIZE, ELF_HOOKS)
     check_original(ovl, OVL_BASE, OVL_SIZE, OVL_HOOKS)
@@ -176,8 +181,8 @@ def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), 
         art_path.write_bytes(art)
         sectors_path = Path(folder).resolve() / "sectors.bin"
         sectors_path.write_bytes(sectors)
-        skills_path, screens_path, net_path = [Path(folder).resolve() / name
-                                               for name in ("skills.bin", "screens.bin", "net.bin")]
+        skills_path, screens_path, net_path, extra_path = [Path(folder).resolve() / name for name in
+                                                           ("skills.bin", "screens.bin", "net.bin", "extra.bin")]
         skills_path.write_bytes(skills)
         numbers = [part for name, value in art_equs.items() for part in ("-equ", name, str(value))]
         r = subprocess.run([armips, "main.asm", "-strequ", "ART_PATH", str(art_path), *numbers,
@@ -187,6 +192,8 @@ def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), 
                             "-strequ", "SCREENS_FILE", str(screens_path), "-strequ", "SCREENS_PATH", screens_paths[0],
                             "-strequ", "MATERIALS_PATH", screens_paths[1],
                             "-strequ", "NET_FILE", str(net_path), "-strequ", "NET_PATH", screens_paths[2],
+                            "-strequ", "EXTRA_FILE", str(extra_path), "-strequ", "EXTRA_PATH", screens_paths[3],
+                            "-equ", "TEST_MEMORY", str(int(test_memory)), "-equ", "DEBUG_BUILD", str(int(debug)),
                             "-strequ", "ELF_PATH", str(paths[0]), "-strequ", "OVL_PATH", str(paths[1]),
                             "-strequ", "LOBBY_PATH", str(paths[2]), "-strequ", "TASK_PATH", str(paths[3]),
                             "-strequ", "MOD_VERSION", VERSION,
@@ -197,7 +204,7 @@ def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), 
         if r.returncode or r.stdout.strip():
             fail("armips: " + (r.stdout + r.stderr).strip())
         new_elf, new_ovl, new_lobby, new_task = [path.read_bytes() for path in paths]
-        screens, net = screens_path.read_bytes(), net_path.read_bytes()
+        screens, net, extra = [path.read_bytes() for path in (screens_path, net_path, extra_path)]
     check_changes(elf, new_elf, ELF_BASE, ELF_HOOKS, MOD, REST, *GAPS)
     check_changes(ovl, new_ovl, OVL_BASE, OVL_HOOKS)
     check_changes(lobby, new_lobby, LOBBY_BASE, LOBBY_HOOKS)
@@ -211,7 +218,8 @@ def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), 
     print("Assembled, gaps between the letters: %d of %d used, %d bytes each" % (gaps, len(GAPS), GAPS[0][1]))
     print("Assembled, materials screens: %d bytes, read when they are opened" % len(screens))
     print("Assembled, online screen: %d bytes, read when it is opened" % len(net))
-    return new_elf, new_ovl, new_lobby, new_task, screens, net
+    print("Assembled, extra memory: %d bytes, read at the start" % len(extra))
+    return new_elf, new_ovl, new_lobby, new_task, screens, net, extra
 
 
 def blank(base, size, hooks):
@@ -249,10 +257,14 @@ def main():
     ap.add_argument("--armips", help="path of the armips assembler")
     ap.add_argument("--check", action="store_true", help="only check that the source assembles; needs no ISO")
     ap.add_argument("--unmodified", action="store_true", help="boot test: the decrypted executable without the mod")
+    ap.add_argument("--test-memory", action="store_true", help="a test build that looks after the extra memory; not for the website")
+    ap.add_argument("--debug", action="store_true", help="a test build with the table and log of movements (asm/debug.asm); not for the website")
     a = ap.parse_args()
+    if (a.test_memory or a.debug) and a.out == "MHF1X_v" + VERSION:
+        a.out = "MHF1X_debug" if a.debug else "MHF1X_memory_test"
     if a.check:
         assemble(find_armips(a.armips), blank(ELF_BASE, ELF_SIZE, ELF_HOOKS), blank(OVL_BASE, OVL_SIZE, OVL_HOOKS),
-                 blank(LOBBY_BASE, LOBBY_SIZE, LOBBY_HOOKS), blank(TASK_BASE, TASK_SIZE, TASK_HOOKS))
+                 blank(LOBBY_BASE, LOBBY_SIZE, LOBBY_HOOKS), blank(TASK_BASE, TASK_SIZE, TASK_HOOKS), test_memory=a.test_memory, debug=a.debug)
         if events.FOLDER.is_dir():  # not in the repository
             events.block()
         print("OK: the source assembles")
@@ -275,17 +287,22 @@ def main():
     sources = b"" if a.unmodified else materials.build(game)
     sources_at = screens_at + drops.READ + -drops.READ % SECTOR
     net_at = sources_at + len(sources) + -len(sources) % SECTOR
-    new_elf, new_ovl, new_lobby, new_task, screens, net = ((elf, ovl, lobby, task, b"", b"") if a.unmodified else
+    extra_at = net_at + drops.READ + -drops.READ % SECTOR
+    new_elf, new_ovl, new_lobby, new_task, screens, net, extra = ((elf, ovl, lobby, task, b"", b"", b"") if a.unmodified else
                                              assemble(find_armips(a.armips), elf, ovl, lobby, task, *chest.read(databin),
                                                       drops.sectors(databin), drops.path(databin),
                                                       weakness.path(weak), materials.skills(game),
                                                       (materials.path(screens_at, drops.READ),
                                                        materials.path(sources_at, len(sources)),
-                                                       materials.path(net_at, drops.READ))))
+                                                       materials.path(net_at, drops.READ),
+                                                       materials.path(extra_at, EXTRA_ROOM)), a.test_memory, a.debug))
     if not a.unmodified:
         weak += bytes(screens_at - weakness.OFFSET - len(weak)) + screens
         weak += bytes(sources_at - weakness.OFFSET - len(weak)) + sources
         weak += bytes(net_at - weakness.OFFSET - len(weak)) + net
+        weak += bytes(extra_at - weakness.OFFSET - len(weak)) + extra
+        if len(extra) > EXTRA_ROOM:
+            fail("what is read at the start does not fit its place on the disc")
 
     # The patched BOOT.BIN takes EBOOT.BIN's place. Zero padding keeps the file size,
     # so no ISO directory entry changes.
@@ -328,6 +345,8 @@ def main():
     pieces.append(vcdiff.Copy(at, source.path.stat().st_size - at))
     vcdiff.write(patch, source.f, pieces)
     print("OK: %s (%d bytes)" % (patch, patch.stat().st_size))
+    if a.test_memory or a.debug:
+        return
     WEB_PATCH.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(patch, WEB_PATCH)
     WEB_VERSION.write_text(json.dumps({"version": VERSION, "size": patch.stat().st_size}) + "\n", newline="\n")

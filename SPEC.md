@@ -165,11 +165,11 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 • Whetstone (github.com/vallode/mhfu-blacksmith): MHFU, MIT license. Has monster health and damage numbers; design reference only, its addresses do not apply here.
 • mhfu_damage_numbers (github.com/pggkun/mhfu_damage_numbers): MHFU, no license; learn from only.
 
-6. Known Limits (1.21.6)
+6. Known Limits (1.22.0)
 
 • Tested online: two players, on one PC and with a second device. Each sees only their own damage numbers. Not yet tested in the running game: more than two players, the health of the others beside their names, the bug fixes and the event quests.
 • Left and right wing: confirmed from the skeleton for Kut-Ku, Garuga and Rathalos, not for Rathian.
-• A tab holds 6 settings. Play has room for 3 more and View for 2. There is no room for a seventh tab.
+• A tab holds 6 settings. Play has room for 2 more and View for 2 (1 in debug builds). There is no room for a seventh tab.
 • The hall's item box can be walked through.
 • To play on another server, its address has to be entered in PPSSPP once: the game can show servers, but not switch PPSSPP to one.
 • The search in the Wi-Fi covers networks 192.168.x.x and the iPhone's hotspot (172.20.10.x), and the last number of the address only.
@@ -183,7 +183,7 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 • The third step of the PS2 equipment, and what bits 1 and 0x2000 of the link are for, are not seen in play.
 • Materials: items from fishing, the shop, gifts and the farm are only named as such, without a place or a chance. The wishlist is one per memory stick, not per character.
 • Armor sets: that a Torso Inc piece counts the chest's points once more is how the skill is known to work; the game's own sum was not read. The search leaves out weapons and what the smith can't make, unless the hunter has it. It lists the 1,000 ways that are easiest to get (one skill has at most 932; two or three can have more). "Any" means any piece that takes no points away: those are not checked.
-• 1,876 bytes are left for code, 25 gaps of 320 bytes in the table of letters (8,000 bytes) for texts, tables and small functions, and 96 behind the quest that was read last, where the farm's menu is.
+• 15,892 bytes are left for code, 28 gaps of 320 bytes in the table of letters (8,960 bytes) for texts, tables and small functions, about 3 MB of extra memory (section 8), and 96 behind the quest that was read last, where the farm's menu is.
 • Counting takes about 4 seconds per open hall. Settings saved with Auto keep it: the list shows only with Manual.
 • Meal Forecast: a chef whose taste suits neither food still succeeds in about 1 of 10,000 meals. The box leaves that out, and shows 10 lines at most (then "and n more").
 • The part breaks are read on each player's own console. How that behaves in multiplayer is not tested.
@@ -194,6 +194,7 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 
 7. Changes
 
+• 1.22.0: 60 FPS made anew (section 8), in 3 MB of extra memory. Roll Protection in the Play tab: Normal, Longer, Long (6, 8 or 10 steps) and Auto, which is Normal at 30 FPS and Long with 60 FPS (section 9). Debug builds with a movement table, a log and the button delay, scripts/read_log.py and scripts/motions.py.
 • 1.21.6: The armor search (asm/search.asm, asm/ways.asm, and findWays in web/src/lib/armor.ts, by the same rules). Pieces of a part that give the same points are one class. A way says which points each part has to bring; it is listed only if no class with less, and no part of the places, would be enough. Any piece with at least these points can stand on a place, as long as the others are still needed. Order: pieces missing, number of pieces, pieces not owned, defense. The ways are in gaps 33-57 of the table of letters, the materials of a piece in gap 58. Rarity goes to 7, the highest any armor has. Long lines in Materials move there and back (DrawFitted). Wishlist button beside Drops. A server's list is asked for twice and the shorter time shown, as the first holds the opening of the screen.
 • 1.21.5: The online screen in steps: servers, then worlds and halls with names, private code, search in the Wi-Fi and help, in place of the list of halls. 1.21.0 to 1.21.4, never published, had a wrong highlight, and on Windows showed no server at all and took any address in the Wi-Fi for one (see PPSSPP on Windows in 5). Circle opened the screen again instead of leaving: it also talks to the staff, and the hunter is moved after the menu in the same frame, so the screen now waits until circle is up. The help said localhost for the device that is the server, which keeps others out of the hunts.
 • 1.20.2: Fixed: on the list of the smith, triangle opened the materials without drawing them, and that invisible screen took every button until circle; it was drawn over the details page (square) only. On later pages triangle looked at the state of the wrong row. The hint is in the card of the piece, beside the amount, on the lists where it works, now also in the shop for ready-made equipment. Every sample of the buttons counts, not only the newest of each frame.
@@ -231,7 +232,7 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 • 1.1.0: A part goes dark when the game has really broken it. The last hit shows only the HP that was left. Dark plate behind the panel (PLATE_ALPHA in asm/config.asm). ID 48 has no bar any more: it only borrows Basarios' name and data and never takes damage.
 • 1.0.0: HP panel, status buildup, breakable parts, damage numbers, web patcher.
 
-8. 60 Pictures a Second (1.20.0, a test; asm/smooth.asm, option in the View tab, off at first)
+8. 60 Pictures a Second (1.20.0, made anew in 1.22.0, a test; asm/smooth.asm and smooth_blend.asm, option in the View tab, off at first)
 
 What the game does
 • The vblank handler 0x088493A0 counts refreshes at 0x0897A2D8 and wakes the game at 2. The main loop (0x08870B78) waits in 0x088492D8, which shows the last picture (0x088494AC), changes to the other of its two lists and clears the next picture buffer (0x08849428), starts the graphics chip on the finished list (0x08849978), and goes on with the logic. 0x088499B8 is called when the chip is done and sets 0x0897A2D5.
@@ -239,11 +240,21 @@ What the game does
 • The view matrix is always 1: the camera is part of every world matrix (GE 0x3A). Bones (0x2A) are in the map's coordinates. Models are fixed pieces, many in video memory, that the list only calls. A frame has 310 to 570 matrices.
 • Everything counts frames, not time, so running the logic twice as often would need every speed, timer and animation halved. Not done, and online play with others would break.
 
-What the mod does
-• Once a frame, SmoothCollect follows the finished list and keeps its matrices at the end of its buffer (+0x30000), with what is drawn after each. SmoothBlend pairs them with those of the frame before (same command, same piece drawn, close enough) and writes the halfway ones into the list. The chip draws that into the free buffer. At the next refresh SmoothRefresh puts the original matrices back and starts the same list again, into the other buffer.
-• No third list, no third buffer, and nothing the logic reads is changed. A frame is shown up to 1/60 s later than without it.
-• It leaves a frame alone if the list is too long, damaged or without a match, and rests for 90 frames if the frame itself was not drawn in time.
-• Checked in a simulator with six pairs of real frames: 93 to 100% of the matrices are halfway or stand still, all others are kept, the list is the same as before afterwards, 1.3 to 2.1 ms of work at 222 MHz. With refreshes, drawing and logic as events of many lengths: never draws into the buffer on the screen, 60 new pictures a second in even steps, 30 frames of logic as before.
-• Not known before it is seen in play: effects, shadows and scenes; texts and the HUD stay at 30; whether data that the game frees early is still drawn at the second start of a list.
+What the mod does (made anew in 1.22.0)
+• The finished list is drawn twice: at the first refresh with everything halfway between the last frame and this one, at the second with its own values. smooth.asm says when, smooth_blend.asm what: SmoothCollect follows the list and keeps its matrices and flat pieces, SmoothBlend pairs them with those of the frame before and writes the halfway ones, SmoothRestore puts the list back.
+• No value the logic reads is changed, so hits, timers, saves and online play stay as they are.
+• If a frame was not drawn in time, it rests (REST_LEAST to REST_MOST in config.asm), longer each time.
+• The pictures in between need the extra memory: 3 MB at 0x09AF8980 (EXTRA_START, EXTRA_SIZE). The game's program asks for that much more, and extra_gate.asm reads it from the disc in the first frame. ExtraState is -1 when it is there. Without it, the game draws as it always did.
+• Checked in a simulator on 59 real frames in a row: 97% of the matrices halfway, 11 left out, the list as before afterwards in all. Played on PPSSPP for Windows, in towns, quests and online halls. Not tested: Android, and a hunt together with a second player.
 • The Freedom Unite port (github.com/PateeerQ/FreedomUniteRecomp, GPL 3: read, do not copy into this MIT project) also draws pictures in between, by other means.
 • To go back: option off; or 1.19.0 (tag v1.19.0, branch main).
+
+9. Movements, Attacks and Dodges (1.22.0; found with asm/debug.asm and scripts/motions.py)
+
+• The logic runs 30 times a second, but movements are made for 60: a movement's clock goes on by 2 in each step. Fields of a unit, for hunters and monsters: +0xB0 clock, +0xB4 how far it goes on (both floats), +0x2C8 kind of action, +0x2C9 action, +0x354 movement, +0x37E steps left in which nothing can hit it.
+• +0x37E goes down by 1 in each step, and AttackHits (0x09A70720, game_sub.ovl) leaves at once while it is not 0. About 125 places set it.
+• Three functions in game_task.ovl begin a dodge and set it to 6: the roll 0x098F3970 (action 28, movement 28), hops after attacks 0x098F50A8 (actions 49 and 50, movements 1012 and 1013), and 0x098F8B30, not seen in play yet. DodgeSafe (dodge.asm) sets it again right after them, for the player's own hunter only.
+• Measured: the roll takes 32 steps (1.07 s) and is safe in steps 2 to 7, a hop 41 steps with the same protection. The first step of a dodge is not safe. With Long it is steps 2 to 11.
+• The attack test is only asked for while an attack can hit (attack +0x14 = 2), once per hunter, in 0x09A70690. In it, 0x09A64E80 and 0x09A64A40 say whether the attack touches the body. THROUGH in debug builds is their answer while the hunter is safe; the game is told that it misses.
+• Rathalos and Rathian, in steps: movement 1019 (61) can hit in 7 to 25, 1017 (up to 61) in 5 to 53, longer than any protection. What the movements look like is not noted yet.
+• Button delay on PPSSPP for Windows, from the PSP's look at the buttons: 30 FPS 99.3 ms to the picture (11 dodges); 60 FPS 90.7 ms to the first and 107.3 ms to the finished one (27 dodges).

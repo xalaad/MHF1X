@@ -513,14 +513,42 @@
     "60-fps-test": {
       "title": "60 FPS (test)",
       "short": "Twice the pictures",
-      "text": "One picture between every two of the game's 30, so movement gets smooth. Speed, hits and timers stay as they are. Off until you turn it on.",
+      "text": "One picture between every two of the game's 30, with monsters, hunters, camera and menus halfway, so everything moves smoothly. Speed, hits and timers stay as they are. Off until you turn it on.",
       "details": [
-        "Up to one sixtieth of a second more delay.",
+        "Your buttons feel the same: measured, a dodge shows about as soon as at 30.",
         "It needs twice the drawing work.",
         "When a device is too slow, it goes back to 30 by itself."
       ],
       "option": "View, 60 FPS",
       "note": "with PPSSPP's counter in the corner"
+    },
+    "roll-protection": {
+      "title": "Roll protection",
+      "short": "How long a roll is safe",
+      "text": "The first moments of a roll or a hop, in which nothing can hit you: 0.20, 0.27 or 0.33 seconds. Auto keeps the original at 30 FPS and gives the longest with 60 FPS.",
+      "details": [
+        "Normal is the original game: 0.20 seconds.",
+        "A long attack can still hit you when the protection ends: roll past it, not along with it.",
+        "It counts for your own hunter only, online too."
+      ],
+      "option": "Play, Roll Protection",
+      "card": {
+        "title": "Roll Protection",
+        "lines": [
+          [
+            "Normal",
+            "0.20 s"
+          ],
+          [
+            "Longer",
+            "0.27 s"
+          ],
+          [
+            "Long",
+            "0.33 s"
+          ]
+        ]
+      }
     },
     "camera-and-map": {
       "title": "Camera and map",

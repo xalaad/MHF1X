@@ -2,7 +2,7 @@
 ; Assembled by scripts/build_patch.py, which passes ELF_PATH, OVL_PATH, LOBBY_PATH, TASK_PATH,
 ; MOD_VERSION, EVENTS (their number), EVENT_FIRST_ID, EVENT_SIZE, EVENT_PATH, ART_PATH and CHEST_* (chest.py),
 ; SECTORS_PATH, QUESTS_PATH and QUEST_READ (drops.py), WEAKNESS_PATH (weakness.py),
-; SCREENS_FILE, SCREENS_PATH, NET_FILE, NET_PATH, MATERIALS_PATH and SKILLS_PATH (materials.py).
+; SCREENS_FILE, SCREENS_PATH, NET_FILE, NET_PATH, EXTRA_FILE, EXTRA_PATH, TEST_MEMORY, DEBUG_BUILD, MATERIALS_PATH and SKILLS_PATH (materials.py).
 ; How the game's side works is documented in SPEC.md, section 4.
 .psp
 
@@ -11,6 +11,9 @@
 .include "records.asm"
 
 .open ELF_PATH, ELF_BASE
+
+.org PROGRAM_SIZE
+    .word   EXTRA_START + EXTRA_SIZE - PROGRAM_START
 
 .org HOOK_HUD
     jal     HudHook                 ; the delay slot still sets a0 = hud
@@ -32,10 +35,20 @@
 .org HOOK_PIC_REFRESH
     j       SmoothRefresh
     nop
+.org HOOK_WINDOW_1
+    jal     NetWindow               ; all the delay slots are empty
+.org HOOK_WINDOW_2
+    jal     NetWindow
+.org HOOK_WINDOW_3
+    jal     SaveWindow
+.org HOOK_WINDOW_4
+    jal     MessageWindow
+.org HOOK_WINDOW_5
+    jal     KeyboardWindow
 .org HOOK_SMITH_END
     j       SmithEnd                ; the delay slot restores s0
 .org HOOK_PAD
-    jal     PadSamples              ; the delay slot is of no use
+    jal     ExtraPad                ; the delay slot is of no use
 .org HOOK_QUEST_ROW
     jal     QuestTextHook
 .org HOOK_QUEST_HELP
@@ -187,6 +200,7 @@ ChestTexture:   .incbin ART_PATH
 .include "hall.asm"
 .include "farm.asm"
 .include "play.asm"
+.include "dodge.asm"
 .include "hunters.asm"
 .include "fixes.asm"
 .include "events.asm"
@@ -202,6 +216,7 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 
 .include "smith.asm"
 .include "smooth.asm"
+.include "extra_gate.asm"
 .include "net_gate.asm"
 .close
 
@@ -209,6 +224,15 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 
 .org HOOK_HIT
     jal     HitHook                 ; the delay slot stores the damage first
+
+.if DEBUG_BUILD
+.org HOOK_ATTACKS
+    jal     DebugAttack             ; the delay slot sets a2 = hunter
+.org HOOK_TOUCH_1
+    jal     DebugTouch1             ; delay slots set a2
+.org HOOK_TOUCH_2
+    jal     DebugTouch2
+.endif
 
 .org HOOK_MEAL
     jal     MealHook
@@ -224,6 +248,12 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 
 .org HOOK_GATHER
     jal     HoldGather              ; the delay slot sets a0 = hunter
+.org HOOK_DODGE_1
+    jal     DodgeRoll               ; a0 = hunter at all three
+.org HOOK_DODGE_2
+    jal     DodgeSecond
+.org HOOK_DODGE_3
+    jal     DodgeThird              ; the delay slot sets a1 = stamina
 .org HOOK_GARUGA
     jal     GarugaHook
     nop
@@ -357,5 +387,12 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 .create NET_FILE, EVENT_AREA
 .area QUEST_READ
 .include "net.asm"
+.endarea
+.close
+
+; What is read once, when the game starts, to the memory we ask for behind the game's
+.create EXTRA_FILE, EXTRA_START
+.area EXTRA_SIZE
+.include "extra.asm"
 .endarea
 .close

@@ -94,7 +94,9 @@ OPT_MAP_SIZE    equ 27
 OPT_RAW         equ 28
 OPT_LINK        equ 29
 OPT_SMOOTH      equ 30
-SETTING_COUNT   equ 31
+OPT_DODGE       equ 31
+OPT_DEBUG       equ 32              ; only in builds made with --debug
+SETTING_COUNT   equ (32 + DEBUG_BUILD)
 
 ; One entry of Tabs
 TAB_NAME        equ 0

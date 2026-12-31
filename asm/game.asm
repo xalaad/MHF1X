@@ -326,6 +326,25 @@ HUD_TIME_ALL    equ 0x24C
 HUD_HIDDEN      equ 0x2AB           ; u8, the game's displays are off
 HUD_FLAGS       equ 0x2B4           ; u32
 HUD_SHOW_HELP   equ 4
+UNIT_CLOCK      equ 0xB0            ; float, the frame of its movement, 60 a second; + 4: how many it goes on by, 2
+UNIT_PLACE      equ 0x20E           ; u16, a hunter's place, 0 to 3
+UNIT_CLASS      equ 0x2C8           ; u8, what it does: a kind of action,
+UNIT_ACTION     equ 0x2C9           ; u8, the action
+UNIT_MOVEMENT   equ 0x354           ; u16, the movement for it
+UNIT_SAFE       equ 0x37E           ; u16, frames left in which nothing can hit it
+; Where the three dodges have just set UNIT_SAFE to 6, in game_task.ovl, and what they call there
+HOOK_DODGE_1    equ 0x098F39BC      ; the roll
+HOOK_DODGE_2    equ 0x098F50F8
+HOOK_DODGE_3    equ 0x098F8B90
+DODGE_1_NEXT    equ 0x098DBA38
+DODGE_2_NEXT    equ 0x098DA700
+DODGE_3_NEXT    equ 0x088A91AC      ; (hunter, stamina)
+HOOK_ATTACKS    equ 0x09A70700      ; jal AttackHits, in game_sub.ovl
+HOOK_TOUCH_1    equ 0x09A70874      ; in it, jal AttackTouch1: does the attack touch the hunter's body?
+HOOK_TOUCH_2    equ 0x09A70890      ; the same for attacks of another shape
+AttackTouch1    equ 0x09A64E80
+AttackTouch2    equ 0x09A64A40
+AttackHits      equ 0x09A70720      ; (attack, who attacks, hunter), while the attack can hit
 UNIT_ID         equ 0x210
 UNIT_TYPE       equ 0x211           ; u8, 0 = hunter
 UNIT_AREA       equ 0x2CA
@@ -567,6 +586,15 @@ SMOOTH_REFRESH_DONE equ 0x088493A8
 GFX_PTR         equ 0x0897A2D0
 GFX_LIST        equ 4               ; the list that is being filled, 0 or 1
 GFX_END         equ 0x80198         ; behind both lists
+HOOK_WINDOW_1   equ 0x0888D30C      ; jal UpdateNetWindow
+HOOK_WINDOW_2   equ 0x0888D39C      ; jal UpdateNetWindow
+HOOK_WINDOW_3   equ 0x0889E454      ; jal UpdateSaveWindow
+HOOK_WINDOW_4   equ 0x0889E4D4      ; jal UpdateMessageWindow
+HOOK_WINDOW_5   equ 0x08858624      ; jal UpdateKeyboardWindow
+UpdateNetWindow equ 0x088B07DC      ; sceUtilityNetconfUpdate
+UpdateSaveWindow equ 0x088B07FC     ; sceUtilitySavedataUpdate
+UpdateMessageWindow equ 0x088B07E4  ; sceUtilityMsgDialogUpdate
+UpdateKeyboardWindow equ 0x088B07A4 ; sceUtilityOskUpdate
 CLEAR_LISTS     equ 0x0890AFFC      ; choose and clear a picture buffer; 48 bytes each
 FRAME_DONE      equ 0x0897A2D5      ; u8, 1 = the graphics chip has finished
 REFRESHES       equ 0x0897A2D8      ; since the last frame
@@ -574,16 +602,44 @@ ShowPicture     equ 0x088494AC      ; (object): the buffer of its list
 StartList       equ 0x08849978      ; (object): draws the finished list, FRAME_DONE afterwards
 GeListEnQueue   equ 0x088B0304      ; (list, stall, callback, options)
 
-; A record: 64 bytes
+; A matrix: 64 bytes
 M_KEY           equ 0               ; what is drawn next: the same thing has the same one in every frame
 M_AT            equ 4               ; where the 12 numbers are in the list
 M_COMMAND       equ 8               ; the command that starts the matrix
+M_CHANGED       equ 12              ; 1 = the list has the one in between
 M_NUMBERS       equ 16              ; 12 commands with a float's upper 24 bits
 M_SIZE          equ 64
-ROOM_AT         equ 0x198 + 0x30000 ; in the graphics object, + list * 0x40000
-ROOM_MOST       equ 1000
+MATRICES_MOST   equ 2000
+; A flat piece: 64 bytes
+PIECE_KEY equ 0               ; kind of corners, shape and number of corners
+PIECE_TEXTURE equ 4
+PIECE_PART_1 equ 8               ; which part of the texture: at the first corner
+PIECE_PART_2 equ 12              ; and at the last
+PIECE_AT equ 16              ; the first place in the list
+PIECE_STEP equ 20              ; u8 bytes from corner to corner
+PIECE_FLOATS equ 22              ; u8, 1 = places are floats, 0 = s16
+PIECE_CORNERS equ 23              ; u8
+PIECE_MATCH equ 24              ; the same piece of the last frame, or 0
+PIECE_MOVED equ 28              ; s16 x, y of its first corner since then
+PIECE_PLACES equ 32              ; 4 times float x, y
+PIECE_SIZE equ 64
+FLAT_MOST       equ 1500
+FLAT_CORNERS    equ 4               ; pieces with more are left alone
+FLAT_WINDOW     equ 24
+CHANGES_MOST    equ 4000            ; of 16 bytes: where, u32 floats, x, y
+; Something in the world, to find it again: 48 bytes
+W_RECORD        equ 0
+W_KEY           equ 4
+W_LENGTH        equ 8               ; float, its size
+W_PLACE         equ 12              ; 3 floats, from the camera
+W_MOVED         equ 24              ; 3 floats, after the camera's way
+W_SIZE          equ 48
+WORLD_MOST      equ 250
 MATCH_WINDOW    equ 48
-REST            equ 90              ; frames without it after one that took too long
+REST_LEAST      equ 2               ; frames without it after one that took too long
+REST_MOST       equ 90
+REST_FORGET     equ 120             ; after so many frames in time the next rest is a short one again
+REST_WINDOW     equ 4
 
 HOOK_SMITH_END  equ 0x0883AE50      ; lw ra, 0x0C(sp), at the end of the function that draws the card
 HOOK_BUY_INPUT  equ 0x098FF9BC      ; jal BuyListInput, in the shop for ready-made equipment
@@ -609,5 +665,8 @@ TEXT_SKILLS     equ 752
 TREE_TORSO_INC  equ 43              ; the chest's points count once more
 DcacheWritebackAll equ 0x088B01E4
 IcacheInvalidateAll equ 0x088B01F4
+PROGRAM_SIZE    equ 0x088032B4      ; in the head of the file: how much memory the game's program asks for
+PROGRAM_START   equ 0x08804000
+EXTRA_START     equ 0x09AF8980      ; where the game's program ended. From here on it is ours, as we ask for more
 GAPS            equ 0x088B6FB4      ; the first gap of the table of letters (settings_texts.asm), one every 512 bytes
 GAP_SIZE        equ 320

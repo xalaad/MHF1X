@@ -70,6 +70,12 @@ Settings:                           ; name, help, options, how many, offset in t
     .halfword 2, 0
     .word SetSmooth, SetSmoothHelp, OffOn
     .halfword 2, 0
+    .word SetDodge, SetDodgeHelp, Safes
+    .halfword 4, 0
+.if DEBUG_BUILD
+    .word SetDebug, SetDebugHelp, DebugModes
+    .halfword 3, 0
+.endif
 
 Tabs:                               ; name, x, width, first setting, how many
     .word TabHud
@@ -80,10 +86,10 @@ Tabs:                               ; name, x, width, first setting, how many
     .word 18, 6
     .word TabPlay
     .halfword 272, 28
-    .word 24, 3
+    .word 24, 4
     .word TabView
     .halfword 313, 28
-    .word 27, 4
+    .word 28, 4 + DEBUG_BUILD
     .word TabGame
     .halfword 354, 28
     .word 6, 6
@@ -95,8 +101,11 @@ SettingOrder:   .byte OPT_HP, OPT_STATUS, OPT_PARTS, OPT_DAMAGE, OPT_BUILDUP, OP
                 .byte OPT_GAME_HUD, OPT_MAP, OPT_TARGETING, OPT_CAMERA_TYPE, OPT_CAMERA, OPT_RAW
                 .byte OPT_HALL, OPT_MEAL, OPT_CATS, OPT_SPOTS, OPT_FARM, OPT_LINK
                 .byte OPT_PARTY, OPT_DROPS, OPT_SHARP, OPT_QUEST_TIME, OPT_SETS, OPT_TREASURE
-                .byte OPT_GATHER, OPT_SUPPLY, OPT_CARVE
+                .byte OPT_GATHER, OPT_SUPPLY, OPT_CARVE, OPT_DODGE
                 .byte OPT_SMOOTH, OPT_ANGLE, OPT_HEIGHT, OPT_MAP_SIZE
+.if DEBUG_BUILD
+                .byte OPT_DEBUG
+.endif
 .align 4
 CurrentTab:     .word Tabs
 OptionRow:      .word 0
@@ -111,6 +120,10 @@ SettingValues:  .byte DEFAULT_HP, DEFAULT_STATUS, DEFAULT_PARTS
                 .byte DEFAULT_QUEST_TIME, DEFAULT_SETS, DEFAULT_TREASURE, DEFAULT_FARM
                 .byte DEFAULT_GATHER, DEFAULT_SUPPLY, DEFAULT_CARVE, DEFAULT_ANGLE
                 .byte DEFAULT_HEIGHT, DEFAULT_MAP_SIZE, DEFAULT_RAW, DEFAULT_LINK, DEFAULT_SMOOTH
+                .byte DEFAULT_DODGE
+.if DEBUG_BUILD
+                .byte 1
+.endif
 .align 4
 SettingsIn:     .fill 4 + SETTING_COUNT
 .align 4
@@ -124,6 +137,7 @@ AutoManual:     .word TAuto, TManual
 Views:          .word TNormal, TWide, TWider
 Heights:        .word TLow, TNormal, THigh
 Sizes:          .word TNormal, TMedium, TSmall
+Safes:          .word TNormal, TLonger, TLong, TAuto
 
 ; In the game's window format: its place, text size, colour and style; rows; the chosen row's
 ; colour and place; the title's place. It is told of one row, so that it draws no lines.

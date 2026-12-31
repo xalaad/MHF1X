@@ -4,6 +4,20 @@ Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters a
 
 [Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [Technical notes](SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
 
+## [1.22.0](https://github.com/xalaad/MHF1X/releases/tag/v1.22.0): 60 FPS for everything that moves
+
+December 31, 2026
+
+**New**
+
+- Roll Protection: how long a roll or hop keeps you safe, 0.20, 0.27 or 0.33 seconds. Auto keeps the original 0.20 at 30 FPS and gives you 0.33 with 60 FPS. [Roll protection](https://mhf1x.vercel.app/features/#roll-protection)
+- 3 MB more memory for the mod, so that bigger things fit in from now on. Your old saves work as before.
+- For developers: a debug build with a table and a log of every movement, attack and dodge, a button delay meter, and a script that exports all movements from your own ISO. None of it is in the released game.
+
+**Better**
+
+- 60 FPS is made anew: monsters, hunters, the camera, menus and numbers all move in the pictures in between, also in fast turns. It is still a test and off at first: turn it on in the View tab. [60 FPS (test)](https://mhf1x.vercel.app/features/#60-fps-test)
+
 ## [1.21.6](https://github.com/xalaad/MHF1X/releases/tag/v1.21.6): Armor sets with the needed pieces only
 
 December 31, 2026

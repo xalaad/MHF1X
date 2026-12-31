@@ -1,5 +1,37 @@
 [
   {
+    "version": "1.22.0",
+    "date": "2026-12-31",
+    "title": "60 FPS for everything that moves",
+    "source": "/releases/tag/v1.22.0",
+    "changes": [
+      {
+        "kind": "better",
+        "text": "60 FPS is made anew: monsters, hunters, the camera, menus and numbers all move in the pictures in between, also in fast turns. It is still a test and off at first: turn it on in the View tab.",
+        "link": {
+          "href": "/features/#60-fps-test",
+          "name": "60 FPS (test)"
+        }
+      },
+      {
+        "kind": "new",
+        "text": "Roll Protection: how long a roll or hop keeps you safe, 0.20, 0.27 or 0.33 seconds. Auto keeps the original 0.20 at 30 FPS and gives you 0.33 with 60 FPS.",
+        "link": {
+          "href": "/features/#roll-protection",
+          "name": "Roll protection"
+        }
+      },
+      {
+        "kind": "new",
+        "text": "3 MB more memory for the mod, so that bigger things fit in from now on. Your old saves work as before."
+      },
+      {
+        "kind": "new",
+        "text": "For developers: a debug build with a table and a log of every movement, attack and dodge, a button delay meter, and a script that exports all movements from your own ISO. None of it is in the released game."
+      }
+    ]
+  },
+  {
     "version": "1.21.6",
     "date": "2026-12-31",
     "title": "Armor sets with the needed pieces only",

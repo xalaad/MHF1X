@@ -38,6 +38,11 @@ HudHook:
     sb      v0, HUD_MAP(s0)
     jal     KeepQuestTime
     nop
+
+.if DEBUG_BUILD
+    jal     DebugTick
+    nop
+.endif
     li      t0, OptionsShown
     lw      v0, 0(t0)
     addiu   v1, v0, -1
@@ -52,6 +57,10 @@ HudHook:
     nop
     jal     DrawSharpness
     nop
+.if DEBUG_BUILD
+    jal     DebugShow
+    nop
+.endif
 @@drawn:
     jal     ScreensInQuest
     nop

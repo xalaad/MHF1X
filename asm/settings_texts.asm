@@ -95,6 +95,10 @@ ModTitle:       .asciiz "MHF1X"
 TabView:        .asciiz "View"
 SetSmooth:      .asciiz "60 FPS (test)"
 SetSmoothHelp:  .ascii "Draws a picture between every two of the", 10, "game's. Speed and hits stay the same.", 0
+SetDodge:       .asciiz "Roll Protection"
+SetDodgeHelp:   .ascii "How long a dodge is safe: 0.20, 0.27 or 0.33", 10, "seconds. Auto: Long with 60 FPS, else Normal.", 0
+TLonger:        .asciiz "Longer"
+TLong:          .asciiz "Long"
 .endarea
 .org GAPS + 7*512
 .area GAP_SIZE

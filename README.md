@@ -7,7 +7,7 @@
 A free mod for Monster Hunter Freedom 1 (PSP, USA, ULUS-10084), and a complete guide to the game
 
 [![Website](https://img.shields.io/badge/website-mhf1x.vercel.app-24b152?style=for-the-badge)](https://mhf1x.vercel.app)
-[![Version](https://img.shields.io/badge/version-1.21.6-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
+[![Version](https://img.shields.io/badge/version-1.22.0-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
 [![License](https://img.shields.io/badge/license-MIT-7a5243?style=for-the-badge)](LICENSE)
 
 [**Patch your game**](https://mhf1x.vercel.app/patcher/) · [**MHX Connect for Android**](https://mhf1x.vercel.app/download/MHX.apk) · [**for Windows**](https://mhf1x.vercel.app/download/MHX.zip) · [Monsters](https://mhf1x.vercel.app/monsters/) · [Quests](https://mhf1x.vercel.app/quests/) · [Weapons](https://mhf1x.vercel.app/weapons/) · [Armor](https://mhf1x.vercel.app/armor/) · [Items](https://mhf1x.vercel.app/items/) · [Kitchen](https://mhf1x.vercel.app/kitchen/) · [Changelog](https://mhf1x.vercel.app/changelog/) · [Releases](https://github.com/xalaad/MHF1X/releases)
@@ -64,7 +64,13 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 4. In the village, press START and choose **MHF1X Options** to pick what you want to see.
 5. Press triangle on a quest at the counter for its drops, and on a weapon at the smith for its materials.
 
-## What is new in 1.21.6
+## What is new in 1.22.0
+
+- [**60 FPS**](#60-fps) is made anew: monsters, hunters, the camera, menus and numbers all move smoothly. Still a test, and off at first.
+- **Roll Protection**: how long a roll or hop keeps you safe. Auto keeps the original at 30 FPS and gives you more with 60 FPS.
+- For developers: a [debug build](CONTRIBUTING.md#debug-builds) with a table and a log of every movement, attack and dodge.
+
+## What was new in 1.21.6
 
 - The **armor search** shows every way to get your skills, with the needed pieces only. The other places say Any, and
   each piece can be changed for another that fits. The website's search does the same.
@@ -258,8 +264,22 @@ The website does the same, with your save if you like: [mix a set by skill](http
 
 An option, off at first, and still a test. The game runs at 30 frames a second, and everything in it counts those
 frames. So the mod leaves them alone and draws one picture between every two, with everything halfway. Movement and
-camera get smooth; speed, hits, timers and online play stay the same. It costs up to 1/60 of a second more delay and twice
-the drawing work, and goes back to 30 by itself when that takes too long.
+camera get smooth; speed, hits, timers and online play stay the same. It costs twice the drawing work, and goes back to 30
+by itself when that takes too long.
+
+Your buttons feel the same. Measured on PPSSPP for Windows, from the button to the first picture of a dodge: 99 ms at
+30 FPS, 91 ms at 60. The finished picture comes after 99 and 107 ms.
+
+**Roll Protection** in the Play tab sets how long nothing can hit you at the start of a roll or hop:
+
+| Choice | Safe for | At 30 frames a second |
+|---|---|---|
+| Normal | 0.20 s | 6 frames, as in the original |
+| Longer | 0.27 s | 8 frames |
+| Long | 0.33 s | 10 frames |
+| Auto | Normal at 30 FPS, Long with 60 FPS | |
+
+The roll's length, distance and stamina never change, and it counts for your own hunter only.
 
 ![The View tab with 60 FPS on, and PPSSPP's counter at 60](web/public/screens/live/fps.webp)
 
@@ -379,6 +399,7 @@ START, **MHF1X Options**, the same in towns and in quests. Your choices are kept
 | HUD | Panel background: Off, Low, Mid, High | Mid |
 | Hunt | Party Health, Drop List, Sharpness Bar, Quest Time, Item Sets, Treasure Hunts | On |
 | Play | Hold to Gather, Fast Supplies, Longer Carving | On |
+| Play | Roll Protection: Normal, Longer, Long, Auto | Auto |
 | View | 60 FPS (test) | Off |
 | View | View Angle: Normal, Wide, Wider | Normal |
 | View | Camera Height: Low, Normal, High | Normal |
@@ -473,6 +494,9 @@ website (`web/public/patch/`). Never share the ISO. The version number is in `VE
 
 Default settings, positions and colour limits are set in `asm/config.asm`.
 
+To see every movement, attack and dodge while you play, make a [debug build](CONTRIBUTING.md#debug-builds):
+`python scripts/build_patch.py your_game.iso --debug`.
+
 ## Files
 
 - `asm/`: the mod, in MIPS assembly.
@@ -485,6 +509,8 @@ Default settings, positions and colour limits are set in `asm/config.asm`.
 - `scripts/export_data.py`: writes quests, rewards, drops, items, weapons with their upgrade paths, armor
   and skills from your ISO as JSON files to `dataset/`. They are game data, so they are not in the repository.
 - `scripts/gamedata.py`: reads those tables. `scripts/drops.py`: where the quests are on the disc.
+- `scripts/motions.py`: writes every movement of the hunter and the monsters, with its length, from your ISO to
+  `output/motions/`. `scripts/read_log.py`: what the log of a debug build says.
 - `scripts/materials.py`: where every item comes from, for the Materials screen.
 - `scripts/weakness.py`: the damage each part of a monster takes, and its drawing, made from the models on your disc.
 - `CHANGELOG.md`: what is new in every version, made from `web/src/locales/en/changelog-entries.json`.

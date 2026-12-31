@@ -410,6 +410,16 @@ PadSamples:
     nor     t7, t2, zero
     and     t7, t6, t7
     or      t3, t3, t7
+.if DEBUG_BUILD
+    andi    v1, t7, 0x4000          ; cross: when
+    beqz    v1, @@other
+    lw      v1, 0(t4)
+    li      t8, DebugPress
+    sw      v1, 0(t8)
+    li      v1, 1
+    sw      v1, 4(t8)
+@@other:
+.endif
     move    t2, t6
     addiu   t5, t5, -1
     bnez    t5, @@sample
