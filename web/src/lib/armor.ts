@@ -14,6 +14,10 @@ export interface Totals {
   trees: { tree: Tree; points: number; skill: string | null; good: boolean; next: { points: number; name: string } | null }[];
 }
 
+/** The rarest piece names the colour of a set, the hardest one how far the hunter has to be. null: a piece no smith makes. */
+export const rarityOf = (pieces: Piece[]) => Math.max(1, ...pieces.map((p) => p.rarity));
+export const stageOfAll = (pieces: Piece[]) => (pieces.some((p) => p.stage === null) ? null : Math.max(0, ...pieces.map((p) => p.stage!)));
+
 export const TORSO_INC = "torso-inc";
 
 export const fits = (piece: Piece, hunter: Hunter, gender: Gender) => piece[hunter] && piece.looks[gender === "male" ? 0 : 1] !== null;

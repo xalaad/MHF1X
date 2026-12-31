@@ -19,11 +19,13 @@ December 31, 2026
 - This site shows who is online now, in every hall of the public servers. You can add a server of your own. [Gathering Hall](https://mhf1x.vercel.app/gathering-hall/)
 - Every item on this site says what it does in numbers: healing, bomb and knife damage, traps, whetstones and charms, with the game's own icon. [Items](https://mhf1x.vercel.app/items/)
 - This site's kitchen explains all 28 Felyne skills: what each does, how rare it is in its own colour, and the best chance a cat can give. [Felyne skills](https://mhf1x.vercel.app/kitchen/)
+- Rarity on the armor page: its colour is the light behind every set and piece, with a filter, sorting, resistances and from when on the materials can be had. [Armor](https://mhf1x.vercel.app/armor/)
 
 **Better**
 
 - On this site's armor page the materials of a piece open in the list itself and close again, and items open in a narrow panel beside the page. [Armor](https://mhf1x.vercel.app/armor/)
-- The home page shows the best features by kind, with a big picture and the next one by itself. [Home](https://mhf1x.vercel.app/)
+- The home page shows all features by kind, with new, whole pictures from the game and the app that open bigger, and the next one by itself. [Home](https://mhf1x.vercel.app/)
+- The patcher leads through three clear steps, and the last one says how to play: alone, online, or in one room without the internet. [Patcher](https://mhf1x.vercel.app/patcher/)
 - The smith's three screens have a chapter of their own under Features: materials, wishlist and the search for sets by skill. [The smith in a quest](https://mhf1x.vercel.app/features/#the-smith-in-a-quest)
 
 **Fixed**

@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { type Outfit, skillOf } from "@/lib/armor";
-import { money, PART_ORDER, PARTS, signed } from "@/lib/labels";
+import { type Outfit, rarityOf, skillOf, stageOfAll } from "@/lib/armor";
+import { ELEMENTS, money, PART_ORDER, PARTS, signed, STAGES } from "@/lib/labels";
 import type { Cost, Gender, ItemName, Need, Piece, Tree } from "@/lib/types";
 import { lookOf } from "./armor-builder";
 import { Costs, NeedList } from "./costs";
+import { ElementMark } from "./element-mark";
 import { PlanButton } from "./plan-button";
+import { RarityMark } from "./rarity";
 
 export type Items = Map<number, ItemName>;
 
@@ -18,10 +20,25 @@ export const needsOf = (pieces: Piece[], items: Items): Need[] => {
 export const costsOf = (pieces: Piece[], items: Items): Cost[] =>
   needsOf(pieces, items).map(([item, count]) => ({ item: items.get(item)!, count })).sort((a, b) => b.item.rarity - a.item.rarity);
 
+/** Who can wear it, and from when on the smith can make it. */
+export function Facts({ pieces }: { pieces: Piece[] }) {
+  const stage = stageOfAll(pieces);
+  const both = pieces.every((p) => p.blademaster && p.gunner);
+  return <>{both ? "Blademaster and gunner" : pieces.every((p) => p.blademaster) ? "Blademaster" : "Gunner"}{stage === null ? ". Not all from the smith" : `. Materials: ${STAGES[stage]}`}</>;
+}
+
+/** The four resistances in their colours. */
+export function Resistances({ of }: { of: number[] }) {
+  return <>{ELEMENTS.map((name, i) => (
+    <span key={name} className={`inline-flex items-center gap-0.5 ${of[i] ? "" : "opacity-50"}`} title={`${name} resistance`}><ElementMark name={name.toLowerCase()} /><span className="sr-only">{name} </span>{of[i] ? signed(of[i]) : 0}</span>
+  ))}</>;
+}
+
 /** What one piece needs, opened under its line in the list. */
 export function PieceNeeds({ piece, gender, items }: { piece: Piece; gender: Gender; items: Items }) {
   return (
-    <div id={`needs-${piece.id}`} className="hook px-3 py-2">
+    <div id={`needs-${piece.id}`} className={`hook rarity-${piece.rarity} px-3 py-2`}>
+      <p className="mb-2 text-base text-dust"><Facts pieces={[piece]} /></p>
       {piece.needs.length ? <Costs costs={costsOf([piece], items)} /> : <p className="text-dust">The smith doesn't make it.</p>}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <Link href={`/armor/${piece.slug}/`} className="link min-h-11 content-center">All about it</Link>
@@ -37,7 +54,9 @@ export function PiecesHint({ name, pieces, trees, items }: { name: string; piece
   const points = others.length ? [] : piece.skills;
   return (
     <>
-      <p className="px-2 pt-1 text-lg font-bold">{name}</p>
+      <p className={`rarity-${rarityOf(pieces)} worn-title flex items-center justify-between gap-3 text-lg font-bold`}>{name}<RarityMark rarity={rarityOf(pieces)} /></p>
+      <p className="numbers flex flex-wrap gap-x-3 px-2 pt-1 text-base"><strong className="text-note">Defense {pieces.reduce((sum, p) => sum + p.defense, 0)}</strong><Resistances of={[0, 1, 2, 3].map((i) => pieces.reduce((sum, p) => sum + p.resistance[i], 0))} /></p>
+      <p className="px-2 text-base text-dust"><Facts pieces={pieces} /></p>
       {points.length > 0 && <p className="numbers flex flex-wrap gap-x-3 px-2 text-base">{points.map(([id, n]) => {
         const tree = trees.find((t) => t.id === id)!;
         return <span key={id} className={n < 0 ? "text-most" : "text-jade"}>{skillOf(tree, n) ?? tree.name} {signed(n)}</span>;

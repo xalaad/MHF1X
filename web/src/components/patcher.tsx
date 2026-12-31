@@ -5,14 +5,16 @@ import { identify, PatchError } from "@/lib/patcher";
 import type { PatchJob, PatchNews } from "@/lib/patcher.worker";
 import { asset, PATCH_SIZE, VERSION } from "@/lib/site";
 import { Icon } from "./icons";
+import { PlayGuide } from "./play-guide";
 
 const RESULT = `MHF1X_v${VERSION}.iso`;
-const STEPS = ["Choose your ISO", "Patch it", "Play"];
+const STEPS = [["Choose", "Your own ISO"], ["Patch", "Takes seconds"], ["Play", "Alone or online"]];
+const size = (bytes: number) => `${Math.round(bytes / 2 ** 20)} MB`;
 
 type State =
   | { step: "ready" }
   | { step: "checked"; iso: File }
-  | { step: "working"; share: number }
+  | { step: "working"; iso: File; share: number }
   | { step: "done"; url: string | null }
   | { step: "failed"; reason: string };
 
@@ -26,16 +28,19 @@ declare global {
 export function Patcher() {
   const [state, setState] = useState<State>({ step: "ready" });
   const [over, setOver] = useState(false);
+  const [guide, setGuide] = useState(false); // somebody who has patched before looks at the last step
   const input = useRef<HTMLInputElement>(null);
   const worker = useRef<Worker>(null);
   const url = state.step === "done" ? state.url : null;
-  const at = { ready: 0, failed: 0, checked: 1, working: 1, done: 2 }[state.step];
+  const now = { ready: 0, failed: 0, checked: 1, working: 1, done: 2 }[state.step];
+  const at = guide ? 2 : now;
 
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
   useEffect(() => () => worker.current?.terminate(), []);
 
   async function choose(iso?: File) {
     if (!iso || state.step === "working") return;
+    setGuide(false);
     try {
       await identify(iso);
       if (typeof window.showSaveFilePicker === "function") setState({ step: "checked", iso });
@@ -61,12 +66,12 @@ export function Patcher() {
   }
 
   function patch(iso: File, target?: FileSystemFileHandle) {
-    setState({ step: "working", share: 0 });
+    setState({ step: "working", iso, share: 0 });
     worker.current?.terminate();
     const made = new Worker(new URL("../lib/patcher.worker.ts", import.meta.url), { type: "module" });
     worker.current = made;
     made.onmessage = ({ data }: MessageEvent<PatchNews>) => {
-      if (data.step === "progress") setState({ step: "working", share: data.share });
+      if (data.step === "progress") setState({ step: "working", iso, share: data.share });
       else if (data.step === "failed") setState(data);
       else setState({ step: "done", url: data.result && URL.createObjectURL(data.result) });
     };
@@ -80,40 +85,70 @@ export function Patcher() {
     choose(event.dataTransfer.files[0]);
   }
 
+  const iso = state.step === "checked" || state.step === "working" ? state.iso : null;
+  const share = state.step === "working" ? state.share : 0;
   return (
-    <div className={`panel ${over ? "brightness-150" : ""}`} onDrop={drop} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}>
-      <ol className="grid grid-cols-3 border-b border-slate text-center">
-        {STEPS.map((name, i) => (
-          <li key={name} aria-current={i === at ? "step" : undefined} className={`flex min-h-11 items-center justify-center gap-1 px-1 leading-tight ${i === at ? "lit font-bold" : i < at ? "text-jade" : "text-dust"}`}>
-            {i < at && <Icon name="check" className="size-4 shrink-0" />}{name}
+    <div className="anvil" onDrop={drop} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}>
+      <ol className="anvil-steps">
+        {STEPS.map(([name, about], i) => (
+          <li key={name} data-look={i === at ? "now" : i < now ? "done" : undefined}>
+            <button type="button" aria-current={i === at ? "step" : undefined} disabled={i !== 2 && i !== now} onClick={() => setGuide(i === 2)}>
+              <span className="anvil-mark">{i < now && i !== at ? <Icon name="check" className="size-6" /> : i + 1}</span>
+              <span><strong>{name}</strong><small>{about}</small></span>
+            </button>
           </li>
         ))}
       </ol>
-      <div className="p-4 sm:p-6">
-        <div className="min-h-20" aria-live="polite">
-          {state.step === "ready" && <p>Your own ISO of Monster Hunter Freedom, the USA version ULUS-10084. Drop it here, or choose it.</p>}
-          {state.step === "checked" && <p><strong className="text-jade">This is the right game.</strong> Now choose where the patched copy goes. Your original stays as it is.</p>}
-          {state.step === "working" && (
-            <>
-              <p className="numbers flex justify-between"><span>Building and checking your game</span><strong>{Math.floor(state.share * 100)}%</strong></p>
-              <progress className="mt-2 h-4 w-full accent-jade" value={state.share} aria-label="Patching" />
-            </>
-          )}
-          {state.step === "failed" && <p role="alert" className="border-l-4 border-most pl-3">{state.reason}</p>}
-          {state.step === "done" && (
-            <p><strong className="text-jade">{url ? "Your game is ready." : "Your game is saved."}</strong> It has passed every check. {url && "Save it, then open"}{!url && "Open"} it in PPSSPP and load your save in the game.</p>
-          )}
-        </div>
-        <div className="mt-4 flex flex-wrap gap-3">
-          {state.step === "checked" && <button type="button" className="button w-full sm:w-auto" onClick={() => save(state.iso)}>Patch and save</button>}
-          {url && <a className="button w-full sm:w-auto" href={url} download={RESULT}>Save {RESULT}</a>}
-          <button type="button" className={`button w-full sm:w-auto ${at ? "quiet" : ""}`} disabled={state.step === "working"} onClick={() => input.current?.click()}>
-            {state.step === "ready" ? "Choose your ISO" : "Choose another ISO"}
-          </button>
-        </div>
-        <p className="mt-4 text-base text-dust">Nothing is uploaded or downloaded: your browser reads the ISO from your disk and writes the patched one back. Only the patch, {Math.ceil(PATCH_SIZE / 1024)} KB, comes from here.</p>
-        <input ref={input} type="file" accept=".iso" className="sr-only" tabIndex={-1} aria-label="Your ISO" onChange={(event) => { choose(event.target.files?.[0]); event.target.value = ""; }} />
+      <div className="anvil-body" aria-live="polite">
+        {at === 0 && (
+          <>
+            {state.step === "failed" && <p role="alert" className="mb-4 border-l-4 border-most bg-[#0008] p-3"><strong>That did not work.</strong> {state.reason}</p>}
+            <button type="button" className="anvil-drop" data-over={over || undefined} onClick={() => input.current?.click()}>
+              <img src={asset("/game/carving.webp")} alt="" />
+              <span className="carved text-2xl">{over ? "Let it go" : "Choose your ISO"}</span>
+              <span className="max-sm:hidden">or drop it here</span>
+            </button>
+            <ul className="anvil-needs">
+              {["Monster Hunter Freedom, USA, ULUS-10084", "Complete and unmodified", "750 MB of free space"].map((need) => <li key={need}><Icon name="check" className="size-5 shrink-0 text-jade" />{need}</li>)}
+            </ul>
+          </>
+        )}
+        {at === 1 && iso && (
+          <>
+            <div className="anvil-files">
+              <p><small>Your ISO</small><strong className="break-all">{iso.name}</strong><span className="text-jade">{size(iso.size)}, the right game</span></p>
+              <Icon name="next" className="size-8 text-note" />
+              <p className="new"><small>New, beside it</small><strong className="break-all">{RESULT}</strong><span className="text-dust">Your original stays as it is</span></p>
+            </div>
+            {state.step === "checked" ? (
+              <>
+                <button type="button" className="button anvil-go" onClick={() => save(iso)}>Patch and save</button>
+                <p className="mt-2 text-center text-dust">You choose where the new game goes.</p>
+              </>
+            ) : (
+              <div className="mt-5">
+                <p className="numbers flex justify-between text-lg"><span>{share < 1 ? "Forging your game, and checking every part" : "Last check"}</span><strong>{Math.floor(share * 100)}%</strong></p>
+                <progress className="anvil-bar" value={share} aria-label="Patching" />
+              </div>
+            )}
+          </>
+        )}
+        {at === 2 && (
+          <>
+            {state.step === "done" && (
+              <div className="anvil-done">
+                <Icon name="check" className="size-10 shrink-0" />
+                <p className="grow"><strong className="carved block text-2xl">{url ? "Your game is ready" : "Your game is saved"}</strong>{url ? "It passed every check. Save it, then choose how to play." : "It passed every check. Now choose how to play."}</p>
+                {url && <a className="button" href={url} download={RESULT}>Save the game</a>}
+              </div>
+            )}
+            <PlayGuide />
+          </>
+        )}
+        {now > 0 && state.step !== "working" && !guide && <button type="button" className="link mt-4 min-h-11" onClick={() => input.current?.click()}>Choose another ISO</button>}
       </div>
+      <p className="anvil-foot">Your game never leaves this device. Only the patch, {Math.ceil(PATCH_SIZE / 1024)} KB, comes from here.</p>
+      <input ref={input} type="file" accept=".iso" className="sr-only" tabIndex={-1} aria-label="Your ISO" onChange={(event) => { choose(event.target.files?.[0]); event.target.value = ""; }} />
     </div>
   );
 }

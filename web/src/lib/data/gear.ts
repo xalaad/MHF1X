@@ -204,12 +204,12 @@ export const armorSets = () => all<Omit<ArmorSet, "pieces"> & { list: string }>(
 export function pieceBySlug(slug: string) {
   const row = one<PieceRow>(`${PIECES} WHERE a.slug = ?`, slug);
   if (!row) return null;
-  const sets = all<{ name: string; hunter: string; list: string }>(`SELECT s.name, s.hunter, (SELECT json_group_array(json_object('slug', a.slug, 'name', a.name, 'part', a.part,
+  const sets = all<{ name: string; hunter: string; list: string }>(`SELECT s.name, s.hunter, (SELECT json_group_array(json_object('slug', a.slug, 'name', a.name, 'part', a.part, 'rarity', a.rarity,
     'male', a.male, 'female', a.female)) FROM set_pieces x JOIN armor a ON a.id = x.piece WHERE x.set_id = s.id) AS list
     FROM armor_sets s JOIN set_pieces p ON p.set_id = s.id WHERE p.piece = ?`, row.id);
   return {
     ...pieceOf(row), text: row.text, buy: row.buy, forge: row.forge, costs: pieceCosts(row.id),
-    sets: sets.map(({ list, ...set }) => ({ ...set, pieces: JSON.parse(list) as { slug: string; name: string; part: Part; male: number | null; female: number | null }[] })),
+    sets: sets.map(({ list, ...set }) => ({ ...set, pieces: JSON.parse(list) as { slug: string; name: string; part: Part; rarity: number; male: number | null; female: number | null }[] })),
   };
 }
 

@@ -1,16 +1,30 @@
-import type { Feature, Shot } from "@/data/features";
+import type { Feature, Shots } from "@/data/features";
 import { asset } from "@/lib/site";
 import { Icon } from "./icons";
 
 const COLOURS = { note: "text-note", jade: "text-jade", most: "text-most", dust: "text-dust", ember: "text-ember", lit: "lit" };
 
-/** The picture of a feature, always 16 to 9. */
-export function FeatureArt({ art }: { art: Feature["art"] }) {
-  return <div className="@container relative aspect-video w-full overflow-hidden bg-[#0b1814]" aria-hidden="true">{draw(art)}</div>;
+const FROM = { game: "Captured in the game", window: "MHX on Windows, with made-up hunters", phone: "MHX on Android, with made-up hunters" };
+
+/** Where the picture of a feature comes from. */
+export function artSource(art: Feature["art"]) {
+  return "shots" in art ? FROM[art.kind] + (art.note ? `, ${art.note}` : "") : "Drawn, not a capture";
 }
 
-function draw(art: Feature["art"]) {
-  if ("shot" in art) return <Crop shot={art.shot} />;
+/** The picture of a feature, always 16 to 9. A big one keeps what is drawn at a readable size. */
+export function FeatureArt({ art, big }: { art: Feature["art"]; big?: boolean }) {
+  return (
+    <div className="art" aria-hidden="true">
+      {"shots" in art ? <Pictures art={art} /> : <div className={`@container ${big ? "art-card" : "size-full"}`}>{draw(art)}</div>}
+    </div>
+  );
+}
+
+function Pictures({ art: { shots, kind } }: { art: Shots }) {
+  return <div className={`art-${kind}`}>{shots.map((file) => <img key={file} src={asset(`/screens/${file}`)} alt="" loading="lazy" />)}</div>;
+}
+
+function draw(art: Exclude<Feature["art"], Shots>) {
   if ("pictures" in art) {
     return (
       <div className="flex size-full items-center justify-center bg-[radial-gradient(#2c4a40,#0b1814_75%)] p-[4%]">
@@ -26,17 +40,6 @@ function draw(art: Feature["art"]) {
         <p key={i} className={`flex justify-between gap-2 px-[4%] py-[1.6%] whitespace-nowrap ${colour ? COLOURS[colour] : ""}`}><span className="truncate">{text}</span><span>{value}</span></p>
       ))}
     </div>
-  );
-}
-
-function Crop({ shot: { file, size: [width, height], at: [x, y, wide] } }: { shot: Shot }) {
-  const high = Math.min((wide * 9) / 16, height);
-  const part = (from: number, all: number, shown: number) => (all > shown ? (100 * from) / (all - shown) : 0);
-  return (
-    <div className="size-full" style={{
-      backgroundImage: `url("${asset(`/screens/${file}`)}")`, backgroundSize: `${(100 * width) / wide}%`, backgroundRepeat: "no-repeat",
-      backgroundPosition: `${part(x, width, wide)}% ${part(y, height, high)}%`,
-    }} />
   );
 }
 

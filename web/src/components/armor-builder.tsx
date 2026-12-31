@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { addUp, fits, type Outfit, takeOff, type Wish } from "@/lib/armor";
+import { addUp, fits, type Outfit, rarityOf, takeOff, type Wish } from "@/lib/armor";
 import type { ArmorSet } from "@/lib/data/gear";
 import { useHunter } from "@/lib/hunter";
 import { PART_ORDER, PARTS } from "@/lib/labels";
@@ -14,10 +14,11 @@ import { ArmorTotals } from "./armor-totals";
 import { hint } from "./hint";
 import { HunterView } from "./hunter-view";
 import { Icon } from "./icons";
-import { OutfitNeeds, PiecesHint, wornOf } from "./piece-card";
+import { Facts, OutfitNeeds, PiecesHint, wornOf } from "./piece-card";
 import { PiecePicker, SetPicker } from "./piece-picker";
 import { GearPicture } from "./picture";
 import { PlanButton } from "./plan-button";
+import { RarityMark } from "./rarity";
 import { SkillSearch } from "./skill-search";
 import { Failed, ListShimmer } from "./states";
 
@@ -110,7 +111,7 @@ function Builder({ wardrobe: { pieces, sets, trees, items: list } }: { wardrobe:
     <div className="grid gap-3 md:grid-cols-[1fr_1.1fr] lg:h-[calc(100dvh-8.5rem)] lg:min-h-[34rem] lg:grid-cols-[21rem_1fr_18rem] lg:grid-rows-[minmax(0,1fr)]">
       <div className="panel flex flex-col">
         <div className="relative min-h-0 flex-1">
-          <HunterView outfit={outfit} leather={leather} gender={gender} hair={hair} className="stage h-[44dvh] lg:h-full"
+          <HunterView outfit={outfit} leather={leather} gender={gender} hair={hair} className={`stage glow rarity-${rarityOf(chosen)} h-[44dvh] lg:h-full`}
             poster={worn && <img src={asset(setPicture(worn.slug, gender))} alt="" width={220} height={360} className="h-full w-auto object-contain py-3" />} />
           <div className="absolute top-1 left-1 grid justify-items-start gap-1">
             {mine && <button type="button" className="choice" onClick={() => dressAs(mine)}>As {mine.name}</button>}
@@ -132,10 +133,11 @@ function Builder({ wardrobe: { pieces, sets, trees, items: list } }: { wardrobe:
                 <button type="button" aria-pressed={mode === "piece" && name === part} onClick={() => lookAt(name)} className="row min-h-12 py-0.5"
                   {...(piece && hint(() => <PiecesHint name={piece.name} pieces={[piece]} trees={trees} items={items} />))}>
                   <GearPicture src={piece ? lookOf(piece, gender) : null} icon={name} rarity={piece?.rarity} size={40} />
-                  <span className="leading-tight">
+                  <span className="min-w-0 flex-1 leading-tight">
                     <span className={`block ${piece ? "font-bold" : "text-dust"}`}>{piece?.name ?? "Nothing, shown in leather"}</span>
                     <span className="text-base text-dust">{PARTS[name]}{piece && `, defense ${piece.defense}`}</span>
                   </span>
+                  {piece && <RarityMark rarity={piece.rarity} />}
                 </button>
                 {piece && (
                   <button type="button" className="tool" aria-label={`Take off ${piece.name}`} onClick={() => setOutfit(takeOff(outfit, name))}><Icon name="close" className="size-4" /></button>
@@ -158,6 +160,12 @@ function Builder({ wardrobe: { pieces, sets, trees, items: list } }: { wardrobe:
       </div>
 
       <div className="panel lg:overflow-y-auto">
+        {chosen.length > 0 && (
+          <div className={`rarity-${rarityOf(chosen)} worn-title`}>
+            <p className="flex items-center justify-between gap-2 text-xl leading-tight font-bold">{worn ? `${worn.name} set` : chosen.length === 1 ? chosen[0].name : "Your own mix"}<RarityMark rarity={rarityOf(chosen)} /></p>
+            <p className="text-base leading-tight text-dust"><Facts pieces={chosen} /></p>
+          </div>
+        )}
         <ArmorTotals totals={totals} />
         <OutfitNeeds outfit={outfit} items={items} />
         <div className="grid gap-2 pt-3">

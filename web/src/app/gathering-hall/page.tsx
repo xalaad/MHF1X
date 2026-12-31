@@ -19,9 +19,9 @@ const TOGETHER: [what: string, both: string, one: string][] = [
 ];
 
 const HALL = [
-  { image: "hall-table.png", title: "Order at the table", text: "At the hall's tables, circle asks whether to sit or to order a meal.", href: "/kitchen/", link: "To the kitchen" },
-  { image: "treasure-card.png", title: "Treasure hunts alone", text: "Treshi offers all five without a connection too, once your story has reached them.", href: "/quests/", link: "To the quests" },
-  { image: "quest-card.png", title: "19 event quests", text: "Japan could download them. They are on the hall's quest list now, with new English texts.", href: "/quests/", link: "To the quests" },
+  { image: "live/table.webp", title: "Order at the table", text: "At the hall's tables, circle asks whether to sit or to order a meal.", href: "/kitchen/", link: "To the kitchen" },
+  { image: "live/treasure.webp", title: "Treasure hunts alone", text: "Treshi offers all five without a connection too, once your story has reached them.", href: "/quests/", link: "To the quests" },
+  { image: "live/events.webp", title: "19 event quests", text: "Japan could download them. They are on the hall's quest list now, with new English texts.", href: "/quests/", link: "To the quests" },
 ];
 
 export default function HallPage() {

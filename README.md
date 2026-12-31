@@ -53,7 +53,7 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 | Every rank and star is one click away | Try the farm menu of the mod, and see what to plant |
 | ![The best features by kind, on the home page](docs/site-show.jpg) | ![All features of the mod](docs/site-features.jpg) |
 | The best features by kind, on the home page | All 44 features of the mod and of MHX Connect in seven groups, each with a picture or a drawing |
-| ![The page of MHX](docs/site-mhx.jpg) | ![Going online in the game](web/public/screens/online-servers.png) |
+| ![The page of MHX](docs/site-mhx.jpg) | ![Going online in the game](web/public/screens/live/servers.webp) |
 | MHX, to play every Monster Hunter of the PSP together | The list of servers in the game itself |
 
 ## Quick guide
@@ -86,9 +86,14 @@ All versions: [on the website](https://mhf1x.vercel.app/changelog/), in [CHANGEL
 
 ## In a hunt
 
-![The HP panel with three monsters](web/public/screens/hud.png)
+![A hunt against two Gravios, with their health at the bottom left](web/public/screens/live/fight.webp)
 
-*The HP panel, staged with test monsters to show every kind of icon.*
+| | |
+|---|---|
+| ![A hit on Yian Kut-Ku shows 68, and 12 for its element](web/public/screens/live/damage.webp) | ![The panel with three monsters, their ailments and parts](web/public/screens/live/ailments.webp) |
+| Damage numbers: orange is the best hitzone, and the smaller number is the element | The panel staged with test monsters, to show ailments and every kind of icon |
+| ![The quest time under the reward money](web/public/screens/live/time.webp) | ![The Play tab: Hold to Gather, Fast Supplies and Longer Carving](web/public/screens/live/play.webp) |
+| The quest time, under the reward money | Hold to Gather, Fast Supplies and Longer Carving in the options |
 
 - **HP panel**: name, HP and bar of up to three large monsters in your area.
 - **Status buildup**: poison, paralysis, sleep and tranquilizer, in percent.
@@ -115,13 +120,17 @@ All versions: [on the website](https://mhf1x.vercel.app/changelog/), in [CHANGEL
 **Sharpness bar**: a line in the blade beside the clock gets shorter with each hit. When it runs out, the blade
 flashes and drops to the next color.
 
-![The blade at different sharpness](web/public/screens/sharpness.png)
+![The line in the blade gets shorter, here enlarged](web/public/screens/live/sharpness.webp)
+
+*The blade is enlarged in this picture.*
 
 ## Drop list
 
 Press triangle on a quest at the counter, or open it from the START menu during a quest.
 
-![A quest at the counter with the Drops button](web/public/screens/quest-card.png)
+![An event quest at the counter with the Drops button](web/public/screens/live/events.webp)
+
+![All that a quest pays, with every chance](web/public/screens/live/rewards.webp)
 
 L and R change the tab. If the list on the left has more than 11 rows, square turns the page.
 
@@ -129,28 +138,28 @@ L and R change the tab. If the list on the left has more than 11 rows, square tu
 always get; the chances are for the others. In a treasure hunt, each points row you reach pays out. Three village
 quests also have a gift that the Village Chief gives once, when you talk to them afterwards:
 
-![The gift of the Village Chief](web/public/screens/chief-gift.png)
+![The gift of the Village Chief](web/public/screens/live/chief-gift.webp)
 
-![The points rows of a treasure hunt, on two pages](web/public/screens/treasure-rewards.png)
+![The points rows of a treasure hunt, on two pages](web/public/screens/live/treasure-rewards.webp)
 
 **Large drops** and **Small drops** show what carving gives, with the tail on its own.
 
-![Drops of a large monster](web/public/screens/large-drops.png)
+![Drops of a large monster](web/public/screens/live/carves.webp)
 
 **Gathering** shows what each area of the map gives, how many places there are and how often each can be used.
 Left and right go to the next area.
 
-![Gathering places of an area](web/public/screens/gathering.png)
+![Gathering places of an area](web/public/screens/live/gathering.webp)
 
 **Weakness** shows how much each part of a large monster takes from every kind of damage, and its best element. The
 drawing is colored by the chosen kind; left and right change it. Square shows how well poison, paralysis and sleep
 work, and whether the monster can be captured.
 
-![Weakness of a monster](web/public/screens/weakness.png)
+![Weakness of Crimson Fatalis](web/public/screens/live/weakness.webp)
 
 The 18 drawings, colored by cutting damage: grey takes little, white some, gold much, orange most.
 
-![The drawings of all monsters](web/public/screens/monsters.png)
+![The drawings of all monsters](web/public/screens/live/monsters.webp)
 
 ## Materials, wishlist and armor sets
 
@@ -175,7 +184,12 @@ missing. X shows where to get it. The list is in a file of its own on the memory
 gunners, up to a rarity. It uses what the smith makes and what you have, or if you like only what you can make now. For each of up to 20 sets
 it shows all its skills, the bad ones too. Square puts the pieces you lack on the wishlist.
 
-![Armor sets for Sharpness +1: what you have is green, what can be made is white](web/public/screens/armor-sets.png)
+| | |
+|---|---|
+| ![What a piece needs, and where to get the chosen material](web/public/screens/live/materials.webp) | ![The wishlist with all that is missing](web/public/screens/live/wishlist.webp) |
+| Materials: what is missing, and the best places for it | Wishlist: green once you have everything, and all that is missing in one list |
+
+![Armor sets for Sharpness +1: what you have is green, what can be made is white](web/public/screens/live/armor.webp)
 
 The Drop List option switches these screens too.
 
@@ -195,9 +209,12 @@ The website does the same, with your save if you like: [mix a set by skill](http
 - **Item box and kitchen where you need them**: the barrel at the fence beside the village elder, and the box of your
   house beside the shop in the Gathering Hall. At the hall's tables, circle asks whether to sit or to order a meal.
 
-  ![The barrel beside the elder is an item box](web/public/screens/village-box.png)
-
-  ![A table in the Gathering Hall](web/public/screens/hall-table.png)
+  | | |
+  |---|---|
+  | ![The barrel beside the elder is an item box](web/public/screens/live/barrel.webp) | ![The item box and the farm box in the Gathering Hall](web/public/screens/live/boxes.webp) |
+  | The barrel beside the elder | The item box and the farm box in the hall |
+  | ![A table in the Gathering Hall](web/public/screens/live/table.webp) | ![Five item sets, with what is missing in red](web/public/screens/live/sets.webp) |
+  | A table in the hall | Item sets: red is what your box lacks |
 
 - **Kokoto Farm menu**: the item box at the farm's entrance runs the whole farm, and so does another in the Gathering
   Hall, between the tables and the quest board.
@@ -218,7 +235,16 @@ The website does the same, with your save if you like: [mix a set by skill](http
 - **Meal Forecast**: while you order at the Felyne Kitchen, a box shows what the two foods do (health, stamina, attack,
   defense) and which Felyne skills they can bring, each with its chance.
 
-![The Meal Forecast in the kitchen](web/public/screens/meal.png)
+| | |
+|---|---|
+| ![The farm menu](web/public/screens/live/farm.webp) | ![The report after Harvest All](web/public/screens/live/report.webp) |
+| The farm menu, before Harvest All | Its report: 63 items, and what the machines cost |
+| ![The Meal Forecast in the kitchen](web/public/screens/live/meal.webp) | ![The three skills of a cat](web/public/screens/live/felyne.webp) |
+| Meal Forecast: both foods, and each skill with its chance | Felyne Skills: coloured by rarity, at level 1, 4 and 7 |
+
+![The status page: attack 888, and 185 in brackets](web/public/screens/live/attack.webp)
+
+*True attack: this Great Sword shows 888, and the game calculates with 185.*
 
 ## 60 FPS
 
@@ -227,19 +253,24 @@ frames. So the mod leaves them alone and draws one picture between every two, wi
 camera get smooth; speed, hits, timers and online play stay the same. It costs up to 1/60 of a second more delay and twice
 the drawing work, and goes back to 30 by itself when that takes too long.
 
+![The View tab with 60 FPS on, and PPSSPP's counter at 60](web/public/screens/live/fps.webp)
+
 ## Quests
 
 - **Treasure hunts offline**: Treshi in the Gathering Hall offers all five without a connection too, once your story
   has reached them.
 
-  ![A treasure hunt at Treshi, without a connection](web/public/screens/treasure-card.png)
+  ![A treasure hunt at Treshi, without a connection](web/public/screens/live/treasure.webp)
 
 - **Event quests**: the 19 quests the Japanese version offered as downloads, on the Gathering Hall's quest list, with
   new English texts.
 
 ## Online
 
-![The servers that answer, with their hunters in each world](web/public/screens/online-servers.png)
+| | |
+|---|---|
+| ![The servers that answer, with their hunters in each world](web/public/screens/live/servers.webp) | ![The halls of a server](web/public/screens/live/halls.webp) |
+| The servers that answer, with the hunters in each world | The halls of a server. The names of these players are blurred |
 
 - **Servers**: only servers that answer, with their connection and the hunters in each world. The yellow mark is
   the one PPSSPP uses. It looks for a server in your Wi-Fi by itself and shows it in blue; square looks again.
@@ -330,9 +361,9 @@ asks once: allow it for private networks. Only devices of the networks you switc
 
 START, **MHF1X Options**, the same in towns and in quests. Your choices are kept.
 
-![MHF1X Options in the START menu](web/public/screens/start-menu.png)
+![MHF1X Options in the START menu](web/public/screens/live/menu.webp)
 
-![MHF1X Options](web/public/screens/options.png)
+![MHF1X Options](web/public/screens/live/options.webp)
 
 | Tab | Option | At first |
 |---|---|---|

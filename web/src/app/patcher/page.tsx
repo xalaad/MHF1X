@@ -10,12 +10,6 @@ export const metadata = pageMetadata({
   path: "/patcher/",
 });
 
-const STEPS = [
-  "Make an ISO of your own disc: Monster Hunter Freedom, USA, ULUS-10084. It has to be complete and unmodified.",
-  "Choose it above. The page checks it at once, and builds the new ISO on your device in seconds.",
-  "Open the new ISO in PPSSPP and load your save in the game. Don't load an old savestate: it holds the old game's code and turns the mod off.",
-];
-
 const QUESTIONS = [
   ["Is my save safe?", "Yes, your save works with the mod and opens in the original game again. There, the box shows its first 300 places only. Keep a copy anyway."],
   ["Does it work on my phone?", "It should in PPSSPP for Android, but only PPSSPP on Windows has been tested. Patching needs about 750 MB of free space."],
@@ -33,25 +27,17 @@ export default function PatcherPage() {
         <p>Patch your own ISO once, right here. It never leaves your device. <Link href="/changelog/" className="link">What is new in {VERSION}</Link></p>
       </PageHead>
       <Patcher />
-      <div className="mt-10 grid gap-10 md:grid-cols-2">
-        <section>
-          <h2 className="carved text-2xl">How it works</h2>
-          <ol className="mt-3 list-decimal space-y-3 pl-6 marker:font-bold marker:text-note">
-            {STEPS.map((step) => <li key={step}>{step}</li>)}
-          </ol>
-        </section>
-        <section>
-          <h2 className="carved text-2xl">Questions</h2>
-          <div className="mt-3">
-            {QUESTIONS.map(([question, answer]) => (
-              <details key={question} className="border-b border-slate">
-                <summary className="min-h-11 py-2 font-bold">{question}</summary>
-                <p className="pb-3">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      </div>
+      <section className="mt-10">
+        <h2 className="carved text-2xl">Questions</h2>
+        <div className="mt-3 gap-x-10 md:columns-2">
+          {QUESTIONS.map(([question, answer]) => (
+            <details key={question} className="break-inside-avoid border-b border-slate">
+              <summary className="min-h-11 py-2 font-bold">{question}</summary>
+              <p className="pb-3">{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
       <JsonLd data={{
         "@type": "SoftwareApplication", name: NAME, softwareVersion: VERSION, applicationCategory: "GameApplication",
         operatingSystem: "PSP, PPSSPP", author: { "@type": "Person", name: AUTHOR, url: SOURCE }, url: absolute("/patcher/"), offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },

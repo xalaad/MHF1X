@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { type Feature, FEATURES } from "@/data/features";
-import { FeatureArt } from "./feature-art";
+import { artSource, FeatureArt } from "./feature-art";
 import { Icon } from "./icons";
 
 const slug = (title: string) => title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/^-|-$/g, "");
@@ -51,13 +51,13 @@ export function FeatureTiles() {
         ))}
       </ul>
       <dialog ref={dialog} aria-label={shown?.title} onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-        className="sheet panel lg:m-auto! lg:inset-0! lg:h-fit! lg:w-[40rem]!">
+        className="sheet panel lg:m-auto! lg:inset-0! lg:h-fit! lg:w-[60rem]!">
         {shown && (
           <>
             <div className="flex items-center justify-between pl-3"><h2 className="carved text-2xl">{shown.title}</h2><button type="button" className="shut" onClick={() => dialog.current?.close()}>Close<Icon name="close" className="size-4" /></button></div>
-            <FeatureArt art={shown.art} />
+            <FeatureArt art={shown.art} big />
             <div className="p-3">
-              <p className="text-base text-dust">{!("shot" in shown.art) ? "Drawn after the game, not a capture" : shown.art.shot.file.startsWith("mhx") ? "MHX, with made-up hunters" : "Captured in the game"}</p>
+              <p className="text-base text-dust">{artSource(shown.art)}</p>
               <p className="mt-1 text-lg">{shown.text}</p>
               {shown.option && <p className="mt-2">In the MHF1X options: <strong className="text-note">{shown.option}</strong></p>}
               <div className="mt-4 flex gap-2">

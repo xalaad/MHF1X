@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { addUp, fits, goodSkills, type Mix, type Outfit, skillKey, type Wish } from "@/lib/armor";
+import { addUp, fits, goodSkills, type Mix, type Outfit, rarityOf, skillKey, stageOfAll, type Wish } from "@/lib/armor";
 import type { ArmorSet } from "@/lib/data/gear";
 import { PART_ORDER, PARTS, plural, signed, STAGES } from "@/lib/labels";
 import { setPicture } from "@/lib/paths";
@@ -12,12 +12,14 @@ import { lookOf } from "./armor-builder";
 import { hint } from "./hint";
 import { Icon } from "./icons";
 import { Pick } from "./pick";
-import { type Items, PieceNeeds, PiecesHint } from "./piece-card";
+import { type Items, PieceNeeds, PiecesHint, Resistances } from "./piece-card";
 import { GearPicture } from "./picture";
+import { RarityFilter, RarityMark } from "./rarity";
 
 const LIST = "max-h-[60dvh] min-h-0 flex-1 overflow-y-auto overscroll-contain lg:max-h-none";
 const MIXES = 8;
 const SORTS = { defense: "Defense", rarity: "Rarity", name: "Name" };
+const SET_SORTS = { game: "As in the game", defense: "Strongest", rarity: "Rarest" };
 
 interface Props {
   part: Part;
@@ -34,6 +36,7 @@ interface Props {
 export function PiecePicker({ part, pieces, trees, items, gender, outfit, onChoose, onPart }: Props) {
   const [text, setText] = useState("");
   const [sort, setSort] = useState<keyof typeof SORTS>("defense");
+  const [rarity, setRarity] = useState<number | null>(null);
   const wanted = useDeferredValue(text).trim().toLowerCase();
   const names = useMemo(() => new Map(trees.map((tree) => [tree.id, tree.name])), [trees]);
   const worn = outfit[part];
@@ -44,7 +47,8 @@ export function PiecePicker({ part, pieces, trees, items, gender, outfit, onChoo
     const row = list.current!.querySelector<HTMLElement>("[data-worn]");
     if (row) list.current!.scrollTo({ top: row.offsetTop - (list.current!.clientHeight - row.offsetHeight) / 2, behavior: "instant" });
   }, []);
-  const found = pieces.filter((piece) => piece.part === part && (!wanted || piece.name.toLowerCase().includes(wanted) ||
+  const here = pieces.filter((piece) => piece.part === part);
+  const found = here.filter((piece) => (!rarity || piece.rarity === rarity) && (!wanted || piece.name.toLowerCase().includes(wanted) ||
     piece.skills.some(([tree, points]) => points > 0 && names.get(tree)?.toLowerCase().includes(wanted))))
     .sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : sort === "rarity" ? b.rarity - a.rarity || b.defense - a.defense : b.defense - a.defense));
   return (
@@ -58,6 +62,7 @@ export function PiecePicker({ part, pieces, trees, items, gender, outfit, onChoo
         <Find label={`Find a piece for the ${PARTS[part].toLowerCase()}`} value={text} onChange={setText} placeholder="Name or skill" />
         <Pick label="Sort by" className="w-36 shrink-0" value={sort} onChange={(key) => setSort(key as keyof typeof SORTS)} options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))} />
       </div>
+      <RarityFilter of={here.map((piece) => piece.rarity)} value={rarity} onChange={setRarity} />
       <ul ref={list} className={`${LIST} relative`}>
         {found.map((piece) => {
           const more = piece.defense - (worn?.defense ?? 0);
@@ -66,10 +71,11 @@ export function PiecePicker({ part, pieces, trees, items, gender, outfit, onChoo
               <div className="flex"><button type="button" className="row min-h-16" aria-pressed={piece.id === worn?.id} onClick={() => (piece.id === worn?.id ? setOpen(open === piece.id ? null : piece.id) : onChoose(piece))} {...(open !== piece.id && hint(() => <PiecesHint name={piece.name} pieces={[piece]} trees={trees} items={items} />))}>
                 <GearPicture src={lookOf(piece, gender)} icon={part} rarity={piece.rarity} size={52} />
                 <span className="min-w-0 flex-1 leading-tight">
-                  <strong className="block">{piece.name}</strong>
+                  <strong className="flex flex-wrap items-center gap-x-2">{piece.name}<RarityMark rarity={piece.rarity} /></strong>
                   <span className="numbers flex flex-wrap gap-x-3 text-base text-dust">
                     {piece.skills.map(([tree, points]) => <span key={tree} className={points < 0 ? "text-most" : ""}>{names.get(tree)} {signed(points)}</span>)}
                   </span>
+                  <span className="numbers flex flex-wrap gap-x-3 text-base"><Resistances of={piece.resistance} /></span>
                 </span>
                 <span className="numbers text-right leading-tight">
                   <strong className="block text-xl">{piece.defense}</strong>
@@ -103,7 +109,8 @@ interface SetProps {
 /** Hunters who wear each whole set. One is tried on with a touch, and found by its name or a skill it gives. */
 export function SetPicker({ sets, byId, trees, items, hunter, gender, outfit, onChoose, onMix }: SetProps) {
   const [text, setText] = useState("");
-  const [best, setBest] = useState(false);
+  const [sort, setSort] = useState<keyof typeof SET_SORTS>("game");
+  const [rarity, setRarity] = useState<number | null>(null);
   const wanted = useDeferredValue(text).trim().toLowerCase();
   const all = useMemo(() => sets.flatMap((set) => {
     if (set.hunter !== "both" && set.hunter !== hunter) return [];
@@ -111,18 +118,19 @@ export function SetPicker({ sets, byId, trees, items, hunter, gender, outfit, on
     if (pieces.length < 2) return [];
     const wear: Outfit = Object.fromEntries(pieces.map((piece) => [piece.part, piece]));
     const totals = addUp(wear, trees);
-    return [{ set, pieces, wear, defense: totals.defense, rarity: Math.max(...pieces.map((p) => p.rarity)), skills: totals.trees.filter((t) => t.skill && t.good).map((t) => t.skill!) }];
+    return [{ set, pieces, wear, totals, rarity: rarityOf(pieces), stage: stageOfAll(pieces), skills: totals.trees.filter((t) => t.skill && t.good).map((t) => t.skill!) }];
   }), [sets, byId, trees, hunter, gender]);
-  const found = all.filter(({ set, skills }) => [set.name, ...skills].some((name) => name.toLowerCase().includes(wanted)));
+  const found = all.filter(({ set, skills, rarity: r }) => (!rarity || r === rarity) && [set.name, ...skills].some((name) => name.toLowerCase().includes(wanted)));
   const mixes = wanted.length > 1 ? goodSkills(trees).filter((s) => `${s.name} ${s.of ?? ""}`.toLowerCase().includes(wanted))
     .sort((a, b) => Number(b.name.toLowerCase().includes(wanted)) - Number(a.name.toLowerCase().includes(wanted))).slice(0, MIXES) : [];
-  if (best) found.sort((a, b) => b.defense - a.defense);
+  if (sort !== "game") found.sort((a, b) => (sort === "rarity" ? b.rarity - a.rarity : 0) || b.totals.defense - a.totals.defense);
   return (
     <>
       <div className="flex gap-2 py-2">
         <Find label="Find a set by its name or skill" value={text} onChange={setText} placeholder="Name or skill" />
-        <button type="button" className="choice" aria-pressed={best} onClick={() => setBest(!best)}>Strongest first</button>
+        <Pick label="Sort by" className="w-40 shrink-0" value={sort} onChange={(key) => setSort(key as keyof typeof SET_SORTS)} options={Object.entries(SET_SORTS).map(([value, label]) => ({ value, label }))} />
       </div>
+      <RarityFilter of={all.map((one) => one.rarity)} value={rarity} onChange={setRarity} />
       <p className="sr-only" role="status">{plural(found.length, "set")}</p>
       {mixes.length > 0 && (
         <div className="scroll-row mb-2 items-center gap-1" role="group" aria-label="Mix sets for a skill">
@@ -130,20 +138,28 @@ export function SetPicker({ sets, byId, trees, items, hunter, gender, outfit, on
           {mixes.map((s) => <button key={skillKey(s)} type="button" className="choice m-0! shrink-0" onClick={() => onMix(s)}>{s.name}</button>)}
         </div>
       )}
-      <ul className={`${LIST} grid grid-cols-2 content-start gap-2 xs:grid-cols-3 xl:grid-cols-4`}>
-        {found.map(({ set, pieces, wear, defense, rarity, skills }) => (
-          <li key={set.id} className={`rarity-${rarity} [contain-intrinsic-size:auto_14rem] [content-visibility:auto]`}>
+      <ul className={`${LIST} grid grid-cols-2 content-start gap-2 pt-1 xs:grid-cols-3`}>
+        {found.map(({ set, pieces, wear, totals, rarity, stage, skills }) => (
+          <li key={set.id} className={`rarity-${rarity} [contain-intrinsic-size:auto_19rem] [content-visibility:auto]`}>
             <button type="button" aria-pressed={pieces.every((piece) => outfit[piece.part]?.id === piece.id)} onClick={() => onChoose(wear)} {...hint(() => <PiecesHint name={set.name} pieces={pieces} trees={trees} items={items} />)}
-              className="hook group flex size-full flex-col items-center p-2 text-center leading-tight">
-              <img src={asset(setPicture(set.slug, gender))} alt="" width={220} height={360} loading="lazy" className="h-32 w-auto transition-transform duration-200 group-hover:scale-108" />
-              <strong className="mt-1">{set.name}</strong>
-              <span className="numbers text-base text-dust">Defense {defense}{pieces.length < 5 && `, ${plural(pieces.length, "piece")}`}</span>
-              <span className="text-base text-jade">{skills.slice(0, 2).join(", ")}{skills.length > 2 && ` and ${skills.length - 2} more`}</span>
+              className="suit">
+              <span className="suit-stage">
+                <img src={asset(setPicture(set.slug, gender))} alt="" width={220} height={360} loading="lazy" />
+                <RarityMark rarity={rarity} className="absolute top-0 left-0" />
+                {pieces.length < 5 && <span className="absolute top-0 right-0 bg-[#1d110acc] px-1.5 text-base">{plural(pieces.length, "piece")}</span>}
+              </span>
+              <span className="suit-text">
+                <strong className="block text-lg leading-tight">{set.name}</strong>
+                <span className="numbers block text-base"><strong className="text-note">{totals.defense}</strong> <span className="text-dust">Defense</span></span>
+                <span className="suit-stats numbers"><Resistances of={totals.resistance} /></span>
+                <span className="block text-base text-jade">{skills.slice(0, 2).join(", ")}{skills.length > 2 && ` and ${skills.length - 2} more`}</span>
+                <span className="block text-base text-dust">{stage === null ? "Not from the smith" : STAGES[stage]}</span>
+              </span>
             </button>
           </li>
         ))}
       </ul>
-      {!found.length && <p className="p-3">No whole set has “{text}” in its name or skills.{mixes.length > 0 && " Mix one above."}</p>}
+      {!found.length && <p className="p-3">No whole set{rarity && ` of rarity ${rarity}`} has “{text}” in its name or skills.{mixes.length > 0 && " Mix one above."}</p>}
     </>
   );
 }

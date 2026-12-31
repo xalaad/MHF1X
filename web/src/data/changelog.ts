@@ -36,7 +36,9 @@ export const CHANGELOG: Version[] = [
     { kind: "fixed", text: "Items that no shop sells no longer show a price, and supply items no longer show a sale.", link: { href: "/items/", name: "Items" } },
     { kind: "better", text: "On this site's armor page the materials of a piece open in the list itself and close again, and items open in a narrow panel beside the page.", link: { href: "/armor/", name: "Armor" } },
     { kind: "new", text: "This site's kitchen explains all 28 Felyne skills: what each does, how rare it is in its own colour, and the best chance a cat can give.", link: { href: "/kitchen/", name: "Felyne skills" } },
-    { kind: "better", text: "The home page shows the best features by kind, with a big picture and the next one by itself.", link: { href: "/", name: "Home" } },
+    { kind: "better", text: "The home page shows all features by kind, with new, whole pictures from the game and the app that open bigger, and the next one by itself.", link: { href: "/", name: "Home" } },
+    { kind: "better", text: "The patcher leads through three clear steps, and the last one says how to play: alone, online, or in one room without the internet.", link: { href: "/patcher/", name: "Patcher" } },
+    { kind: "new", text: "Rarity on the armor page: its colour is the light behind every set and piece, with a filter, sorting, resistances and from when on the materials can be had.", link: { href: "/armor/", name: "Armor" } },
     { kind: "better", text: "The smith's three screens have a chapter of their own under Features: materials, wishlist and the search for sets by skill.", link: feature("The smith in a quest") },
   ] },
   { version: "1.20.2", date: "2026-12-30", title: "Every button press counts", source: "/releases/tag/v1.20.2", changes: [
