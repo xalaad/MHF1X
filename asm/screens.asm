@@ -13,10 +13,11 @@ T_MATS          equ 16              ; how many are in Mats
 T_ITEM          equ 20              ; whose rows are in Sources
 T_SCOUNT        equ 24
 T_SPAGE         equ 28              ; the first one shown
-T_MODE          equ 32              ; of the search: 0 its form, 1 the list of skills, 2 the sets
+T_MODE          equ 32              ; of the search: 0 its form, 1 the list of skills, 2 the ways
 T_PICK          equ 36              ; in the list of skills
-T_RESULTS       equ 40              ; sets found, or -1 not searched, -2 no skill chosen
-T_RESULT        equ 44
+T_RESULTS       equ 40              ; ways found, or -1 not searched, -2 no skill chosen
+T_RESULT        equ 44              ; the way shown
+T_PLACE         equ 48              ; the chosen part in it; the game writes its first byte
 TAB_MATERIALS   equ 0
 TAB_WISHES      equ 1
 TAB_SEARCH      equ 2
@@ -28,10 +29,13 @@ LIST_ROWS       equ 9
 LIST_Y          equ (DROPS_Y + 42)
 MATS_MOST       equ 44
 SOURCE_ROWS     equ 11
+SOURCE_LETTERS  equ 37              ; that fit in a row beside the chance
+SOURCE_LETTERS_FREE equ 43          ; and without one
 SOURCES_SIZE    equ 2048
 FORM_ROWS       equ 7
 FORM_BOWGUN     equ 3
 FORM_RARITY     equ 4
+RARITY_MOST     equ 7               ; no armor of this game is rarer
 FORM_MINE       equ 5
 FORM_SEARCH     equ 6
 PICK_SIZE       equ 3               ; of Skills: u8 tree, points, skill
@@ -39,14 +43,9 @@ GEAR_BITS       equ 40              ; bytes per kind of armor in Owned, CanMake 
 ARMOR_KINDS     equ 5
 HAVE_SIZE       equ (ITEMS*2 + 3*ARMOR_KINDS*GEAR_BITS)
 
-; The search. A candidate: s8 points x 3 of the chosen trees, u8 defense, u16 ID, u8 1 = Torso Inc, u8 0
-C_DEFENSE       equ 3
-C_ID            equ 4
-C_TORSO         equ 6
+; The search. A class of pieces: s8 points x 3 of the chosen trees, u8 1 = Torso Inc, u32 key of the best one
 C_SIZE          equ 8
-CANDIDATE_MOST      equ 48              ; per part; the search goes: chest, head, arms, waist, legs
-SETS_MOST       equ 20
-ARMOR_SET        equ 12              ; u16 ID x 5 in that order, u16 defense
+CLASS_MOST      equ 56              ; per part; the search goes: chest, head, arms, waist, legs
 SEARCH_STEPS    equ 1500000         ; at most, so that the game never stands still for long
 
 ; (a0 = piece or 0)
@@ -619,9 +618,12 @@ ScreensInput:
     addiu   v0, v0, 1
     addiu   v0, v0, -2
 @@higher:
-    addiu   v0, v0, -1              ; 1 to 8, and around
-    andi    v0, v0, 7
-    addiu   v0, v0, 1
+    sltiu   v1, v0, RARITY_MOST + 1 ; from 1 up, and around
+    beqzl   v1, @@rarity_set
+    li      v0, 1
+    beqzl   v0, @@rarity_set
+    li      v0, RARITY_MOST
+@@rarity_set:
     b       @@changed
     sb      v0, 0(t0)
 @@skill:
@@ -640,6 +642,8 @@ ScreensInput:
     sw      zero, T_RESULT(s2)
     blez    v0, @@refuse
     sw      v0, T_RESULTS(s2)
+    jal     ShowWay
+    nop
     li      v0, MODE_SETS
     b       @@ok
     sw      v0, T_MODE(s2)
@@ -691,29 +695,55 @@ ScreensInput:
     bnez    v0, @@back
     andi    v0, s3, BUTTON_SQUARE
     bnez    v0, @@wish_set
-    andi    v0, s3, BUTTON_DOWN | BUTTON_RIGHT
+    andi    v0, s3, BUTTON_SIDES
+    bnez    v0, @@swap
+    andi    v0, s3, BUTTON_L | BUTTON_R
+    beqz    v0, @@place
     lw      v1, T_RESULT(s2)
     lw      t0, T_RESULTS(s2)
-    bnez    v0, @@next_set
+    andi    v0, s3, BUTTON_R
+    bnez    v0, @@next_way
     addiu   v1, v1, 1
-    andi    v0, s3, BUTTON_UP | BUTTON_LEFT
-    beqz    v0, @@return
     addiu   v1, v1, -2
-    bgez    v1, @@changed
-    sw      v1, T_RESULT(s2)
+    bltzl   v1, @@way
     addiu   v1, t0, -1
-    b       @@changed
-    sw      v1, T_RESULT(s2)
-@@next_set:
+@@next_way:
     slt     v0, v1, t0
-    bnez    v0, @@changed
+    beqzl   v0, @@way
+    li      v1, 0
+@@way:
+    jal     ShowWay
     sw      v1, T_RESULT(s2)
     b       @@changed
-    sw      zero, T_RESULT(s2)
+    nop
+@@swap:
+    andi    v0, s3, BUTTON_LEFT
+    li      a1, 1
+    bnezl   v0, @@swap_piece
+    li      a1, -1
+@@swap_piece:
+    jal     SwapPiece
+    nop
+    beqz    v0, @@return            ; a free place, or nothing else fits
+    nop
+    b       @@changed
+    nop
+@@place:
+    move    a0, s0
+    addiu   a1, s2, T_PLACE
+    move    a2, s3
+    jal     MoveRow
+    li      a3, ARMOR_KINDS
+    andi    v0, s3, BUTTON_UP | BUTTON_DOWN
+    beqz    v0, @@return
+    nop
+    jal     ScanChosen
+    nop
+    b       @@return
+    nop
 @@wish_set:                         ; those that one does not have
-    jal     FindResult
+    li      s0, WayPieces
     li      s4, 0
-    move    s0, v0
 @@wish_piece:
     sll     v0, s4, 1
     addu    v0, v0, s0
@@ -886,21 +916,17 @@ GetWish:
     jr      ra
     nop
 
-; v0 = the set shown
-FindResult:
-    lw      v0, T_RESULT(s2)
-    li      v1, ARMOR_SET
-    mult    v0, v1
-    mflo    v0
-    li      v1, Results
-    jr      ra
-    addu    v0, v0, v1
-
 .include "search.asm"
 .include "screens_draw.asm"
 
 .align 4
-Screens:        .fill 48
+Screens:        .fill 52
+Search:         .fill 20                    ; laid out in search.asm
+NewPoints:      .word 0                     ; of the piece looked at: s8 x 3, u8 1 = Torso Inc
+Scan:           .fill 24
+WayNeed:        .fill 4*ARMOR_KINDS         ; per part of the way shown: s8 points x 3, u8 1 = needed
+WayWorn:        .fill 4*ARMOR_KINDS         ; what the pieces chosen bring: s8 points x 3, u8 1 = Torso Inc. Right behind WayNeed
+WayPieces:      .fill 2*ARMOR_KINDS         ; u16 ID, or 0 for any
 SearchKinds:    .byte 2, 1, 3, 4, 0
 .align 4
 ArmorTables:    .word 0x089084B4, 0x08900B68, 0x08902BE4, 0x08904ABC, 0x089068EC    ; legs, head, chest, arms, waist
@@ -918,11 +944,13 @@ Skills:         .incbin SKILLS_PATH         ; scripts/materials.py
 .definelabel CanMake, Owned + ARMOR_KINDS*GEAR_BITS
 .definelabel Forged, CanMake + ARMOR_KINDS*GEAR_BITS
 .definelabel HaveEnd, Have + HAVE_SIZE
-.definelabel Mats, HaveEnd                  ; u16 item, u16 how many
-.definelabel Results, Mats + MATS_MOST*4
-.definelabel Sources, Results + SETS_MOST*ARMOR_SET
-.definelabel Candidates, Sources + SOURCES_SIZE
-.definelabel ScreensDataEnd, Candidates + ARMOR_KINDS*CANDIDATE_MOST*C_SIZE
+.definelabel Mats, GAPS + MATS_GAP*512      ; u16 item, u16 how many. In a gap of the table of letters
+.definelabel Sources, HaveEnd
+.definelabel Classes, Sources               ; of the search, in the same room
+.definelabel ScreensDataEnd, Classes + ARMOR_KINDS*CLASS_MOST*C_SIZE
+.if SOURCES_SIZE > ARMOR_KINDS*CLASS_MOST*C_SIZE
+    .error "no room for the sources"
+.endif
 .if ScreensDataEnd > EVENT_AREA + QUEST_READ
     .error "the materials screens are too big"
 .endif

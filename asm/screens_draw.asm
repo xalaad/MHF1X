@@ -203,6 +203,70 @@ DrawFormat:
     j       DrawText
     move    a0, s1
 
+; (a1 = x, a2 = y, t0 = text, t1 = letters there is room for, up to 43, t4 = colour): one that is longer goes
+; to its end and back, a letter at a time
+DrawFitted:
+    addiu   sp, sp, -0x50
+    sw      ra, 0x4C(sp)
+    li      t2, 0
+@@length:
+    addu    v0, t0, t2
+    lbu     v0, 0(v0)
+    bnez    v0, @@length
+    addiu   t2, t2, 1
+    addiu   t2, t2, -1
+    subu    t3, t2, t1              ; letters too many
+    blez    t3, @@draw
+    sw      a1, 0x48(sp)
+    sw      a2, 0x44(sp)
+    sw      t4, 0x40(sp)
+    sw      t0, 0x3C(sp)
+    sw      t1, 0x38(sp)
+    jal     MicroTime
+    sw      t3, 0x34(sp)
+    lw      t3, 0x34(sp)
+    srl     v0, v0, SCROLL_SPEED
+    addiu   t5, t3, SCROLL_WAIT     ; steps from one end until it leaves the other
+    sll     v1, t5, 1
+    divu    v0, v1
+    mfhi    v0
+    slt     v1, v0, t5
+    bnez    v1, @@there
+    addiu   t6, v0, -SCROLL_WAIT
+    subu    t6, t6, t5
+    bltzl   t6, @@back
+    li      t6, 0
+@@back:
+    b       @@from
+    subu    t6, t3, t6
+@@there:
+    bltzl   t6, @@from
+    li      t6, 0
+@@from:
+    lw      t0, 0x3C(sp)
+    addu    t0, t0, t6
+    lw      t1, 0x38(sp)
+    addiu   t2, sp, 0x08
+@@letter:
+    lbu     v0, 0(t0)
+    sb      v0, 0(t2)
+    addiu   t0, t0, 1
+    addiu   t1, t1, -1
+    bnez    t1, @@letter
+    addiu   t2, t2, 1
+    sb      zero, 0(t2)
+    addiu   t0, sp, 0x08
+    lw      a1, 0x48(sp)
+    lw      a2, 0x44(sp)
+    lw      t4, 0x40(sp)
+@@draw:
+    li      a3, FormatText
+    jal     DrawFormat
+    nop
+    lw      ra, 0x4C(sp)
+    jr      ra
+    addiu   sp, sp, 0x50
+
 ; (a0 = item): v0 = its name
 ItemName:
     move    a1, a0
@@ -478,9 +542,13 @@ MaterialsPage:
 @@text:
     li      a1, DROPS_ITEMS_X + 14
     move    a2, s5
-    li      a3, FormatText
     move    t0, s6
-    jal     DrawFormat
+    lbu     v0, -1(s6)
+    li      t1, SOURCE_LETTERS
+    beqzl   v0, @@fitted
+    li      t1, SOURCE_LETTERS_FREE
+@@fitted:
+    jal     DrawFitted
     li      t4, C_LIGHT
 @@end:
     lbu     v0, 0(s6)
@@ -720,13 +788,35 @@ SearchPage:
     lw      a3, T_RESULTS(s2)
     jal     DrawRight
     addiu   a2, sp, 0
-    jal     FindResult
+    li      s7, WayPieces
+    lw      v0, T_PLACE(s2)
+    li      v1, DROPS_ROW_STEP
+    mult    v0, v1
+    mflo    a2
+    addiu   a2, a2, DROPS_ITEM_Y
+    li      a1, DROPS_ITEMS_X + 8
+    li      a3, DROPS_ITEMS_W - 16
+    li      t0, DROPS_ROW_STEP
+    li      t1, 0
+    li      t2, 128
+    li      t3, 48
+    jal     FillRect
+    move    a0, s0
+    lw      v0, T_PLACE(s2)
+    sll     v0, v0, 1
+    addu    v0, v0, s7
+    lhu     v0, 0(v0)
+    li      a3, TextAnyFits
+    beqz    v0, @@fits
     nop
-    move    s7, v0
+    li      a3, FormatFits
+    li      v0, Scan
+    lw      t0, SC_RANK(v0)
+    addiu   t0, t0, 1
+    lw      t1, SC_COUNT(v0)
+@@fits:
     li      a1, DROPS_ITEMS_X + 14
     li      a2, DROPS_Y + 28
-    li      a3, FormatDefense
-    lhu     t0, 10(s7)
     jal     DrawFormat
     li      t4, C_YELLOW
     li      a0, TreeSums

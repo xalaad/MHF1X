@@ -24,6 +24,15 @@ const feature = (name: string) => ({ href: `/features/#${name.toLowerCase().repl
 const PATCHER = { href: "/patcher/", name: "Patcher" };
 
 export const CHANGELOG: Version[] = [
+  { version: "1.21.6", date: "2026-12-31", title: "Armor sets with the needed pieces only", source: "/releases/tag/v1.21.6", changes: [
+    { kind: "better", text: "The search for armor sets shows every way to get your skills, and only the pieces that are needed for them. The other places say Any, so you can wear what you like there.", link: feature("Armor set search") },
+    { kind: "new", text: "Each needed piece can be changed for any other one that fits. What you have, or can get first, comes first." },
+    { kind: "better", text: "This site's search by skill works the same way, with a limit for rarity, and leaves the free places empty.", link: { href: "/armor/", name: "Armor" } },
+    { kind: "fixed", text: "The search offered armor up to rarity 8. The rarest armor in this game is rarity 7." },
+    { kind: "fixed", text: "Long lines in Materials were cut off, like the name of Yian Kut-Ku. They now move to their end and back.", link: feature("Materials at the smith") },
+    { kind: "fixed", text: "The Wishlist button in the START menu of quests no longer covers the help text." },
+    { kind: "fixed", text: "The online screen showed a much too long time for the first server, because it counted the opening of the screen too." },
+  ] },
   { version: "1.21.5", date: "2026-12-31", title: "One screen to play online, and MHX Connect", source: "/releases/tag/v1.21.5", changes: [
     { kind: "new", text: "Going online opens one screen: first the servers that answer, with their connection and hunters, then the halls of the one you choose, with everybody's name.", link: { href: "/gathering-hall/", name: "Gathering Hall" } },
     { kind: "new", text: "Five worlds of ten halls: Public for everybody, Low Rank, High Rank and Events for players with MHF1X, and Private for friends with your five-letter code." },

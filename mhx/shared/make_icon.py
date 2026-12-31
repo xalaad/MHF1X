@@ -1,11 +1,11 @@
-"""Draws MHX's icon, the game's carved disc before a network, into mhx/icon.ico and the website. python scripts/make_mhx_icon.py
+"""Draws MHX's icon, the game's carved disc before a network, into mhx/windows/icon.ico and the website. python mhx/shared/make_icon.py
 
 The disc is the game's own picture, which export_web.py takes from your ISO."""
 from math import cos, pi, sin
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 DISC = ROOT / "web/public/game/carving.webp"
 S, MID = 1024, 512
 GOLD, PALE, LINK = "#f0d35a", "#fff6c4", "#8fe07a"
@@ -75,5 +75,5 @@ def icon(size):
 
 if __name__ == "__main__":
     sizes = [icon(n) for n in (256, 128, 64, 48, 40, 32, 24, 20, 16)]
-    sizes[0].save(ROOT / "mhx/icon.ico", append_images=sizes[1:], sizes=[i.size for i in sizes])
+    sizes[0].save(ROOT / "mhx/windows/icon.ico", append_images=sizes[1:], sizes=[i.size for i in sizes])
     icon(256).save(ROOT / "web/public/screens/mhx-icon.png", optimize=True)

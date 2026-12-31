@@ -15,7 +15,7 @@ namespace Mhx
     {
         public string Program, Ini;         // null = not found
 
-#if TEST // a build for scripts/test_mhx.py, which keeps away from the PPSSPP of whoever builds
+#if TEST // a build for mhx/windows/test.py, which keeps away from the PPSSPP of whoever builds
         public static bool Running { get { return false; } }
         static Process[] Processes() { return new Process[0]; }
 #else

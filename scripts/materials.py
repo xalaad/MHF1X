@@ -11,7 +11,7 @@ from export_data import Export
 from gamedata import ITEM_COUNT, SKILL_TEXT, SKILLS, NOTHING
 from gamefiles import SECTOR
 
-WIDTH = 37          # letters in a row
+WIDTH = 80          # letters in a row at most. Those that don't fit on the screen scroll there
 ROWS = 44           # per item, the best ones
 SIZE = 2048         # room in memory for the rows of an item
 LEVELS = {"low": "Low", "middle": "Mid", "high": "High", "training": "Training", "special": "Special",
@@ -103,7 +103,7 @@ class Sources:
         for quest, chance, asked in quests:
             q = self.quests[quest]
             end = ": " + asked if asked else ""
-            out.append((2, chance, ("%s* %s" % (q["stars"], q["title"]))[:WIDTH - len(end)] + end))
+            out.append((2, chance, "%s* %s%s" % (q["stars"], q["title"], end)))
         # An ordinary place first when two are as good
         out.sort(key=lambda r: (-round(r[1]), r[0], r[2]))
         found, seen = [], set()
@@ -117,7 +117,8 @@ class Sources:
         extra = [(0, "Combine " + mix) for mix in self.combinations[self.game.item(item)]]
         extra += [(0, "Fishing")] if item in self.fish else []
         found = (extra + found)[:ROWS] or [(0, NO_ROWS)]
-        return [(chance, text[:WIDTH]) for chance, text in found]
+        assert all(len(text) <= WIDTH for _, text in found)
+        return found
 
 
 def build(game):

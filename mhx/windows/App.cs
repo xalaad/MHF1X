@@ -1,5 +1,5 @@
 // MHX: finds PPSSPP and its ad hoc servers, runs one of its own for the networks of this PC, and starts the game.
-// C# 5, for the compiler that every Windows has (scripts/build_mhx.py).
+// C# 5, for the compiler that every Windows has (mhx/windows/build.py).
 using System;
 using System.IO;
 using System.Linq;

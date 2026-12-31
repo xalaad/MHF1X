@@ -240,7 +240,7 @@ WishHint:
 
 .align 4
 ScreensOpen:    .word 0
-ScreensKeep:    .byte 0, 0, 0, 0, 8, 0      ; the search: 3 skills, bowgun, rarity, only what one has or can make
+ScreensKeep:    .byte 0, 0, 0, 0, 7, 0      ; the search: 3 skills, bowgun, rarity, only what one has or can make
 .align 4
 WishesRead:     .word 0
 WishFile:       .ascii "MH1W"
@@ -287,23 +287,16 @@ FormatUpgrade:  .asciiz "To upgrade to it, for %dz:"
 FormatHave:     .asciiz "%d/%d"
 FormatMore:     .asciiz "and %d more"
 FormatPoints:   .asciiz "%2d points"
-FormatSetTitle: .asciiz "Set %d of %d"
-FormatDefense:  .asciiz "Defense %d, the skills it gives below."
+FormatSetTitle: .asciiz "Way %d of %d"
+FormatFits:     .asciiz "Piece %d of %d that fit here:"
 TextOwned:      .asciiz "You have it"
 TextCanMake:    .asciiz "Can be made"
 TextMissing:    .asciiz "Materials missing"
 TextAnyPiece:   .asciiz "Any piece"
-FormatFound:    .asciiz "%d sets were found."
-TextNoSets:     .asciiz "No set has all of these."
 .endarea
 .org GAPS + 15*512
 .area GAP_SIZE
 TextChooseSkill: .asciiz "Choose at least one skill first."
-TextHelp1:      .asciiz "Choose up to three skills. The search finds"
-TextHelp2:      .asciiz "the sets with the best defense that have"
-TextHelp3:      .asciiz "all of them."
-TextHelp4:      .asciiz "Ready to use: only pieces that you have, or"
-TextHelp5:      .asciiz "have the materials for."
 KeysAll:        .asciiz "~B04~B05 Tab  ~B00 Back  Left, right: Page"
 KeysWish:       .asciiz "~B03 Add to wishlist  ~B00 Back  Left, right: Page"
 .endarea
@@ -314,7 +307,22 @@ KeysWishAll:    .asciiz "~B04~B05 Tab  ~B01 Where to get it all  ~B00 Back"
 KeysWishes:     .asciiz "~B01 Where to get it  ~B03 Take off  ~B00 Back"
 KeysForm:       .asciiz "~B04~B05 Tab  ~B01 Choose  ~B00 Back"
 KeysSkills:     .asciiz "~B01 Choose  ~B00 Back  Left, right: Page"
-KeysSets:       .asciiz "Left, right: Set  ~B03 Missing to wishlist  ~B00 Back"
+.endarea
+
+.org GAPS + 30*512
+.area GAP_SIZE
+TextHelp1:      .asciiz "Choose up to three skills. The search finds"
+TextHelp2:      .asciiz "every way to get them, with no piece that"
+TextHelp3:      .asciiz "is not needed. On each place you can choose"
+TextHelp4:      .asciiz "any other piece that fits."
+TextHelp5:      .asciiz "Ready to use: what you have or can make."
+.endarea
+.org GAPS + 31*512
+.area GAP_SIZE
+TextAnyFits:    .asciiz "Any, if it takes no points away."
+FormatFound:    .asciiz "%d ways, the easiest to get first."
+TextNoSets:     .asciiz "No set has all of these."
+KeysSets:       .asciiz "~B04~B05 Way  Left, right: Piece  ~B03 To wishlist  ~B00 Back"
 .endarea
 
 .org GAPS + 26*512

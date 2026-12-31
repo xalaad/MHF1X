@@ -1,12 +1,12 @@
-"""Builds MHX for Android (android/) with only the Android SDK and Java, and puts it on the website. python scripts/build_apk.py [--test FOLDER]
+"""Builds MHX for Android with only the Android SDK and Java, and puts it on the website. python mhx/android/build.py [--test FOLDER]
 
 The key that signs it is in keys/, which is not in the repository. Android takes an update only from the same key: keep a copy of that folder."""
 import hashlib, os, secrets, shutil, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent.parent
-FROM, KEYS = ROOT / "android", ROOT / "keys"
+ROOT = Path(__file__).resolve().parents[2]
+FROM, SHARED, KEYS = ROOT / "mhx/android", ROOT / "mhx/shared", ROOT / "keys"
 VERSION, CODE = "1.0", 1
 SDK = Path(os.environ.get("ANDROID_HOME") or Path(os.environ["LOCALAPPDATA"]) / "Android/Sdk")
 TOOLS, ANDROID = SDK / "build-tools/36.1.0", SDK / "platforms/android-36/android.jar"
@@ -48,7 +48,7 @@ def build(out):
         t = Path(folder)
         pictures(t / "res")
         assets = shutil.copytree(FROM / "assets", t / "assets")
-        for f in (*(ROOT / "mhx/fonts").iterdir(), *(ROOT / "mhx/games").glob("*.jpg")):
+        for f in (*(SHARED / "fonts").iterdir(), *(SHARED / "games").glob("*.jpg")):
             shutil.copy(f, assets)
         shutil.copy(ROOT / "web/public/screens/mhx-icon.png", assets / "icon.png")
         run(TOOLS / "aapt2", "compile", "--dir", t / "res", "-o", t / "res.zip")

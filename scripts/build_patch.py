@@ -61,6 +61,7 @@ MOD = (0x088C1510, 0x117A0)  # as in game.asm
 EVENT_AREA = (0x088B2E80, 0x4070)  # an event quest while the game runs, then code
 REST = (EVENT_AREA[0] + drops.READ, EVENT_AREA[1] - drops.READ)
 GAPS = [(0x088B6FB4 + 512 * n, 320) for n in range(83)]  # unused codes in the table of letters, as in game.asm
+WAY_GAPS = GAPS[33:59]  # empty here: the materials screens write there (WAYS_GAP and MATS_GAP in config.asm)
 OVL_ENTRY = 56  # game_sub.ovl in DATA.BIN
 OVL_BASE = 0x09A5AB80
 OVL_SIZE = 551040
@@ -204,6 +205,8 @@ def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), 
     for name, (start, size) in (("mod", MOD), ("behind the quest", REST)):
         used = len(new_elf[start - ELF_BASE:][:size].rstrip(b"\0"))
         print("Assembled, %s: %d of %d bytes used, %d free" % (name, used, size, size - used))
+    if any(any(new_elf[start - ELF_BASE:][:size]) for start, size in WAY_GAPS):
+        fail("the gaps for the materials screens are not empty")
     gaps = sum(any(new_elf[start - ELF_BASE:][:size]) for start, size in GAPS)
     print("Assembled, gaps between the letters: %d of %d used, %d bytes each" % (gaps, len(GAPS), GAPS[0][1]))
     print("Assembled, materials screens: %d bytes, read when they are opened" % len(screens))

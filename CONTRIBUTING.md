@@ -33,7 +33,7 @@
 | `smith.asm` | opens the materials screens at the smith and in quests; the wishlist |
 | `screens.asm`, `screens_draw.asm` | the materials screens: materials, wishlist, armor sets |
 | `smooth.asm` | 60 FPS: the pictures in between |
-| `search.asm` | the search for armor sets |
+| `search.asm`, `ways.asm` | the search for armor sets; `ways.asm` has which pieces fit, and the order |
 | `settings.asm` | the Options screen, its tabs, and their file |
 | `settings_texts.asm` | the texts of the options, in gaps of the game's table of letters |
 | `play.asm` | gathering, supplies, carving time, camera, map size, true attack, PS2 bonuses |
@@ -46,10 +46,9 @@
 | `data.asm` | variables, colours, statuses, texts |
 | `monsters.asm` | names, breakable parts and icons |
 
-`android/` is MHX for Android ([its own guide](android/README.md)), built by `python scripts/build_apk.py`.
-
-`mhx/` is MHX, the Windows program ([its own guide](mhx/README.md)). `python scripts/build_mhx.py` builds it with the C#
-compiler of Windows, and `python scripts/test_mhx.py EMPTY_FOLDER` tests it on a made-up PPSSPP.
+`mhx/` is MHX Connect, everything of both apps ([overview](mhx/README.md)): `mhx/windows/`, `mhx/android/`, and in
+`mhx/shared/` the fonts and pictures of both. Each app has its guide, `build.py` and `test.py` in its folder.
+`python mhx/windows/build.py` needs only Windows, `python mhx/android/build.py` the Android SDK and Java.
 
 ## How the patch works
 

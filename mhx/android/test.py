@@ -1,11 +1,11 @@
-"""Tests the parts of MHX for Android that need no phone, on this PC: python scripts/test_apk.py [ISO ...] [--online]
+"""Tests the parts of MHX for Android that need no phone, on this PC: python mhx/android/test.py [ISO ...] [--online]
 
 It speaks to the app's own server like PPSSPP does, at port 27399 of this PC only."""
 import json, shutil, socket, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "android/src/app/mhf1x/mhx"
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "mhx/android/src/app/mhf1x/mhx"
 PORT = 27399
 failed = 0
 
@@ -46,7 +46,7 @@ class Guest:
 
 def main():
     with tempfile.TemporaryDirectory() as t:
-        subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", t, *map(str, (SRC / f"{n}.java" for n in "Json Game Host Net Server Ini Disc".split())), str(ROOT / "android/test/Say.java")], check=True)
+        subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", t, *map(str, (SRC / f"{n}.java" for n in "Json Game Host Net Server Ini Disc".split())), str(ROOT / "mhx/android/test/Say.java")], check=True)
         app = subprocess.Popen([shutil.which("java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", t, "app.mhf1x.mhx.Say"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
 
         def say(**q):

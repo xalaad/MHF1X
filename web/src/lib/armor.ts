@@ -63,118 +63,143 @@ export const skillKey = ({ tree, points }: Wish) => `${tree} ${points}`;
 export const goodSkills = (trees: Tree[]) => trees.flatMap((tree) => tree.skills.filter((s, i, all) => s.points > 0 && all.findIndex((o) => o.name === s.name) === i)
   .map((s) => ({ tree: tree.id, points: s.points, name: s.name, of: tree.name === s.name ? undefined : tree.name }))).sort((a, b) => a.name.localeCompare(b.name));
 
-const PER_STATE = 4;
-const RESULTS = 30;
-
-/**
- * The sets with the best defense that reach all wishes. It goes through the parts one by one and keeps, for every sum
- * of points, only the best few. The chest comes first, because pieces with Torso Inc repeat its points.
- */
-export function findSets(pieces: Piece[], wishes: Wish[], torso: number): Piece[][] {
-  type State = { points: number[]; defense: number; chosen: Piece[] };
-  const better = (a: State, b: State) => b.defense - a.defense;
-  const worth = (piece: Piece) => wishes.map(({ tree }) => piece.skills.reduce((sum, [t, n]) => (t === tree ? sum + n : sum), 0));
-  const best = (states: State[]) =>
-    [...Map.groupBy(states, (s) => s.points.join()).values()].flatMap((same) => same.sort(better).slice(0, PER_STATE));
-
-  const single = (part: Part) => pieces.filter((p) => p.part === part).map((p) => ({ piece: p, points: worth(p), torso: p.skills.some(([t]) => t === torso) }));
-  const [chests, ...others] = (["chest", ...PART_ORDER.filter((p) => p !== "chest")] as Part[]).map(single);
-  // Of pieces that give the same points, only the strongest can be part of one of the best sets
-  const candidates = others.map((list) => [...Map.groupBy(list, (c) => `${c.torso} ${c.points}`).values()].flatMap((same) =>
-    same.sort((a, b) => b.piece.defense - a.piece.defense).slice(0, PER_STATE)));
-  const most = candidates.map((list) => wishes.map((_, i) => Math.max(0, ...list.map((c) => c.points[i]))));
-  const results: State[] = [];
-  const chestKinds = [...Map.groupBy(chests, (c) => c.points.join()).values()].flatMap((same) => same.sort((a, b) => b.piece.defense - a.piece.defense).slice(0, PER_STATE));
-  for (const chest of chestKinds) {
-    let states: State[] = [{ points: chest.points, defense: chest.piece.defense, chosen: [chest.piece] }];
-    candidates.forEach((list, at) => {
-      const next: State[] = [];
-      for (const state of states) {
-        for (const { piece, points, torso: repeats } of list) {
-          const add = repeats ? chest.points : points;
-          const sum = state.points.map((n, i) => n + add[i]);
-          const possible = sum.every((n, i) => n + most.slice(at + 1).reduce((rest, m) => rest + Math.max(m[i], chest.points[i]), 0) >= wishes[i].points);
-          // Points above the wish make no difference while no piece takes any away
-          if (possible) next.push({ points: sum.map((n, i) => Math.min(n, wishes[i].points + 20)), defense: state.defense + piece.defense, chosen: [...state.chosen, piece] });
-        }
-      }
-      states = best(next);
-    });
-    results.push(...states.filter((s) => s.points.every((n, i) => n >= wishes[i].points)));
-  }
-  return results.sort(better).slice(0, RESULTS).map((s) => s.chosen);
-}
-
-export interface Mix {
-  pieces: Piece[];
+/** One way to reach the wishes with nothing that is not needed. The parts that are not in it are free. */
+export interface Way {
+  key: string;
+  /** What each part has to bring, the chest first, and whether that is the chest's once more. */
+  needs: { points: number[]; repeats: boolean }[];
+  /** The pieces that are easiest to get for it. */
+  outfit: Outfit;
   /** Where one has all of its materials, see STAGES. */
   stage: number;
-  /** A set of the game, worn whole. */
-  name: string | null;
-  /** The pieces that bring the skill, with their points for each wish. The others are free to choose. */
-  carriers: { piece: Piece; points: number[] }[];
 }
 
-export interface Reached {
-  /** The best set: its defense, corrected for its other skills. */
-  worth: number;
-  /** The fewest pieces that bring the skills. */
-  carriers: number;
+export interface Found {
+  ways: Way[];
+  /** All pieces that can take the place of the one on this part, with the others of the outfit as they are. */
+  options: (way: Way, outfit: Outfit, part: Part) => Piece[];
 }
 
-export const NOTHING_YET: Reached = { worth: 0, carriers: PART_ORDER.length + 1 };
-const FREE = 1000;    // more than any defense: finds the set with the most pieces that are free to choose
-const PER_STAGE = 4;
-const GOOD = 0.06;    // what one more skill is worth, and what a bad one costs: parts of the defense
-const BAD = 0.12;
+export const RAREST = 7;
+/** The chest first: Torso Inc repeats its points. */
+const PLACES = ["chest", ...PART_ORDER.filter((part) => part !== "chest")] as Part[];
+
+/** What a piece brings for each wish. */
+const worthOf = (piece: Piece, wishes: Wish[]) => wishes.map(({ tree }) => piece.skills.reduce((sum, [t, n]) => (t === tree ? sum + n : sum), 0));
+export const pointsFor = (piece: Piece, chest: Piece | undefined, wishes: Wish[], torso: number) =>
+  piece.skills.some(([tree]) => tree === torso) ? (chest ? worthOf(chest, wishes) : wishes.map(() => 0)) : worthOf(piece, wishes);
 
 /**
- * Sets for the wishes from what the smith makes, and from what the hunter owns, for one stage of the game. Besides the
- * best one it finds sets that do without one of its pieces, and the game's own sets that have the skills already.
- * before: what the easier stages have. Only what is stronger, or needs fewer pieces, is worth going further for.
+ * Every way to reach all wishes, the same as asm/search.asm finds in the game. Pieces of a part that bring the same
+ * points are one class, and a way says which points each part has to bring. Where a place could do with less, or
+ * without a piece, that is a way of its own. On each place fits every piece with at least its points, as long as
+ * all the others are still needed: so every set with nothing to spare belongs to a way, and only such sets are shown.
  */
-export function mixesAt(stage: number, pieces: Piece[], wishes: Wish[], trees: Tree[], whole: { name: string; pieces: number[] }[], owned: Set<number>, before = NOTHING_YET): { mixes: Mix[]; reached: Reached } {
-  const torso = trees.find((t) => t.slug === TORSO_INC)!.id;
-  const stageOf = (piece: Piece) => (owned.has(piece.id) ? 0 : piece.stage);
-  const usable = pieces.filter((piece) => (stageOf(piece) ?? Infinity) <= stage);
-  const outfitOf = (set: Piece[]): Outfit => Object.fromEntries(set.map((piece) => [piece.part, piece]));
-  const worth = (set: Piece[]) => {
-    const { defense, trees: all } = addUp(outfitOf(set), trees);
-    return defense * (1 + GOOD * (all.filter((t) => t.skill && t.good).length - wishes.length) - BAD * all.filter((t) => t.skill && !t.good).length);
-  };
-  const mixOf = (set: Piece[], name: string | null = null): Mix => {
-    const outfit = outfitOf(set);
-    return {
-      pieces: set, name, stage: Math.max(...set.map((piece) => stageOf(piece)!)),
-      carriers: set.map((piece) => ({ piece, points: wishes.map(({ tree }) => pointsOf(piece, outfit, torso).reduce((sum, [t, n]) => (t === tree ? sum + n : sum), 0)) }))
-        .filter(({ points }) => points.some((n) => n > 0)),
+export function findWays(pieces: Piece[], wishes: Wish[], torso: number, owned: Set<number> = new Set()): Found {
+  type Points = number[];
+  const none: Points = wishes.map(() => 0);
+  const enough = (sum: Points) => sum.every((n, i) => n >= wishes[i].points);
+  const covers = (a: Points, b: Points) => a.every((n, i) => n >= b[i]);
+  const add = (a: Points, b: Points, times = 1) => a.map((n, i) => n + times * b[i]);
+  const isNone = (points: Points) => points.every((n) => n === 0);
+  const stageOf = (piece: Piece) => (owned.has(piece.id) ? 0 : piece.stage ?? Infinity);
+  const usable = pieces.filter((piece) => stageOf(piece) < Infinity)
+    .sort((a, b) => Number(owned.has(b.id)) - Number(owned.has(a.id)) || stageOf(a) - stageOf(b) || b.defense - a.defense || a.id - b.id);
+
+  type Kind = { points: Points; repeats: boolean; pieces: Piece[] };
+  const parts = PLACES.map((part) => {
+    const kinds = new Map<string, Kind>();
+    for (const piece of usable) {
+      if (piece.part !== part) continue;
+      const repeats = piece.skills.some(([tree]) => tree === torso);
+      const points = repeats ? none : worthOf(piece, wishes);
+      if (repeats ? part === "chest" : !points.some((n) => n > 0)) continue;
+      const key = repeats ? "torso" : points.join();
+      const kind = kinds.get(key);
+      if (kind) kind.pieces.push(piece);
+      else kinds.set(key, { points, repeats, pieces: [piece] });
+    }
+    const all = [...kinds.values()];
+    return { kinds: all, classes: all.filter((kind) => !kind.repeats).map((kind) => kind.points), repeats: all.some((kind) => kind.repeats) };
+  });
+
+  const found: Way["needs"][] = [];
+  for (const chest of [none, ...parts[0].classes]) {
+    // Torso Inc is only worth trying where no class has the chest's points itself
+    const repeating = parts.map(({ repeats, classes }) => repeats && !isNone(chest) && !classes.some((points) => points.join() === chest.join()));
+    const choices = parts.map(({ classes }, at) => (at ? [none, ...classes, ...(repeating[at] ? [chest] : [])] : [none, ...classes]));
+    const rest = choices.map((_, at) => none.map((_, i) => choices.slice(at + 1).reduce((sum, list) => sum + Math.max(...list.map((points) => points[i])), 0)));
+    const values: Points[] = [chest];
+    const isRepeated = (at: number) => at > 0 && repeating[at] && values[at] === chest;
+
+    const spare = (sum: Points) => {
+      const used = values.flatMap((points, at) => (isNone(points) ? [] : [at]));
+      for (const at of used) {
+        const times = at ? 1 : 1 + used.filter(isRepeated).length;
+        for (const less of choices[at]) {
+          if (less !== values[at] && covers(values[at], less) && enough(add(add(sum, values[at], -times), less, times))) return true;
+        }
+      }
+      // A piece can bring one skill and take from another: no part of the places may be enough either
+      for (let mask = 1; mask < 2 ** used.length - 1; mask++) {
+        const stay = used.filter((_, bit) => (mask >> bit) & 1);
+        if (enough(stay.reduce((total, at) => (isRepeated(at) && stay[0] !== 0 ? total : add(total, values[at])), none))) return true;
+      }
+      return false;
     };
+    const go = (at: number, sum: Points) => {
+      if (!enough(add(sum, rest[at]))) return;
+      if (enough(sum)) {
+        if (!spare(sum)) found.push(PLACES.map((_, i) => ({ points: values[i] ?? none, repeats: isRepeated(i) })));
+        return;
+      }
+      for (const points of choices[at + 1]) {
+        values[at + 1] = points;
+        go(at + 1, add(sum, points));
+        values.length = at + 1;
+      }
+    };
+    go(0, chest);
+  }
+
+  type Worn = { points: Points; repeats: boolean };
+  /** Whether this kind can be worn at this place: everything is still enough there, and nothing is left over. */
+  const suits = (needs: Way["needs"], worn: Worn[], at: number, kind: Worn) => {
+    const chest = at ? worn[0].points : kind.points;
+    const values = worn.map((one, i) => { const now = i === at ? kind : one; return now.repeats ? chest : now.points; });
+    if (!values.every((points, i) => covers(points, needs[i].points))) return false;
+    const used = needs.flatMap(({ points }, i) => (isNone(points) ? [] : [i]));
+    for (let mask = 1; mask < 2 ** used.length - 1; mask++) {
+      const stay = used.filter((_, bit) => (mask >> bit) & 1);
+      const counts = stay.filter((i) => stay[0] === 0 || !(i === at ? kind : worn[i]).repeats);
+      if (enough(counts.reduce((total, i) => add(total, values[i]), none))) return false;
+    }
+    return true;
   };
-  const bestOf = (from: Piece[]) => findSets(from, wishes, torso).map((set) => ({ set, worth: worth(set) })).sort((a, b) => b.worth - a.worth)[0];
+  const rank = new Map(usable.map((piece, i) => [piece.id, i]));
 
-  const first = bestOf(usable);
-  if (!first) return { mixes: [], reached: before };
-  // The same search, with every piece that has nothing to do with the skills worth more than any defense
-  const brings = (piece: Piece) => piece.skills.some(([t, n]) => t === torso || (n > 0 && wishes.some(({ tree }) => tree === t)));
-  const real = new Map(usable.map((piece) => [piece.id, piece]));
-  const [few] = findSets(usable.map((piece) => (brings(piece) ? piece : { ...piece, defense: piece.defense + FREE })), wishes, torso);
-  const fewest = mixOf(few.map((piece) => real.get(piece.id)!));
-  const others = mixOf(first.set).carriers.flatMap(({ piece }) => bestOf(usable.filter((p) => p.id !== piece.id)) ?? []);
-  const fewIsNew = fewest.carriers.length < before.carriers || (fewest.carriers.length === before.carriers && worth(fewest.pieces) > before.worth);
-  const seen = new Set<string>();
-  const stronger = [first, ...others.sort((a, b) => b.worth - a.worth)].filter((found) => found.worth > before.worth).map(({ set }) => mixOf(set));
-  const mixed = [...stronger.slice(0, 1), ...(fewIsNew ? [fewest] : []), ...stronger.slice(1)].filter((mix) => {
-    const key = mix.carriers.map(({ piece }) => piece.id).sort().join();
-    return mix.stage === stage && !seen.has(key) && seen.add(key);
-  }).slice(0, PER_STAGE);
+  const ways = found.map((needs) => {
+    const worn: Worn[] = [...needs];
+    const outfit: Outfit = {};
+    needs.forEach((need, at) => {
+      if (isNone(need.points)) return;
+      let best: Kind | undefined;
+      for (const kind of parts[at].kinds) if ((!best || rank.get(kind.pieces[0].id)! < rank.get(best.pieces[0].id)!) && suits(needs, worn, at, kind)) best = kind;
+      worn[at] = best!;
+      outfit[PLACES[at]] = best!.pieces[0];
+    });
+    const best = Object.values(outfit);
+    return {
+      way: { key: needs.map(({ points, repeats }) => `${points}${repeats ? "t" : ""}`).join("|"), needs, outfit, stage: Math.max(...best.map(stageOf)) }, pieces: best.length,
+      missing: best.filter((piece) => !owned.has(piece.id)).length, defense: best.reduce((sum, piece) => sum + piece.defense, 0),
+    };
+  }).sort((a, b) => a.way.stage - b.way.stage || a.pieces - b.pieces || a.missing - b.missing || b.defense - a.defense).map(({ way }) => way);
 
-  const complete = whole.flatMap(({ name, pieces: ids }) => {
-    const set = ids.flatMap((id) => real.get(id) ?? []);
-    if (set.length !== ids.length || set.length < 2) return [];
-    const totals = addUp(outfitOf(set), trees).trees;
-    const reached = wishes.every((wish) => (totals.find((t) => t.tree.id === wish.tree)?.points ?? 0) >= wish.points);
-    return reached ? [mixOf(set, name)] : [];
-  }).filter((mix) => mix.stage === stage);
-  const same = (a: Mix, b: Mix) => a.pieces.length === b.pieces.length && a.pieces.every((piece) => b.pieces.includes(piece));
-  return { mixes: [...complete, ...mixed.filter((mix) => !complete.some((other) => same(mix, other)))], reached: { worth: Math.max(before.worth, first.worth), carriers: Math.min(before.carriers, fewest.carriers.length) } };
+  const kindOf = (piece: Piece | undefined): Worn => (piece ? { points: worthOf(piece, wishes), repeats: piece.skills.some(([tree]) => tree === torso) } : { points: none, repeats: false });
+  const options = ({ needs }: Way, outfit: Outfit, part: Part) => {
+    const at = PLACES.indexOf(part);
+    const worn = PLACES.map((name) => kindOf(outfit[name]));
+    return parts[at].kinds.filter((kind) => suits(needs, worn, at, kind)).flatMap((kind) => kind.pieces).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+  };
+  return { ways, options };
 }

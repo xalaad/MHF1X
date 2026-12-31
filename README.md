@@ -7,7 +7,7 @@
 A free mod for Monster Hunter Freedom 1 (PSP, USA, ULUS-10084), and a complete guide to the game
 
 [![Website](https://img.shields.io/badge/website-mhf1x.vercel.app-24b152?style=for-the-badge)](https://mhf1x.vercel.app)
-[![Version](https://img.shields.io/badge/version-1.21.5-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
+[![Version](https://img.shields.io/badge/version-1.21.6-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
 [![License](https://img.shields.io/badge/license-MIT-7a5243?style=for-the-badge)](LICENSE)
 
 [**Patch your game**](https://mhf1x.vercel.app/patcher/) · [**MHX Connect for Android**](https://mhf1x.vercel.app/download/MHX.apk) · [**for Windows**](https://mhf1x.vercel.app/download/MHX.zip) · [Monsters](https://mhf1x.vercel.app/monsters/) · [Quests](https://mhf1x.vercel.app/quests/) · [Weapons](https://mhf1x.vercel.app/weapons/) · [Armor](https://mhf1x.vercel.app/armor/) · [Items](https://mhf1x.vercel.app/items/) · [Kitchen](https://mhf1x.vercel.app/kitchen/) · [Changelog](https://mhf1x.vercel.app/changelog/) · [Releases](https://github.com/xalaad/MHF1X/releases)
@@ -24,7 +24,7 @@ everything can be switched off in the game.
 - [At the smith](#materials-wishlist-and-armor-sets), triangle opens three new screens, also in a quest:
   - **Materials**: what a piece needs, what you have, and the best place to get the rest
   - **Wishlist**: up to 10 pieces, with everything that is missing added up
-  - **Armor sets**: a search for the best sets with up to three skills, if you like only from what you can make now
+  - **Armor sets**: every way to get up to three skills, with the needed pieces only, if you like only from what you can make now
 - Bigger boxes, item sets, a one-press farm, and the kitchen's skill chances
 - The 19 event quests of the Japanese version, in English, and treasure hunts offline
 - An online screen with halls, worlds and servers and who is there, and fixes for three of the game's own bugs
@@ -45,7 +45,7 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 | Each weapon on one screen: 3D, sharpness with what Sharpness +1 adds, every step to it and the best quests for its materials | Dress the hunter, see what every piece needs, and mix pieces of all sets for up to three skills |
 | ![All great swords on one board, joined by their upgrades](docs/site-board.jpg) | ![The page of a hunter with a wishlist](docs/site-hunter.jpg) |
 | All weapons of a class on one board. Point at one to see its materials | Load your save to see your hunter, what the smith can make from your box, and which quests to do for your wishlist |
-| ![Guard +1 mixed from pieces of all sets](docs/site-skill.jpg) | ![An item with its effect and every place to get it](docs/site-items.jpg) |
+| ![Every way to Guard +1 with the needed pieces only](docs/site-skill.jpg) | ![An item with its effect and every place to get it](docs/site-items.jpg) |
 | Name up to three skills, and see the sets that bring them, the easiest to make first | Every item with its effect in numbers, all places to get it and what it is used for |
 | ![The menu by its real names, the cats, the chance of each skill, and what all 28 Felyne skills do](docs/site-kitchen.jpg) | ![Each server with its worlds and halls](docs/site-hall.jpg) |
 | Put two foods on the table to see their effect. Your own cats come from your save, or try some that know the skill you want | Who is online now, on which server and in which hall. Add your own server too |
@@ -64,7 +64,14 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 4. In the village, press START and choose **MHF1X Options** to pick what you want to see.
 5. Press triangle on a quest at the counter for its drops, and on a weapon at the smith for its materials.
 
-## What is new in 1.21.5
+## What is new in 1.21.6
+
+- The **armor search** shows every way to get your skills, with the needed pieces only. The other places say Any, and
+  each piece can be changed for another that fits. The website's search does the same.
+- Long lines in Materials move to their end and back, the Wishlist button no longer covers the help text, and the
+  online screen shows the right time for the first server.
+
+## What was new in 1.21.5
 
 - Going online opens [one screen](#online): choose a server that answers, then a world and a hall with everybody's name.
 - Five worlds of ten halls: Public, Low Rank, High Rank, Events, and Private with a five-letter code for your friends.
@@ -180,16 +187,17 @@ best chance first. The word in brackets is the level of the quests. Square puts 
 **Wishlist** keeps up to 10 pieces, green when you have everything for them. Its first line adds up all that is
 missing. X shows where to get it. The list is in a file of its own on the memory stick, for all your characters.
 
-**Armor sets** finds the sets with the best defense that have up to three skills you choose, for blademasters or
-gunners, up to a rarity. It uses what the smith makes and what you have, or if you like only what you can make now. For each of up to 20 sets
-it shows all its skills, the bad ones too. Square puts the pieces you lack on the wishlist.
+**Armor sets** finds every way to get up to three skills you choose, for blademasters or gunners, up to a rarity. It uses
+what the smith makes and what you have, or if you like only what you can make now. A way has only the pieces that are
+needed, the easiest to get first. The other places say "Any piece": wear what you like there, if it takes no points
+away. L and R show the next way, up and down choose a place, left and right change its piece for another that fits.
+All skills are shown, the bad ones too. Square puts the pieces you lack on the wishlist. Up to 1,000 ways are listed:
+one skill alone has at most 932.
 
 | | |
 |---|---|
 | ![What a piece needs, and where to get the chosen material](web/public/screens/live/materials.webp) | ![The wishlist with all that is missing](web/public/screens/live/wishlist.webp) |
 | Materials: what is missing, and the best places for it | Wishlist: green once you have everything, and all that is missing in one list |
-
-![Armor sets for Sharpness +1: what you have is green, what can be made is white](web/public/screens/live/armor.webp)
 
 The Drop List option switches these screens too.
 
@@ -198,7 +206,7 @@ The website does the same, with your save if you like: [mix a set by skill](http
 
 | | |
 |---|---|
-| ![Sets for a skill, with the pieces that bring it](docs/site-skill.jpg) | ![A wishlist with the best quests for its materials](docs/site-hunter.jpg) |
+| ![Every way to a skill, with the needed pieces, and Any for the rest](docs/site-skill.jpg) | ![A wishlist with the best quests for its materials](docs/site-hunter.jpg) |
 | Sets for the skills you want, by where their materials come from | A wishlist, what it needs, and which quests to do first |
 
 ## In town
@@ -314,7 +322,7 @@ Portable 3rd. Made by Aoratos.
 
 **Your phone as the server**: switch it on under Nearby, in a Wi-Fi or on the phone's own hotspot. It goes on while you
 play, with a line among your notifications. Others with MHX find it by themselves; without it, they enter the address it
-shows in PPSSPP. How it is built: [android/README.md](android/README.md).
+shows in PPSSPP. How it is built: [mhx/android](mhx/android/README.md).
 
 ### On Windows
 
@@ -346,7 +354,7 @@ MHX has nothing to do with Capcom. The title pictures of the games in it belong 
 
 Windows may warn about an unknown publisher, because the program is not signed. When you switch the server on, the firewall
 asks once: allow it for private networks. Only devices of the networks you switched on get in. How it is built:
-[mhx/README.md](mhx/README.md).
+[mhx/windows](mhx/windows/README.md).
 
 ## Bug fixes
 

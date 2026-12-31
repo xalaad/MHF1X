@@ -10,7 +10,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-/** For scripts/test_apk.py: the parts of the app that need no Android, asked in lines of JSON. */
+/** For mhx/android/test.py: the parts of the app that need no Android, asked in lines of JSON. */
 final class Say {
     public static void main(String[] args) throws Exception {
         Host host = new Host(27399, () -> { });

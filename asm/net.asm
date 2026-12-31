@@ -1180,17 +1180,39 @@ ListEnds:
     lbu     v0, SV_STATE(s3)
     li      v1, ST_LIST
     bne     v0, v1, @@return
-    li      v0, ST_COUNT
-    sb      v0, SV_STATE(s3)
-    sb      v0, SV_SEEN(s3)
+    nop
     jal     MicroTime
     nop
     lw      v1, SV_START(s3)
+    sw      v0, SV_START(s3)
     subu    v0, v0, v1
     li      v1, 1000
     divu    v0, v1
     mflo    v0
+    lw      v1, SV_MS(s3)
+    bnez    v1, @@second
+    sltu    t0, v0, v1
+    ; The first answer comes with the login, while the screen itself is still being opened, which can take
+    ; far longer than the way to the server. So it asks for the list once more, and the shorter time counts.
+    addiu   v0, v0, 1               ; never 0
     sw      v0, SV_MS(s3)
+    li      v0, 4
+    sb      v0, 0x08(sp)
+    lw      a0, SV_SOCKET(s3)
+    addiu   a1, sp, 0x08
+    li      a2, 1
+    jal     NetSend
+    li      a3, 0
+    b       @@return
+    nop
+@@second:
+    beqz    t0, @@timed
+    nop
+    sw      v0, SV_MS(s3)
+@@timed:
+    li      v0, ST_COUNT
+    sb      v0, SV_STATE(s3)
+    sb      v0, SV_SEEN(s3)
     jal     NextHall
     li      a0, 0
 @@return:

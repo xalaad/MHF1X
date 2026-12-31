@@ -4,6 +4,26 @@ Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters a
 
 [Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [Technical notes](SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
 
+## [1.21.6](https://github.com/xalaad/MHF1X/releases/tag/v1.21.6): Armor sets with the needed pieces only
+
+December 31, 2026
+
+**New**
+
+- Each needed piece can be changed for any other one that fits. What you have, or can get first, comes first.
+
+**Better**
+
+- The search for armor sets shows every way to get your skills, and only the pieces that are needed for them. The other places say Any, so you can wear what you like there. [Armor set search](https://mhf1x.vercel.app/features/#armor-set-search)
+- This site's search by skill works the same way, with a limit for rarity, and leaves the free places empty. [Armor](https://mhf1x.vercel.app/armor/)
+
+**Fixed**
+
+- The search offered armor up to rarity 8. The rarest armor in this game is rarity 7.
+- Long lines in Materials were cut off, like the name of Yian Kut-Ku. They now move to their end and back. [Materials at the smith](https://mhf1x.vercel.app/features/#materials-at-the-smith)
+- The Wishlist button in the START menu of quests no longer covers the help text.
+- The online screen showed a much too long time for the first server, because it counted the opening of the screen too.
+
 ## [1.21.5](https://github.com/xalaad/MHF1X/releases/tag/v1.21.5): One screen to play online, and MHX Connect
 
 December 31, 2026

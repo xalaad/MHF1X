@@ -1,4 +1,4 @@
-// Only in the build for scripts/test_mhx.py: the core without its window, one JSON question and answer per line, and pictures of the window.
+// Only in the build for mhx/windows/test.py: the core without its window, one JSON question and answer per line, and pictures of the window.
 #if TEST
 using System;
 using System.Collections.Generic;

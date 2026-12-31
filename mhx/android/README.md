@@ -1,10 +1,10 @@
 # MHX for Android
 
 Plays Monster Hunter for the PSP together, alone on the phone: no PC needed. How to use it:
-[the main guide](../README.md#mhx-connect). Made by Aoratos.
+[the main guide](../../README.md#mhx-connect). Made by Aoratos.
 
-    python scripts/build_apk.py            output/MHX.apk, and web/public/download/MHX.apk for the website
-    python scripts/test_apk.py [ISO]       tests all that needs no phone on this PC; --online also asks the real servers
+    python mhx/android/build.py            output/MHX.apk, and web/public/download/MHX.apk for the website
+    python mhx/android/test.py [ISO]       tests all that needs no phone on this PC; --online also asks the real servers
 
 It needs the Android SDK (platform 36, build tools 36.1.0) and Java 17 or newer, and no Gradle or libraries.
 

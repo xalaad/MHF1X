@@ -258,7 +258,18 @@ DROPS_HINT_QUEST_X equ 360
 DROPS_HINT_QUEST_Y equ 177
 DROPS_HINT_W    equ 96
 DROPS_HINT_H    equ 23
-WISH_HINT_X     equ DROPS_HINT_QUEST_X
-WISH_HINT_Y     equ (DROPS_HINT_QUEST_Y + 25)
+WISH_HINT_X     equ (DROPS_HINT_QUEST_X - DROPS_HINT_W - 4)   ; beside it: the help text is right below
+WISH_HINT_Y     equ DROPS_HINT_QUEST_Y
+; What the armor search lists (search.asm)
+WAYS_MOST       equ 1000            ; the skill with the most has 932. In gaps of the table of letters:
+WAY_SIZE        equ 8               ; u8 class x 5, u8 0, u16 its place: the lower the easier to get
+W_ORDER         equ 6
+WAYS_GAP        equ 33              ; the first one, as in build_patch.py
+WAYS_IN_GAP     equ 40
+WAYS_CODE       equ 0x480           ; bytes of ways.asm
+MATS_GAP        equ 58              ; for the materials of a piece, behind them
+; Lines that are too long for their place go to their end and back
+SCROLL_SPEED    equ 17              ; a letter every 2^17 microseconds
+SCROLL_WAIT     equ 12              ; so many steps at each end
 SMITH_HINT_X    equ 378             ; in the piece's card, beside the amount
 SMITH_HINT_Y    equ 184

@@ -195,6 +195,9 @@ ChestTexture:   .incbin ART_PATH
 .include "data.asm"
 .include "monsters.asm"
 
+.align 4
+WaysCode:       .fill WAYS_CODE         ; filled at the end
+
 .endarea
 
 .include "smith.asm"
@@ -339,6 +342,14 @@ ChestTexture:   .incbin ART_PATH
 .area QUEST_READ
 .include "screens.asm"
 .definelabel ScreensEnd, .
+.endarea
+.close
+
+; What of the armor search has no room there is in the mod's own memory. It needs the names of that file
+.open ELF_PATH, ELF_BASE
+.org WaysCode
+.area WAYS_CODE
+.include "ways.asm"
 .endarea
 .close
 

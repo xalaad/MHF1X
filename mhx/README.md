@@ -1,25 +1,13 @@
-# MHX for Windows
+# MHX Connect
 
-The Windows program that plays Monster Hunter for the PSP together. How to use it:
-[the main guide](../README.md#mhx-connect). The phone has [its own](../android/README.md). Made by Aoratos.
+Plays Monster Hunter for the PSP together, on Windows and Android. Each app works alone and needs no other device.
+How to use them: [the main guide](../README.md#mhx-connect). Made by Aoratos.
 
-    python scripts/build_mhx.py                     output/MHX.exe, and web/public/download/MHX.zip for the website
-    python scripts/test_mhx.py EMPTY_FOLDER         tests it on a made-up PPSSPP; --online also asks the real servers
+| Folder | What is in it | Build | Test |
+|---|---|---|---|
+| [`windows/`](windows/README.md) | the Windows program, C# and WPF | `python mhx/windows/build.py` | `python mhx/windows/test.py EMPTY_FOLDER` |
+| [`android/`](android/README.md) | the Android app, Java and one HTML page | `python mhx/android/build.py` | `python mhx/android/test.py [ISO]` |
+| `shared/` | the fonts, the title pictures and the icon's script, for both | | |
 
-It needs only what every Windows 10 and 11 has: .NET Framework 4.8 and its C# 5 compiler.
-
-| File | What it does |
-|---|---|
-| `App.cs` | the start, the icon beside the clock, one program at a time |
-| `Core.cs` | watches networks and servers, writes down who comes and goes, keeps the settings |
-| `Games.cs` | the games, their halls, and what an ISO holds |
-| `Networks.cs` | the PC's networks and the search in them |
-| `Servers.cs` | public servers and their reports |
-| `Host.cs` | the PC's own server |
-| `Ppsspp.cs` | finds PPSSPP, changes its settings, starts the game |
-| `Window.xaml`, `Window.cs`, `Look.cs` | the window, what it shows, and its patterns and sounds |
-| `Pad.cs` | the controller |
-| `Test.cs` | only in the test build |
-
-The title pictures in `games/` belong to Capcom, and so does the artwork in the icon: `icon.ico` is made by `scripts/make_mhx_icon.py` from the game's own. The fonts are under
-the SIL Open Font License, beside them in `fonts/`.
+The builds go to `output/`, and to `web/public/download/` for the website. The title pictures belong to Capcom, the
+fonts are under the SIL Open Font License beside them.

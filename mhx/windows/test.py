@@ -1,8 +1,8 @@
-"""Tests MHX without its window, on a made-up PPSSPP folder and port 27399. python scripts/test_mhx.py EMPTY_FOLDER [--online]"""
+"""Tests MHX without its window, on a made-up PPSSPP folder and port 27399. python mhx/windows/test.py EMPTY_FOLDER [--online]"""
 import http.server, json, socket, struct, subprocess, sys, threading, time, zlib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 here = Path(sys.argv[1]).resolve()
 system = here / "ppsspp/memstick/PSP/SYSTEM"
 system.mkdir(parents=True)
@@ -31,7 +31,7 @@ INI = ("\ufeff[General]\r\nFirstRun = False\r\nNickNameLike = no\r\n[SystemParam
        f"proAdhocServerList = a,b\r\nRelayAdhocServerList = 10.9.9.9,{PC},x\r\nAdhocServerRelayMode = 1\r\n[Recent]\r\nFileName0 = {here.as_posix()}/gone.iso\r\nFileName1 = {mod.as_posix()}\r\n[Last]\r\nName = Čeněk\r\n")
 ini = system / "ppsspp.ini"; ini.write_bytes(INI.encode())
 own = system / "ULUS10084_ppsspp.ini"; own.write_bytes(b"[Graphics]\nScale = 2\n")
-subprocess.run([sys.executable, str(ROOT / "scripts/build_mhx.py"), "--test", str(here)], check=True)
+subprocess.run([sys.executable, str(ROOT / "mhx/windows/build.py"), "--test", str(here)], check=True)
 # in place of PPSSPP: a program that writes down what it was started with
 (here / "fake.cs").write_text('class F{static void Main(string[] a){System.IO.File.WriteAllLines(System.AppDomain.CurrentDomain.BaseDirectory+"started.txt",a);}}')
 subprocess.run([r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe", "/nologo", f"/out:{here / 'ppsspp/PPSSPPWindows64.exe'}", str(here / "fake.cs")], check=True)
@@ -159,6 +159,7 @@ try:
     s = say("state"); assert s["custom"][0]["Name"] == "Mine" and not s["hosting"]      # kept for the next start
     if "--online" in sys.argv:
         t = time.time(); all = say("public"); print("public", round(time.time() - t, 1), "s", [(o["host"], o["ms"], o["reports"], {k: sum(h["count"] for h in v) for k, v in o["halls"].items()}) for o in all]); assert len(all) > 5 and any(o["reports"] for o in all[1:])
+    else: assert say("add", host="127.0.0.1", name="Mine")["all"] == ["127.0.0.1"]      # the list is empty until the internet was asked
     assert "127.0.0.1" not in say("remove", host="127.0.0.1")["all"]
     t = time.time(); found = say("search"); print("search", found["ms"], "ms", [f["host"] for f in found["found"]])
     print("ALL PASS")
