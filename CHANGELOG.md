@@ -4,6 +4,18 @@ Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters a
 
 [Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [Technical notes](SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
 
+## [1.24.0](https://github.com/xalaad/MHF1X/releases/tag/v1.24.0): Small monsters are the same for everybody
+
+December 31, 2026
+
+**New**
+
+- Online, small monsters such as Aptonoth and Velociprey are now in the same place for every hunter, do the same, and die in the same place. In the original game each player sees their own.
+
+**Better**
+
+- It works between hunters who have this version, so everybody should update. With anybody else, small monsters stay as in the original.
+
 ## [1.23.0](https://github.com/xalaad/MHF1X/releases/tag/v1.23.0): See the ping of every hunter, and steadier online play
 
 December 31, 2026

@@ -233,6 +233,7 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 .include "extra_gate.asm"
 .include "net_gate.asm"
 .include "ping_gate.asm"
+.include "small_gate.asm"
 .close
 
 .open OVL_PATH, OVL_BASE
@@ -269,6 +270,12 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
     jal     DodgeSecond
 .org HOOK_DODGE_3
     jal     DodgeThird              ; the delay slot sets a1 = stamina
+.org HOOK_LEADER
+    jal     LeaderGate              ; small_gate.asm; the delay slot is of no use here
+.org HOOK_MONSTER_SEND
+    jal     SendGate                ; the delay slot sets t0 = message
+.org HOOK_LAST_HIT
+    jal     LastHitGate             ; the delay slot sets a0 = save
 .org HOOK_GARUGA
     jal     GarugaHook
     nop

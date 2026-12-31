@@ -179,7 +179,7 @@ PingTake:
     lw      v0, 0(t0)
     li      v1, PING_SIZE
     li      s0, PingIn
-    bne     v0, v1, @@return
+    bne     v0, v1, @@small
     nop
     lw      v0, 0(s0)
     li      v1, PING_MARK
@@ -187,8 +187,8 @@ PingTake:
     lw      v0, 4(s0)
     beqz    v0, @@asks
     li      v1, 1
-    bne     v0, v1, @@return
-    nop
+    bne     v0, v1, @@small
+    li      v0, PING_SIZE
     jal     PingPeer
     li      a0, 1
     beqz    v0, @@return
@@ -220,6 +220,11 @@ PingTake:
     li      t1, 0
     jal     PdpSend
     li      t2, 1
+    b       @@return
+    nop
+@@small:
+    jal     SmallTake               ; small.asm
+    nop
 @@return:
     lw      s1, 0x14(sp)
     lw      s0, 0x18(sp)

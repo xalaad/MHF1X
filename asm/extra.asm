@@ -3,6 +3,7 @@
 
 .include "smooth_blend.asm"
 .include "ping.asm"
+.include "small.asm"
 .if DEBUG_BUILD
 .include "debug.asm"
 .endif
@@ -94,7 +95,8 @@ ExtraEnd:
 .definelabel WorldWay, WorldLast + WORLD_MOST*W_SIZE        ; 9 floats turn, 3 way, 3 sizes
 .definelabel BoneFirst, WorldWay + 64                       ; per bucket the first bone of the last frame
 .definelabel BoneNext, BoneFirst + BONE_BUCKETS*4            ; per matrix the next one of its bucket
-.definelabel ExtraFree, BoneNext + MATRICES_MOST*4
+.definelabel SmallIn, BoneNext + MATRICES_MOST*4             ; small.asm
+.definelabel ExtraFree, SmallIn + SMALL_IN*SMALL_IN_SIZE
 .if ExtraFree > EXTRA_START + EXTRA_SIZE
     .error "the extra memory is full"
 .endif

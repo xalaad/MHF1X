@@ -7,7 +7,7 @@
 A free mod for Monster Hunter Freedom 1 (PSP, USA, ULUS-10084), and a complete guide to the game
 
 [![Website](https://img.shields.io/badge/website-mhf1x.vercel.app-24b152?style=for-the-badge)](https://mhf1x.vercel.app)
-[![Version](https://img.shields.io/badge/version-1.23.0-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
+[![Version](https://img.shields.io/badge/version-1.24.0-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
 [![License](https://img.shields.io/badge/license-MIT-7a5243?style=for-the-badge)](LICENSE)
 
 [**Patch your game**](https://mhf1x.vercel.app/patcher/) · [**MHX Connect for Android**](https://mhf1x.vercel.app/download/MHX.apk) · [**for Windows**](https://mhf1x.vercel.app/download/MHX.zip) · [Monsters](https://mhf1x.vercel.app/monsters/) · [Quests](https://mhf1x.vercel.app/quests/) · [Weapons](https://mhf1x.vercel.app/weapons/) · [Armor](https://mhf1x.vercel.app/armor/) · [Items](https://mhf1x.vercel.app/items/) · [Kitchen](https://mhf1x.vercel.app/kitchen/) · [Changelog](https://mhf1x.vercel.app/changelog/) · [Releases](https://github.com/xalaad/MHF1X/releases)
@@ -64,14 +64,18 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 4. In the village, press START and choose **MHF1X Options** to pick what you want to see.
 5. Press triangle on a quest at the counter for its drops, and on a weapon at the smith for its materials.
 
-## What is new in 1.23.0
+## What is new in 1.24.0
+
+- **Small monsters are the same for everybody**: in the original game each player sees their own Aptonoth or Velociprey, which walk, attack and die in other places than on the others' screens. Now they are in the same place, do the same, and fall the same way. It works between hunters who have this version. With anybody else it stays as in the original.
+
+## What was new in 1.23.0
 
 - **Signal and ping** of each hunter before the names, in an online Gathering Hall and in a quest. Both hunters need the mod. Alone or offline, nothing is shown.
 - **Smoother walking in the online hall**: hunters no longer cut corners or move in jumps on the others' screens. Everybody needs the new version for it.
 - **MHX 1.3**: its server now carries the hunts itself, so devices that cannot reach each other directly can play together. Update MHX on every device, and choose the server in MHX again.
 - On a server run by **MHX 1.3**, halls no longer show hunters who are gone. That could keep two people in the same hall from seeing each other.
 
-## What was new in 1.22.1
+### 1.22.1
 
 - **60 FPS**: no more flicker on bodies and arms while running in town, on the lines of menus, and in the opening movie. It now starts when your hunter is loaded.
 - **MHX makes the modded game itself**: one button takes your original ISO and the patch from the website, on the phone and on the PC, and later updates it, patches it again or deletes the old one. Your original is never touched.

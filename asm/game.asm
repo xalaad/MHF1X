@@ -372,6 +372,35 @@ PART_ACTIVE     equ 0x590           ; 9 parts of 8 bytes: u8 in use,
 PART_LEFT       equ 0x594           ;   s16 health left before the next flinch,
 PART_COUNT      equ 0x596           ;   u8 times it ran out
 TAIL_CUT_PART   equ 8               ; the part that only cutting damage to the tail wears down
+UNIT_MINE       equ 0x748           ; u8, a monster: 1 = this device leads it
+UNIT_LEADER     equ 0x749           ; u8, the place of the one who does
+UNIT_FLAGS      equ 0x640           ; bits
+UNIT_SHARED     equ 2               ; the game tells the others what it does
+SMALL_SEEN      equ 0x40000000      ; ours, the game does not use it (small.asm)
+UNIT_PENDING    equ 0x6F0           ; s16, steps until an action starts, 0 = none; two of them, 0x2C apart
+UNIT_SPOT       equ 0x230           ; 3 floats
+UNIT_TURN       equ 0x220           ; 3 words, 0x10000 = all around
+UNIT_TARGET     equ 0x528           ; 3 bytes: kind, which, hunter
+UNIT_SEED       equ 0x352           ; u16
+UNIT_MOOD       equ 0x4D9
+UNIT_4D6        equ 0x4D6
+UNIT_430        equ 0x430
+ACTION_DEAD     equ 5               ; UNIT_CLASS
+MONSTER_SHARED  equ 0x099FF12C      ; u8 in each 400-byte record per ID: bit 0 = shared online. Only large ones have it
+MONSTERS_PTR    equ 0x09A53FD0
+MONSTERS_FIRST  equ 0x1660          ; the 20 pointers in there
+QUEST_STEPS     equ 0x10            ; what is left of the time, 30 a second
+ID_ELDER        equ 10
+ID_ROCK         equ 29
+InOnlinePlay    equ 0x098D5378      ; (*ONLINE_PTR)
+HOOK_LEADER     equ 0x0990BC30      ; jal MonsterLeader, each step for each monster
+MonsterLeader   equ 0x0990CC90      ; (unit): who leads it now
+HOOK_MONSTER_SEND equ 0x09911000    ; jal SendInQuest, s4 = unit
+SendInQuest     equ 0x0888C6F4      ; (8, kind, size, 0, message)
+HOOK_LAST_HIT   equ 0x0990D5E0      ; jal OwnArea, s1 = unit without health: the game kills it only in the own area
+OwnArea         equ 0x098D5AA0      ; (save)
+MonsterApply    equ 0x099111F8      ; (unit, -, message)
+MonsterParts    equ 0x09910828      ; (unit): bits of the broken parts
 UNIT_STATUS_ON  equ 0x53E           ; u8, statuses in effect
 HUNTER_WEAPON   equ 0x50A           ; u16, in WeaponSharpness
 HUNTER_SHARP    equ 0x10F4          ; s16, then the weapon's maximum
