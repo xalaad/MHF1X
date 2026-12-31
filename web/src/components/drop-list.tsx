@@ -1,5 +1,6 @@
 "use client";
 
+import { chanceText } from "@/lib/labels";
 import { perQuest as inOneQuest, roundChance } from "@/lib/odds";
 import { useWanted } from "@/lib/plan";
 import type { Drop } from "@/lib/types";
@@ -9,7 +10,6 @@ import { ItemLink } from "./item-link";
 
 const COLOURS: [number, string][] = [[100, "text-note"], [25, "text-jade"], [10, "text-bone"], [5, "text-much"], [0, "text-most"]];
 export const chanceColour = (percent: number) => COLOURS.find(([from]) => percent >= from)![1];
-export const chanceText = (percent: number) => `${percent < 1 ? "<1" : percent}%`;
 
 /** A chance as a bar and a number, coloured by how rare it is. */
 export function Chance({ percent }: { percent: number }) {

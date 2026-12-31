@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import type { Loot, LootCell } from "@/lib/data/monsters";
-import { RANK_TEXT, RANKS } from "@/lib/labels";
-import { chanceColour, chanceText, Wanted } from "./drop-list";
+import { RANK_TEXT, RANKS, chanceText } from "@/lib/labels";
+import { chanceColour, Wanted } from "./drop-list";
 import { ItemIcon } from "./item-icon";
 import { ItemLink } from "./item-link";
 import { RankMark } from "./rank-mark";

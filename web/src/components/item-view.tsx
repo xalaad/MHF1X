@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { EFFECTS } from "@/data/effects";
-import { plural } from "@/lib/labels";
+import { plural, chanceText } from "@/lib/labels";
 import type { ItemDetails, Source, Use } from "@/lib/types";
-import { Chance, chanceText } from "./drop-list";
+import { Chance } from "./drop-list";
 import { ItemIcon } from "./item-icon";
 import { GearPicture } from "./picture";
 import { RankMark } from "./rank-mark";

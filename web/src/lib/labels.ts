@@ -74,6 +74,9 @@ export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocal
 export const carveCount = (carves: number | null) =>
   carves === null ? "From each piece that falls off in the fight" : `${plural(carves, "carve")}, one item each`;
 
+/** Not in a file of the browser: the pages of the items are made on the server. */
+export const chanceText = (percent: number) => `${percent < 1 ? "<1" : percent}%`;
+
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export const signed = (n: number) => (n > 0 ? `+${n}` : String(n).replace("-", "−"));
