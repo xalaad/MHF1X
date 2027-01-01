@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sos",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "durable_objects": { "bindings": [{ "name": "BOARD", "class_name": "Board" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Board"] }],
+  // Questions of one address in a minute
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } }],
+  // In seconds. The tests use shorter ones.
+  "vars": { "SILENCE": "180", "LONGEST": "3600", "WAIT": "25" }
+  // ADMIN_KEY is a secret: npx wrangler secret put ADMIN_KEY. Without it nobody can remove calls or block senders.
+}

@@ -40,7 +40,7 @@ function draw(art: Exclude<Feature["art"], Shots>, card: Feature["card"]) {
     <div className="flex size-full flex-col text-[6.6cqw] leading-tight">
       <p className="bar-title px-[4%]! py-[2%]!">{card!.title}</p>
       {card!.lines.map(([text, value], i) => (
-        <p key={i} className={`flex justify-between gap-2 px-[4%] py-[1.6%] whitespace-nowrap ${COLOURS[art.colours[i] ?? "none"]}`}><span className="truncate">{text}</span><span>{value}</span></p>
+        <p key={i} className={`flex justify-between gap-2 px-[4%] py-[1.2%] whitespace-nowrap ${COLOURS[art.colours[i] ?? "none"]}`}><span className="truncate">{text}</span><span>{value}</span></p>
       ))}
     </div>
   );

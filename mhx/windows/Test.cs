@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
@@ -40,6 +41,14 @@ namespace Mhx
         }
 
         static object Tell(Server s) { return new { host = s.Host, name = s.Name, place = s.Place, report = s.Report, ms = s.Ms, reports = s.Reports, all = s.Everybody, halls = s.Halls.ToDictionary(h => h.Key, h => h.Value.Select(x => new { name = x.Name, count = x.Count, hunters = x.Hunters })) }; }
+
+        static readonly List<string> news = new List<string>();
+        static object Flares(Core core)
+        {
+            lock (news) return new { live = core.Sos.Live, quests = core.Sos.Quests.Length, news = news.ToArray(),
+                flares = core.Sos.Flares.Select(f => new { id = f.Id, name = f.Name, server = f.Server, where = f.Where, quest = core.Sos.QuestOf(f) == null ? null : core.Sos.QuestOf(f).Name, free = f.Free, coming = f.Coming, stage = f.Stage }),
+                hunts = core.Sos.Hunts.Select(f => new { id = f.Id, where = f.Where, hunters = f.Hunters, names = f.Names, party = core.Sos.Party(f), size = f.Size, left = f.Left, open = f.Open }), all = core.Sos.All.Length };
+        }
 
         static object Answer(Core core, Dictionary<string, string> q)
         {
@@ -78,6 +87,10 @@ namespace Mhx
                     core.Newest = Patch.Newest();
                     { double share = 0; core.Changed += () => share = Math.Max(share, core.Making); return new { newest = core.Newest.Name, file = core.Make(get("file"), get("folder"), get("old")), share, chosen = core.Store.Game, there = core.Games.Any(g => g.File == core.Store.Game && g.Mod == "MHF1X " + core.Newest.Name) }; }
                 case "delete": Patch.Delete(Copy.Read(get("file"))); return new { gone = !File.Exists(get("file")) };
+                case "sos-watch": Task.Run(async () => { while (true) await Task.Delay(Math.Min(300, await core.Sos.Listen(CancellationToken.None))); }); core.Sos.New += f => { lock (news) news.Add(f.Id); }; return new { };
+                case "sos-hear": core.Sos.Take(get("text")); return Flares(core);
+                case "sos": return Flares(core);
+                case "sos-come": core.Sos.Come(core.Sos.Flares.First(f => f.Id == get("id"))); return new { };
                 case "log": lock (core.Log) return core.Log.Select(e => e.Text).ToArray();
                 default: throw new Exception("Unknown question");
             }
@@ -149,10 +162,32 @@ namespace Mhx
                 using (var to = File.Create(Path.Combine(folder, name + ".png"))) png.Save(to);
             };
             var tabs = (TabControl)window.FindName("Tabs");
+            tabs.SelectedIndex = 2; shoot("sos-none");
+            core.Sos.Quests = new[] { new Quest { Id = 1, Slug = "a", Name = "Absolute Power", Rank = "Low Rank", Stars = 3, Place = "Forest and Hills", Goal = "Slay a Rathalos", Monsters = new[] { "Rathalos", "Velociprey" } }, new Quest { Id = 2, Slug = "b", Name = "Two Flame Dragons", Rank = "G Rank", Stars = 7, Place = "Tower", Goal = "Slay a Teostra and a Lunastra", Monsters = new[] { "Teostra", "Lunastra" } } };
+            var now = DateTime.UtcNow - new DateTime(1970, 1, 1);
+            Func<string, string, string, string, int?, int, string, int, int, Flare> flare = (id, name, host, group, quest, free, stage, coming, ago) => new Flare { Id = id, Game = "F1", Name = name, Server = host, Hall = group, Quest = quest, Free = free, Stage = stage, Coming = coming, Rank = quest == 1 ? "low" : quest == 2 ? "g" : null, Since = (long)now.TotalMilliseconds - ago * 60000 };
+            core.Sos.Flares = new[] { flare("a", "Rowan", "socom.cc", "MHF1X200", 1, 3, "hall", 1, 0), flare("b", "Mika", "psp.mgn.pub", "MHF1X301", 2, 1, "hall", 0, 4), flare("c", "Finn", "eahub.eu", "MHPSP003", null, 2, "quest", 0, 12) };
+            core.Sos.Live = true; core.Sos.Hunts = new[] { new Flare { Id = "h", Game = "F1", Server = "socom.cc", Hall = "MHPSP005", Quest = 1, Hunters = 2, Size = 4, Stage = "quest", Ends = (long)now.TotalMilliseconds + 32 * 60000 }, new Flare { Id = "i", Game = "F1", Server = "socom.cc", Hall = "MHPSP006", Quest = 2, Hunters = 1, Size = 4, Stage = "quest", Ends = (long)now.TotalMilliseconds + 7 * 60000 } }; view.Draw(); shoot("sos");
+            foreach (var pick in new[] { Tuple.Create("", false, true), Tuple.Create("low", false, true), Tuple.Create("high", false, false), Tuple.Create("", true, false) })
+            {
+                core.Store.FlaresRank = pick.Item1; core.Running = pick.Item2;
+                if (view.Fits(core.Sos.Flares[0]) != pick.Item3) throw new Exception("notice " + pick);
+            }
+            core.Store.FlaresRank = null; core.Running = false;
+            if (view.Fits(new Flare { Name = ((TextBox)window.FindName("Nick")).Text, Rank = "low" })) throw new Exception("one's own flare is news");
+            core.Store.FlaresRank = null; core.Running = false;
+            var note = view.Notice(core.Sos.Flares[0], () => { });
+            note.Show(); note.BeginAnimation(Window.LeftProperty, null); note.Left = -4000;
+            window.Dispatcher.Invoke(new Action(() => { }), DispatcherPriority.ApplicationIdle);
+            var seen = new RenderTargetBitmap((int)note.ActualWidth, (int)note.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            seen.Render((Visual)note.Content);
+            var shot = new PngBitmapEncoder(); shot.Frames.Add(BitmapFrame.Create(seen));
+            using (var to = File.Create(Path.Combine(folder, "sos-notice.png"))) shot.Save(to);
+            note.Close();
             if (disc != null) for (int i = 0; i < 20; i++) { Thread.Sleep(20); window.Dispatcher.Invoke(new Action(() => { }), DispatcherPriority.ApplicationIdle); }
-            for (int i = 0; i < 5; i++) { tabs.SelectedIndex = i; shoot("tab" + (i + 1)); }
+            for (int i = 0; i < 5; i++) { tabs.SelectedIndex = i < 2 ? i : i + 1; shoot("tab" + (i + 1)); }
             core.Hotspot.On = true; core.Shut = new[] { "MHX", "PPSSPP" }; core.Store.HotspotName = "MHX-W2JC"; core.Store.HotspotPassword = "k7mfp2wqzt";
-            tabs.SelectedIndex = 2; view.Draw(); shoot("wifi");
+            tabs.SelectedIndex = 3; view.Draw(); shoot("wifi");
             core.Hotspot.On = false; core.Shut = new string[0]; view.Draw();
             tabs.SelectedIndex = 0;
             view.Show(@"C:\Games\PSP\Monster Hunter Freedom.iso"); shoot("plan");
@@ -181,7 +216,7 @@ namespace Mhx
             view.Step(0);
             window.Width = window.MinWidth;
             window.Height = window.MinHeight;
-            for (int i = 0; i < 2; i++) { tabs.SelectedIndex = i; shoot("small" + (i + 1)); }
+            for (int i = 0; i < 3; i++) { tabs.SelectedIndex = i; shoot("small" + (i + 1)); }
             window.Close();
         }
     }

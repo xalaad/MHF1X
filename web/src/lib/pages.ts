@@ -25,6 +25,7 @@ export const MORE: { name: string; about: string; icon: IconName; pages: Page[] 
     { href: "/kitchen/", ...texts.kitchen, icon: "town" },
     { href: "/farm/", ...texts.farm, icon: "town" },
     { href: "/gathering-hall/", ...texts.gatheringHall, icon: "town" },
+    { href: "/sos/", ...texts.sos, icon: "town" },
   ] },
   { ...texts.mod, icon: "mod", pages: [
     { href: "/patcher/", ...texts.patcher, icon: "mod" },

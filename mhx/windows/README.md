@@ -16,6 +16,7 @@ It needs only what every Windows 10 and 11 has: .NET Framework 4.8 and its C# 5 
 | `Networks.cs` | the PC's networks and the search in them |
 | `Hotspot.cs` | the PC's own Wi-Fi, for when there is no network that the phones share |
 | `Firewall.cs` | whether the Windows Firewall lets guests in, and the one click that changes it |
+| `Sos.cs`, `Flares.cs` | SOS flares and running hunts from [the service](../../sos/README.md), their page and the message for a new one. Flares are fired only in the game |
 | `Servers.cs` | public servers and their reports |
 | `Host.cs` | the PC's own server |
 | `Patch.cs` | makes the game with the mod from your own ISO and the patch of the website, replaces and deletes it |

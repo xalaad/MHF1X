@@ -1,6 +1,6 @@
 """Builds MHX for Windows, one file for Windows, with the C# compiler that comes with it, and packs it for the website.
 python mhx/windows/build.py [--test FOLDER]"""
-import hashlib, os, subprocess, sys, zipfile
+import hashlib, os, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,8 +15,18 @@ WINDOWS = [Path(os.environ["WINDIR"]) / "System32/WinMetadata" / f"Windows.{part
 test = Path(sys.argv[2]) if sys.argv[1:2] == ["--test"] else None
 out = (test or ROOT / "output") / "MHX.exe"
 out.parent.mkdir(exist_ok=True)
+try:
+    out.exists() and out.open("r+b").close()
+except PermissionError:
+    out = out.with_name("MHX_new.exe")
+    print("MHX.exe is open, so the new one is beside it.")
+sys.path.insert(0, str(ROOT / "mhx"))
+sys.dont_write_bytecode = True
+import quests
+made = tempfile.TemporaryDirectory()
+listed = quests.write(Path(made.name) / "quests.json")
 run = subprocess.run([str(NET / "csc.exe"), "/nologo", "/optimize", "/warn:4", "/codepage:65001", f"/target:{'exe' if test else 'winexe'}", f"/out:{out}", *(["/define:TEST"] if test else []),
-                      *(f"/r:{path}" for path in [*(NET / name for name in LIBRARIES), *WINDOWS]), f"/resource:{FROM / 'Window.xaml'},Window.xaml", f"/resource:{FROM / 'icon.ico'},icon.ico",
+                      *(f"/r:{path}" for path in [*(NET / name for name in LIBRARIES), *WINDOWS]), f"/resource:{FROM / 'Window.xaml'},Window.xaml", f"/resource:{FROM / 'icon.ico'},icon.ico", f"/resource:{listed},quests.json",
                       *(f"/resource:{f},{f.name}" for f in [*sorted((SHARED / "fonts").glob("*.ttf")), *sorted((SHARED / "games").glob("*.jpg"))]),
                       f"/win32icon:{FROM / 'icon.ico'}", f"/win32manifest:{FROM / 'app.manifest'}", *map(str, sorted(FROM.glob("*.cs")))], capture_output=True, text=True, errors="replace")
 print(run.stdout.strip())

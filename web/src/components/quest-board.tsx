@@ -12,9 +12,8 @@ import { useAnswer } from "@/lib/use-answer";
 import { Find } from "./find";
 import { Icon } from "./icons";
 import { Pick } from "./pick";
+import { Chosen, Sheet } from "./quest-sheet";
 import { RankMark } from "./rank-mark";
-import { QuestSide } from "./quest-view";
-import { Failed, ListShimmer } from "./states";
 import words from "#locale/quests.json" with { type: "json" };
 import { countOf, fillIn } from "@/lib/text";
 
@@ -169,30 +168,6 @@ export function QuestBoard({ quests }: { quests: QuestLine[] }) {
       </div>
       {wide === false && <Sheet open={Boolean(chosen)} onClose={close}><Chosen answer={answer} slug={shown} onOpen={open} /></Sheet>}
     </>
-  );
-}
-
-function Chosen({ answer: { data, failed, slow, again }, slug, onOpen }: { answer: ReturnType<typeof useAnswer<QuestDetails>>; slug: string | null; onOpen: (slug: string) => void }) {
-  if (failed) return <Failed again={again} />;
-  // The last one stays until the next has come, unless that takes long
-  if (data && (data.slug === slug || !slow)) return <QuestSide key={data.slug} quest={data} onOpen={onOpen} />;
-  return slow ? <ListShimmer lines={9} /> : null;
-}
-
-function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (open && !dialog.current?.open) dialog.current?.showModal();
-    if (!open) dialog.current?.close();
-  }, [open]);
-  return (
-    <dialog ref={dialog} className="sheet from-side panel" aria-label={texts.theChosenQuest} onClose={onClose} onClick={(event) => event.target === event.currentTarget && onClose()}>
-      <div className="sticky top-0 z-10 flex items-center justify-between bg-weave pl-3">
-        <strong className="text-note">{texts.quest}</strong>
-        <button type="button" className="tool" aria-label={texts.close} onClick={onClose}><Icon name="close" /></button>
-      </div>
-      {children}
-    </dialog>
   );
 }
 

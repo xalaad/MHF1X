@@ -16,6 +16,8 @@ namespace Mhx
     {
         public string Program, Ini, Game, Server, Name, HotspotName, HotspotPassword;
         public bool Hosting, Tell, Stay = true, Sounds = true;
+        public bool Flares = true, FlaresQuiet = true;                          // notices of SOS flares, and none while PPSSPP runs
+        public string FlaresRank;                                               // low, high, g, or nothing for all
         public List<string> Places = new List<string>();                        // ISOs and folders that were added
         public Dictionary<string, bool> Networks = new Dictionary<string, bool>(); // where the server was switched on or off by hand
         public List<Custom> Custom = new List<Custom>();
@@ -38,6 +40,7 @@ namespace Mhx
         public readonly Ppsspp Ppsspp = new Ppsspp();
         public readonly Host Host = new Host(HostPort);
         public readonly Hotspot Hotspot = new Hotspot();
+        public readonly Sos Sos = new Sos();
         public string[] Shut = new string[0];                       // programs the firewall keeps guests out of
         public Network[] Networks = new Network[0];
         public Server[] Public = new Server[0], Local = new Server[0];
@@ -49,9 +52,10 @@ namespace Mhx
         public event Action Changed = delegate { };
         public event Action<Entry> News = delegate { };
         readonly CancellationTokenSource stop = new CancellationTokenSource();
-        readonly SemaphoreSlim askNow = new SemaphoreSlim(0, 1), searchNow = new SemaphoreSlim(0, 1);
+        readonly SemaphoreSlim askNow = new SemaphoreSlim(0, 1), searchNow = new SemaphoreSlim(0, 1), hearNow = new SemaphoreSlim(0, 1);
         DateTime listed;
         public volatile Patch Newest;                               // the newest patch. null = the website did not say yet
+        public volatile bool Checking, Silent;                      // the website is asked for it, and it did not answer
         public volatile bool StopMaking;
         public volatile string Doing = "";                          // load, write, end
         public double Making = -1;                                  // how much of the new game is written. -1 = none is made
@@ -132,8 +136,10 @@ namespace Mhx
                 Changed();
                 await Task.Delay(60000, stop.Token);
             });
-            Loop(async () => { try { Newest = Patch.Newest(); } catch (Exception) { } Changed(); await Task.Delay(Newest == null ? 60000 : 6 * 3600000, stop.Token); });
+            Loop(async () => { AskPatch(); await Task.Delay(Silent ? 60000 : Watched ? 30 * 60000 : 6 * 3600000, stop.Token); });
             Loop(async () => { await AskPublic(); await askNow.WaitAsync(Watched ? 30000 : 120000, stop.Token); });
+            Sos.Changed += () => Changed();
+            Loop(async () => await hearNow.WaitAsync(await Sos.Listen(stop.Token), stop.Token));
             Loop(async () => { await SearchLocal(); await searchNow.WaitAsync(Watched ? 25000 : 120000, stop.Token); });
         }
 
@@ -152,6 +158,21 @@ namespace Mhx
         }
         static void Now(SemaphoreSlim which) { try { which.Release(); } catch (SemaphoreFullException) { } }
         public void Refresh() { Now(askNow); Now(searchNow); }
+        /// The flares and hunts anew, over a new connection: the old one may be dead already.
+        public void HearAgain() { Now(hearNow); Sos.Again(); }
+        public void RefreshAll() { Refresh(); HearAgain(); Task.Run(() => AskPatch()); }
+        /// Is there a newer patch? false = the website does not answer.
+        public bool AskPatch()
+        {
+            if (Checking) return !Silent;
+            Checking = true;
+            Changed();
+            try { Newest = Patch.Newest(); Silent = false; }
+            catch (Exception) { Silent = true; }
+            Checking = false;
+            Changed();
+            return !Silent;
+        }
         public void End() { stop.Cancel(); Hotspot.Stop(); Host.Use(new Address[0]); }
 
         public void LookForGames()

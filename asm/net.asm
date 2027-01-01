@@ -119,6 +119,8 @@ StartNet:
     sw      v0, N_DNS(s2)
     jal     ReadKeep
     nop
+    li      v0, NetWorld            ; the cursor always starts at Public, also after a private hall
+    sb      zero, 0(v0)
     jal     ReadSettings
     nop
     jal     MakePrefixes
@@ -247,91 +249,6 @@ CloseDns:
 NothingOpen:
     jr      ra
     nop
-
-; The file with the world and the code used last, once
-ReadKeep:
-    li      v1, NetKeepRead
-    lw      v0, 0(v1)
-    bnez    v0, NothingOpen
-    li      v0, 1
-    sw      v0, 0(v1)
-    addiu   sp, sp, -0x20
-    sw      ra, 0x1C(sp)
-    sw      s3, 0x18(sp)
-    li      a0, NetKeepPath
-    li      a1, 1
-    jal     IoOpen
-    li      a2, 0
-    bltz    v0, @@return
-    move    s3, v0
-    move    a0, s3
-    addiu   a1, sp, 0x08
-    jal     IoRead
-    li      a2, NET_KEEP_SIZE
-    sw      v0, 0x04(sp)
-    jal     IoClose
-    move    a0, s3
-    lw      v0, 0x04(sp)
-    li      v1, NET_KEEP_SIZE
-    bne     v0, v1, @@return
-    lw      v0, 0x08(sp)
-    li      t0, NetKeep
-    lw      v1, 0(t0)
-    bne     v0, v1, @@return
-    lbu     v0, 0x0C(sp)
-    sltiu   v1, v0, WORLDS
-    beqz    v1, @@return
-    addiu   t1, sp, 0x0D
-    li      t2, CODE_SIZE
-@@letter:
-    lbu     a0, 0(t1)               ; letters and digits only, or the server refuses the name
-    addiu   v1, a0, -0x30
-    sltiu   v1, v1, 10
-    bnez    v1, @@good
-    addiu   v1, a0, -0x41
-    sltiu   v1, v1, 26
-    beqz    v1, @@return
-@@good:
-    addiu   t2, t2, -1
-    bnez    t2, @@letter
-    addiu   t1, t1, 1
-    sb      v0, 4(t0)
-    addiu   t1, sp, 0x0D
-    li      t2, CODE_SIZE
-@@copy:
-    lbu     v0, 0(t1)
-    sb      v0, 5(t0)
-    addiu   t1, t1, 1
-    addiu   t2, t2, -1
-    bnez    t2, @@copy
-    addiu   t0, t0, 1
-@@return:
-    lw      s3, 0x18(sp)
-    lw      ra, 0x1C(sp)
-    jr      ra
-    addiu   sp, sp, 0x20
-
-WriteKeep:
-    addiu   sp, sp, -0x10
-    sw      ra, 0x0C(sp)
-    sw      s3, 0x08(sp)
-    li      a0, NetKeepPath
-    li      a1, 0x602               ; write, create, empty first
-    jal     IoOpen
-    li      a2, 0x1FF
-    bltz    v0, @@return
-    move    s3, v0
-    move    a0, s3
-    li      a1, NetKeep
-    jal     IoWrite
-    li      a2, NET_KEEP_SIZE
-    jal     IoClose
-    move    a0, s3
-@@return:
-    lw      s3, 0x08(sp)
-    lw      ra, 0x0C(sp)
-    jr      ra
-    addiu   sp, sp, 0x10
 
 ; What PPSSPP is set to. The settings of this game alone count before the general ones.
 ReadSettings:

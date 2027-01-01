@@ -1,5 +1,6 @@
 // What the mod changes, for the features page. The README has the same facts: keep them in step.
 // The texts are in src/locales/en/features.json, under the same ids. An id is a part of addresses: it stays when a title changes.
+import highlights from "./highlights.json" with { type: "json" };
 import texts from "#locale/features.json" with { type: "json" };
 
 type Id = keyof typeof texts.features;
@@ -47,6 +48,13 @@ const pc = (name: string): Shots => ({ shots: [`${name}.png`], kind: "window" })
 const phone = (...names: string[]): Shots => ({ shots: names.map((name) => `mhx-phone-${name}.jpg`), kind: "phone" });
 
 const LIST: { id: FeatureGroup["id"]; features: Pick<Feature, "id" | "href" | "art">[] }[] = [
+  { id: "sos", features: [
+    { id: "sos-flares", href: "/sos/", art: game("sos-fired") },
+    { id: "quest-board", href: "/gathering-hall/", art: game("quest-board") },
+    { id: "join-mid-hunt", art: game("joined") },
+    { id: "sos-notices", art: game("sos-notice") },
+    { id: "change-world", art: game("change-world") },
+  ] },
   { id: "hunt", features: [
     { id: "monster-health", art: game("fight") },
     { id: "breakable-parts", art: game("parts") },
@@ -91,6 +99,7 @@ const LIST: { id: FeatureGroup["id"]; features: Pick<Feature, "id" | "href" | "a
   { id: "mhx-connect", features: [
     { id: "mhx-on-your-phone", href: "/mhx/", art: phone("play", "patch", "online", "halls") },
     { id: "your-phone-as-the-server", href: "/mhx/", art: phone("server", "play") },
+    { id: "sos-in-mhx", href: "/mhx/", art: pc("mhx-sos") },
     { id: "four-games-one-play-button", href: "/mhx/", art: pc("mhx") },
     { id: "all-servers-with-their-halls", href: "/mhx/", art: pc("mhx-online") },
     { id: "your-pc-as-the-server", href: "/mhx/", art: pc("mhx-local") },
@@ -99,6 +108,8 @@ const LIST: { id: FeatureGroup["id"]; features: Pick<Feature, "id" | "href" | "a
   ] },
   { id: "feel", features: [
     { id: "60-fps-test", art: game("fps") },
+    { id: "faster-loading", art: { colours: ["jade", "jade", "jade", "jade"] } },
+    { id: "input-buffer", art: game("play") },
     { id: "roll-protection", art: { colours: [null, null, "jade"] } },
     { id: "camera-and-map", art: { scene: "angle" } },
     { id: "buttons-that-count", art: { scene: "buttons" } },
@@ -111,3 +122,17 @@ const LIST: { id: FeatureGroup["id"]; features: Pick<Feature, "id" | "href" | "a
 export const FEATURES: FeatureGroup[] = LIST.map(({ id, features }) => ({
   id, name: texts.groups[id], features: features.map((feature) => ({ ...feature, ...(texts.features[feature.id] as Words) })),
 }));
+
+const BY_ID = new Map<string, Feature>(FEATURES.flatMap((g) => g.features).map((f) => [f.id, f]));
+
+function pick(ids: string[]): Feature[] {
+  return ids.map((id) => {
+    const feature = BY_ID.get(id);
+    if (!feature) throw new Error(`highlights.json: there is no feature "${id}"`);
+    return feature;
+  });
+}
+
+/** What the home page shows first. Only highlights.json changes from release to release: ids from the list above, in their order. */
+export const TOP = pick(highlights.top);
+export const MORE = pick(highlights.more);

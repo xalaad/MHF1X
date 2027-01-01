@@ -15,6 +15,8 @@ final class Say {
     public static void main(String[] args) throws Exception {
         Host host = new Host(27399, () -> { });
         Server probe = new Server();
+        List<String> born = java.util.Collections.synchronizedList(new ArrayList<>());
+        Sos sos = new Sos(System.getenv("MHX_SOS"), new Sos.Ear() { @Override public void changed() { } @Override public void born(Sos.Flare f) { born.add(f.id); } });
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, "UTF-8"));
         for (String line; (line = in.readLine()) != null;) {
             Object q = Json.read(line);
@@ -27,6 +29,11 @@ final class Say {
                         host.use(at);
                         a = Json.of("open", host.open(), "problem", host.problem());
                         break;
+                    case "sos-listen": sos.listen(Json.get(q, "on") == Boolean.TRUE); a = null; break;
+                    case "sos-again": sos.again(); a = null; break;
+                    case "sos-hear": sos.take(Json.text(q, "text")); a = flares(sos, born); break;
+                    case "sos-come": sos.come(Json.text(q, "id")); a = null; break;
+                    case "sos": a = flares(sos, born); break;
                     case "people":
                         List<Object> all = new ArrayList<>();
                         for (Host.Person p : host.people()) all.add(Json.of("name", p.name, "hall", p.hall, "direct", p.direct, "game", p.game == null ? null : p.game.key));
@@ -61,10 +68,18 @@ final class Say {
                         break;
                     default: a = null;
                 }
-            } catch (Exception e) { a = Json.of("error", e.getClass().getSimpleName()); }
+            } catch (Sos.Refused e) { a = Json.of("refused", e.getMessage()); }
+            catch (Exception e) { a = Json.of("error", e.getClass().getSimpleName()); }
             System.out.println(Json.write(a));
             System.out.flush();
         }
         System.exit(0);
+    }
+    private static Object flares(Sos sos, List<String> born) {
+        List<Object> all = new ArrayList<>();
+        for (Sos.Flare f : sos.flares) all.add(f.show());
+        List<Object> hunts = new ArrayList<>();
+        for (Sos.Flare f : sos.hunts) hunts.add(Json.of("id", f.id, "where", f.where, "hunters", f.hunters, "names", f.names, "size", f.size, "ends", f.ends, "open", f.open()));
+        return Json.of("live", sos.live, "flares", all, "hunts", hunts, "news", new ArrayList<>(born));
     }
 }

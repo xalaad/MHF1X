@@ -24,7 +24,9 @@
 | `net_gate.asm` | opens the online screen before the game connects, and joins the chosen hall |
 | `net.asm`, `net_draw.asm` | the online screen: asking the servers, and drawing. Read from the disc when it opens |
 | `hunters.asm` | which hunters are drawn in an online hall |
-| `party.asm` | the health of the other hunters |
+| `party.asm`, `ping.asm`, `ping_gate.asm` | signal and ping of the other hunters, and the mod's own channel between games |
+| `hall_moves.asm` | smoother walking of others in the hall |
+| `small.asm`, `small_gate.asm` | small monsters that are the same for everybody |
 | `sharpness.asm` | the sharpness line in the blade |
 | `result.asm` | the time a quest took |
 | `sets.asm` | the item sets |
@@ -37,7 +39,8 @@
 | `dodge.asm` | how long a roll or hop is safe; in debug builds also the ways to `debug.asm` |
 | `debug.asm` | only in debug builds: the movement table, the log and the button delay |
 | `search.asm`, `ways.asm` | the search for armor sets; `ways.asm` has which pieces fit, and the order |
-| `settings.asm` | the Options screen, its tabs, and their file |
+| `settings.asm` | the settings, their defaults and their file |
+| `options.asm` | the Options screen and its groups |
 | `settings_texts.asm` | the texts of the options, in gaps of the game's table of letters |
 | `play.asm` | gathering, supplies, carving time, camera, map size, true attack, PS2 bonuses |
 | `boxes.asm`, `boxes_boot.asm`, `boxes_lobby.asm` | the bigger item and equipment boxes |
@@ -45,6 +48,19 @@
 | `kitchen.asm` | the Meal Forecast: effects and skill chances |
 | `cats.asm` | the skills of a cat, in the kitchen and at the lady who hires them |
 | `fixes.asm` | repairs of the game's own bugs |
+| `report.asm` | tells the SOS service which quest this hunter leads, and asks it for quests and flares |
+| `board.asm`, `board_paper.asm`, `board_gate.asm` | the quest board: its list, the quest's paper, and the ways to it |
+| `village.asm`, `village_gate.asm` | the quest board beside the village elder |
+| `halls.asm` | the Felyne beside the hall's quest board, who changes the world |
+| `private.asm` | the private world's code and the passwords of quests |
+| `posted.asm` | tells a quest again to hunters who came into the hall later |
+| `late.asm` | lets a hunter into a hunt that is already running |
+| `figures.asm` | asks again for hunters who would stay invisible in a hall |
+| `menu.asm`, `menu_gate.asm` | the START menu with eight rows, and the notice of SOS flares |
+| `toast.asm` | the pop-ups in the middle of the screen |
+| `buffer.asm` | the input buffer |
+| `files.asm` | faster loading |
+| `inputs.asm` | only in debug builds: every press, and what the game made of it |
 | `events.asm` | the quest list's Event entry, and reading quests from the disc |
 | `data.asm` | variables, colours, statuses, texts |
 | `monsters.asm` | names, breakable parts and icons |
@@ -67,9 +83,15 @@ The event quests go into a gap of zeros between two files, and are read by secto
 Nothing on the disc moves or changes size, because the game reads some sectors directly.
 The build stops if any other byte changes.
 
-## Adding a setting or a tab
+## Adding a setting or a group
 
-The steps are at the top of `asm/settings.asm`. Both are one more row in a table. Always add at the end, because the saved file goes by position.
+The steps are at the top of `asm/settings.asm`. A setting goes at the end of its table, because the saved file goes by position;
+`SettingOrder` says where it is shown. A row of the START menu is described in `menu.asm`, a pop-up in `toast.asm`.
+
+## The SOS service
+
+`sos/` is a Cloudflare Worker, and [its page](sos/README.md) is the contract for the game, the website and MHX. For a test without the
+real one, run `npm run dev -- --port 27480` there and build the game with `--sos-here`. Never release such a build.
 
 ## Debug builds
 

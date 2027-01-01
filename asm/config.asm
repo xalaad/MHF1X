@@ -32,9 +32,14 @@ DEFAULT_ANGLE   equ 0               ; 0 the game's, 1 wide, 2 wider
 DEFAULT_HEIGHT  equ 1               ; 0 low, 1 the game's, 2 high
 DEFAULT_MAP_SIZE equ 0              ; 0 the game's, 1 medium, 2 small
 DEFAULT_RAW     equ 1
+DEFAULT_BUFFER  equ 2               ; 0 off, 1 short, 2 normal, 3 long: BufferSteps
+DISTANCE_GAME   equ 1               ; of the camera: 0 close, 1 the game's, 2 far, 3 farther
+DEFAULT_TURN    equ 1               ; of the camera: 0 slow, 1 the game's, 2 fast, 3 faster
 DEFAULT_LINK    equ 1
 DEFAULT_SMOOTH  equ 0               ; 60 FPS
 DODGE_AUTO      equ 3
+DEFAULT_SHARE   equ 1                   ; other halls see our quests (report.asm)
+DEFAULT_NOTICE  equ 1                   ; new SOS flares are told in towns (menu.asm)
 DEFAULT_DODGE   equ DODGE_AUTO      ; roll protection: 0 the game's, 1 longer, 2 long, 3 long with 60 FPS, else the game's
 DEBUG_LIVE_MOST equ 16              ; attacks seen in one frame (debug.asm)
 DEFAULT_HALL    equ 1               ; 0 the game picks the online hall, 1 a list
@@ -66,6 +71,28 @@ TABLE_1_Z       equ 5300.0
 TABLE_2_X       equ 4911.0
 TABLE_2_Z       equ 5350.0
 LABEL_RANGE     equ 0x4945C100      ; float 900 x 900: from how far the names show
+; The Felyne who knows the other worlds (halls.asm), between the quest board and the shop, and its sign
+CAT_X           equ 5785.0
+CAT_Y           equ 25.0
+CAT_Z           equ 4585.0
+CAT_TURN        equ 0xE800
+CAT_SIZE        equ 1.25
+HALL_SIGN_X     equ 5785.0
+HALL_SIGN_Y     equ 215.0
+HALL_SIGN_Z     equ 4600.0
+BOARD_SIGN_X    equ 5525.0              ; over the quest board, for SOS flares
+BOARD_SIGN_Y    equ 260.0
+BOARD_SIGN_Z    equ 4440.0
+VILLAGE_BOARD_X equ 11490.0             ; the quest board of the village
+VILLAGE_BOARD_Y equ 10.0
+VILLAGE_BOARD_Z equ 12424.0
+VILLAGE_FRONT_X equ (-0.682)
+VILLAGE_FRONT_Z equ 0.731
+VILLAGE_UNIT    equ (512.0 * 0.86)      ; village_board.py, UNIT
+VILLAGE_SIGN_Y  equ 300.0
+VILLAGE_SPOT_X  equ 11450.0
+VILLAGE_SPOT_Z  equ 12500.0
+VILLAGE_SPOT_R  equ 150.0
 LABEL_ABOVE     equ 35.0            ; from the top of a thing to its name
 TABLE_TOP       equ 120.0
 SPOTS_FRAMES    equ 3               ; how long they stay after the player was last updated
@@ -124,8 +151,6 @@ WIN_H           equ 224
 ROWS_X          equ 130
 ROWS_Y          equ 66
 ROWS_STEP       equ 22
-OPTION_LINE     equ 296             ; between the names and the options
-OPTION_CENTRE   equ 382
 KEYS_Y          equ 236             ; the buttons at the bottom
 
 ; HP panel layout
@@ -259,12 +284,10 @@ PICTURE_Y       equ (DROPS_Y + 88)
 
 DROPS_HINT_X    equ 306
 DROPS_HINT_Y    equ 243
-DROPS_HINT_QUEST_X equ 360
-DROPS_HINT_QUEST_Y equ 177
+DROPS_HINT_QUEST_X equ 116          ; left of the help, where it covers no row
+DROPS_HINT_QUEST_Y equ 240
 DROPS_HINT_W    equ 96
 DROPS_HINT_H    equ 23
-WISH_HINT_X     equ (DROPS_HINT_QUEST_X - DROPS_HINT_W - 4)   ; beside it: the help text is right below
-WISH_HINT_Y     equ DROPS_HINT_QUEST_Y
 ; What the armor search lists (search.asm)
 WAYS_MOST       equ 1000            ; the skill with the most has 932. In gaps of the table of letters:
 WAY_SIZE        equ 8               ; u8 class x 5, u8 0, u16 its place: the lower the easier to get

@@ -17,6 +17,7 @@ It needs the Android SDK (platform 36, build tools 36.1.0) and Java 17 or newer,
 | `Patch.java` | makes the game with the mod from your own ISO and the patch of the website; `Files.java` puts it in its place |
 | `test/fake/` | a made-up Android with folders on this PC, for the tests |
 | `Server.java`, `Net.java`, `Game.java`, `Json.java` | public servers and their reports, the search in your network, the games and halls |
+| `Sos.java`, `FlareService.java` | SOS flares and running hunts from [the service](../../sos/README.md), and the message for a new one while MHX is closed. Flares are fired only in the game |
 | `Host.java`, `HostService.java` | the phone's own server, which goes on while you play |
 
 The first build makes a key in `keys/`, which is not in the repository. Android installs an update only if it is signed

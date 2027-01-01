@@ -1,10 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { forgetServer, keepServer, type OwnServer, ownServers, useOwnNow } from "@/lib/own-servers";
 import { HALLS, hunters, isHost, MOST, type OwnServerNow, type ServerNow, type ServersNow, WORLDS } from "@/lib/servers";
+import { joinable, minutesLeft, useFlares, whereIs } from "@/lib/sos";
+import type { Rank } from "@/lib/types";
 import { useAnswer } from "@/lib/use-answer";
 import { AddServer } from "./add-server";
+import { RankMark } from "./rank-mark";
 import words from "#locale/online.json" with { type: "json" };
 import { countOf, fillIn } from "@/lib/text";
 
@@ -20,8 +24,10 @@ interface Line extends ServerNow {
 }
 
 /** The servers that answer now, with their worlds, halls and hunters, like the game's own online screen. */
-export function LiveHalls() {
+export function LiveHalls({ quests }: { quests: Record<number, { name: string; slug: string; rank: Rank; stars: number }> }) {
   const { data, failed, again } = useAnswer<ServersNow>("/api/servers/");
+  const { hunts, refresh } = useFlares();
+  const [now, setNow] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
   const [world, setWorld] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
@@ -30,6 +36,11 @@ export function LiveHalls() {
   const own = guest && mine.every(({ host }) => host !== guest.host) ? [...mine, guest] : mine;
   const ownNow = useOwnNow(own, data?.at);
 
+  useEffect(() => {
+    setNow(Date.now());
+    const clock = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(clock);
+  }, []);
   useEffect(() => {
     const asked = new URLSearchParams(location.search);
     const host = asked.get("server")?.trim().toLowerCase() ?? "";
@@ -82,7 +93,7 @@ export function LiveHalls() {
     <div className="panel">
       <div className="bar-title flex flex-wrap items-center justify-between gap-x-4">
         <h2 aria-live="polite">{total ? fillIn(texts.huntersOnlineNow, { hunters: countOf(texts.nHunters, total) }) : texts.nobodyIsOnlineNow}</h2>
-        <span className="flex gap-5"><button type="button" className="link min-h-11 font-normal" onClick={() => setAdding(true)}>{texts.addAServer}</button><button type="button" className="link min-h-11 font-normal" onClick={again}>{texts.refresh}</button></span>
+        <span className="flex gap-5"><button type="button" className="link min-h-11 font-normal" onClick={() => setAdding(true)}>{texts.addAServer}</button><button type="button" className="link min-h-11 font-normal" onClick={() => { again(); refresh(); }}>{texts.refresh}</button></span>
       </div>
       <div className="grid lg:grid-cols-[19rem_1fr]">
         <div role="group" aria-label={texts.servers} className="lg:border-r lg:border-slate">
@@ -112,6 +123,7 @@ export function LiveHalls() {
           <ul className="grid gap-x-6 p-3 sm:grid-cols-2">
             {[...HALLS].map((letter, n) => {
               const inside = inWorld(at).find(({ hall }) => hall === n)?.hunters ?? [];
+              const running = hunts?.filter((hunt) => hunt.server === server.host && whereIs(hunt).world === at && whereIs(hunt).hall === n) ?? [];
               return (
                 <li key={letter} className="min-h-14 border-b border-weave-light py-1.5">
                   <div className="flex items-center gap-3">
@@ -120,6 +132,16 @@ export function LiveHalls() {
                     <span className={`numbers ml-auto ${inside.length ? "text-note" : "text-dust"}`}>{inside.length >= MOST ? texts.full : inside.length || texts.empty}</span>
                   </div>
                   {inside.length > 0 && <p className="text-base break-words">{inside.join(", ")}</p>}
+                  {running.map((hunt) => {
+                    const quest = quests[hunt.quest], left = minutesLeft(hunt, now);
+                    return quest && (
+                      <p key={hunt.id} className="flex flex-wrap items-center gap-x-2 text-base">
+                        <Link href={`/quests/${quest.slug}/`} prefetch={false} className="link">{quest.name}</Link><RankMark rank={quest.rank} stars={quest.stars} />
+                        <span className={joinable(hunt, now) === "open" ? "text-jade" : "text-ember"}>{fillIn(texts.huntersOf, { hunters: hunt.hunters, size: hunt.size })}, {left === null ? texts.waitingToLeave : countOf(texts.nMinutesLeft, left)}</span>
+                        {Boolean(hunt.names?.length) && <span className="text-dust">{hunt.names?.join(", ")}</span>}
+                      </p>
+                    );
+                  })}
                 </li>
               );
             })}

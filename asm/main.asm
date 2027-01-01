@@ -65,7 +65,7 @@
 .org HOOK_QUEST_ROW
     jal     QuestTextHook
 .org HOOK_QUEST_HELP
-    jal     QuestTextHook
+    jal     QuestHelpGate
 .org HOOK_TOWN_OPT_DRAW_1
     jal     DrawOptions
 .org HOOK_TOWN_OPT_DRAW_2
@@ -76,7 +76,60 @@
 .org HOOK_TOWN_ROW
     jal     TownTextHook
 .org HOOK_TOWN_HELP
-    jal     TownTextHook
+    jal     TownHelpGate
+.org NUMBER_CLEAR
+    addiu   a0, a0, lo(OwnNumber + 8)
+.org NUMBER_SIZE
+    addiu   a2, zero, 0x168
+.org NUMBER_START
+    lui     v1, hi(OwnNumber)
+    lw      a0, lo(OwnNumber)(v1)
+    ori     a0, a0, 1               ; it goes on
+    sw      a0, lo(OwnNumber)(v1)
+    addiu   a0, zero, 2             ; the game's
+.org HOOK_BOARD_HINT
+    jal     VillageHint             ; the delay slot sets a0
+.org HOOK_TIME_LIMIT
+    jal     TimeGate                ; the delay slot sets a3
+.org HOOK_VIEW
+    jal     CameraGate
+.org HOOK_FILES
+    j       FilesGate               ; the delay slot is empty
+.org HOOK_TOWN_MOVE
+    jal     TownMenuGate            ; the delay slot sets a3
+.org HOOK_QUEST_MOVE
+    jal     QuestMenuGate           ; the same
+.org HOOK_TOWN_BOX
+    jal     MenuBoxGate             ; the delay slot sets a3 = row
+.org HOOK_QUEST_BOX
+    jal     MenuBoxGate             ; the delay slot sets t1 = 0
+.org HOOK_TOWN_HUD
+    jal     TownHudGate             ; the delay slot sets a0 = hud
+; Two more rows: the window grows and starts higher, above the help
+.org MENU_WINDOW_TOWN + 2
+    .halfword 28
+.org MENU_WINDOW_TOWN + 6
+    .halfword 168
+.org MENU_WINDOW_TOWN + MW_TEXT_Y
+    .halfword 60
+.org MENU_WINDOW_TOWN + 0x1E
+    .halfword 58
+.org MENU_WINDOW_TOWN + 0x26
+    .halfword 38
+.org MENU_ARROW_TOWN + 2
+    .halfword 36
+.org MENU_WINDOW_QUEST + 2
+    .halfword 28
+.org MENU_WINDOW_QUEST + 6
+    .halfword 168
+.org MENU_WINDOW_QUEST + MW_TEXT_Y
+    .halfword 60
+.org MENU_WINDOW_QUEST + 0x1E
+    .halfword 58
+.org MENU_WINDOW_QUEST + 0x26
+    .halfword 38
+.org MENU_ARROW_QUEST + 2
+    .halfword 36
 .org HOOK_RESULT_1
     jal     ResultHook
 .org HOOK_RESULT_2
@@ -119,6 +172,16 @@
 .org HOOK_CAMERA
     jal     CameraStart
     nop
+.org HOOK_CAMERA_PLACE
+    jal     CameraPlace
+    nop
+.org HOOK_TURN
+    jal     CameraTurn              ; the delay slot sets a0
+.org HOOK_TURN + 0x10
+    subu    v1, zero, t9
+    move    v1, t9
+.org HOOK_BUTTONS
+    jal     GiveBuffered            ; a0 = hunter
 .org HOOK_ANGLE_1
     lui     v0, hi(AngleNow)
     lw      v0, lo(AngleNow)(v0)
@@ -213,6 +276,7 @@ ChestTexture:   .incbin ART_PATH
 .include "hall.asm"
 .include "farm.asm"
 .include "play.asm"
+.include "buffer.asm"
 .include "dodge.asm"
 .include "hunters.asm"
 .include "hall_moves.asm"
@@ -234,6 +298,9 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 .include "net_gate.asm"
 .include "ping_gate.asm"
 .include "small_gate.asm"
+.include "board_gate.asm"
+.include "menu_gate.asm"
+.include "village_gate.asm"
 .close
 
 .open OVL_PATH, OVL_BASE
@@ -319,6 +386,8 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 
 .org HOOK_SPOT
     jal     SpotHook                ; the delay slot sets a0 = player
+.org SPOT_KINDS + 4*SPOT_QUESTS
+    .word   VillageGate
 .org SPOT_KINDS + 4*SPOT_SEAT
     .word   SeatSpot
 .org MENU_STATES + 4*STATE_HALL_MEAL
@@ -333,6 +402,8 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
     jal     HallsStart
     nop
     nop
+.org HOOK_BOARD
+    jal     BoardGate               ; the delay slot sets a0
 .org HOOK_ONLINE
     j       NetGate
     nop

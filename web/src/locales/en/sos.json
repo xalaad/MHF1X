@@ -1,0 +1,79 @@
+{
+  "page": {
+    "title": "SOS Flares and hunts: play with others now",
+    "description": "Live: SOS flares and running hunts of {game} on all public servers, with the quest, its drops and how to join.",
+    "heading": "SOS Flares",
+    "intro": "Hunters who want help right now, and quests you can still join, from every public server. Choose one to see its quest and how to get there."
+  },
+  "board": {
+    "live": "Live",
+    "refresh": "Refresh",
+    "connecting": "Connecting…",
+    "lost": "Connection lost. This list may be old, trying again…",
+    "nFlares": {
+      "one": "{n} flare burning",
+      "other": "{n} flares burning"
+    },
+    "none": "No flare is burning right now",
+    "noneAbout": "This page updates by itself. Leave it open and a new flare appears here at once.",
+    "flares": "SOS flares",
+    "chosen": "The chosen flare",
+    "anyQuest": "Any quest",
+    "anyQuestAbout": "This hunter has not chosen a quest yet. Join the hall and decide together.",
+    "waiting": "Waiting in the hall",
+    "inQuest": "In the quest",
+    "inQuestAbout": "They are hunting already. If you all have MHF1X, you can still join, until the last 10 minutes.",
+    "nPlaces": {
+      "one": "{n} place free",
+      "other": "{n} places free"
+    },
+    "nComing": {
+      "one": "{n} on the way",
+      "other": "{n} on the way"
+    },
+    "by": "{name}, {time}",
+    "where": "{world}, Hall {letter}",
+    "justNow": "just now",
+    "low": "Low Rank",
+    "high": "High Rank",
+    "g": "G Rank",
+    "join": "Join {name}",
+    "stepServer": "In PPSSPP, open Settings, Networking, and set the ad hoc server to:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "stepHall": "In the game, enter the online Gathering Hall and choose:",
+    "needsMod": "This world needs the MHF1X mod.",
+    "getMod": "Get the mod",
+    "stepEasy": "MHX sets the server for you.",
+    "getMhx": "Get MHX",
+    "coming": "I'm on my way",
+    "told": "They know you are coming",
+    "tooLate": "This flare has gone out.",
+    "notTold": "That did not arrive. Try again.",
+    "gone": "This flare has gone out. Choose another one.",
+    "hunts": "Hunts now",
+    "huntsAbout": "Quests with hunters in them or waiting to leave, reported by games with MHF1X.",
+    "hunters": "{hunters} of {size} hunters",
+    "party": "Hunters:",
+    "host": "{name} (Host)",
+    "nMinutes": {
+      "one": "{n} minute left",
+      "other": "{n} minutes left"
+    },
+    "full": "All places are taken",
+    "late": "Too late to join: 10 minutes or less left",
+    "joinHunt": "Join this hunt",
+    "over": "This quest is over. Choose another one."
+  },
+  "stats": {
+    "title": "So far",
+    "flares": "Flares fired",
+    "answers": "Hunters on their way",
+    "wanted": "Most wanted quests",
+    "nFlares": {
+      "one": "{n} flare",
+      "other": "{n} flares"
+    },
+    "about": "Only these numbers are kept. A flare is deleted as soon as it goes out."
+  }
+}

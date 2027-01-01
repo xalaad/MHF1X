@@ -1,13 +1,14 @@
 """Tests the parts of MHX for Android that need no phone, on this PC: python mhx/android/test.py [ISO ...] [--online]
 
 It speaks to the app's own server like PPSSPP does, at port 27399 of this PC only."""
-import json, shutil, socket, struct, subprocess, sys, tempfile, time
+import json, os, shutil, socket, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "mhx"))
 sys.dont_write_bytecode = True
-import relay_test
+import relay_test, sos_local
+from sos_local import until
 SRC = ROOT / "mhx/android/src/app/mhf1x/mhx"
 PORT = 27399
 failed = 0
@@ -49,7 +50,8 @@ class Guest:
 
 def main():
     with tempfile.TemporaryDirectory() as t:
-        subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", t, *map(str, (SRC / f"{n}.java" for n in "Json Game Host Relay Net Server Ini Disc Patch".split())), str(ROOT / "mhx/android/test/Say.java")], check=True)
+        subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", t, *map(str, (SRC / f"{n}.java" for n in "Json Game Host Relay Net Server Ini Disc Patch Sos".split())), str(ROOT / "mhx/android/test/Say.java")], check=True)
+        service = sos_local.Service(Path(t) / "sos"); os.environ["MHX_SOS"] = service.url
         app = subprocess.Popen([shutil.which("java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", t, "app.mhf1x.mhx.Say"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
 
         def say(**q):
@@ -59,10 +61,13 @@ def main():
         for iso in [x for x in sys.argv[1:] if not x.startswith("--")]:
             folders(t, Path(iso).resolve())
         try:
+            flares(say, service)
             tests(say)
         finally:
             app.stdin.close()
             app.wait(10)
+            service.stop()
+            time.sleep(1)  # Windows lets go of its files
     print("ALL PASS" if not failed else f"{failed} FAILED")
     sys.exit(bool(failed))
 
@@ -76,6 +81,30 @@ def folders(t, iso):
     version = json.loads((ROOT / "web/src/data/patch.json").read_text())["version"]
     with tempfile.TemporaryDirectory(dir=iso.parent / "output" if (iso.parent / "output").is_dir() else iso.parent) as work:
         failed += subprocess.run([shutil.which("java"), "-cp", str(out), "app.mhf1x.mhx.Folders", str(iso), str(ROOT / "web/public/patch/mhf1x.xdelta"), version, work]).returncode
+
+
+def flares(say, service):
+    """SOS flares, against a copy of the service on this PC"""
+    old = service.fire("Early"); say(do="sos-listen", on=True)
+    s = until(lambda: (s := say(do="sos"))["live"] and s); f = s["flares"][0]
+    check("the flares that burn already are no news", len(s["flares"]) == 1 and s["news"] == [] and (f["name"], f["where"], f["quest"], f["free"], f["rank"]) == ("Early", "Public, Hall D", 1001, 3, "high"), s)
+    check("the time of a flare", abs(f["since"] / 1000 - time.time()) < 60, f["since"])
+    new = service.fire("Later", hall="MHF1X201", quest=None, rank=None, free=1)["call"]["id"]
+    s = until(lambda: len((s := say(do="sos"))["flares"]) == 2 and s); check("a new one comes at once, first in the list", s["flares"][0]["name"] == "Later" and s["flares"][0]["where"] == "Low Rank, Hall B" and s["news"] == [new], s)
+    say(do="sos-come", id=new); until(lambda: say(do="sos")["flares"][0]["coming"] == 1); check("on the way is counted", True)
+    service.ask("PUT", "/v1/calls/" + old["call"]["id"], {"free": 1, "stage": "quest"}, old["key"]); until(lambda: say(do="sos")["flares"][1]["stage"] == "quest"); check("a change is no news", say(do="sos")["news"] == [new])
+    service.ask("DELETE", "/v1/calls/" + old["call"]["id"], None, old["key"]); until(lambda: len(say(do="sos")["flares"]) == 1); check("one goes out", True)
+    for text in ('{"type":"call","call":{"id":"x","game":"F1","server":"a b","name":"X","free":1}}', '{"type":"call","call":{"id":"x","game":"F9","server":"socom.cc","name":"X","free":1}}', '{"type":"call"}', '{"type":"new thing"}', "pong"):
+        r = say(do="sos-hear", text=text); check("nonsense changes nothing", len(r["flares"]) == 1, r)
+    hunt = lambda **more: service.ask("PUT", "/v1/hunts", {"game": "F1", "server": "socom.cc", "hall": "MHPSP006", "mark": "0a1b", "by": "0a1b", "quest": 1001, "hunters": 2, "size": 4, "stage": "hall", **more})
+    hunt(); x = until(lambda: say(do="sos")["hunts"])[0]; check("a quest without a flare", (x["where"], x["hunters"], x["size"], x["ends"], x["open"]) == ("Public, Hall G", 2, 4, 0, True), x)
+    hunt(names=["Anna", "B\u202een"]); x = until(lambda: (x := say(do="sos")["hunts"][0])["names"] and x); check("its hunters are named, the host first", x["names"] == ["Anna", "Ben"], x)
+    hunt(stage="quest", left=1790); x = until(lambda: (x := say(do="sos")["hunts"][0])["ends"] and x); check("its time runs", abs(x["ends"] / 1000 - time.time() - 1790) < 5 and x["open"], x)
+    hunt(stage="quest", left=500); until(lambda: not say(do="sos")["hunts"][0]["open"]); check("nobody enters in the last ten minutes", True)
+    hunt(stage="over"); until(lambda: not say(do="sos")["hunts"]); check("and it ends, without news", say(do="sos")["news"] == [new])
+    say(do="sos-again"); time.sleep(.2); lost = service.fire("Third", quest=1001)["call"]["id"]
+    s = until(lambda: (s := say(do="sos"))["live"] and len(s["flares"]) == 2 and s); check("back after the network changed", any(f["id"] == lost for f in s["flares"]))
+    say(do="sos-listen", on=False); until(lambda: not say(do="sos")["live"]); check("stops listening", True)
 
 
 def tests(say):

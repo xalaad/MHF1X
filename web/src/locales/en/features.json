@@ -6,6 +6,7 @@
     "drawnNotACapture": "Drawn, not a capture"
   },
   "groups": {
+    "sos": "SOS Flares",
     "hunt": "Hunt",
     "drops": "Drops",
     "smith": "Smith",
@@ -15,6 +16,62 @@
     "feel": "Feel"
   },
   "features": {
+    "sos-flares": {
+      "title": "SOS Flares",
+      "short": "Call hunters from every world",
+      "text": "Fire a flare from the START menu, in the hall or in the middle of a hunt. Hunters in every world and on every public server see it, and X brings them to your side.",
+      "details": [
+        "START, then Fire SOS Flare. The same row takes it back.",
+        "It burns until the party is full, the quest ends or you leave.",
+        "Not in private halls or quests with a password, and not in the last 10 minutes.",
+        "The website and MHX show every flare too. Firing is only in the game, so a flare always stands for a real quest."
+      ],
+      "link": "Flares burning now"
+    },
+    "sos-notices": {
+      "title": "SOS notices",
+      "short": "See who needs help",
+      "text": "In towns, a small notice says which hunter needs help, and with which quest. With several flares it goes through all of them until you open the list.",
+      "details": [
+        "It stays until you have looked at the list or the flare has gone out.",
+        "START, then SOS Flares opens the list.",
+        "You don't see it while you have a quest of your own."
+      ],
+      "option": "Online, SOS Notices"
+    },
+    "quest-board": {
+      "title": "Quest boards",
+      "short": "Every open quest, live",
+      "text": "One board beside the village elder and one in the Gathering Hall list the open quests of all worlds on your server, with their hunters and the time left. X takes you to that hall and into the quest.",
+      "details": [
+        "L and R change between quests and SOS flares.",
+        "The quest's paper, its drops and the names of its hunters are one button away.",
+        "A quest with a password is marked, and X asks for it.",
+        "Quests of a private world are shown only to those who have set its code."
+      ],
+      "link": "The board on this site",
+      "option": "Online, Show my Quests"
+    },
+    "join-mid-hunt": {
+      "title": "Join a running hunt",
+      "short": "Help arrives mid-quest",
+      "text": "Other hunters can come into a quest that has already begun. They start at the camp with the host's time left, to the second.",
+      "details": [
+        "Monsters are as hurt as they were, and what was taken from the supply box is gone.",
+        "Closed in the last 10 minutes of a quest.",
+        "Everybody needs MHF1X for it."
+      ]
+    },
+    "change-world": {
+      "title": "Change World",
+      "short": "A Felyne who knows the way",
+      "text": "The Felyne beside the hall's quest board shows who is in which world and hall, and takes you there without going back to the village.",
+      "details": [
+        "It asks the server for the hunters in Public, Low Rank, High Rank, Events and Private.",
+        "Your secret code for friends is changed here too.",
+        "For another server it shows what to set in PPSSPP."
+      ]
+    },
     "monster-health": {
       "title": "Monster health",
       "short": "Name, health and bar",
@@ -24,7 +81,7 @@
         "It is the monster's own health, so the hits of the others count too.",
         "How dark its background is, you choose: Off, Low, Mid or High."
       ],
-      "option": "HUD, Monster HP"
+      "option": "Monster, Monster HP"
     },
     "breakable-parts": {
       "title": "Breakable parts",
@@ -35,7 +92,7 @@
         "An icon stands for each part: head, wings, tail and more.",
         "Broken parts give more rewards: the drop list says which."
       ],
-      "option": "HUD, Breakable parts"
+      "option": "Monster, Breakable parts"
     },
     "ailments": {
       "title": "Ailments",
@@ -46,7 +103,7 @@
         "Tranquilizer at 100% and a trap together capture it.",
         "Each hit with such a weapon or knife adds to it."
       ],
-      "option": "HUD, Ailments",
+      "option": "Monster, Ailments",
       "note": "with test monsters"
     },
     "damage-numbers": {
@@ -58,7 +115,7 @@
         "Fire is red, water blue, thunder pale yellow, dragon pink.",
         "A number with a plus is poison, paralysis, sleep or tranquilizer."
       ],
-      "option": "HUD, Damage numbers"
+      "option": "Monster, Damage numbers"
     },
     "sharpness-bar": {
       "title": "Sharpness bar",
@@ -69,7 +126,7 @@
         "Its length is what is left of the colour you have now.",
         "When it flashes, hits bounce off sooner: time for a whetstone."
       ],
-      "option": "Hunt, Sharpness Bar",
+      "option": "Display, Sharpness Bar",
       "note": "with the blade enlarged"
     },
     "party-health": {
@@ -81,7 +138,7 @@
         "It is measured between hunters who have the mod. For others it shows a dash, and alone it shows nothing.",
         "The green line under a name is still that hunter's health."
       ],
-      "option": "Hunt, Party Ping",
+      "option": "Online, Party Ping",
       "card": {
         "title": "Party",
         "lines": [
@@ -109,7 +166,7 @@
         "Square stands up.",
         "Fast Supplies takes away the wait after each item."
       ],
-      "option": "Play, Hold to Gather and Fast Supplies"
+      "option": "Controls, Hold to Gather and Fast Supplies"
     },
     "longer-carving": {
       "title": "Longer carving",
@@ -120,7 +177,7 @@
         "Only alone: online, the others' games end it after 60.",
         "After all other monsters, the time stays as it was."
       ],
-      "option": "Play, Longer Carving"
+      "option": "Controls, Longer Carving"
     },
     "quest-time": {
       "title": "Quest time",
@@ -131,7 +188,7 @@
         "Good for comparing weapons and armor.",
         "It counts from the start of the quest to its end."
       ],
-      "option": "Hunt, Quest Time"
+      "option": "Display, Quest Time"
     },
     "quest-rewards": {
       "title": "Quest rewards",
@@ -142,7 +199,7 @@
         "L and R change between rewards, carves, gathering and weakness.",
         "Treasure hunts show what each number of points pays."
       ],
-      "option": "Hunt, Drop List",
+      "option": "System, Drop List",
       "link": "Quest board"
     },
     "carves": {
@@ -197,7 +254,7 @@
         "X on a material shows where it comes from.",
         "It has a file of its own on the memory stick."
       ],
-      "option": "Hunt, Drop List",
+      "option": "System, Drop List",
       "link": "Your wishlist"
     },
     "armor-set-search": {
@@ -209,7 +266,7 @@
         "Any: every piece fits there that takes no points away.",
         "Up and down choose the place, left and right the piece."
       ],
-      "option": "Hunt, Drop List",
+      "option": "System, Drop List",
       "link": "Try the search",
       "card": {
         "title": "Sharpness +1, way 1 of 7",
@@ -242,7 +299,7 @@
         "No need to abandon a quest only to look something up.",
         "Nothing can be forged there, only looked up."
       ],
-      "option": "Hunt, Drop List",
+      "option": "System, Drop List",
       "card": {
         "title": "START, then square",
         "lines": [
@@ -279,7 +336,7 @@
         "A name in red: the box has not enough of it.",
         "The sets have a file of their own on the memory stick."
       ],
-      "option": "Hunt, Item Sets"
+      "option": "Town, Item Sets"
     },
     "farm-menu": {
       "title": "Farm menu",
@@ -349,7 +406,7 @@
         "A Great Sword with 288 and a Sword and Shield with 84 both have 60.",
         "So you can compare weapons of two classes."
       ],
-      "option": "Game, True Attack"
+      "option": "Display, True Attack"
     },
     "ps2-bonuses": {
       "title": "PS2 bonuses",
@@ -360,7 +417,7 @@
         "The farm gets its extras without a cable.",
         "The chef, the richer shop and the gifts come by luck after quests."
       ],
-      "option": "Town, PS2 Bonuses",
+      "option": "System, PS2 Bonuses",
       "card": {
         "title": "New at the smith",
         "lines": [
@@ -385,7 +442,7 @@
         "For another one, a card says what to enter, and notices the change.",
         "Square looks again, and Help says why a connection fails."
       ],
-      "option": "Town, Online Gathering Hall",
+      "option": "Online, Gathering Hall",
       "link": "Who is online now"
     },
     "list-of-halls": {
@@ -397,7 +454,7 @@
         "Left and right change the world.",
         "A private hall opens with the same five letters for all."
       ],
-      "option": "Town, Online Gathering Hall",
+      "option": "Online, Gathering Hall",
       "link": "Try the list",
       "note": "with the names blurred"
     },
@@ -431,7 +488,7 @@
         "Points pay for better rewards, row by row.",
         "The drop list shows what every row can give."
       ],
-      "option": "Hunt, Treasure Hunts"
+      "option": "Town, Treasure Hunts"
     },
     "mhx-on-your-phone": {
       "title": "MHX on your phone",
@@ -455,12 +512,23 @@
       ],
       "link": "Get MHX for Android"
     },
+    "sos-in-mhx": {
+      "title": "SOS flares in MHX",
+      "short": "Told when somebody needs help",
+      "text": "MHX shows every burning flare with its quest, server and hall, and tells you about a new one while you do something else. One button sets that server and starts your game.",
+      "details": [
+        "Choose all ranks or one, or switch the messages off.",
+        "Refresh asks again at once.",
+        "Flares are fired in the game itself: START, then Fire SOS Flare."
+      ],
+      "link": "Get MHX"
+    },
     "four-games-one-play-button": {
       "title": "Four games, one Play button",
       "short": "On Android and Windows",
       "text": "Freedom, Freedom 2, Freedom Unite and Portable 3rd, each with all your versions. Choose your hunter's name and a server: MHX writes both into PPSSPP and starts the game.",
       "details": [
-        "It makes MHF1X from your original ISO with one button, and updates it later.",
+        "It makes MHF1X from your original ISO with one button, and can make it again or look for a new patch at any time.",
         "Several ISOs of one game stand under Version.",
         "Keyboard and controller work in it, F9 plays.",
         "It changes nothing else in PPSSPP."
@@ -520,8 +588,40 @@
         "It needs twice the drawing work.",
         "When a device is too slow, it goes back to 30 by itself."
       ],
-      "option": "View, 60 FPS",
+      "option": "System, 60 FPS",
       "note": "with PPSSPP's counter in the corner"
+    },
+    "input-buffer": {
+      "title": "Input buffer",
+      "short": "Pressed early still counts",
+      "text": "Press an attack or a roll while your hunter is still busy, and it comes as soon as the game allows it. The original forgets everything pressed too early.",
+      "details": [
+        "Normal remembers a press for a third of a second.",
+        "The last press wins, so a roll replaces an attack.",
+        "It works with the weapon drawn. Nothing gets faster or stronger."
+      ],
+      "option": "Controls, Input Buffer",
+      "card": {
+        "title": "Input Buffer",
+        "lines": [
+          [
+            "Off",
+            "as the original"
+          ],
+          [
+            "Short",
+            "0.20 s"
+          ],
+          [
+            "Normal",
+            "0.33 s"
+          ],
+          [
+            "Long",
+            "0.50 s"
+          ]
+        ]
+      }
     },
     "roll-protection": {
       "title": "Roll protection",
@@ -532,7 +632,7 @@
         "A long attack can still hit you when the protection ends: roll past it, not along with it.",
         "It counts for your own hunter only, online too."
       ],
-      "option": "Play, Roll Protection",
+      "option": "Controls, Roll Protection",
       "card": {
         "title": "Roll Protection",
         "lines": [
@@ -552,20 +652,22 @@
       }
     },
     "camera-and-map": {
-      "title": "Camera and map",
-      "short": "Wider view, smaller map",
-      "text": "A view of 58 or 65 degrees instead of 50, the camera's height when a quest starts, and three sizes for the map.",
+      "title": "Camera",
+      "short": "Distance, angle, turn speed",
+      "text": "Choose how far the camera stays behind you, how wide it sees, how high it stands and how fast it turns.",
       "details": [
-        "Camera height: Low, Normal or High.",
-        "Map: Normal, Medium or Small.",
+        "Distance: Close, Normal, Far or Farther, up to half as far again.",
+        "View angle: 50, 58 or 65 degrees.",
+        "Turn speed: Slow, Normal, Fast or Faster.",
+        "The map has three sizes, in the Display group.",
         "All as in the original until you change it."
       ],
-      "option": "View"
+      "option": "Camera"
     },
     "buttons-that-count": {
       "title": "Buttons that count",
       "short": "No more lost taps",
-      "text": "The original loses very short taps, and triangle and circle when you tap them for exactly two frames. Now every press counts.",
+      "text": "The original loses very short taps, a quick second press, and triangle and circle when you tap them for exactly two frames. Now every press counts.",
       "details": [
         "Two quick presses count as two.",
         "It matters most for triangle and circle.",
@@ -608,12 +710,44 @@
     "one-options-screen": {
       "title": "One options screen",
       "short": "In START, everywhere",
-      "text": "Every feature can be switched, in towns and in quests, and your choices are kept.",
+      "text": "Seven groups for everything the mod and the game let you choose, in towns and in quests. Your choices are kept.",
       "details": [
-        "Press START, then MHF1X Options.",
-        "Tabs: HUD, Hunt, Play, View, Game and Town.",
+        "Press START, then MHF1X Options. L and R change the group.",
+        "Square puts a setting back to its default. An orange mark shows what you have changed.",
+        "Groups: Monster, Display, Camera, Controls, Online, Town and System.",
         "Kept on the memory stick, beside your saves."
       ]
+    },
+    "faster-loading": {
+      "title": "Faster loading",
+      "short": "The next area in a second",
+      "text": "The game read its files one small piece a frame. Now it reads them without the waits, in towns, quests and between areas.",
+      "details": [
+        "Measured in PPSSPP on one PC, from the button until the hunter stands there.",
+        "The hall's own connection to the others takes the rest of its time.",
+        "Other devices have other times, but the waits are gone everywhere."
+      ],
+      "card": {
+        "title": "Loading, before and now",
+        "lines": [
+          [
+            "Next area",
+            "4.3 s, now 1.1 s"
+          ],
+          [
+            "Start of a quest",
+            "4.7 s, now 2.2 s"
+          ],
+          [
+            "Kokoto Farm",
+            "4.4 s, now 1.8 s"
+          ],
+          [
+            "Gathering Hall",
+            "6.4 s, now 4.4 s"
+          ]
+        ]
+      }
     }
   },
   "view": {
@@ -631,5 +765,10 @@
     "stop": "Stop going on by itself",
     "goOn": "Go on by itself",
     "option": "In the MHF1X options: <strong>{option}</strong>"
+  },
+  "highlights": {
+    "top": "The best of MHF1X",
+    "more": "And much more",
+    "about": "All about it"
   }
 }

@@ -14,11 +14,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+import board
 import chest
 import drops
 import events
 import materials
 import vcdiff
+import village_board
 import weakness
 from gamedata import LARGE, GameData
 from gamefiles import BOOT, EBOOT, ISO_MD5, ROOT, SECTOR, open_iso
@@ -33,6 +35,12 @@ VERSION = (ROOT / "VERSION").read_text().strip()
 ELF_BASE = 0x0880326C
 ELF_SIZE = 1190128
 ELF_HOOKS = {
+    0x0888E468: 0x2484DB94, 0x0888E474: 0x24060180,
+    0x0888E4B4: 0x24040001, 0x0888E4B8: 0x3C030987, 0x0888E4BC: 0xAC64DBA4, 0x0888E4C0: 0x24040002, 0x0888E4C4: 0x3C030987,
+    0x08837F10: 0x0E2095FE, 0x0882561C: 0x0E2095FE, 0x08837C00: 0x0E20CE39, 0x0881D340: 0x0E20CE39, 0x08819A14: 0x0E20DDB7,
+    0x088F1FF0: 0x00280158, 0x088F1FF4: 0x00880080, 0x088F1FFC: 0x00480160, 0x088F200C: 0x0046015E, 0x088F2014: 0x00320160,
+    0x088EFDC0: 0x00280158, 0x088EFDC4: 0x00880080, 0x088EFDCC: 0x00480160, 0x088EFDDC: 0x0046015E, 0x088EFDE4: 0x00320160,
+    0x088F2018: 0x00300158, 0x088EFDB8: 0x00300158,
     0x088032B4: 0x012F4980, 0x0888D30C: 0x0E22C1F7, 0x0888D39C: 0x0E22C1F7, 0x0889E454: 0x0E22C1FF, 0x0889E4D4: 0x0E22C1F9,
     0x08858624: 0x0E22C1E9,
     0x08818C04: 0x54A00003, 0x08818C08: 0x30A2FFFF,
@@ -60,7 +68,10 @@ ELF_HOOKS = {
     0x08849350: 0x0E21252B, 0x08849464: 0x0E22C0C1, 0x08849374: 0x0E21265E, 0x088499BC: 0,
     0x088493A0: 0x27BDFFF0, 0x088493A4: 0xAFBF000C,
     0x08819B74: 0x0E206C87, 0x0883A884: 0x0E20CE39, 0x0883A8DC: 0x0E210713, 0x0883A960: 0x0E210713, 0x0888D538: 0x0E22C159, 0x0888D8B8: 0x0E22C14F,
-    0x088F0154: 0x01580010,
+    0x088F0154: 0x01580010, 0x08839CDC: 0x0E206690, 0x0885D554: 0x0E217037, 0x08844958: 0x0A22654A,
+    0x0886B6C8: 0x0E698FF8,
+    0x0886B110: 0x926302CB, 0x0886B114: 0x24020003, 0x0886AE14: 0x0E2064E9, 0x0886AE24: 0x2403FB82, 0x0886AE28: 0x2403047E,
+    0x088AC150: 0x0E229FCA,
 }  # address: original instruction
 MOD = (0x088C1510, 0x117A0)  # as in game.asm
 EVENT_AREA = (0x088B2E80, 0x4070)  # an event quest while the game runs, then code
@@ -79,6 +90,7 @@ LOBBY_HOOKS = {
     0x09904A04: 0x0E642FEC, 0x0990A1A0: 0x0E212969, 0x0990C098: 0x0E22A0B8,
     0x0992E720: 0x0E21C6D4, 0x09939A58: 0x0048007C,
     0x098D9B34: 0x0E20CAD3, 0x09930B4C: 0x0E20CAD3,
+    0x098E8908: 0x0E63CE68,
     0x098E3A3C: 0x3C020892, 0x098E3A40: 0x8C423A8C, 0x098E3A44: 0x804202D3,
     0x098ED838: 0x0E63BCAA, 0x098EE0DC: 0x0E63C766, 0x098EE7E8: 0x0E63BA14, 0x098EE810: 0x0E63BA14, 0x098F24DC: 0x82630069, 0x098F24E0: 0x8FBF002C,
     0x098EDFB0: 0x0E227718, 0x098EDFB4: 0x8C442738, 0x098EE000: 0x0E63BC48, 0x098EE024: 0x2A620003,
@@ -88,7 +100,7 @@ LOBBY_HOOKS = {
     0x09933210: 0x00000000, 0x09933214: 0x00000024, 0x09933218: 0x00310194, 0x0993321C: 0x00000000,
     0x09933220: 0x00000024, 0x09933224: 0x00DC0118,
     0x098EB5A0: 0x0E211C6C, 0x098EB1C0: 0x0E220219,
-    0x099049BC: 0x0E642A50, 0x0993A814: 0x09909BC8, 0x0993A060: 0x098E8E58,
+    0x099049BC: 0x0E642A50, 0x0993A814: 0x09909BC8, 0x0993A818: 0x09909CA4, 0x0993A060: 0x098E8E58,
     0x098E3940: 0x3C020898, 0x098E3944: 0x0E638FBE, 0x098E3A64: 0x3C020898, 0x098E3A68: 0x8C43A6C0, 0x098E3BC0: 0x0E639DB6,
     0x098E2B30: 0x0E21F680,
     0x09925190: 0x0E209643, 0x099252BC: 0x10000015, 0x099252C0: 0x3202FFFF, 0x0992929C: 0x10000013,
@@ -166,7 +178,7 @@ def check_changes(original, new, base, hooks, *areas):
 
 
 def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), sectors=b"", quests_path="",
-             weakness_path="", skills=b"\0\0\0", screens_paths=("", "", "", ""), test_memory=False, debug=False):
+             weakness_path="", skills=b"\0\0\0", screens_paths=("", "", "", ""), test_memory=False, debug=False, sos_here=False, quests=b"", village=b""):
     """Return patched copies of BOOT.BIN, game_sub.ovl, lobby_task.ovl and game_task.ovl, and the code of the materials and online screens
     and of the extra memory."""
     check_source()
@@ -189,6 +201,10 @@ def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), 
         skills_path, screens_path, net_path, extra_path = [Path(folder).resolve() / name for name in
                                                            ("skills.bin", "screens.bin", "net.bin", "extra.bin")]
         skills_path.write_bytes(skills)
+        board_path = Path(folder).resolve() / "board.bin"
+        board_path.write_bytes(quests)
+        village_path = Path(folder).resolve() / "village.bin"
+        village_path.write_bytes(village)
         numbers = [part for name, value in art_equs.items() for part in ("-equ", name, str(value))]
         r = subprocess.run([armips, "main.asm", "-strequ", "ART_PATH", str(art_path), *numbers,
                             "-strequ", "SECTORS_PATH", str(sectors_path), "-strequ", "QUESTS_PATH", quests_path,
@@ -198,7 +214,7 @@ def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), 
                             "-strequ", "MATERIALS_PATH", screens_paths[1],
                             "-strequ", "NET_FILE", str(net_path), "-strequ", "NET_PATH", screens_paths[2],
                             "-strequ", "EXTRA_FILE", str(extra_path), "-strequ", "EXTRA_PATH", screens_paths[3],
-                            "-equ", "TEST_MEMORY", str(int(test_memory)), "-equ", "DEBUG_BUILD", str(int(debug)),
+                            "-equ", "TEST_MEMORY", str(int(test_memory)), "-equ", "DEBUG_BUILD", str(int(debug)), "-strequ", "BOARD_PATH", str(board_path), "-equ", "BOARD_READ", str(int(bool(quests))), "-strequ", "VILLAGE_PATH", str(village_path), "-equ", "VILLAGE_READ", str(int(bool(village))), "-equ", "TEST_SOS", str(int(sos_here)),
                             "-strequ", "ELF_PATH", str(paths[0]), "-strequ", "OVL_PATH", str(paths[1]),
                             "-strequ", "LOBBY_PATH", str(paths[2]), "-strequ", "TASK_PATH", str(paths[3]),
                             "-strequ", "MOD_VERSION", VERSION,
@@ -264,12 +280,13 @@ def main():
     ap.add_argument("--unmodified", action="store_true", help="boot test: the decrypted executable without the mod")
     ap.add_argument("--test-memory", action="store_true", help="a test build that looks after the extra memory; not for the website")
     ap.add_argument("--debug", action="store_true", help="a test build with the table and log of movements (asm/debug.asm); not for the website")
+    ap.add_argument("--sos-here", action="store_true", help="a test build that talks to a copy of the SOS service on this computer (port 27480), as if on socom.cc; not for the website")
     a = ap.parse_args()
-    if (a.test_memory or a.debug) and a.out == "MHF1X_v" + VERSION:
-        a.out = "MHF1X_debug" if a.debug else "MHF1X_memory_test"
+    if (a.test_memory or a.debug or a.sos_here) and a.out == "MHF1X_v" + VERSION:
+        a.out = "MHF1X_debug" if a.debug else "MHF1X_memory_test" if a.test_memory else "MHF1X_sos_test"
     if a.check:
         assemble(find_armips(a.armips), blank(ELF_BASE, ELF_SIZE, ELF_HOOKS), blank(OVL_BASE, OVL_SIZE, OVL_HOOKS),
-                 blank(LOBBY_BASE, LOBBY_SIZE, LOBBY_HOOKS), blank(TASK_BASE, TASK_SIZE, TASK_HOOKS), test_memory=a.test_memory, debug=a.debug)
+                 blank(LOBBY_BASE, LOBBY_SIZE, LOBBY_HOOKS), blank(TASK_BASE, TASK_SIZE, TASK_HOOKS), test_memory=a.test_memory, debug=a.debug, sos_here=a.sos_here)
         if events.FOLDER.is_dir():  # not in the repository
             events.block()
         print("OK: the source assembles")
@@ -300,7 +317,7 @@ def main():
                                                       (materials.path(screens_at, drops.READ),
                                                        materials.path(sources_at, len(sources)),
                                                        materials.path(net_at, drops.READ),
-                                                       materials.path(extra_at, EXTRA_ROOM)), a.test_memory, a.debug))
+                                                       materials.path(extra_at, EXTRA_ROOM)), a.test_memory, a.debug, a.sos_here, board.build(game), village_board.read(databin)))
     if not a.unmodified:
         weak += bytes(screens_at - weakness.OFFSET - len(weak)) + screens
         weak += bytes(sources_at - weakness.OFFSET - len(weak)) + sources
@@ -350,7 +367,7 @@ def main():
     pieces.append(vcdiff.Copy(at, source.path.stat().st_size - at))
     vcdiff.write(patch, source.f, pieces)
     print("OK: %s (%d bytes)" % (patch, patch.stat().st_size))
-    if a.test_memory or a.debug:
+    if a.test_memory or a.debug or a.sos_here:
         return
     WEB_PATCH.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(patch, WEB_PATCH)

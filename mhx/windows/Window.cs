@@ -36,12 +36,12 @@ namespace Mhx
     public class CopyRow : Row { public string Title { get; set; } public string Tail { get; set; } public string File { get; set; } }
     public class LogRow { public string Time { get; set; } public string Text { get; set; } public string Where { get; set; } public Brush Color { get; set; } public Brush WhereColor { get; set; } }
 
-    class View
+    partial class View
     {
         const string Website = "https://mhf1x.vercel.app/";
         public readonly Window Window;
         readonly Core core;
-        readonly ObservableCollection<Row> views = new ObservableCollection<Row>(), servers = new ObservableCollection<Row>(), nets = new ObservableCollection<Row>(), people = new ObservableCollection<Row>(), around = new ObservableCollection<Row>(), games = new ObservableCollection<Row>(), versions = new ObservableCollection<Row>(), busiest = new ObservableCollection<Row>(), places = new ObservableCollection<Row>();
+        readonly ObservableCollection<Row> views = new ObservableCollection<Row>(), flares = new ObservableCollection<Row>(), servers = new ObservableCollection<Row>(), nets = new ObservableCollection<Row>(), people = new ObservableCollection<Row>(), around = new ObservableCollection<Row>(), games = new ObservableCollection<Row>(), versions = new ObservableCollection<Row>(), busiest = new ObservableCollection<Row>(), places = new ObservableCollection<Row>();
         readonly Brush bone, dust, jade, amber, ember;
         bool drawing, waiting, typed, busy, wifiAsked;
         string logged = "", halls = "", placeHalls = "", order = "Hunters";
@@ -79,6 +79,7 @@ namespace Mhx
             Lists();
             Online();
             Around();
+            Sos();
             Library();
             Playing();
             Adding();
@@ -204,6 +205,7 @@ namespace Mhx
             };
             Click("AddThis", AddIso);
             Click("Forge", Forge);
+            Click("CheckPatch", CheckPatch);
             Click("ShowFile", () => { if (Chosen != null) Process.Start("explorer.exe", "/select,\"" + Chosen.File + "\""); });
             Click("DeleteFile", () => { if (Chosen != null && Chosen.Made) { doomed = Chosen; Box("delete"); } });
             Click("BoxClose", CloseBox);
@@ -236,9 +238,18 @@ namespace Mhx
         Copy before, doomed;                // the version that the new one takes the place of, and the one to delete
 
         /// From the original that is here, or from the one that is chosen now.
-        void Forge()
+        async void CheckPatch()
         {
-            if (core.Making >= 0 || core.Newest == null) return;
+            var had = core.Newest;
+            bool good = await Task.Run(() => core.AskPatch());
+            Draw();
+            Say(!good ? "The website does not answer. Is this PC online?" : had != null && had.Number < core.Newest.Number ? "New: MHF1X " + core.Newest.Name + "." : "MHF1X " + core.Newest.Name + " is the newest.", !good);
+        }
+
+        async void Forge()
+        {
+            if (core.Making >= 0) return;
+            if (core.Newest == null && !await Task.Run(() => core.AskPatch()) || core.Newest == null) { Say("The website with the patch does not answer. Is this PC online?", true); return; }
             var here = Copies(Seen).FirstOrDefault(Patch.Fits);
             original = here != null ? here.File : Ask("Your original Monster Hunter Freedom, USA", "PSP games|*.iso");
             if (original == null) return;
@@ -392,7 +403,8 @@ namespace Mhx
                 var server = await Task.Run(() => core.Save(copy.Game, name, at));
                 if (play) { core.Ppsspp.Start(copy.File); Look.Horn(); }
                 typed = false;
-                Say((play ? "The game starts as " : "Saved: ") + name + " on " + server + ".", false);
+                Say((play ? "The game starts as " : "Saved: ") + name + " on " + server + "." + (play && going != null && going.Server == server ? " Enter " + going.Where + ", where " + going.Name + " waits." : ""), false);
+                if (play) going = null;
             }
             catch (Problem e) { Say(e.Message, true); }
             catch (Exception e) { Say("That did not work: " + e.Message, true); }
@@ -497,7 +509,7 @@ namespace Mhx
                 if (step != 0) return;
                 bool writing = Keyboard.FocusedElement is TextBox && !((TextBox)Keyboard.FocusedElement).IsReadOnly;
                 e.Handled = true;
-                if (e.Key == Key.F5) core.Refresh();
+                if (e.Key == Key.F5) core.RefreshAll();
                 else if (e.Key == Key.F9) { if (Find<Button>("Play").IsEnabled) Go(true); }
                 else if (e.Key == Key.Q && !writing) Turn(-1);
                 else if (e.Key == Key.E && !writing) Turn(1);
@@ -518,7 +530,7 @@ namespace Mhx
                 if (keys == 0) return;
                 if ((keys & Pad.Key.L) != 0) Turn(-1);
                 if ((keys & Pad.Key.R) != 0) Turn(1);
-                if ((keys & Pad.Key.Y) != 0) core.Refresh();
+                if ((keys & Pad.Key.Y) != 0) core.RefreshAll();
                 if ((keys & Pad.Key.Start) != 0 && step == 0 && Find<Button>("Play").IsEnabled) Go(true);
                 if ((keys & Pad.Key.A) != 0) Press(Keyboard.FocusedElement);
                 if ((keys & Pad.Key.B) != 0) Send(Key.Escape);
@@ -548,6 +560,7 @@ namespace Mhx
             else if (what is ComboBoxItem) Send(Key.Enter);
             else if (box != null) box.IsDropDownOpen = !box.IsDropDownOpen;
             else if (line != null && line.DataContext is GameRow) Find<Button>("Play").Focus();
+            else if (line != null && line.DataContext is FlareRow) Join(PickedFlare);
             else if (line != null && line.DataContext is ServerRow) PlayAt(((ServerRow)line.DataContext).Host);
         }
 
@@ -560,7 +573,7 @@ namespace Mhx
         {
             if (drawing) return;
             drawing = true;
-            try { DrawOnline(); DrawLocal(); DrawGames(); DrawLog(); DrawPlay(); }
+            try { DrawOnline(); DrawSos(); DrawLocal(); DrawGames(); DrawLog(); DrawPlay(); }
             finally { drawing = false; }
         }
 
@@ -734,10 +747,11 @@ namespace Mhx
             var newest = core.Newest;
             var had = copies.Length == 0 ? new Version(0, 0) : Number(copies[0]);
             bool wanted = newest != null && had < newest.Number;
-            Find<StackPanel>("ForgePart").Visibility = game0.Key == "F1" && newest != null ? Visibility.Visible : Visibility.Collapsed;
+            Find<StackPanel>("ForgePart").Visibility = game0.Key == "F1" ? Visibility.Visible : Visibility.Collapsed;
             Find<Button>("Forge").Style = (Style)Window.FindResource(wanted ? "Go" : "Quiet");
-            Text("ForgeName").Text = newest == null ? "" : wanted ? (had.Major > 0 ? "Update to " : "Get ") + "MHF1X " + newest.Name : "Patch it again";
-            Text("ForgeAbout").Text = newest == null ? "" : !wanted ? "You have the newest, " + newest.Name + "." : copies.Any(Patch.Fits) ? "Made from your original ISO." : "Choose your original ISO, USA.";
+            Text("ForgeName").Text = newest == null ? (had.Major > 0 ? "Patch it again" : "Patch my game") : wanted ? (had.Major > 0 ? "Update to " : "Get ") + "MHF1X " + newest.Name : "Patch it again";
+            Find<Button>("CheckPatch").IsEnabled = !core.Checking;
+            Text("ForgeAbout").Text = newest == null ? (core.Checking ? "Asking for the newest patch." : "The website does not answer.") : !wanted ? "You have the newest, " + newest.Name + "." : copies.Any(Patch.Fits) ? "Made from your original ISO." : "Choose your original ISO, USA.";
             Find<Button>("DeleteFile").Visibility = chosen != null && chosen.Made ? Visibility.Visible : Visibility.Collapsed;
             if (box == "run") Box("run");
             Text("CoverName").Text = row.Title;

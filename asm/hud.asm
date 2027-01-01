@@ -62,6 +62,8 @@ HudHook:
     nop
 .endif
 @@drawn:
+    jal     ToastGate
+    move    a0, s0
     jal     ScreensInQuest
     nop
 

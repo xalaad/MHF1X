@@ -17,12 +17,15 @@ export const metadata = pageMetadata({
 const PHONE = [
   { title: texts.swipeToYourGame, text: texts.yourNameYourServerAnd, file: "mhx-phone-play.jpg" },
   { title: texts.patchAndPatchAgain, text: texts.theModFromYourOriginal, file: "mhx-phone-patch.jpg" },
+  { title: texts.sosFlares, text: texts.whoNeedsHelpNow, file: "mhx-phone-sos.jpg" },
   { title: texts.everybodyOnline, text: texts.allServersWithTheirPing, file: "mhx-phone-online.jpg" },
   { title: texts.everyHallByName, text: texts.whoIsInWhichHall, file: "mhx-phone-halls.jpg" },
   { title: texts.yourPhoneAsTheServer, text: texts.onWiFiOrIts, file: "mhx-phone-server.jpg" },
 ];
 
 const WINDOWS = [
+  { title: texts.yourGamesInOneWindow, text: texts.yourHunterYourServer, file: "mhx.png" },
+  { title: texts.sosFlares, text: texts.flaresAndHuntsLive, file: "mhx-sos.png" },
   { title: texts.everyServerAtAGlance, text: texts.allPublicServersWithTheir, file: "mhx-online.png" },
   { title: texts.yourPcAsTheServer, text: texts.oneSwitchOnWiFi, file: "mhx-local.png" },
   { title: texts.serversOfYourOwn, text: texts.addAnyServerInThree, file: "mhx-add.png" },
@@ -41,7 +44,7 @@ export default function MhxPage() {
         </ul>
       </PageHead>
       <Section title={texts.onYourPhone}>
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {PHONE.map(({ title, text, file }) => (
             <li key={title}>
               <img src={asset(`/screens/${file}`)} alt="" width={800} height={1720} className="h-auto w-full rounded-xl border-3 border-[#c79043]" />
@@ -56,8 +59,7 @@ export default function MhxPage() {
         </ol>
       </Section>
       <Section title={texts.onWindows}>
-        <img src={asset("/screens/mhx.png")} alt={texts.mhxTheFourGamesYour} width={1240} height={800} loading="lazy" className="h-auto w-full border-2 border-jade" />
-        <ul className="mt-5 grid gap-5 sm:grid-cols-2">
+        <ul className="grid gap-5 sm:grid-cols-2">
           {WINDOWS.map(({ title, text, file }) => (
             <li key={title}>
               <img src={asset(`/screens/${file}`)} alt="" width={1240} height={800} loading="lazy" className="h-auto w-full border-2 border-jade" />
@@ -76,7 +78,7 @@ export default function MhxPage() {
       </Section>
       <Section title={texts.beforeYouStartIt}>
         <ul className="max-w-[70ch] list-disc space-y-2 pl-6 marker:text-note">
-          <li>{richText(texts.neitherAppComesFromA, { link: (inner) => <a href={`${SOURCE}/tree/main/android`} className="link">{inner}</a>, link2: (inner) => <a href={`${SOURCE}/tree/main/mhx`} className="link">{inner}</a> })}</li>
+          <li>{richText(texts.neitherAppComesFromA, { link: (inner) => <a href={`${SOURCE}/tree/main/mhx/android`} className="link">{inner}</a>, link2: (inner) => <a href={`${SOURCE}/tree/main/mhx/windows`} className="link">{inner}</a> })}</li>
           <li>{texts.itChangesOnlyTheNickname}</li>
           <li>{texts.itsServerTakesOnlyDevices}</li>
         </ul>

@@ -7,7 +7,7 @@
 A free mod for Monster Hunter Freedom 1 (PSP, USA, ULUS-10084), and a complete guide to the game
 
 [![Website](https://img.shields.io/badge/website-mhf1x.vercel.app-24b152?style=for-the-badge)](https://mhf1x.vercel.app)
-[![Version](https://img.shields.io/badge/version-1.24.0-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
+[![Version](https://img.shields.io/badge/version-1.25.0-e3c33a?style=for-the-badge)](https://mhf1x.vercel.app/changelog/)
 [![License](https://img.shields.io/badge/license-MIT-7a5243?style=for-the-badge)](LICENSE)
 
 [**Patch your game**](https://mhf1x.vercel.app/patcher/) · [**MHX Connect for Android**](https://mhf1x.vercel.app/download/MHX.apk) · [**for Windows**](https://mhf1x.vercel.app/download/MHX.zip) · [Monsters](https://mhf1x.vercel.app/monsters/) · [Quests](https://mhf1x.vercel.app/quests/) · [Weapons](https://mhf1x.vercel.app/weapons/) · [Armor](https://mhf1x.vercel.app/armor/) · [Items](https://mhf1x.vercel.app/items/) · [Kitchen](https://mhf1x.vercel.app/kitchen/) · [Changelog](https://mhf1x.vercel.app/changelog/) · [Releases](https://github.com/xalaad/MHF1X/releases)
@@ -16,9 +16,12 @@ A free mod for Monster Hunter Freedom 1 (PSP, USA, ULUS-10084), and a complete g
 
 [![The title page of the website](docs/site-home.jpg)](https://mhf1x.vercel.app)
 
+**New: SOS flares.** Call for help in the middle of a hunt, and hunters from every world and server can come to your side. [How it works](#sos-flares-and-quest-boards)
+
 **The mod** is built into the game itself: no cheat codes, no plugins. Patch your ISO once and play it in PPSSPP. Almost
 everything can be switched off in the game.
 
+- [SOS flares and quest boards](#sos-flares-and-quest-boards): see every open quest, and join one that is already running
 - Monster HP, breakable parts, status buildup and damage numbers in the hunt
 - Every drop, reward and weakness with its real chance, right at the quest counter
 - [At the smith](#materials-wishlist-and-armor-sets), triangle opens three new screens, also in a quest:
@@ -52,7 +55,7 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 | ![The menu with all ranks and stars](docs/site-menu.jpg) | ![The farm with its fields and machines](docs/site-farm.jpg) |
 | Every rank and star is one click away | Try the farm menu of the mod, and see what to plant |
 | ![The best features by kind, on the home page](docs/site-show.jpg) | ![All features of the mod](docs/site-features.jpg) |
-| The best features by kind, on the home page | All 44 features of the mod and of MHX Connect in seven groups, each with a picture or a drawing |
+| The best features by kind, on the home page | All features of the mod and of MHX Connect by kind, each with a picture or a drawing |
 | ![The page of MHX](docs/site-mhx.jpg) | ![Going online in the game](web/public/screens/live/servers.webp) |
 | MHX, to play every Monster Hunter of the PSP together | The list of servers in the game itself |
 
@@ -64,7 +67,22 @@ their upgrades, 1,357 pieces of armor, the kitchen, and a patcher that runs in y
 4. In the village, press START and choose **MHF1X Options** to pick what you want to see.
 5. Press triangle on a quest at the counter for its drops, and on a weapon at the smith for its materials.
 
-## What is new in 1.24.0
+## What is new in 1.25.0
+
+- **[SOS flares](#sos-flares-and-quest-boards)**: call for help from the START menu, in the hall or in a hunt. Hunters in every world and on every public server see it in the game, on the website and in MHX.
+- **Join a running hunt**: helpers start at the camp with the host's time left.
+- **Quest boards** in the village and in the Gathering Hall list every open quest of your server, also those of your private world.
+- **Change World**: a Felyne in the hall shows who is where, and takes you there.
+- **[Input Buffer](#controls-and-camera)**: an attack or roll pressed a little too early is no longer lost.
+- **[Camera](#controls-and-camera)**: distance and turn speed, each in four steps.
+- **Faster loading**: the next area in about 1 second instead of 4.
+- **[Options](#options)** in seven groups, with a default for each and a mark on what you have changed.
+- **MHX 1.4** shows SOS flares and quests with a message for new ones, and always offers to patch again or look for a new patch.
+- Fixed: a quick second press was lost, hunters could be invisible to each other in an online hall, and a crash of the original game at the edge of a map.
+
+For SOS flares, quest boards and joining a running hunt, everybody needs 1.25.0.
+
+## What was new in 1.24.0
 
 - **Small monsters are the same for everybody**: in the original game each player sees their own Aptonoth or Velociprey, which walk, attack and die in other places than on the others' screens. Now they are in the same place, do the same, and fall the same way. It works between hunters who have this version. With anybody else it stays as in the original.
 
@@ -107,13 +125,49 @@ All versions: [on the website](https://mhf1x.vercel.app/changelog/), in [CHANGEL
 
 ## Contents
 
+- [SOS flares and quest boards](#sos-flares-and-quest-boards): call for help, answer a call, join a running hunt
 - [In a hunt](#in-a-hunt): monster HP, breakable parts, damage numbers, sharpness, party ping
 - [Drop list](#drop-list): rewards, drops, gathering and weaknesses of every quest, with chances
 - [Materials, wishlist and armor sets](#materials-wishlist-and-armor-sets): where to get what a piece needs
 - [In town](#in-town): bigger boxes, item sets, farm menu, meal and Felyne skills, item box and kitchen where you need them
-- [60 FPS](#60-fps), [quests](#quests), [online](#online), [MHX Connect](#mhx-connect), [bug fixes](#bug-fixes) and [options](#options)
+- [Controls and camera](#controls-and-camera), [60 FPS](#60-fps), [quests](#quests), [online](#online), [MHX Connect](#mhx-connect), [bug fixes](#bug-fixes) and [options](#options)
 - [Install](#install) and [problems](#problems)
 - [The website](#the-website), [building the mod](#build) and [the project's files](#files)
+
+## SOS flares and quest boards
+
+| | |
+|---|---|
+| ![SOS Flare Fired: hunters everywhere can see your call](web/public/screens/live/sos-fired.webp) | ![A notice in the village: Aoratos needs help](web/public/screens/live/sos-notice.webp) |
+| **Fire a flare**: START, Fire SOS Flare | **Others see it** in every world, on every public server |
+| ![The list of flares with the quest's paper](web/public/screens/live/sos-list.webp) | ![A quest that two hunters are in, with its time left](web/public/screens/live/joined.webp) |
+| **Answer it**: START, SOS Flares, then X | **Join them**, also in the middle of the hunt |
+
+**Need help?** Post a quest in an online hall, or go on a hunt with one. Then press START and choose **Fire SOS Flare**. It burns until
+the party is full, the quest ends or you put it out with the same row. It is not for private worlds or quests with a
+password, and not for the last 10 minutes.
+
+**Want to help?** A notice in towns says who needs help. START, **SOS Flares** opens the list with the quest's paper, its drops
+and its hunters, and X takes you there. If the flare is on another server, a card shows the address for PPSSPP; MHX sets
+it for you. The [website](https://mhf1x.vercel.app/sos/) shows the same flares live.
+
+**Quest boards**: one beside the village elder, one in the Gathering Hall. They list the open quests of all worlds on your
+server, with their hunters and the time left. A quest with a password is marked, and X asks for it. The quests of a private
+world are shown only to those who have set its code.
+
+![The quest board with a quest's paper](web/public/screens/live/quest-board.webp)
+
+**Joining a running hunt**: you start at the camp with the host's time left. Monsters are as hurt as they were. The last 10
+minutes of a quest are closed.
+
+**Change World**: the Felyne beside the hall's quest board shows who is in which world and hall, takes you there without
+going back to the village, and changes your secret code.
+
+![Change World: the worlds and their halls](web/public/screens/live/change-world.webp)
+
+What others can see: your hunter's name, the quest, the hall and the server. **Show my Quests** in the options hides your
+quests from the boards, and a flare is always your own choice. How the service works, and what it keeps:
+[sos/README.md](sos/README.md).
 
 ## In a hunt
 
@@ -123,8 +177,8 @@ All versions: [on the website](https://mhf1x.vercel.app/changelog/), in [CHANGEL
 |---|---|
 | ![A hit on Yian Kut-Ku shows 68, and 12 for its element](web/public/screens/live/damage.webp) | ![The panel with three monsters, their ailments and parts](web/public/screens/live/ailments.webp) |
 | Damage numbers: orange is the best hitzone, and the smaller number is the element | The panel staged with test monsters, to show ailments and every kind of icon |
-| ![The quest time under the reward money](web/public/screens/live/time.webp) | ![The Play tab: Hold to Gather, Fast Supplies and Longer Carving](web/public/screens/live/play.webp) |
-| The quest time, under the reward money | Hold to Gather, Fast Supplies and Longer Carving in the options |
+| ![The quest time under the reward money](web/public/screens/live/time.webp) | ![The Controls group: Input Buffer, Roll Protection, Hold to Gather, Fast Supplies and Longer Carving](web/public/screens/live/play.webp) |
+| The quest time, under the reward money | The Controls group of the options |
 
 - **HP panel**: name, HP and bar of up to three large monsters in your area.
 - **Status buildup**: poison, paralysis, sleep and tranquilizer, in percent.
@@ -139,8 +193,6 @@ All versions: [on the website](https://mhf1x.vercel.app/changelog/), in [CHANGEL
 - **Fast supplies**: no wait after each item from the supply box.
 - **Longer carving**: 75 seconds instead of 60 after Lao-Shan Lung and Fatalis. Only alone: in an online quest the
   others' games end it after 60.
-- **Camera and map**: a wider view (58 or 65 degrees instead of 50), the camera's height when a quest starts, and a
-  smaller map. These are as in the original until you change them.
 
 | Number | Meaning |
 |---|---|
@@ -278,6 +330,27 @@ The website does the same, with your save if you like: [mix a set by skill](http
 
 *True attack: this Great Sword shows 888, and the game calculates with 185.*
 
+## Controls and camera
+
+**Input Buffer**: the original game forgets an attack or a roll that you press while your hunter is still busy. Now the last
+press is remembered for a moment and comes as soon as the game allows it. Nothing gets faster or stronger.
+
+| Choice | Remembers a press for |
+|---|---|
+| Off | not at all, as in the original |
+| Short | 0.20 s |
+| Normal | 0.33 s |
+| Long | 0.50 s |
+
+**Camera**: as in the original until you change it.
+
+- **Camera Distance**: Close, Normal, Far and Farther, up to half as far again. Walls still bring it closer.
+- **View Angle**: 50, 58 or 65 degrees.
+- **Camera Height** when a quest starts, and **Turn Speed** in four steps.
+- **Map Size** in the Display group: Normal, Medium or Small.
+
+![The Camera group of the options](web/public/screens/live/options-camera.webp)
+
 ## 60 FPS
 
 An option, off at first, and still a test. The game runs at 30 frames a second, and everything in it counts those
@@ -288,7 +361,7 @@ by itself when that takes too long.
 Your buttons feel the same. Measured on PPSSPP for Windows, from the button to the first picture of a dodge: 99 ms at
 30 FPS, 91 ms at 60. The finished picture comes after 99 and 107 ms.
 
-**Roll Protection** in the Play tab sets how long nothing can hit you at the start of a roll or hop:
+**Roll Protection** in the Controls group sets how long nothing can hit you at the start of a roll or hop:
 
 | Choice | Safe for | At 30 frames a second |
 |---|---|---|
@@ -299,7 +372,7 @@ Your buttons feel the same. Measured on PPSSPP for Windows, from the button to t
 
 The roll's length, distance and stamina never change, and it counts for your own hunter only.
 
-![The View tab with 60 FPS on, and PPSSPP's counter at 60](web/public/screens/live/fps.webp)
+![The System group with 60 FPS on](web/public/screens/live/fps.webp)
 
 ## Quests
 
@@ -347,9 +420,9 @@ Portable 3rd. Made by Aoratos.
 
 ### On Android
 
-| ![Swipe to a game and press Play](web/public/screens/mhx-phone-play.jpg) | ![All servers with their hunters](web/public/screens/mhx-phone-online.jpg) | ![The halls of a server](web/public/screens/mhx-phone-halls.jpg) | ![The phone as the server](web/public/screens/mhx-phone-server.jpg) |
+| ![Swipe to a game and press Play](web/public/screens/mhx-phone-play.jpg) | ![SOS flares and running hunts](web/public/screens/mhx-phone-sos.jpg) | ![The halls of a server](web/public/screens/mhx-phone-halls.jpg) | ![The phone as the server](web/public/screens/mhx-phone-server.jpg) |
 |---|---|---|---|
-| **Play**: swipe to your game | **Online**: every server, those around you first | **Halls**: who is where, by name | **Nearby**: your phone as the server |
+| **Play**: swipe to your game | **SOS**: who needs help now | **Online**: who is in which hall | **Nearby**: your phone as the server |
 
 1. Open `MHX.apk`. Android asks once if your browser may install apps, and Play Protect may warn, because it is not from
    a store.
@@ -360,7 +433,11 @@ Portable 3rd. Made by Aoratos.
 
 **The mod, without a PC**: with your original ISO (USA) in the folder of your games, choose Freedom and press
 **Get MHF1X**. MHX loads the newest patch from the website, makes the new game beside your original or in another open
-folder, and checks every part of it. It needs 750 MB. When a new version is out, the same place says **Update to**.
+folder, and checks every part of it. It needs 750 MB. When a new version is out, the same place says **Update to**,
+with the newest one **Patch it again**. The round arrow beside it looks for a new patch at once.
+
+**SOS**: all flares and quests to join, live. **Join** sets the server and starts your game. Switch on **Tell me about new flares**
+to get a message, also while MHX is closed. To fire a flare yourself, use the game: START, Fire SOS Flare.
 
 <img src="web/public/screens/mhx-phone-patch.jpg" width="300" alt="Before a game is made: from the original to the new file, and what happens to the old version">
 
@@ -376,13 +453,15 @@ shows in PPSSPP. How it is built: [mhx/android](mhx/android/README.md).
 
 ![MHX: the four games, the hunter, the server and Play](web/public/screens/mhx.png)
 
+![SOS flares and hunts to join](web/public/screens/mhx-sos.png)
+
 1. Close PPSSPP and start MHX. It finds PPSSPP and your ISOs. If one is missing, choose **Add an ISO**.
 2. Choose one of the four games, your hunter's name and a server. If you have several ISOs of a game, pick one under
    **Version**: the newest mod is on top, your original at the end.
 3. Press **Play**. MHX saves the name and the server in PPSSPP and starts the game.
 
 No MHF1X yet, or an older one? Press **Get MHF1X** beside the picture of the game: MHX makes it from your original ISO.
-With the newest one there, the same button says **Patch it again**. **Delete** removes a version with the mod, never an
+With the newest one there, the same button says **Patch it again**, and the one beside it looks for a new patch. **Delete** removes a version with the mod, never an
 original.
 
 | | |
@@ -397,6 +476,8 @@ The hunters in these pictures are made up.
 - **Play**: one tile for each game. Games you don't have are pale.
 - **Online**: all public servers with their ping, hunters and halls. Click a heading to sort. **Add a server** takes any
   other address in three steps.
+- **SOS**: flares and running hunts, live. **Join** sets the server and starts your game. It can tell you about a new flare
+  with a small window, and stays quiet while you play if you like.
 - **Local network**: a server on your PC for your own network, on Wi-Fi, Ethernet, a hotspot or several at once, with the
   address to enter on the phone. It also finds other servers around you.
 - **Activity**: who came and left, with a message when a hunter comes online if you want one.
@@ -415,6 +496,8 @@ Only devices of the networks you switched on get in. How it is built:
 
 - Triangle and circle are no longer ignored when you tap them for exactly two frames.
 - Very short taps, and two quick presses in a row, are no longer lost between two frames.
+- A hunter who enters an online hall is no longer invisible to others, and no longer seems to be alone.
+- A crash at the edge of a map, which the original has too.
 - Yian Garuga no longer arrives dead in "The Rage of Yian Garuga" and "Revenge of the Garuga". A save that already has
   this problem is repaired the next time you take the quest.
 - Friendship keeps growing with the same hunter on another PSP or emulator. Friends have to exchange Guild Cards again
@@ -422,27 +505,34 @@ Only devices of the networks you switched on get in. How it is built:
 
 ## Options
 
-START, **MHF1X Options**, the same in towns and in quests. Your choices are kept.
+START, **MHF1X Options**, the same in towns and in quests. L and R change the group, X or left and right change a setting, and
+square puts it back to its default. An orange mark shows what you have changed. Your choices are kept.
 
 ![MHF1X Options in the START menu](web/public/screens/live/menu.webp)
 
 ![MHF1X Options](web/public/screens/live/options.webp)
 
-| Tab | Option | At first |
+| Group | Option | Default |
 |---|---|---|
-| HUD | Monster HP, Ailments, Breakable parts, Damage numbers, Ailment numbers | On |
-| HUD | Panel background: Off, Low, Mid, High | Mid |
-| Hunt | Party Ping, Drop List, Sharpness Bar, Quest Time, Item Sets, Treasure Hunts | On |
-| Play | Hold to Gather, Fast Supplies, Longer Carving | On |
-| Play | Roll Protection: Normal, Longer, Long, Auto | Auto |
-| View | 60 FPS (test) | Off |
-| View | View Angle: Normal, Wide, Wider | Normal |
-| View | Camera Height: Low, Normal, High | Normal |
-| View | Map Size: Normal, Medium, Small | Normal |
-| Game | Status Display, Map Display, Targeting, Camera Type, Camera Settings | the game's own options |
-| Game | True Attack | On |
-| Town | Online Gathering Hall: Manual shows the online screen, Auto lets the game pick one | Manual |
-| Town | Meal Forecast, Felyne Skills, Item Box and Kitchen, Farm Menu, PS2 Bonuses | On |
+| Monster | Monster HP, Ailments, Breakable parts, Damage numbers, Ailment numbers | On |
+| Monster | Panel background: Off, Low, Mid, High | Mid |
+| Display | Sharpness Bar, Quest Time, True Attack | On |
+| Display | Map Size: Normal, Medium, Small | Normal |
+| Display | Status Display, Map Display | the game's own options |
+| Camera | Camera Distance: Close, Normal, Far, Farther | Normal |
+| Camera | View Angle: Normal, Wide, Wider | Normal |
+| Camera | Camera Height: Low, Normal, High | Normal |
+| Camera | Turn Speed: Slow, Normal, Fast, Faster | Normal |
+| Camera | Camera Type, Camera Direction | the game's own options |
+| Controls | Input Buffer: Off, Short, Normal, Long | Normal |
+| Controls | Roll Protection: Normal, Longer, Long, Auto | Auto |
+| Controls | Hold to Gather, Fast Supplies, Longer Carving | On |
+| Controls | Targeting | the game's own option |
+| Online | Gathering Hall: Manual shows the online screen, Auto lets the game pick a hall | Manual |
+| Online | Show my Quests, SOS Notices, Party Ping | On |
+| Town | Item Box and Kitchen, Item Sets, Farm Menu, Meal Forecast, Felyne Skills, Treasure Hunts | On |
+| System | 60 FPS (test) | Off |
+| System | Drop List, PS2 Bonuses | On |
 
 ## Install
 
@@ -475,7 +565,7 @@ Then play the new ISO with your usual save.
 | The patcher refuses the file | It says why: a compressed copy (CSO, CHD), another version, or an ISO that is already patched. It needs the original |
 | The mod is not there | You loaded a savestate from before. Load your save in the game |
 | The options are back to the start | They are in a file on the memory stick, beside your saves. Use the same PPSSPP folder |
-| 60 FPS stutters | Switch it off in the View tab. It is still a test |
+| 60 FPS stutters | Switch it off in the System group. It is still a test |
 | You want the original back | Play your original ISO. The save works in both |
 
 ## The website
@@ -535,7 +625,10 @@ To see every movement, attack and dodge while you play, make a [debug build](CON
 ## Files
 
 - `asm/`: the mod, in MIPS assembly.
-- `scripts/build_patch.py`: assembles it and patches a copy of the ISO.
+- `scripts/build_patch.py`: assembles it and patches a copy of the ISO. `scripts/board.py` and `scripts/village_board.py`: the signs of
+  the quest boards and the board of the village, made from your disc.
+- `sos/`: the [service](sos/README.md) for SOS flares and quest boards.
+- `mhx/`: [MHX Connect](mhx/README.md) for Windows and Android.
 - `web/`: the website. `web/public/screens/`: the captures of the game on it and on this page.
 - `scripts/export_web.py`: makes the website's data, models, pictures and music from your ISO. `scripts/site_db.py`: its
   database and the checks. `scripts/models.py` and `scripts/pictures.py`: the game's 3D models and pictures of them.

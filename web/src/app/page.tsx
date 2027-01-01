@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DOWNLOADS } from "@/app/mhx/downloads";
 import { FeatureShow } from "@/components/feature-show";
-import { HeroHunt } from "@/components/hero-hunt";
+import { Highlights } from "@/components/highlights";
 import { JsonLd } from "@/components/json-ld";
 import { Patcher } from "@/components/patcher";
-import { monsterBySlug } from "@/lib/data/monsters";
 import { monsterPicture, weaponPicture } from "@/lib/paths";
 import { absolute, asset, AUTHOR, GAME, NAME, pageMetadata, SOURCE, VERSION } from "@/lib/site";
 import words from "#locale/pages.json" with { type: "json" };
@@ -20,8 +19,6 @@ export const metadata: Metadata = {
   title: { absolute: fillIn(texts.nameGameModQuestsDrops, { name: NAME, game: GAME }) },
 };
 
-const PREY = ["rathalos", "kirin", "gravios", "lao-shan-lung", "crimson-fatalis"];
-
 const CHOICES: { href: string; look: string; picture: string; name: string; about: string }[] = [
   { href: "#patch", look: "green", picture: "/game/carving.webp", name: texts.patchMyGame, about: fillIn(texts.versionVersionRightOnThis, { version: VERSION }) },
   { href: "/monsters/", look: "red", picture: monsterPicture("rathalos", "small"), name: texts.huntAMonster, about: texts.whereToHitItWhat },
@@ -30,16 +27,15 @@ const CHOICES: { href: string; look: string; picture: string; name: string; abou
 ];
 
 export default function Home() {
-  const prey = PREY.map((slug) => monsterBySlug(slug)!).map(({ slug, name, zones }) => ({ slug, name, zones: zones[0] }));
   return (
     <>
-      <section className="dawn isolate grid items-center gap-x-8 gap-y-4 py-4 md:min-h-[calc(100svh-3.75rem)] md:grid-cols-[1fr_1.25fr]">
+      <section className="dawn isolate grid items-center gap-x-8 gap-y-4 py-4 md:min-h-[calc(100svh-3.75rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <div>
           <h1 className="carved gold text-6xl leading-none sm:text-7xl lg:text-8xl">{NAME}</h1>
           <p className="mt-3 max-w-[28ch] text-xl font-bold text-balance sm:text-2xl">{fillIn(texts.gameWithEverythingTheGame, { game: GAME })}</p>
           <ul className="mt-6 hidden gap-2 md:grid"><Choices /></ul>
         </div>
-        <HeroHunt prey={prey} />
+        <Highlights />
         <ul className="grid gap-2 md:hidden"><Choices /></ul>
       </section>
 

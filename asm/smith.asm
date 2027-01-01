@@ -230,14 +230,6 @@ ScreensMenuHook:
     j       QuestMenuHook
     nop
 
-; Beside the hint of the drop list: (a0 = hud)
-WishHint:
-    li      a1, WISH_HINT_X
-    li      a2, WISH_HINT_Y
-    li      a3, TextWishHint
-    j       DrawHint
-    nop
-
 .align 4
 ScreensOpen:    .word 0
 ScreensKeep:    .byte 0, 0, 0, 0, 7, 0      ; the search: 3 skills, bowgun, rarity, only what one has or can make
@@ -252,7 +244,6 @@ WishesPath:     .asciiz "ms0:/PSP/SAVEDATA/MHF1XWSH.BIN"
 .org GAPS + 12*512
 .area GAP_SIZE
 TextSmithHint:  .asciiz "~B02 Materials"
-TextWishHint:   .asciiz "~B03 Wishlist"
 ScreensPath:    .asciiz SCREENS_PATH
 MaterialsPath:  .asciiz MATERIALS_PATH
 .endarea
@@ -297,15 +288,15 @@ TextAnyPiece:   .asciiz "Any piece"
 .org GAPS + 15*512
 .area GAP_SIZE
 TextChooseSkill: .asciiz "Choose at least one skill first."
-KeysAll:        .asciiz "~B04~B05 Tab  ~B00 Back  Left, right: Page"
+KeysAll:        .asciiz "~B00 Back  Left, right: Page"
 KeysWish:       .asciiz "~B03 Add to wishlist  ~B00 Back  Left, right: Page"
 .endarea
 .org GAPS + 16*512
 .area GAP_SIZE
 KeysUnwish:     .asciiz "~B03 Off the wishlist  ~B00 Back  Left, right: Page"
-KeysWishAll:    .asciiz "~B04~B05 Tab  ~B01 Where to get it all  ~B00 Back"
+KeysWishAll:    .asciiz "~B01 Where to get it all  ~B00 Back"
 KeysWishes:     .asciiz "~B01 Where to get it  ~B03 Take off  ~B00 Back"
-KeysForm:       .asciiz "~B04~B05 Tab  ~B01 Choose  ~B00 Back"
+KeysForm:       .asciiz "~B01 Choose  ~B00 Back"
 KeysSkills:     .asciiz "~B01 Choose  ~B00 Back  Left, right: Page"
 .endarea
 
@@ -401,7 +392,8 @@ PadSamples:
     blez    v0, @@return
     lui     t0, hi(PAD_HELD)
     lw      t1, lo(PAD_HELD)(t0)
-    move    t2, t1                  ; the sample before
+    lui     t2, hi(PadLast)
+    lw      t2, lo(PadLast)(t2)     ; the sample before. Not PAD_HELD: there a short press is still down when it comes again
     li      t3, 0                   ; pressed in any
     addiu   t4, sp, 0x10
     move    t5, v0
@@ -424,6 +416,8 @@ PadSamples:
     addiu   t5, t5, -1
     bnez    t5, @@sample
     addiu   t4, t4, 16
+    lui     t7, hi(PadLast)
+    sw      t6, lo(PadLast)(t7)
     andi    t3, t3, 0xFFFF          ; not HOME and HOLD
     nor     t7, t3, zero
     and     t1, t1, t7
@@ -435,8 +429,20 @@ PadSamples:
     sw      t5, 0(a0)
     sw      t6, 4(a0)
     sw      t7, 8(a0)
+.if DEBUG_BUILD
+    lui     t0, hi(ExtraState)
+    lw      t0, lo(ExtraState)(t0)
+    bgez    t0, @@return
+    sw      v0, 0x54(sp)
+    addiu   a0, sp, 0x10
+    move    a1, v0
+    jal     InputPad
+    move    a2, t3
+    lw      v0, 0x54(sp)
+.endif
 @@return:
     lw      ra, 0x5C(sp)
     jr      ra
     addiu   sp, sp, 0x60
+PadLast:        .word 0
 .endarea

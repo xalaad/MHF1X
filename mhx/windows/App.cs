@@ -14,7 +14,7 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyDescription("Monster Hunter on the PSP, online from one window")]
 [assembly: AssemblyCompany("Aoratos")]
 [assembly: AssemblyCopyright("Made by Aoratos, MIT License. https://github.com/xalaad/MHF1X")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 
 namespace Mhx
 {
@@ -60,10 +60,10 @@ namespace Mhx
                 window.Closing += (o, e) =>
                 {
                     if (leaving) return;
-                    if (!((core.Store.Hosting || core.Hotspot.On) && core.Store.Stay) && !core.Store.Tell) { leaving = true; app.Shutdown(); return; }
+                    if (!((core.Store.Hosting || core.Hotspot.On || core.Store.Flares) && core.Store.Stay) && !core.Store.Tell) { leaving = true; app.Shutdown(); return; }
                     e.Cancel = true;
                     window.Hide();
-                    if (!told) sign.ShowBalloonTip(5000, "MHX keeps running", core.Store.Hosting ? "Your server stays on. To stop it, right-click this icon." : "It tells you when a hunter comes online. To stop it, right-click this icon.", Forms.ToolTipIcon.Info);
+                    if (!told) sign.ShowBalloonTip(5000, "MHX keeps running", core.Store.Hosting ? "Your server stays on. To stop it, right-click this icon." : "It tells you when a hunter " + (core.Store.Flares ? "fires an SOS flare" : "comes online") + ". To stop it, right-click this icon.", Forms.ToolTipIcon.Info);
                     told = true;
                 };
                 var last = DateTime.MinValue;
@@ -74,6 +74,7 @@ namespace Mhx
                     last = DateTime.UtcNow;
                     sign.ShowBalloonTip(5000, news.Where, news.Text, Forms.ToolTipIcon.None);
                 }));
+                core.Sos.New += flare => window.Dispatcher.BeginInvoke(new Action(() => { if (view.Wants(flare)) { view.Notice(flare, open).Show(); Look.Call(); } }));
                 core.Changed += () => window.Dispatcher.BeginInvoke(new Action(() =>
                 {
                     int here = core.Host.People().Length;

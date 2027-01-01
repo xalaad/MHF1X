@@ -104,6 +104,11 @@ HOOK_SPOT       equ 0x099049BC      ; jal FindSpot
 FindSpot        equ 0x0990A940      ; (player): sets PLAYER_SPOT
 SPOT_KINDS      equ 0x0993A7F8      ; code address per kind; s1 = menu, s3 = player
 SPOT_DONE       equ 0x0990A020
+SPOT_BOARD      equ 0x09909CA4      ; the code for the quest board
+HOOK_BOARD_HINT equ 0x08839CDC      ; jal IsOnlineToo: the text at the quest board
+IsOnlineToo     equ 0x08819A40
+HOOK_TIME_LIMIT equ 0x0885D554      ; jal QuestPrint: "Time limit: %d min.", at the start of a quest
+QuestPrint      equ 0x0885C0DC      ; (quest, to, text, ...)
 SPOT_SIT        equ 0x09909BC8      ; the code for seats; 0x90(sp) = place, s2 = angle
 MENU_PTR        equ 0x09942138      ; its state is its first word
 PLAYER_ACTION   equ 0x2C9           ; u8
@@ -132,6 +137,7 @@ STATE_HALL_MEAL equ 0x1E            ; does nothing in the game, and is never set
 PLAYER_X        equ 0x230           ; float x, y, z
 PLAYER_SPOT     equ 0x534           ; spot or 0
 SAVE_ROOM       equ 0x4998          ; u8
+SAVE_TOWN       equ 0x49A0          ; bit 0: in a town
 SAVE_ROOM_NONE  equ 0xFF            ; no character is loaded
 ROOM_HALL       equ 0x18
 ROOM_VILLAGE    equ 0x57
@@ -220,6 +226,8 @@ SCENE_HUNTERS   equ 0x4C            ; network addresses of the 4 hunters drawn, 
 LOADER_PTR      equ 0x09942690
 NETWORK_STATE   equ 0xC61           ; u8: 2 in the hall, 3 in a quest that waits, 4 and 5 leaving
 NETWORK_IN_HALL equ 2
+NW_OWN_SECRET   equ 0x874               ; the password of the quest that we posted
+NW_GIVEN_SECRET equ 0xC34               ; and the one we gave to join
 MEMBERS         equ 0x2BC           ; everybody in the hall
 MEMBER_COUNT    equ 0x873           ; s8
 MEMBER_SIZE     equ 0x68            ; starts with the network address
@@ -241,6 +249,7 @@ SAVE_LOOK       equ 0x38
 
 ; Going online: the online menu's state machine at 0x098E3708 (lobby_task.ovl), and the internet functions,
 ; which the game has but does not use
+HOOK_BOARD      equ 0x098E8908      ; jal: the quest board of the online hall
 HOOK_ONLINE     equ 0x098E3940      ; state 1: lui v0; jal OneMoreOnline
 OneMoreOnline   equ 0x098E3EF8      ; (*ONLINE_PTR)
 MENU_CONNECT    equ 0x098E394C      ; the rest of state 1: connects
@@ -547,6 +556,26 @@ DrawQuestPage   equ 0x098F1D98      ; (page)
 PAGE_QUEST      equ 0x58            ; u16, the ID of the quest shown
 PAGE_STEP       equ 0x67            ; s8: 0 opening, 1 open, 2 a message over it
 GetButtons      equ 0x08845468      ; (save): pressed, and up to right again while held
+HOOK_TOWN_MOVE  equ 0x08837F10      ; jal MenuMove
+HOOK_QUEST_MOVE equ 0x0882561C      ; jal MenuMove
+HOOK_TOWN_BOX   equ 0x08837C00      ; jal DrawMenuBox
+HOOK_QUEST_BOX  equ 0x0881D340      ; jal DrawMenuBox
+HOOK_TOWN_HUD   equ 0x08819A14      ; jal DrawTownHud
+MenuMove        equ 0x088257F8      ; (hud, where the row is, buttons, rows)
+DrawMenuBox     equ 0x088338E4      ; (hud, window, title, row, 0xFF, ...)
+DrawTownHud     equ 0x088376DC      ; (hud)
+MENU_WINDOW_TOWN  equ 0x088F1FF0    ; u16 x, y, w, h; letters; +0xC u16 text x, y, step, rows; +0x1C the bar, +0x24 the title
+MENU_WINDOW_QUEST equ 0x088EFDC0
+MENU_ARROW_TOWN   equ 0x088F2018    ; s16 x, y, w
+MENU_ARROW_QUEST  equ 0x088EFDB8
+MW_TEXT_X       equ 0x0C
+MW_TEXT_Y       equ 0x0E
+MW_STEP         equ 0x10
+MW_ROWS         equ 0x12
+HUD_TOWN_ROW    equ 0x9A2           ; u8, 0 to 11
+HUD_QUEST_ROW   equ 0x26D
+SetFontColour   equ 0x08871760      ; (font, colour)
+DrawFontText    equ 0x08871B50      ; (font, x, y, format, ...)
 HOOK_QUEST_MENU equ 0x08819858      ; jal QuestMenuInput
 QuestMenuInput  equ 0x088255E4      ; (hud, buttons)
 HUD_MENU        equ 0x22D           ; u8, 1 = the START menu is open in a quest
@@ -581,6 +610,14 @@ GOAL_HUNT       equ 2               ; the kind of a goal: slay or repel a monste
 CARVE_FRAMES    equ 2250            ; 75 seconds; the game gives 1800
 HOOK_CAMERA     equ 0x08816218      ; li v1, 3; sb v1, CAMERA_HEIGHT(s0)
 CAMERA_HEIGHT   equ 0x14
+HOOK_CAMERA_PLACE equ 0x0886B110    ; lbu v1, 0x2CB(s3); li v0, 3. s4 = camera
+CAMERA_TABLE    equ 0x6C            ; of s4 there
+CAMERA_ENTRY    equ 0x70
+CAMERA_ENTRIES  equ 0xC0            ; bytes, 32 each
+HOOK_TURN       equ 0x0886AE14      ; jal CameraWay, then li v1, -0x47E and li v1, 0x47E
+CameraWay       equ 0x088193A4
+HOOK_BUTTONS    equ 0x088AC150      ; jal GiveButtons, once a step
+GiveButtons     equ 0x088A7F28      ; (hunter): from the pad to HUNTER_HELD
 HOOK_ANGLE_1    equ 0x08816038      ; v0 = a float: the angle, in radians
 HOOK_ANGLE_2    equ 0x088161D4
 HOOK_ANGLE_3    equ 0x088162E8
@@ -626,6 +663,12 @@ GFX_PTR         equ 0x0897A2D0
 GFX_LIST        equ 4               ; the list that is being filled, 0 or 1
 GFX_END         equ 0x80198         ; behind both lists
 GFX_MOVIE       equ 0x801A0         ; u8, 1 = a movie is on the screen
+; The game numbers what it sends to a hall, and drops what has a lower number than the last from that hunter. On entering a hall
+; it cleared its own number, so who came back at once was not heard for minutes: alone in the hall, no quests, nobody lets them in.
+NUMBER_CLEAR    equ 0x0888E468          ; the table of hunters, whose first is our own: addiu a0
+NUMBER_SIZE     equ 0x0888E474          ; addiu a2
+NUMBER_START    equ 0x0888E4B4          ; the number becomes 1
+OwnNumber       equ 0x0986DBA4
 HOOK_WINDOW_1   equ 0x0888D30C      ; jal UpdateNetWindow
 HOOK_WINDOW_2   equ 0x0888D39C      ; jal UpdateNetWindow
 HOOK_WINDOW_3   equ 0x0889E454      ; jal UpdateSaveWindow
@@ -708,6 +751,15 @@ DcacheWritebackAll equ 0x088B01E4
 CreateThread    equ 0x088B0154      ; (name, code, priority, stack, 0, 0)
 StartThread     equ 0x088B0104      ; (thread, 0, 0)
 DelayThread     equ 0x088B01D4      ; (microseconds)
+HOOK_FILES      equ 0x08844958      ; the jump to QueueFrame, once per frame for the queue of files to read
+HOOK_VIEW       equ 0x0886B6C8      ; the camera looks for bodies in its way
+CameraBodies    equ 0x09A63FE0      ; (, its place): reads MONSTERS_PTR, also where there is none
+QueueFrame      equ 0x08899528      ; (queue): one step, and the disc sign
+QueueStep       equ 0x08844960      ; (queue): one step of the file that is next
+QUEUE_NEXT      equ 0x504           ; u32 which of the 64 entries is next
+QUEUE_STEP      equ 0x50C           ; u32 0 = nothing begun
+QUEUE_FIRST     equ 4               ; the entries: u16 1 = to read, u16 file, u32 to, s32 bytes, u32 from, u8
+QUEUE_ENTRY     equ 20
 SystemTimeLow   equ 0x088B0124      ; microseconds
 AdhocInit       equ 0x088B0564
 AdhocTerm       equ 0x088B053C

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { LiveHalls } from "@/components/live-halls";
 import { PageHead } from "@/components/page-head";
 import { Section } from "@/components/section";
+import { onlineQuests } from "@/lib/data/quests";
+import { rankOf } from "@/lib/labels";
 import { asset, GAME, pageMetadata } from "@/lib/site";
 import words from "#locale/pages.json" with { type: "json" };
 import { fillIn } from "@/lib/text";
@@ -35,7 +37,7 @@ export default function HallPage() {
       <PageHead title={texts.gatheringHall} path="/gathering-hall/">
         <p>{texts.whoIsOnlineRightNow}</p>
       </PageHead>
-      <LiveHalls />
+      <LiveHalls quests={Object.fromEntries(onlineQuests().map((quest) => [quest.id, { name: quest.name, slug: quest.slug, rank: rankOf(quest), stars: quest.stars }]))} />
       <p className="mt-2 max-w-[75ch] text-base text-dust">{texts.aVisitorNamedMhf1xLooks}</p>
       <Section title={texts.whoSeesWhat}>
         <div className="panel scroll-row">

@@ -187,13 +187,6 @@ DropsInQuest:
     lbu     v0, HUD_MENU_DEPTH(s0)
     bnez    v0, @@none
     nop
-    addiu   sp, sp, -0x10
-    sw      ra, 0x0C(sp)
-    jal     WishHint
-    nop
-    lw      ra, 0x0C(sp)
-    addiu   sp, sp, 0x10
-    move    a0, s0
     li      a1, DROPS_HINT_QUEST_X
     j       DrawDropsHint
     li      a2, DROPS_HINT_QUEST_Y
@@ -1413,10 +1406,10 @@ QuestsPath:     .asciiz QUESTS_PATH
 TextDropsHint:  .asciiz "~B02 Drops"
 TextDropPage:   .asciiz "~B03 Page"
 FormatPage:     .asciiz "%d/%d"
-TextDropsKeys:  .asciiz "~B04~B05 Tab   ~B00 Back"
-TextPlaceKeys:  .asciiz "~B04~B05 Tab   ~B00 Back   Left, right: Area"
-TextWeakKeys:   .asciiz "~B04~B05 Tab  ~B00 Back  ~B03 Status  Left, right: Damage"
-TextStatusKeys: .asciiz "~B04~B05 Tab  ~B00 Back  ~B03 Damage"
+TextDropsKeys:  .asciiz "~B00 Back"
+TextPlaceKeys:  .asciiz "~B00 Back   Left, right: Area"
+TextWeakKeys:   .asciiz "~B00 Back  ~B03 Status  Left, right: Damage"
+TextStatusKeys: .asciiz "~B00 Back  ~B03 Damage"
 FormatDropRow:  .asciiz "%2d/%2d"
 FormatDropMany: .asciiz "x%d"
 FormatChance:   .asciiz "%3d%%"

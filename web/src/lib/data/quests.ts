@@ -16,6 +16,10 @@ export const lineOf = (row: Omit<QuestLine, "monsters" | "prey" | "met"> & { mon
 /** The quests in the order of the counters: by counter, stars, then the game's own number. */
 export const questLines = () => all<Parameters<typeof lineOf>[0]>(`SELECT ${LINE} FROM quests q ORDER BY place_in_list`).map(lineOf);
 
+/** Only these counters can be played with others. */
+const ONLINE = ["hall", "event", "treasure"];
+export const onlineQuests = () => questLines().filter(({ counter }) => ONLINE.includes(counter));
+
 export const questsWith = (monster: number) => all<Parameters<typeof lineOf>[0]>(
   `SELECT ${LINE} FROM quests q JOIN quest_monsters p ON p.quest = q.id WHERE p.monster = ? ORDER BY place_in_list`, monster).map(lineOf);
 

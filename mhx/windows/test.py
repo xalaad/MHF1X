@@ -1,11 +1,12 @@
 """Tests MHX without its window, on a made-up PPSSPP folder and port 27399. python mhx/windows/test.py EMPTY_FOLDER [--online] [--wifi] [--iso ORIGINAL]"""
-import hashlib, http.server, json, shutil, socket, struct, subprocess, sys, threading, time, zlib
+import hashlib, http.server, json, os, shutil, socket, struct, subprocess, sys, threading, time, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "mhx"))
 sys.dont_write_bytecode = True
-import relay_test
+import relay_test, sos_local
+from sos_local import until
 here = Path(sys.argv[1]).resolve()
 system = here / "ppsspp/memstick/PSP/SYSTEM"
 system.mkdir(parents=True)
@@ -39,6 +40,7 @@ subprocess.run([sys.executable, str(ROOT / "mhx/windows/build.py"), "--test", st
 (here / "fake.cs").write_text('class F{static void Main(string[] a){System.IO.File.WriteAllLines(System.AppDomain.CurrentDomain.BaseDirectory+"started.txt",a);}}')
 subprocess.run([r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe", "/nologo", f"/out:{here / 'ppsspp/PPSSPPWindows64.exe'}", str(here / "fake.cs")], check=True)
 
+service = sos_local.Service(here / "sos"); os.environ["MHX_SOS"] = service.url
 def start(): return subprocess.Popen([str(here / "MHX.exe")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
 program = start()
 def say(do, **what):
@@ -169,6 +171,28 @@ def reports():
     assert say("state")["custom"] == [{"Host": "127.0.0.1", "Name": "Mine", "Report": live}]
     print("reports fine")
 
+def flares():
+    """SOS flares, against a copy of the service on this PC"""
+    old = service.fire("Early"); say("sos-watch")
+    s = until(lambda: (s := say("sos"))["live"] and s); assert s["quests"] == 153 and s["news"] == [], s
+    assert [(f["name"], f["where"], f["quest"], f["free"], f["server"]) for f in s["flares"]] == [("Early", "Public, Hall D", sos_local.QUEST["name"], 3, "socom.cc")], s
+    new = service.fire("Later", hall="MHF1X201", quest=None, rank=None, free=1)["call"]["id"]
+    s = until(lambda: len((s := say("sos"))["flares"]) == 2 and s); assert s["flares"][0]["name"] == "Later" and s["flares"][0]["quest"] is None and s["flares"][0]["where"] == "Low Rank, Hall B" and s["news"] == [new], s
+    say("sos-come", id=new); until(lambda: say("sos")["flares"][0]["coming"] == 1)
+    service.ask("PUT", "/v1/calls/" + old["call"]["id"], {"free": 1, "stage": "quest"}, old["key"]); until(lambda: say("sos")["flares"][1]["stage"] == "quest"); assert say("sos")["news"] == [new], "a change is no news"
+    service.ask("DELETE", "/v1/calls/" + old["call"]["id"], None, old["key"]); until(lambda: len(say("sos")["flares"]) == 1)
+    # Nonsense from outside breaks nothing
+    for text in ('{"type":"call","call":{"id":"x","game":"F1","server":"a b","name":"X","free":1}}', '{"type":"call","call":{"id":"x","game":"F9","server":"socom.cc","name":"X","free":1}}', '{"type":"call"}', '{"type":"new thing"}', "pong"):
+        assert len(say("sos-hear", text=text)["flares"]) == 1, text
+    # Quests without a flare, as games report them
+    hunt = lambda **more: service.ask("PUT", "/v1/hunts", {"game": "F1", "server": "socom.cc", "hall": "MHPSP006", "mark": "0a1b", "by": "0a1b", "quest": 1001, "hunters": 2, "size": 4, "stage": "hall", **more})
+    hunt(); h = until(lambda: say("sos")["hunts"])[0]; assert (h["where"], h["hunters"], h["size"], h["left"], h["open"]) == ("Public, Hall G", 2, 4, None, True), h
+    hunt(names=["Anna", "B\u202een"]); h = until(lambda: (h := say("sos")["hunts"][0])["names"] and h); assert h["party"] == "Anna (Host), Ben", h
+    hunt(stage="quest", left=1790); h = until(lambda: (h := say("sos")["hunts"][0])["left"] and h); assert h["left"] == 29 and h["open"], h
+    hunt(stage="quest", left=500); until(lambda: not say("sos")["hunts"][0]["open"]); assert say("sos")["all"] == len(say("sos")["flares"]) + 1
+    hunt(stage="over"); until(lambda: not say("sos")["hunts"])
+    print("flares fine")
+
 def patching(iso):
     """The game with the mod from a copy of the original ISO, with the patch in web/public/patch"""
     class Site(http.server.BaseHTTPRequestHandler):
@@ -198,9 +222,9 @@ def patching(iso):
     assert first.read_bytes() == Path(iso).read_bytes(); site.shutdown(); shutil.rmtree(games); shutil.rmtree(here / "other"); print("patching fine")
 
 try:
-    settings(); firewall(); hosting(); reports()
+    settings(); firewall(); hosting(); reports(); flares()
     if "--iso" in sys.argv: patching(sys.argv[sys.argv.index("--iso") + 1])
-    program.stdin.close(); assert program.wait(10) == 0; program = start()
+    program.stdin.close(); assert program.wait(10) == 0 and all(c["name"] != "Closing" for c in service.calls()); program = start()
     s = say("state"); assert s["custom"][0]["Name"] == "Mine" and not s["hosting"]      # kept for the next start
     if "--online" in sys.argv:
         t = time.time(); all = say("public"); print("public", round(time.time() - t, 1), "s", [(o["host"], o["ms"], o["reports"], {k: sum(h["count"] for h in v) for k, v in o["halls"].items()}) for o in all]); assert len(all) > 5 and any(o["reports"] for o in all[1:])
@@ -210,4 +234,4 @@ try:
     if "--wifi" in sys.argv: wifi()
     print("ALL PASS")
 finally:
-    program.kill()
+    program.kill(); service.stop()

@@ -4,6 +4,37 @@ Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters a
 
 [Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [Technical notes](SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
 
+## [1.25.0](https://github.com/xalaad/MHF1X/releases/tag/v1.25.0): SOS flares, and quest boards for every world
+
+January 1, 2027
+
+**New**
+
+- SOS Flares: call for help from the START menu, in the hall or in the middle of a hunt. Hunters in every world and on every public server see it in the game, on this site and in MHX, and one button brings them to you. [SOS Flares](https://mhf1x.vercel.app/features/#sos-flares)
+- Join a running hunt: helpers start at the camp with the host's time left, and the monsters as hurt as they are. Closed in the last 10 minutes. [Join a running hunt](https://mhf1x.vercel.app/features/#join-mid-hunt)
+- Quest boards beside the village elder and in the Gathering Hall: every open quest of your server, with its paper, drops, hunters and time left. X takes you to its hall and into the quest. [Quest boards](https://mhf1x.vercel.app/features/#quest-board)
+- Change World: the Felyne beside the hall's quest board shows who is in which world and hall, and takes you there without going back to the village. [Change World](https://mhf1x.vercel.app/features/#change-world)
+- Private worlds on the board: with the same code you and your friends see each other's quests and can join them mid-hunt. Quests with a password are marked, and X asks for it.
+- Input Buffer: an attack or roll pressed a little too early comes as soon as it can, instead of being lost. Off, 0.20, 0.33 or 0.50 seconds. [Input buffer](https://mhf1x.vercel.app/features/#input-buffer)
+- Camera Distance and Turn Speed, each in four steps. [Camera](https://mhf1x.vercel.app/features/#camera-and-map)
+- Pop-ups say what has become of your flare, your quest and your party: posted, fired, joined, left, complete.
+- MHX 1.4: a page for SOS flares and quests, with a message when somebody needs help. [Get MHX Connect](https://mhf1x.vercel.app/mhx/)
+- The site shows SOS flares and running hunts live. [Flares burning now](https://mhf1x.vercel.app/sos/)
+
+**Better**
+
+- Faster loading: the next area in about 1 second instead of 4, the start of a quest in 2 instead of 5. Measured in PPSSPP on one PC. [Faster loading](https://mhf1x.vercel.app/features/#faster-loading)
+- The options are in seven groups: Monster, Display, Camera, Controls, Online, Town and System. Square sets a default, and a mark shows what you have changed. Your settings are kept. [One options screen](https://mhf1x.vercel.app/features/#one-options-screen)
+- The START menu shows eight rows a page, with SOS Flares and the wishlist within reach.
+- MHX always offers to patch your game again, and a button looks for a new patch at once.
+- Flares, quests and halls can be refreshed on the site and in MHX.
+
+**Fixed**
+
+- A quick second press of a button was lost.
+- In an online hall, hunters could be invisible to each other, or a hunter seemed to be alone.
+- The original game could crash at the edge of a map.
+
 ## [1.24.0](https://github.com/xalaad/MHF1X/releases/tag/v1.24.0): Small monsters are the same for everybody
 
 December 31, 2026

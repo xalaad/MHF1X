@@ -5,6 +5,9 @@
 
 SPOT_BOX        equ 6               ; the game's kinds
 SPOT_SEAT       equ 7
+SPOT_QUESTS     equ 8
+VILLAGE_CHEST   equ 4               ; in Signs: no chest, but the quest board of village.asm
+NOWHERE         equ 0x7FFF          ; the room of what is not there until village.asm is
 SPOT_SIZE       equ 24
 SIGN_SIZE       equ 24
 PLATE_WORDS     equ (2 + 8 + 18 + 2)
@@ -51,6 +54,10 @@ SpotHook:
     lbu     v0, OPT_SPOTS(v1)
     lbu     v0, OPT_FARM(v1)
 @@option:
+    li      v1, SPOT_QUESTS ^ SPOT_SEAT
+    beql    t4, v1, @@wanted
+    li      v0, 1
+@@wanted:
     beqz    v0, @@next
     lwc1    f0, 4(t2)
     lwc1    f1, PLAYER_X(s0)
@@ -143,6 +150,11 @@ SpotsDraw:
     lbu     v0, OPT_SPOTS(t0)
     lbu     v0, OPT_FARM(t0)
 @@option:
+    lhu     v1, 2(s2)
+    li      t0, VILLAGE_CHEST
+    beql    v1, t0, @@wanted
+    li      v0, 1
+@@wanted:
     beqz    v0, @@next
     lhu     v0, 2(s2)
     beqz    v0, @@label
@@ -179,6 +191,13 @@ SpotsDraw:
 ; The item box of the player's house, with the game's own functions: its place goes through the
 ; camera's matrix like everything in the room. a0 = the drawing lists, s2 = sign.
 DrawChest:
+    lhu     v0, 2(s2)
+    li      v1, VILLAGE_CHEST
+    bne     v0, v1, @@chest
+    nop
+    j       VillageDraw
+    nop
+@@chest:
     addiu   sp, sp, -0x20
     sw      ra, 0x1C(sp)
     sw      s0, 0x18(sp)
@@ -723,6 +742,10 @@ Spots:
     .halfword ROOM_HALL, SPOT_SEAT
     .float  BOX_FARM2_X, CHEST_FARM2_Y, BOX_FARM2_Z, BOX_FARM2_R
     .halfword 0, 0
+VillageSpot:
+    .halfword NOWHERE, SPOT_QUESTS
+    .float  VILLAGE_SPOT_X, VILLAGE_BOARD_Y, VILLAGE_SPOT_Z, VILLAGE_SPOT_R
+    .halfword 0, 0
     .word   0
 ; What there is to see: room, which chest or 0; x, y, z of the name; name and half its width.
 ; In the village, the box is one of its own barrels.
@@ -750,6 +773,21 @@ Signs:
     .halfword ROOM_HALL, 3
     .float  CHEST_FARM2_X, CHEST_FARM2_Y + 149.0*CHEST_SIZE + LABEL_ABOVE, CHEST_FARM2_Z
     .word   TextFarmMenu
+    .float  38.5
+VillageSign:
+    .halfword NOWHERE, VILLAGE_CHEST
+    .float  VILLAGE_BOARD_X, VILLAGE_SIGN_Y, VILLAGE_BOARD_Z
+    .word   VillageText
+    .float  38.5
+HallsSign:                          ; the cat's: only in the online hall (halls.asm), so it is the last
+    .halfword 0, 0
+    .float  HALL_SIGN_X, HALL_SIGN_Y, HALL_SIGN_Z
+    .word   TextHalls
+    .float  42.0
+BoardSign:                          ; over the quest board, the same as in the village (village.asm)
+    .halfword 0, 0
+    .float  BOARD_SIGN_X, BOARD_SIGN_Y, BOARD_SIGN_Z
+    .word   VillageText
     .float  38.5
     .word   0
 FarmHere:       .word 0             ; the player stands at a box that opens the farm's menu
@@ -790,6 +828,7 @@ ChestMatrix:                        ; for each: its right, up and front, and its
 TextBox:        .asciiz "Item Box"
 TextKitchen:    .asciiz "Kitchen"
 TextSit:        .asciiz "Sit"
+TextHalls:      .asciiz "Change World"
 TextQuestion:   .asciiz "Take a seat, or order a meal?"
 TextEaten:      .asciiz "You have already eaten."
 TextNoKitchen:  .asciiz "You have no kitchen yet."

@@ -95,16 +95,20 @@ OPT_RAW         equ 28
 OPT_LINK        equ 29
 OPT_SMOOTH      equ 30
 OPT_DODGE       equ 31
-OPT_DEBUG       equ 32              ; only in builds made with --debug
-SETTING_COUNT   equ (32 + DEBUG_BUILD)
+OPT_SHARE       equ 32
+OPT_NOTICE      equ 33
+OPT_BUFFER      equ 34
+OPT_DISTANCE    equ 35
+OPT_TURN        equ 36
+OPT_DEBUG       equ 37              ; only in builds made with --debug
+SETTING_COUNT   equ (37 + DEBUG_BUILD)
 
-; One entry of Tabs
-TAB_NAME        equ 0
-TAB_X           equ 4               ; u16
-TAB_WIDTH       equ 6               ; u16
-TAB_FIRST       equ 8               ; first setting, in SettingOrder
-TAB_COUNT       equ 12              ; how many
-TAB_SIZE        equ 16
+; One entry of Groups
+GROUP_NAME      equ 0
+GROUP_ABOUT     equ 4
+GROUP_FIRST     equ 8               ; u16, first setting, in SettingOrder
+GROUP_COUNT     equ 10              ; u16
+GROUP_SIZE      equ 12
 
 ; The farm (farm.asm, farm_menu.asm)
 ; HallMealStep

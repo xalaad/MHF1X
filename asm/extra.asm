@@ -4,8 +4,20 @@
 .include "smooth_blend.asm"
 .include "ping.asm"
 .include "small.asm"
+.include "late.asm"
+.include "figures.asm"
+.include "options.asm"
+.include "report.asm"
+.include "posted.asm"
+.include "board.asm"
+.include "private.asm"
+.include "menu.asm"
+.include "toast.asm"
+.include "village.asm"
+.include "files.asm"
 .if DEBUG_BUILD
 .include "debug.asm"
+.include "inputs.asm"
 .endif
 
 .if TEST_MEMORY
@@ -78,7 +90,7 @@ ExtraBegin:
     nop
 
 ExtraFrame:
-    jr      ra
+    j       BoardFrame
     nop
 
 .endif
@@ -96,7 +108,9 @@ ExtraEnd:
 .definelabel BoneFirst, WorldWay + 64                       ; per bucket the first bone of the last frame
 .definelabel BoneNext, BoneFirst + BONE_BUCKETS*4            ; per matrix the next one of its bucket
 .definelabel SmallIn, BoneNext + MATRICES_MOST*4             ; small.asm
-.definelabel ExtraFree, SmallIn + SMALL_IN*SMALL_IN_SIZE
+.definelabel RpIn, SmallIn + SMALL_IN*SMALL_IN_SIZE          ; report.asm
+.definelabel BoardKept, RpIn + RP_IN_ROOM                    ; board.asm
+.definelabel ExtraFree, BoardKept + BOARD_KEPT
 .if ExtraFree > EXTRA_START + EXTRA_SIZE
     .error "the extra memory is full"
 .endif

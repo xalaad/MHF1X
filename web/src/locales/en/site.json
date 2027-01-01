@@ -30,13 +30,6 @@
     "countFound": "{count} found",
     "emptyTheSearch": "Empty the search"
   },
-  "heroHunt": {
-    "nameIn3d": "{name} in 3D",
-    "allAboutIt": "All about it",
-    "bestElementList": ". Best element: {list}",
-    "turnItAndTouchA": "Turn it, and touch a part to see where it hurts{more}",
-    "monster": "Monster"
-  },
   "music": {
     "music": "Music",
     "turnTheMusicOff": "Turn the music off",

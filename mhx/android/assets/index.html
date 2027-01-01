@@ -32,7 +32,7 @@ main { flex: 1; overflow-y: auto; padding: 14px; } main > * + * { margin-top: 14
 /* What lies above what: the page, the bar for Play, the tabs, panels, the forge, messages, the departure */
 :root { --z-dock: 2; --z-nav: 3; --z-shade: 10; --z-forge: 20; --z-note: 30; --z-depart: 40; }
 nav { position: relative; z-index: var(--z-nav); display: flex; background: var(--leather); border-top: 2px solid #0a170c; }
-nav::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 25%; background: linear-gradient(#1f9c3f, #0e5f23); border-bottom: 4px solid var(--amber); translate: calc(var(--i, 0) * 100%); transition: translate .32s cubic-bezier(.3, 1.2, .4, 1); }
+nav::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 20%; background: linear-gradient(#1f9c3f, #0e5f23); border-bottom: 4px solid var(--amber); translate: calc(var(--i, 0) * 100%); transition: translate .32s cubic-bezier(.3, 1.2, .4, 1); }
 #dock { position: relative; z-index: var(--z-dock); display: flex; gap: 8px; padding: 8px 14px; background: var(--leather); border-top: 2px solid var(--gold); } #dock[hidden] { display: none; } #dock { animation: rise .25s cubic-bezier(.2, .9, .3, 1); }
 #dock .to { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 4px 10px; background: #140c07; border: 1px solid #8a6243; } #dock .to b, #dock .to small { display: block; }
 #dock .btn.big { flex: 0 0 46%; min-height: 56px; }
@@ -61,6 +61,7 @@ nav i { position: absolute; top: 4px; left: 50%; margin-left: 12px; font: 700 12
 .stage .on { position: absolute; top: 8px; right: 8px; padding: 2px 10px; background: #120b06d9; }
 .dots { display: flex; justify-content: center; margin-top: 2px !important; } .dots button { padding: 14px 5px; } .dots i { display: block; width: 14px; height: 6px; background: #8a6243; transition: width .25s, background .25s; } .dots [aria-pressed=true] i { width: 40px; background: var(--amber); }
 .card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 9px 12px 9px 9px; background: var(--leather); border: 1px solid #8a6243; } .card b, .card small { display: block; } .card > svg:last-child { width: 18px; color: var(--dust); }
+.mod { display: flex; gap: 8px; } .mod .card { flex: 1; min-width: 0; } .mod .btn { flex: none; width: 56px; padding: 0; } .turning svg { animation: turning .9s linear infinite; } @keyframes turning { to { transform: rotate(1turn); } }
 .card.new { border: 2px solid var(--amber); } .badge { padding: 1px 9px; background: var(--amber); color: #1a1205; font-weight: 700; font-size: 14px; }
 .copy { display: flex; align-items: stretch; background: var(--leather); border: 1px solid #7a5538; } .copy[data-on=true] { border-color: var(--amber); background: var(--scales), linear-gradient(#1d6c33, #0f4a20); }
 .copy .take { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 9px 10px; } .copy .take b, .copy .take small { display: block; } .copy .bin { width: 52px; display: grid; place-content: center; border-left: 1px solid #0005; color: var(--dust); }
@@ -81,6 +82,11 @@ main.come > *, main.come .play > * > * { animation: come .34s cubic-bezier(.2, .
 .server.has { background: var(--leather); border-color: #7a5538; border-left-color: var(--jade); } .server.mine { border-color: var(--amber); }
 .server b.n { font-size: 24px; line-height: 1; min-width: 26px; text-align: center; }
 .list > * + * { margin-top: 8px; }
+.flare { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; background: var(--leather); border: 1px solid #7a5538; border-left: 4px solid var(--amber); } .flare > svg { width: 30px; height: 30px; color: var(--amber); }
+.flare.hunt { border-left-color: var(--jade); } .flare.hunt > svg { color: var(--jade); }
+.flare b, .flare small { display: block; } .flare .free { text-align: right; } .flare .slots { justify-content: flex-end; }
+.none { padding: 30px 20px; text-align: center; } .none svg { width: 60px; height: 60px; color: #a8774f; margin-bottom: 8px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .g { color: var(--bad); }
 .hall { border-top: 1px solid #ffffff1f; padding-top: 8px; }
 .slots { display: flex; gap: 3px; margin: 5px 0; } .slots i { width: 13px; height: 12px; background: #2b4a33; } .slots i { transition: background .4s; } .slots i.on { background: var(--jade); }
 .who { display: flex; flex-wrap: wrap; gap: 6px; } .who span { background: #4a2c1a; padding: 1px 9px; }
@@ -106,7 +112,7 @@ main.come > *, main.come .play > * > * { animation: come .34s cubic-bezier(.2, .
 #depart { position: fixed; inset: 0; z-index: var(--z-depart); display: grid; place-content: center; justify-items: center; gap: 14px; background: #0b120c; font: 28px Carved, serif; text-align: center; animation: fade .2s; } #depart[hidden] { display: none; } #depart img { width: min(86vw, 480px); border: 2px solid var(--gold); animation: near 2.6s ease-out both; } @keyframes near { from { transform: scale(.8); } }
 @media (min-width: 640px) and (orientation: landscape) {
   body { display: grid; grid-template: 52px minmax(0, 1fr) auto / 88px minmax(0, 1fr); } header { grid-column: 1 / 3; } #dock { grid-area: 3 / 2; }
-  nav::before { inset: 0 0 auto 0; width: 100%; height: 25%; border-bottom: 0; border-left: 4px solid var(--amber); translate: 0 calc(var(--i, 0) * 100%); }
+  nav::before { inset: 0 0 auto 0; width: 100%; height: 20%; border-bottom: 0; border-left: 4px solid var(--amber); translate: 0 calc(var(--i, 0) * 100%); }
   #forge { flex-direction: row; flex-wrap: wrap; } #forge .side { max-width: 340px; }
   nav { grid-area: 2 / 1 / 4 / 2; flex-direction: column; border-top: 0; border-right: 2px solid #0a170c; } nav button { flex: 1; justify-content: center; border-bottom: 0; border-left: 4px solid transparent; } main { grid-area: 2 / 2; }
   .play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; } .play .stages { margin: 0; } .play > div > * + * { margin-top: 12px; }
@@ -131,12 +137,14 @@ main.come > *, main.come .play > * > * { animation: come .34s cubic-bezier(.2, .
 "use strict";
 const $ = (id) => document.getElementById(id);
 const ICONS = {
+  tent: "M3 20L12 4l9 16zM9 20l3-6 3 6",
+  sos: "M12 5.6a2.4 2.4 0 1 0 0 4.8a2.4 2.4 0 1 0 0-4.8M12 1.5v1M6.6 3.4l.8 .8M17.4 3.4l-.8 .8M4.5 8.6h1.2M18.3 8.6h1.2M12 13c1 3 -1.5 4.5 -.5 9.5",
   play: "M7 4l13 8-13 8z", online: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18", near: "M4 9a12 12 0 0 1 16 0M7 13a7.500 7.500 0 0 1 10 0M12 18h.01",
   set: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4", down: "M6 9l6 6 6-6", copy: "M8 8h12v12H8zM16 8V4H4v12h4", fresh: "M20 11a8 8 0 1 0-1 5M20 5v6h-6", folder: "M3 6h6l2 2h10v11H3z", plus: "M12 5v14M5 12h14", hammer: "M13 5l6 6-3 3-6-6zM12 10l-8 8 2.500 2.500 8-8M10 8L7 5",
   news: "M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 16v4h16v-4", bug: "M8.500 8a3.500 3.500 0 0 1 7 0zM7 8h10v6a5 5 0 0 1-10 0zM12 11v8M3 13h4M17 13h4M4 6l3 3M20 6l-3 3M4 20l3.500-3M20 20l-3.500-3", out: "M8 5h11v11M19 5L6 18",
   bin: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5", check: "M5 13l4.500 4.500L19 7", cross: "M7 7l10 10M17 7L7 17", next: "M9 6l6 6-6 6", disc: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4", user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-5 4-6 8-6s7 1 8 6",
   shield: "M12 3l8 3v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6zM9 12l2 2 4-4", github: "M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" };
-const TABS = [["play", "Play"], ["online", "Online"], ["near", "Nearby"], ["set", "Settings"]];
+const TABS = [["play", "Play"], ["online", "Online"], ["sos", "SOS"], ["near", "Nearby"], ["set", "Settings"]];
 let s = null, tab = "play", last = "", name = null, onShade = null;
 const send = (what, more) => MHX.send(JSON.stringify({ do: what, ...more }));
 
@@ -163,7 +171,7 @@ function morph(to, kids) {
     if (a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; }
     for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && name !== "style") a.removeAttribute(name);
     for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
-    for (const does of ["onclick", "oninput", "onkeydown", "onscroll", "onpointerdown"]) a[does] = b[does];
+    for (const does of ["onclick", "oninput", "onkeydown", "onscroll", "onpointerdown", "onchange"]) a[does] = b[does];
     if ("disabled" in b) a.disabled = b.disabled;
     if (a.nodeName === "INPUT") { if (a !== document.activeElement) a.value = b.value; return; }
     morph(a, [...b.childNodes]);
@@ -240,16 +248,25 @@ function openGame() {
   let sure = null;
   open(() => {
     const g = game(), state = modState(g), mine = newestCopy(g), first = g.key === "F1";
+    const check = h("button.btn.wide", { disabled: Boolean(s.checking), on: () => send("check") }, icon("fresh"), s.checking ? "Checking…" : "Check for a new patch");
     const copies = g.copies.map((c) => sure === c.uri ? h("div.panel", null, h("b", null, `Delete ${c.file}?`), h("br"), h("small", null, s.original ? "Your original and your saves stay. You can make it again here." : "Your saves stay. Without your original ISO you cannot make it again here."), h("div.row", null, h("button.btn.grow", { on: () => { sure = null; redraw(); } }, "Keep"), h("button.btn.grow", { on: () => { sure = null; send("delete", { value: c.uri }); redraw(); } }, icon("bin"), "Delete")))
       : h("div.copy", { "data-on": String(c.uri === g.copy) }, h("button.take", { "aria-pressed": String(c.uri === g.copy), on: () => { g.copy = c.uri; send("copy", { value: c.uri }); redraw(); } }, h("span.dot"), h("span.grow", null, h("b", null, c.original ? "Original" : c.title), h("small.cut", null, c.file), h("small.cut", null, "In " + c.place))), c.made ? h("button.bin", { "aria-label": "Delete " + c.file, on: () => { sure = c.uri; redraw(); } }, icon("bin")) : null));
     return [h("h1", null, g.title),
       first && state ? h("div.panel.brown", null, h("div.row", null, h("span.tile", null, icon(state === "new" ? "check" : "hammer")), h("div.grow", null, h("b", null, state === "new" ? mine.title : `MHF1X ${s.newest}`), h("br"), h("small", null, state === "new" ? "You have the newest one." : state === "old" ? `New. You have ${mine.title}.` : "The mod, made from your own ISO.")))
-        , s.original ? h(`button.btn.wide${state === "new" ? "" : ".go"}`, { on: openPlan }, icon(state === "new" ? "fresh" : "hammer"), { none: "Patch my game", old: "Update my game", new: "Patch it again" }[state]) : h("p.bad", null, "Your original ISO (USA) is in none of your folders. MHX needs it to make the game.")) : null,
+        , s.original ? h(`button.btn.wide${state === "new" ? "" : ".go"}`, { on: openPlan }, icon(state === "new" ? "fresh" : "hammer"), { none: "Patch my game", old: "Update my game", new: "Patch it again" }[state]) : h("p.bad", null, "Your original ISO (USA) is in none of your folders. MHX needs it to make the game."), check) : first ? h("div.panel.brown", null, h("b", null, "MHF1X"), h("br"), h("small", null, s.checking ? "Asking for the newest patch." : "The website does not answer. Is this phone online?"), check) : null,
       h("h2", null, copies.length ? "Which one do you play?" : "No game yet"), ...copies,
       copies.length ? null : h("p.dim", null, `Open the folder with ${g.title}.`),
       h("button.btn.wide", { on: () => send("folder") }, icon("folder"), "Open another folder"),
       h("button.btn.wide", { on: shut }, "Close")];
   });
+}
+/** The mod on the first page: always there, with a button that looks for a newer one. */
+function patchRow(state) {
+  const fresh = state === "none" || state === "old";
+  const title = { none: `Get MHF1X ${s.newest}`, old: `Update to MHF1X ${s.newest}`, new: "Patch it again" }[state] || "MHF1X";
+  const about = !state ? (s.checking ? "Asking for the newest patch" : "The website does not answer") : !s.original ? "Needs your original ISO (USA)" : fresh ? "Made from your original ISO" : `You have the newest, ${s.newest}`;
+  return h("div.mod", null, h(`button.card${fresh ? ".new" : ""}`, { on: () => (!state ? send("check") : s.original ? openPlan() : openGame()) }, h("span.tile", null, icon("hammer")), h("span.grow", null, h("b", null, title), h("small", null, about)), fresh ? h("span.badge", null, "New") : null),
+    h(`button.btn${s.checking ? ".turning" : ""}`, { "aria-label": "Check for a new patch", on: () => send("check") }, icon("fresh")));
 }
 /** What will happen, before it does. */
 function openPlan() {
@@ -280,6 +297,44 @@ function openServers() {
     h("button.pick", { "aria-pressed": String(isMe()), on: () => { if (!s.hosting) send("host", { on: true }); take("self"); } }, h("span.grow", null, h("b", null, "This phone"), h("br"), h("small", null, s.hosting ? "Your server is on" : "Turns your server on, for hunters around you")), icon("near")),
     ...order(s.servers.filter((o) => o.ms >= 0)).slice(0, 7).map((o) => h("button.pick", { "aria-pressed": String(o.host === s.server), on: () => take(o.host) }, h("span.grow", null, h("b", null, o.name), h("br"), ping(o)), h(count(o) ? "b.jade" : "span.dim", null, many(count(o), "hunter")))),
     h("button.btn.wide", { on: () => { shut(); go("online"); } }, icon("online"), "All servers and halls")]);
+}
+
+// ---- SOS flares
+let renewed = 0; // when the hunter asked for the list anew
+let quests = [];
+const questOf = (f) => quests.find((q) => q.id === f.quest);
+const titleOf = (f) => questOf(f)?.name || (f.quest ? `Quest ${f.quest}` : "Any quest");
+const rankOf = (f) => { const q = questOf(f), rank = q?.rank || { low: "Low Rank", high: "High Rank", g: "G Rank" }[f.rank]; return rank ? h(f.rank === "g" ? "small.g" : f.rank === "high" ? "small.amber" : "small", null, q ? `${rank} ${q.stars}★` : rank) : null; };
+const ago = (f) => { const m = Math.floor((Date.now() - f.since) / 60000); return m < 1 ? "just now" : `${m} min ago`; };
+const leftOf = (f) => (f.ends ? Math.max(0, Math.floor((f.ends - Date.now()) / 60000)) : null);
+const isOpen = (f) => !f.size || (f.hunters < f.size && (!f.ends || f.ends - Date.now() > 600000)); // nobody enters in the last ten minutes
+const huntState = (f) => (f.hunters >= f.size ? "All places are taken" : !isOpen(f) ? "Too late to join" : f.ends ? `In the quest, ${many(leftOf(f), "minute")} left` : "Waiting in the hall");
+/** Quests without a flare. */
+const otherHunts = () => s.sos.hunts.filter((x) => !s.sos.flares.some((f) => f.server === x.server && f.hall === x.hall && f.quest === x.quest));
+/** "Anna (Host), Ben" of a quest, or of the quest that a flare was fired from. */
+const partyOf = (f) => ((f.size ? f : s.sos.hunts.find((x) => f.server === x.server && f.hall === x.hall && f.quest === x.quest))?.names ?? []).map((n, i) => (i ? n : `${n} (Host)`));
+const seats = (f) => h("div.slots", { "aria-hidden": "true" }, Array.from({ length: f.size || 4 }, (_, i) => h(i < (f.size ? f.hunters : 4 - f.free) ? "i.on" : "i")));
+function flareRow(f) {
+  return h("button.flare", { on: () => openFlare(f.id) }, icon("sos"),
+    h("span.grow", null, h("b", null, titleOf(f)), rankOf(f), h("small.cut", null, `${f.name}, ${ago(f)}${f.stage === "quest" ? ", in the quest" : ""}`), h("small.cut", null, `${f.where}, ${f.server}`)),
+    h("span.free", null, seats(f), h("small", null, many(f.free, "place") + " free"), f.coming ? h("small.jade", null, `${f.coming} on the way`) : null));
+}
+function huntRow(f) {
+  return h("button.flare.hunt", { on: () => openFlare(f.id) }, icon("tent"),
+    h("span.grow", null, h("b", null, titleOf(f)), rankOf(f), h(isOpen(f) ? "small.cut.jade" : "small.cut.bad", null, f.names?.length ? `${f.names[0]}, ${huntState(f)[0].toLowerCase()}${huntState(f).slice(1)}` : huntState(f)), h("small.cut", null, `${f.where}, ${f.server}`)),
+    h("span.free", null, seats(f), h("small", null, `${f.hunters} of ${f.size}`)));
+}
+function openFlare(id) {
+  open(() => {
+    const f = s.sos.flares.find((x) => x.id === id) || s.sos.hunts.find((x) => x.id === id), q = f && questOf(f);
+    if (!f) return [h("h2", null, "This hunt is over"), h("p.dim", null, "The hunters have help now, or stopped."), h("button.btn.wide", { on: shut }, "Close")];
+    return [h("div.row", null, h("div.grow", null, h("h1", null, titleOf(f)), rankOf(f)), h(f.size ? "span.jade" : "span.amber", null, icon(f.size ? "tent" : "sos"))),
+      h("p", null, q ? `${q.goal}. ${q.place}.` : "No quest is chosen yet. Join the hall and decide together."), q?.monsters.length ? h("div.who", null, q.monsters.map((m) => h("span", null, m))) : null,
+      h("div.hall", null, h("b", null, f.size ? `${f.hunters} of ${many(f.size, "hunter")}` : f.name), partyOf(f).length ? h("div.who", null, partyOf(f).map((n) => h("span", null, n))) : null, h("div", null, f.where), h("small", null, f.server), seats(f), f.size ? null : h("small", null, `${many(f.free, "place")} free${f.coming ? `, ${f.coming} on the way` : ""}`)),
+      h(isOpen(f) ? "p.jade" : "p.bad", null, !isOpen(f) ? huntState(f) : f.stage === "quest" ? `They are hunting already${f.ends ? `, ${many(leftOf(f), "minute")} left` : ""}. If you all have MHF1X, you can still join, until the last 10 minutes.` : "Waiting in the hall."),
+      !isOpen(f) ? null : h("button.btn.go.wide.big", { on: () => { shut(); send("join", { value: f.id }); } }, icon("play"), "Join"),
+      h("div.row", null, q ? h("button.btn.grow", { on: () => send("quest", { value: q.slug }) }, icon("out"), "Quest and drops") : null, h("button.btn.grow", { on: shut }, "Close"))];
+  });
 }
 
 // ---- The forge
@@ -330,12 +385,12 @@ const PAGES = {
     field.onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
     const stages = h("div.stages", { id: "stages", "aria-label": "Swipe to choose a game" }, s.games.map((x) => h("div.stage", { "aria-current": String(x.key === s.game) }, h("img", { src: cover(x), alt: "" }), h("span.on", null, online(x.key)), h("div.row", null, h("b.grow.cut", null, x.title)))));
     stages.onscroll = () => { clearTimeout(stages.timer); stages.timer = setTimeout(swiped, 130); };
-    const state = modState(g), patch = g.key === "F1" && s.original && (state === "none" || state === "old");
+    const state = modState(g);
     return [h("div.play", null,
       h("div", null,
         stages,
         h("div.dots", { role: "group", "aria-label": "Games" }, s.games.map((x) => h("button", { "aria-pressed": String(x.key === s.game), "aria-label": x.title, on: () => pick(x.key) }, h("i")))),
-        patch ? h("button.card.new", { on: openPlan }, h("span.tile", null, icon("hammer")), h("span.grow", null, h("b", null, state === "old" ? `Update to MHF1X ${s.newest}` : `Get MHF1X ${s.newest}`), h("small", null, "Made from your original ISO")), h("span.badge", null, "New")) : null,
+        g.key === "F1" ? patchRow(state) : null,
         h("button.card", { on: openGame }, h("span.tile.dark", null, icon("disc")), h("span.grow", null, h("b.cut", null, copy ? copy.title : "No game file yet"), h("small.cut", null, copy ? `${copy.file}, in ${copy.place}` : "Open the folder with your games")), icon("next"))),
       h("div", null,
         steps.length ? h("div.panel.brown", null, h("h2", null, "Before the first hunt"), steps.map(([a, b, c, f], i) => h("div.step", null, h("b", null, String(i + 1)), h("div.grow", null, h("b", null, a), h("br"), h("small", null, b)), h("button.btn", { on: f }, c)))) : null,
@@ -349,6 +404,15 @@ const PAGES = {
       up.length ? h("div.list", null, up.map(serverRow)) : h("p.dim", null, s.asking ? "Asking the servers…" : "No server answers. Is this phone online?"),
       h("button.btn.wide", { on: add }, icon("plus"), "Add a server"),
       all.length > up.length ? h("p.dim", null, "Without an answer: " + all.filter((o) => o.ms < 0).map((o) => o.name).join(", ")) : null];
+  },
+  sos() {
+    const c = s.sos, ranks = [["", "All ranks"], ["low", "Low Rank"], ["high", "High Rank"], ["g", "G Rank"]];
+    return [h("div.row", null, h("div.grow", null, h("h1", null, "Hunts to join"), c.live ? h("small.jade.live", null, "Live") : Date.now() - renewed < 5000 ? h("small", null, "Refreshing…") : h("small", null, c.flares.length ? "Connection lost. This list may be old." : "Connecting…")), h(`button.btn${Date.now() - renewed < 5000 && !c.live ? ".turning" : ""}`, { "aria-label": "Refresh", on: () => { renewed = Date.now(); send("hunts"); } }, icon("fresh"))),
+      c.flares.length ? h("div.list", null, c.flares.map(flareRow)) : otherHunts().length ? null : h("div.panel.none", null, icon("sos"), h("h2", null, "No flare and no hunt now"), h("p.dim", null, "Flares of hunters who ask for help and quests that are under way appear here at once, from every public server.")),
+      h("p.dim", null, "Need help yourself? In MHF1X, press START and choose Fire SOS Flare."),
+      otherHunts().length ? h("div.list", null, otherHunts().map(huntRow)) : null,
+      h("div.panel.brown", null, h("div.row", null, h("div.grow", null, h("b", null, "Tell me about new flares"), h("br"), h("small", null, "Also while you play or MHX is closed. A small line among your notifications shows that MHX is watching.")), h("button.switch", { role: "switch", "aria-checked": String(c.tell), "aria-label": "Tell me about new flares", on: () => send("tell", { on: !c.tell }) })),
+        c.tell ? h("div.two", null, ranks.map(([key, text]) => h("button.pick", { "aria-pressed": String(c.rank === key), on: () => send("tellRank", { value: key }) }, text))) : null)];
   },
   near() {
     const around = s.servers.filter((o) => o.local);
@@ -410,14 +474,14 @@ function go(to) {
 function redraw() { last = ""; held = false; draw(); }
 function draw() {
   if (!s || held) return;
-  const now = JSON.stringify([tab, s]);
+  const now = JSON.stringify([tab, s, quests.length, Math.floor(Date.now() / 60000)]);
   if (now === last) return;
   last = now;
   if (onShade) morph($("sheet"), sheetOf(onShade));
   dock();
   $("nav").style.setProperty("--i", TABS.findIndex(([k]) => k === tab));
   const near = s.servers.filter((o) => o.local).length, first = !$("main").firstChild;
-  morph($("nav"), TABS.map(([key, text]) => h("button", { role: "tab", "aria-selected": String(tab === key), on: () => { if (tab !== key) go(key); } }, icon(key), text, key === "near" && near ? h("i", null, String(near)) : null)));
+  morph($("nav"), TABS.map(([key, text]) => h("button", { role: "tab", "aria-selected": String(tab === key), on: () => { if (tab !== key) go(key); } }, icon(key), text, key === "near" && near ? h("i", null, String(near)) : key === "sos" && s.sos.flares.length ? h("i", null, String(s.sos.flares.length)) : null)));
   morph($("state"), [h(s.hosting ? "span.jade.live" : "span", null, s.hosting ? "Your server is on" : s.asking || s.searching ? "Looking…" : "")]);
   const page = PAGES[tab]().filter(Boolean), main = $("main");
   if (slid === null && !first) { morph(main, page); return; }
@@ -448,6 +512,9 @@ for (let i = 0; i < 9; i++) { const e = h("i"); e.style.cssText = `left:${(i * 3
 /** From the app: "state", "note", or "close" before PPSSPP's settings change. */
 function show(what, value) {
   if (what === "state") { s = value; if (s.making >= 0 && !forged) { forged = { step: s.step, percent: s.making }; drawForge(); } draw(); return; }
+  if (what === "quests") { quests = value || []; return; }
+  if (what === "go") { if (onShade) shut(); if (tab !== value) go(value); return; }
+  if (what === "flare") { if (tab !== "sos") go("sos"); openFlare(value); return; }
   if (what === "making" || what === "made") { forged = value; drawForge(); if (what === "made") send("tick"); return; }
   if (what === "note") { const n = $("note"); n.textContent = value.text; n.className = value.bad ? "bad" : ""; n.hidden = false; clearTimeout(show.timer); show.timer = setTimeout(() => { n.hidden = true; }, value.bad ? 7000 : 4000); return; }
   if (what === "depart") { const d = $("depart"); d.replaceChildren(h("img", { src: cover(game()), alt: "" }), "Departing…"); d.hidden = false; setTimeout(() => { d.hidden = true; }, 3500); return; }

@@ -313,6 +313,18 @@
   .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 76dvh; margin: 0; overflow-y: auto; overscroll-behavior: contain; color: inherit; background: var(--scales), var(--color-weave); }
   .sheet::backdrop { background: #060302b8; }
   .sheet.from-side::backdrop { background: #06030280; }
+  /* The best of the mod, at the top of the home page */
+  .best { border: 2px solid var(--color-jade); background: var(--scales), linear-gradient(#1b3321, #122517); box-shadow: 0 18px 50px #000a; }
+  .best-stage { position: relative; }
+  .best-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .best-track::-webkit-scrollbar { display: none; }
+  .best-slide { display: flex; flex: 0 0 100%; flex-direction: column; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .best-text { flex: 1; padding: .9rem 1.1rem 1rem; min-height: 10.5rem; background: var(--scales), linear-gradient(#5b3823, #3a2416); border-top: 2px solid var(--color-jade); }
+  .best-arrow { position: absolute; top: calc(100cqw * 9 / 16 + 1rem); inset-inline-end: 1rem; display: grid; width: 2.75rem; height: 2.75rem; place-items: center; background: #0a170ccc; border: 1px solid var(--color-jade); } .best-arrow:first-of-type { inset-inline-end: 4.25rem; } .best-arrow:hover { background: #0e5f23; }
+  .best-tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 2px solid var(--color-jade); }
+  .best-tabs button { position: relative; min-height: 3.25rem; padding: .35rem .4rem; font-weight: 700; line-height: 1.15; transition: background-color .15s; } .best-tabs li + li { border-inline-start: 1px solid #0a170c; }
+  .best-tabs button { width: 100%; height: 100%; } .best-tabs button:hover { background: #ffffff14; } .best-tabs [aria-current] { background: linear-gradient(#1f9c3f, #0e5f23); }
+  @media (max-width: 639px) { .best-tabs button { min-height: 2.75rem; } .best-tabs button span { display: none; } .best-tabs button::before { content: ""; display: block; width: .7rem; height: .7rem; margin: auto; rotate: 45deg; background: var(--color-dust); } .best-tabs [aria-current]::before { background: var(--color-note); } .best-arrow { display: none; } }
+
   /* The features on the home page */
   .show { border: 2px solid var(--color-jade); background: var(--scales), linear-gradient(#1b3321, #122517); }
   .show-tabs { background: var(--scales), linear-gradient(#5b3823, #3a2416); border-bottom: 2px solid var(--color-jade); }

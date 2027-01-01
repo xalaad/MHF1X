@@ -5,6 +5,7 @@
 
 PING_PORT       equ 0x4D58              ; "MX"
 PING_MARK       equ 0x5058484D          ; "MHXP"
+PING_ROOM       equ 512                 ; the longest message, late.asm
 PING_SIZE       equ 12                  ; mark, 0 = question or 1 = answer, the asker's clock
 PING_EVERY      equ 500000              ; microseconds
 PING_LOST       equ 4000000             ; nothing heard for so long: the connection is bad
@@ -28,7 +29,7 @@ PingFrom:       .word 0, 0
 PingFromPort:   .word 0
 PingLength:     .word 0
 PingAsked:      .word 0                 ; clock
-PingIn:         .fill 64
+PingIn:         .fill PING_ROOM
 PingOut:        .word PING_MARK, 0, 0
 Peers:          .fill PEERS_MOST*PEER_SIZE
 
@@ -96,7 +97,7 @@ PingThread:
 @@receive:
     li      s2, 32                  ; so many at once at most
 @@next:
-    li      v0, 64
+    li      v0, PING_ROOM
     li      t0, PingLength
     sw      v0, 0(t0)
     move    a0, s1
@@ -224,6 +225,8 @@ PingTake:
     nop
 @@small:
     jal     SmallTake               ; small.asm
+    nop
+    jal     LateTake                ; late.asm
     nop
 @@return:
     lw      s1, 0x14(sp)

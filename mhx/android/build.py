@@ -7,7 +7,10 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 FROM, SHARED, KEYS = ROOT / "mhx/android", ROOT / "mhx/shared", ROOT / "keys"
-VERSION, CODE = "1.3", 4
+VERSION, CODE = "1.4", 5
+sys.path.insert(0, str(ROOT / "mhx"))
+sys.dont_write_bytecode = True
+import quests
 SDK = Path(os.environ.get("ANDROID_HOME") or Path(os.environ["LOCALAPPDATA"]) / "Android/Sdk")
 TOOLS, ANDROID = SDK / "build-tools/36.1.0", SDK / "platforms/android-36/android.jar"
 JAVA = Path(shutil.which("javac")).parent
@@ -36,6 +39,7 @@ def pictures(res):
     texts = {
         "mipmap-anydpi-v26/icon.xml": '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ground"/><foreground android:drawable="@mipmap/front"/></adaptive-icon>',
         "drawable/sign.xml": f'<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="100" android:viewportHeight="100"><group android:translateX="-20" android:translateY="-14"><path android:fillColor="#FFF" android:fillType="evenOdd" android:pathData="{SIGN}"/></group></vector>',
+        "drawable/flare.xml": '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:strokeColor="#FFF" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M12 5.6a2.4 2.4 0 1 0 0 4.8a2.4 2.4 0 1 0 0-4.8M12 1.5v1M6.6 3.4l.8 .8M17.4 3.4l-.8 .8M4.5 8.6h1.2M18.3 8.6h1.2M12 13c1 3 -1.5 4.5 -.5 9.5"/></vector>',
         "values/all.xml": '<resources><color name="ground">#17402A</color><style name="App" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/dark</item><item name="android:statusBarColor">@color/dark</item><item name="android:navigationBarColor">@color/dark</item></style><color name="dark">#111C12</color></resources>',
     }
     for name, text in texts.items():
@@ -51,6 +55,7 @@ def build(out):
         for f in (*(SHARED / "fonts").iterdir(), *(SHARED / "games").glob("*.jpg")):
             shutil.copy(f, assets)
         shutil.copy(ROOT / "web/public/screens/mhx-icon.png", assets / "icon.png")
+        quests.write(assets / "quests.json")
         run(TOOLS / "aapt2", "compile", "--dir", t / "res", "-o", t / "res.zip")
         run(TOOLS / "aapt2", "link", "-o", t / "raw.apk", "-I", ANDROID, "--manifest", FROM / "AndroidManifest.xml", "-A", assets, "--java", t / "gen",
             "--version-code", CODE, "--version-name", VERSION, t / "res.zip")

@@ -42,15 +42,34 @@ final class Core {
     private volatile List<Net.Address> networks = Collections.emptyList();
     private long askedAt, searchedAt, newestAt;
     private volatile Patch newest;      // null = the website did not say yet
+    private volatile boolean checking, silent; // the website is asked for it, and it did not answer
     private volatile int making = -1;   // percent of the new game. -1 = none is made
     private volatile String doing = "";
     private volatile boolean stop;
+    final Sos sos;
+    private final List<?> quests;       // that can be played with others
+    private volatile boolean watching;  // FlareService runs
+    private long toldAt;
+    private volatile Sos.Flare going;   // whom the hunter said they would help
+    volatile String asked = "";         // a flare from a notification, or "join " and the flare
     private volatile Object ended;      // how it went, while nobody looked
 
     private Core(Context app) {
         this.app = app;
         kept = app.getSharedPreferences("mhx", Context.MODE_PRIVATE);
         files = new Files(app.getContentResolver());
+        List<?> all = Collections.emptyList();
+        try (java.io.InputStream in = app.getAssets().open("quests.json")) {
+            java.io.ByteArrayOutputStream text = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            for (int n; (n = in.read(b)) > 0;) text.write(b, 0, n);
+            all = (List<?>) Json.read(new String(text.toByteArray(), StandardCharsets.UTF_8));
+        } catch (IOException | RuntimeException e) { /* quests are shown as numbers */ }
+        quests = all;
+        sos = new Sos(Sos.SERVICE, new Sos.Ear() {
+            @Override public void changed() { flares(); }
+            @Override public void born(Sos.Flare f) { news(f); }
+        });
     }
 
     private String kept(String key, String otherwise) { return kept.getString(key, otherwise); }
@@ -65,13 +84,30 @@ final class Core {
             long now = System.currentTimeMillis();
             if (screen != null && now - askedAt > 45000) ask();
             if (screen != null && now - searchedAt > 25000) search();
-            if (screen != null && now - newestAt > (newest == null ? 60000 : 6 * 3600000)) { newestAt = now; work.execute(() -> { try { newest = Patch.newest(Patch.SITE); tell(); } catch (IOException | RuntimeException e) { /* asked again later */ } }); }
+            if (screen != null && now - newestAt > (newest == null || silent ? 60000 : 30 * 60000)) askPatch(false);
             if (screen != null || serving) clock.postDelayed(this, 4000);
         }
     };
 
+    /** Is there a newer patch? told = the hunter asked, so they hear the answer. */
+    private void askPatch(boolean told) {
+        if (checking) return;
+        checking = true;
+        newestAt = System.currentTimeMillis();
+        tell();
+        work.execute(() -> {
+            Patch had = newest;
+            try { newest = Patch.newest(Patch.SITE); silent = false; } catch (IOException | RuntimeException e) { silent = true; }
+            checking = false;
+            tell();
+            if (told) note(silent ? "The website does not answer. Is this phone online?" : had != null && !had.name.equals(newest.name) ? "New: MHF1X " + newest.name + "." : "MHF1X " + newest.name + " is the newest.", silent);
+        });
+    }
+
     void seen(Screen s) {
         screen = s;
+        sos.listen(s != null || watching);
+        if (s != null) { FlareService.quiet(app); if (wantsWatch() && !watching) runWatch(true); }
         clock.removeCallbacks(tick);
         if (s == null) { if (serving) clock.postDelayed(tick, 4000); return; }
         clock.post(tick);
@@ -85,10 +121,52 @@ final class Core {
         boolean other = !now.toString().equals(networks.toString());
         networks = now;
         if (serving) host.use(now);
-        if (other) { searchedAt = 0; tell(); }
+        if (other) { searchedAt = 0; sos.again(); tell(); }
     }
 
     private void note(String text, boolean bad) { Screen s = screen; if (s != null) s.show("note", Json.of("text", text, "bad", bad)); }
+
+    // ---- SOS flares
+
+    /** Is there a reason to go on without the screen? */
+    boolean wantsWatch() { return kept("tell", "").equals("yes"); }
+    private void runWatch(boolean on) { try { FlareService.run(app, on); } catch (RuntimeException e) { note("Android did not allow MHX to watch for flares. Open MHX and try again.", true); } }
+
+    /** From the service. */
+    void watch(boolean on) {
+        watching = on;
+        sos.listen(on || screen != null);
+        if (on && !wantsWatch()) runWatch(false);
+    }
+
+    private void flares() {
+        clock.post(() -> { if (watching) { if (wantsWatch()) FlareService.tell(app, this); else runWatch(false); } });
+        tell();
+    }
+    private Object quest(int id) { for (Object q : quests) if (Json.number(Json.get(q, "id")) == id) return q; return null; }
+
+    private void news(Sos.Flare f) {
+        String rank = kept("tellRank", "");
+        long now = System.currentTimeMillis();
+        if (screen != null || !kept("tell", "").equals("yes") || !rank.isEmpty() && !f.rank.isEmpty() && !f.rank.equals(rank) || f.name.equals(kept("name", "")) || now - toldAt < 20000) return; // the hunter's own, fired in the game on this phone, is no news
+        toldAt = now;
+        FlareService.news(app, f, quest(f.quest));
+    }
+
+    /** Chooses the server of a flare and tells its hunter. The start is left to the hunter here. */
+    private void join(String id) {
+        Sos.Flare f = sos.byId(id);
+        if (f == null) { note("That hunt is over.", true); return; }
+        if (!f.open()) { note("You cannot join that hunt any more.", true); return; }
+        keep("game", "F1");
+        keep("server", f.server);
+        going = f;
+        Screen s = screen;
+        if (s != null) s.show("go", "play");
+        tell();
+        note((f.size > 0 ? "The hunt is in " : f.name + " waits in ") + f.where + ". Press Play, then enter that hall.", false);
+        if (f.size == 0) work.execute(() -> { try { sos.come(id); } catch (Sos.Refused e) { /* only a courtesy */ } });
+    }
 
     // ---- The own server
 
@@ -275,6 +353,8 @@ final class Core {
         Intent go = new Intent(Intent.ACTION_VIEW).setDataAndType(disc, "application/octet-stream").setClassName(program, "org.ppsspp.ppsspp.PpssppActivity")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
         go.setClipData(ClipData.newRawUri("", disc));
+        Sos.Flare to = going;
+        if (to != null && to.server.equals(at)) { going = null; clock.post(() -> android.widget.Toast.makeText(app, "Enter " + to.where + ". " + to.name + " waits there.", android.widget.Toast.LENGTH_LONG).show()); }
         try { app.startActivity(go); } catch (ActivityNotFoundException | SecurityException e) { note("PPSSPP could not be started. Open it and choose the game there: name and server are set.", true); }
     }
 
@@ -344,6 +424,8 @@ final class Core {
             case "server": keep("server", v); tell(); break;
             case "host": host(Json.get(q, "on") == Boolean.TRUE); break;
             case "refresh": askedAt = 0; ask(); search(); look(); tell(); break;
+            case "check": askPatch(true); break;
+            case "hunts": sos.again(); break;
             case "add": work.execute(() -> add(v)); break;
             case "remove": remove(v); break;
             case "forget": close(v); break;
@@ -352,7 +434,17 @@ final class Core {
             case "delete": inTurn.execute(() -> delete(v)); break;
             case "into": keep("into", v); tell(); break;
             case "play": inTurn.execute(() -> play(Json.get(q, "closed") == Boolean.TRUE)); break;
-            default: tell();
+            case "tell": keep("tell", Json.get(q, "on") == Boolean.TRUE ? "yes" : ""); if (wantsWatch() != watching) runWatch(wantsWatch()); tell(); break;
+            case "tellRank": keep("tellRank", v); tell(); break;
+            case "join": inTurn.execute(() -> join(v)); break;
+            default:
+                Screen page = screen;
+                if (page != null) page.show("quests", quests);
+                tell();
+                String flare = asked;
+                asked = "";
+                if (flare.startsWith("join ")) inTurn.execute(() -> join(flare.substring(5)));
+                else if (page != null && !flare.isEmpty()) inTurn.execute(() -> page.show("flare", flare));
         }
     }
 
@@ -375,7 +467,12 @@ final class Core {
             for (Uri t : trees()) { String[] way = String.valueOf(t.getLastPathSegment()).split(":"); folders.add(Json.of("uri", t.toString(), "name", way.length > 1 ? way[1] : "The whole storage")); }
             Files.Copy original = original();
             Uri into = into();
-            s.show("state", Json.of("newest", newest == null ? "" : newest.name, "original", original == null ? "" : original.uri, "into", into == null ? "" : kept("into", ""), "making", making, "step", doing, "name", kept("name", ""), "game", chosen.key, "server", kept("server", ""), "games", games, "servers", all, "asking", asking, "searching", searching,
+            List<Object> burning = new ArrayList<>();
+            for (Sos.Flare f : sos.flares) burning.add(f.show());
+            List<Object> hunts = new ArrayList<>();
+            for (Sos.Flare f : sos.hunts) hunts.add(f.show());
+            Object calls = Json.of("live", sos.live, "flares", burning, "hunts", hunts, "tell", kept("tell", "").equals("yes"), "rank", kept("tellRank", ""));
+            s.show("state", Json.of("sos", calls, "newest", newest == null ? "" : newest.name, "checking", checking, "original", original == null ? "" : original.uri, "into", into == null ? "" : kept("into", ""), "making", making, "step", doing, "name", kept("name", ""), "game", chosen.key, "server", kept("server", ""), "games", games, "servers", all, "asking", asking, "searching", searching,
                 "hosting", serving, "problem", host.problem(), "networks", nets, "people", people, "folders", folders, "ppsspp", program() != null, "settings", !files.settings.isEmpty(), "version", version()));
         });
     }

@@ -75,7 +75,13 @@
     "hallsOpenOnThisServer": ". {halls} open on this server",
     "hallLetter": "Hall {letter}",
     "full": "Full",
-    "empty": "Empty"
+    "empty": "Empty",
+    "huntersOf": "{hunters} of {size} hunters",
+    "waitingToLeave": "waiting to leave",
+    "nMinutesLeft": {
+      "one": "{n} minute left",
+      "other": "{n} minutes left"
+    }
   },
   "playGuide": {
     "mhf1xVVersionIso": "MHF1X_v{version}.iso",

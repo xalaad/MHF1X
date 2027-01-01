@@ -36,6 +36,10 @@
     "name": "Gathering Hall",
     "about": "Playing online together"
   },
+  "sos": {
+    "name": "SOS Flares",
+    "about": "Hunters who need help now"
+  },
   "patcher": {
     "name": "Patcher",
     "about": "Put the mod into your own ISO"

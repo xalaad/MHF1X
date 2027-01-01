@@ -56,7 +56,17 @@ public final class MainActivity extends Activity implements Core.Screen {
             return in;
         });
         page.loadUrl(PAGE);
+        if (saved == null) asked(getIntent());
     }
+
+    /** From a notification: a flare to show or to join. */
+    private void asked(Intent i) {
+        String flare = i == null ? null : i.getStringExtra("flare");
+        if (flare == null || flare.isEmpty()) return;
+        Core.get(this).asked = flare;
+        if (ready) Core.get(this).take(null);
+    }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); asked(i); }
 
     @Override protected void onStart() { super.onStart(); Core.get(this).seen(this); }
     @Override protected void onStop() { Core.get(this).seen(null); super.onStop(); }
@@ -88,12 +98,14 @@ public final class MainActivity extends Activity implements Core.Screen {
                     case "ppsspp": open(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.ppsspp.org/download/"))); break;
                     case "tick": page.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); break;
                     case "site": open(new Intent(Intent.ACTION_VIEW, Uri.parse("https://mhf1x.vercel.app/"))); break;
+                    case "quest": if (Json.text(q, "value").matches("[a-z0-9-]+")) open(new Intent(Intent.ACTION_VIEW, Uri.parse("https://mhf1x.vercel.app/quests/" + Json.text(q, "value") + "/"))); break;
                     case "github": open(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB))); break;
                     case "news": open(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB + "/releases"))); break;
                     case "problem": open(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB + "/issues"))); break;
                     case "info": open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", Core.get(MainActivity.this).ppsspp(), null))); break;
                     case "hotspot": open(new Intent(Settings.ACTION_WIRELESS_SETTINGS)); break;
                     case "clip": getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("MHX", Json.text(q, "value"))); break;
+                    case "tell":
                     case "host":
                         if (Build.VERSION.SDK_INT >= 33 && Json.get(q, "on") == Boolean.TRUE) requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 2);
                         // and then as all others

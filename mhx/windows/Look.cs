@@ -95,10 +95,11 @@ namespace Mhx
         // ---- Sounds, made of a few sines
 
         public static bool Sounds;
-        static readonly SoundPlayer Turn = Tone(0.05, 0, 520, 780), Choose = Tone(0.05, 0, 660, 990), Depart = Tone(0.5, 0.11, 392, 523, 659, 784);
+        static readonly SoundPlayer Turn = Tone(0.05, 0, 520, 780), Choose = Tone(0.05, 0, 660, 990), Depart = Tone(0.5, 0.11, 392, 523, 659, 784), Flame = Tone(0.6, 0.16, 587, 880, 587, 880);
         public static void Tick() { Play(Turn); }
         public static void Pick() { Play(Choose); }
         public static void Horn() { Play(Depart); }
+        public static void Call() { Play(Flame); }
         static void Play(SoundPlayer s) { if (Sounds) try { s.Play(); } catch (Exception) { } } // a PC without sound
 
         static SoundPlayer Tone(double length, double apart, params double[] notes)

@@ -11,6 +11,9 @@ NET_BACK        equ 2
 .area GAP_SIZE
 ; In place of the start of state 1 of the online menu. s0 = menu, and its stack is there already
 NetGate:
+    li      v0, NetHop
+    lw      v0, 0(v0)
+    bnez    v0, @@go                ; the quest board has chosen the hall
     lui     v0, hi(SettingValues + OPT_HALL)
     lb      v0, lo(SettingValues + OPT_HALL)(v0)
     beqz    v0, @@go                ; Auto: the game finds a hall by itself
@@ -88,8 +91,11 @@ NetGate:
 ; In place of reading the option, once after the game's search: v0 = 0 to let it find a hall.
 ; s0 = menu. The hall was chosen before, so the menu goes on with joining it.
 HallsStart:
+    li      v1, NetHop
+    lw      v1, 0(v1)
     lui     v0, hi(SettingValues + OPT_HALL)
     lb      v0, lo(SettingValues + OPT_HALL)(v0)
+    or      v0, v0, v1
     beqz    v0, @@return
     nop
     li      v1, NetPicked
@@ -107,6 +113,7 @@ HallsStart:
 .align 4
 NetOpen:        .word 0             ; 1 while it is open, -1 until circle is up
 NetPicked:      .word -1            ; the hall, 0 to 9
+NetHop:         .word 0             ; 1: we go there by the quest board (board.asm)
 NetKeepRead:    .word 0
 NetKeep:        .ascii "MH1N"       ; the file:
 NetWorld:       .byte 0             ; the world used last

@@ -9,11 +9,6 @@ ModName:        .asciiz "MHF1X Options"
 ModHelp:        .ascii "Set up the MHF1X mod and the", 10, "game's own options.", 0
 TextL:          .asciiz "~B04"
 TextR:          .asciiz "~B05"
-TextKeys:       .asciiz "~B04~B05 Tab   ~B01 Change   ~B00 Back"
-TabHud:         .asciiz "HUD"
-TabHunt:        .asciiz "Hunt"
-TabGame:        .asciiz "Game"
-TabTown:        .asciiz "Town"
 SetHp:          .asciiz "Monster HP"
 SetHpHelp:      .ascii "Show the name, HP and HP bar of large", 10, "monsters.", 0
 SetStatus:      .asciiz "Ailments"
@@ -40,9 +35,9 @@ SetTargeting:   .asciiz "Targeting"
 SetTargetingHelp: .asciiz "The direction of the aiming controls."
 SetCamera:      .asciiz "Camera Type"
 SetCameraHelp:  .asciiz "The game's two ways to move the camera."
-SetCameraDir:   .asciiz "Camera Settings"
+SetCameraDir:   .asciiz "Camera Direction"
 SetCameraDirHelp: .asciiz "The direction of the camera controls."
-SetHall:        .asciiz "Online Gathering Hall"
+SetHall:        .asciiz "Gathering Hall"
 SetHallHelp:    .ascii "Auto: the game picks the online hall.", 10, "Manual: halls, worlds and servers.", 0
 .endarea
 .org GAPS + 3*512
@@ -92,13 +87,17 @@ SetMapSizeHelp: .asciiz "The size of the map in quests."
 .org GAPS + 25*512
 .area GAP_SIZE
 ModTitle:       .asciiz "MHF1X"
-TabView:        .asciiz "View"
 SetSmooth:      .asciiz "60 FPS (test)"
 SetSmoothHelp:  .ascii "Draws a picture between every two of the", 10, "game's. Speed and hits stay the same.", 0
 SetDodge:       .asciiz "Roll Protection"
 SetDodgeHelp:   .ascii "How long a dodge is safe: 0.20, 0.27 or 0.33", 10, "seconds. Auto: Long with 60 FPS, else Normal.", 0
 TLonger:        .asciiz "Longer"
 TLong:          .asciiz "Long"
+.endarea
+.org GAPS + 63*512
+.area GAP_SIZE
+SetShare:       .asciiz "Show my Quests"
+SetShareHelp:   .ascii "Online: hunters of other halls see your", 10, "quests on the board and can join.", 0
 .endarea
 .org GAPS + 7*512
 .area GAP_SIZE
@@ -122,5 +121,4 @@ TWide:          .asciiz "Wide"
 TWider:         .asciiz "Wider"
 TMedium:        .asciiz "Medium"
 TSmall:         .asciiz "Small"
-TabPlay:        .asciiz "Play"
 .endarea

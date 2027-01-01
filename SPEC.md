@@ -16,14 +16,18 @@ Core Features
 4d. Felyne Skills: The three skills of each cat with their chances, coloured by rarity, at the hiring lady and in the kitchen.
 4e. Item Box and Kitchen: The barrel at the fence beside the elder and the box of the player's house beside the shop in the Gathering Hall, and meals at the hall's tables, also online between players with the mod.
 4f. Online Screen: Before the game connects, in steps: 1. the servers that answer, with their connection and hunters by world, and a search in the Wi-Fi; 2. the worlds and halls of the chosen server with the hunters' names. If PPSSPP is set to another server, a card says what to enter, notices the change and joins. Help beside them.
-4g. Hunt tab: Party Ping (signal and ping before the names, online), Treasure Hunts (4j), Drop List (triangle at the quest counter and in the START menu of quests: rewards with the certain first item, gifts of the Village Chief, large and small monsters with their chances, gathering places by area, and the weakness of each monster part and to each status, with a drawing), Sharpness Bar, Quest Time, Item Sets (ms0:/PSP/SAVEDATA/MHF1XSET.BIN).
+4g. In a hunt and at the counter: Party Ping (signal and ping before the names, online), Treasure Hunts (4j), Drop List (triangle at the quest counter and in the START menu of quests: rewards with the certain first item, gifts of the Village Chief, large and small monsters with their chances, gathering places by area, and the weakness of each monster part and to each status, with a drawing), Sharpness Bar, Quest Time, Item Sets (ms0:/PSP/SAVEDATA/MHF1XSET.BIN).
 4h. Dataset: scripts/export_data.py writes the game's quests, rewards, drops, items, weapons, upgrade paths, armor and skills as JSON.
 4i. Bigger Boxes: 3 pages for items and equipment, 1 more for each book, up to 500 places each. The save stays readable for the original game.
 4j. Treasure Hunts: the five of Treshi, without a connection too.
 4k. Farm Menu: an item box where one arrives at Kokoto Farm, and another in the Gathering Hall. Harvest All collects everything that is ready into the item box and reports it; the fields can be planted and fertilized; the three machines can be left out. Costs come from the box, then the pouch, and the money.
-4l. Play tab: Hold to Gather, Fast Supplies, Longer Carving (alone only), View Angle, Camera Height, Map Size.
+4l. Controls and Camera: Input Buffer, Roll Protection, Hold to Gather, Fast Supplies, Longer Carving (alone only); Camera Distance, View Angle, Camera Height, Turn Speed, Map Size.
 4m. True Attack: behind the shown attack of a weapon, in brackets, the one the game calculates with.
 4n. PS2 Bonuses: what the original only unlocks by a link to the PlayStation 2 game.
+4o. SOS Flares: fired from the START menu by any hunter of a posted or running quest, shown in every game with the mod (notice, START menu, boards), on the website and in MHX. Joining goes to the world, the hall and the quest, also into a hunt that is running, until its last 10 minutes.
+4p. Quest Boards in the village and in the Gathering Hall: the open quests of all worlds on the server and the flares, with paper, drops, names and time. Quests of a private world only with its code; a password is asked for on joining.
+4q. Change World: the Felyne beside the hall's board goes to another world or hall without leaving for the village.
+4r. SOS Service: sos/, a Cloudflare Worker with one Durable Object. Its contract is sos/README.md. Only the game fires flares.
 4o. Materials, Wishlist, Armor Sets: triangle at the smith, square in the START menu of quests (option Drop List). Where every material comes from with chances, up to 10 pieces to work for (ms0:/PSP/SAVEDATA/MHF1XWSH.BIN: "MH1W", 10 words: ID | kind << 16, 0x80 in the kind = upgrade), and a search for every way to get up to three skills with the needed pieces only.
 5. Event Quests: All 19 quests the Japanese version offered as downloads, playable from the Gathering Hall, with English texts.
 
@@ -166,12 +170,15 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 • Whetstone (github.com/vallode/mhfu-blacksmith): MHFU, MIT license. Has monster health and damage numbers; design reference only, its addresses do not apply here.
 • mhfu_damage_numbers (github.com/pggkun/mhfu_damage_numbers): MHFU, no license; learn from only.
 
-6. Known Limits (1.24.0)
+6. Known Limits (1.25.0)
 
 • Tested online: two players, on one PC and with a second device. Each sees only their own damage numbers. Not yet tested in the running game: more than two players, the bug fixes and the event quests.
 • Small monsters are shared only between hunters with 1.24.0 or newer. With others they walk and die in different places on each device, as in the original: a species is shared only if byte 0x5C of its entry (400 bytes each, from 0x099FF0D0) has bit 0, read by 0x0990CFF8: all large monsters, no small ones. For the others the game starts actions without sending them, and each device picks its own with its own random numbers (0x08870F00). Between two devices with the mod the same animal is a step or two behind on the one that follows, plus half the ping.
 • Left and right wing: confirmed from the skeleton for Kut-Ku, Garuga and Rathalos, not for Rathian.
-• A tab holds 6 settings. Play has room for 2 more and View for 2 (1 in debug builds). There is no room for a seventh tab.
+• A group of the options holds 6 settings (MENU_ROWS). Online has room for 2 more and System for 3; the other groups are full.
+• SOS flares, quest boards and joining a running hunt need 1.25.0 on all sides and the internet. Played with two hunters; not yet with three or four. The first hunter's game must be reachable: a quest without a sign of life for 3 minutes leaves the boards.
+• Flares reach hunters on other servers, but changing the server is still a step in PPSSPP (or a button in MHX).
+• Input Buffer: played with a Long Sword at 60 FPS; not yet with the other weapons or at 30 FPS.
 • The hall's item box can be walked through.
 • To play on another server, its address has to be entered in PPSSPP once: the game can show servers, but not switch PPSSPP to one.
 • The search in the Wi-Fi covers networks 192.168.x.x and the iPhone's hotspot (172.20.10.x), and the last number of the address only.
@@ -185,7 +192,7 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 • The third step of the PS2 equipment, and what bits 1 and 0x2000 of the link are for, are not seen in play.
 • Materials: items from fishing, the shop, gifts and the farm are only named as such, without a place or a chance. The wishlist is one per memory stick, not per character.
 • Armor sets: that a Torso Inc piece counts the chest's points once more is how the skill is known to work; the game's own sum was not read. The search leaves out weapons and what the smith can't make, unless the hunter has it. It lists the 1,000 ways that are easiest to get (one skill has at most 932; two or three can have more). "Any" means any piece that takes no points away: those are not checked.
-• 15,892 bytes are left for code, 28 gaps of 320 bytes in the table of letters (8,960 bytes) for texts, tables and small functions, about 3 MB of extra memory (section 8), and 96 behind the quest that was read last, where the farm's menu is.
+• 1,236 of 71,584 bytes are left for code, 47 of 83 gaps of 320 bytes in the table of letters for texts, tables and small functions, 96 behind the quest that was read last, where the farm's menu is. The extra memory (section 8) has used 164,160 bytes of 3 MB: new things go there.
 • Counting takes about 4 seconds per open hall. Settings saved with Auto keep it: the list shows only with Manual.
 • Meal Forecast: a chef whose taste suits neither food still succeeds in about 1 of 10,000 meals. The box leaves that out, and shows 10 lines at most (then "and n more").
 • The part breaks are read on each player's own console. How that behaves in multiplayer is not tested.
@@ -196,6 +203,10 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 
 7. Changes
 
+• 1.25.0: SOS flares and quest boards. report.asm tells the service which quest this hunter leads (PUT /v1/hunts) and asks for the lists (GET /v1/board, which answers with the next change or after 25 seconds); a little each frame, nothing waits. board.asm draws them, in the hall in place of the game's board and in the village on a board cut out of the hall's model (scripts/village_board.py). posted.asm tells a posted quest again over the channel of the ping, for hunters who came later. late.asm fills a free place of a running hunt with the game's own steps, with the host's time. figures.asm asks again for a hunter who would stay hidden: the game asks a single time, and if the other is still loading, no answer comes. private.asm keeps the code of the private world and the passwords. The Felyne of halls.asm is one of those who work on the farm, with the game's own talk. toast.asm has the pop-ups, menu.asm the START menu with eight rows.
+  Input Buffer (buffer.asm, hook 0x088AC150): the last attack or roll is given again each step until the hunter does something with it or its time is over (6, 10 or 15 steps). Camera Distance scales the game's table of distances (hook 0x0886B110) by 0.8, 1, 1.25 or 1.5, Turn Speed hooks 0x0886AE14.
+  Loading (files.asm): the queue of files made one step per frame, so each piece of at most 128 KB waited two frames or more. It now goes on while the frame has room. Measured in PPSSPP on one PC, from the button until the hunter stands there, before and after: next area 4.25 and 1.06 s, quest 4.7 and 2.2, farm 4.4 and 1.8, hall 6.4 and 4.4, house 1.4 and 1.3.
+  The options have seven groups (options.asm, in the extra memory); the saved file keeps its order, so old settings count. Fixed: a second press within the same picture was lost; a crash of the original behind the edge of a map. MHX 1.4: page for flares and hunts, patching always offered, with a check for a new patch. The website has /sos/.
 • 1.24.0: small monsters are shared (asm/small.asm, ways to it in small_gate.asm). The game's own way for large ones is used: the bit "shared" (2 at +0x640), who leads (+0x748, +0x749) and applying a message (0x099111F8). Different is: the data goes through the channel of the ping (56 bytes, so that 1.23.0 ignores it), games without the mod get nothing. The hunter who was in an area first leads; when that one leaves or is silent for 2 seconds, the lowest place there takes over; two who lead settle it the same way. Number, species and area must match. The one who leads tells each action when it really starts (found by the seed at +0x352, which the game draws anew each time) three times, and the state three times a second. Who follows does not let a monster die by itself (hook 0x0990D5E0), glides to the place if more than 24 off, and jumps if more than 200 off. At a death the game's own message comes first and has neither place nor direction, so ours corrects it once. Not shared: Veggie Elder and rocks. Tested with two games on one PC: Aptonoth 0 to 11 apart in the middle, before 165 to 209.
 • 1.23.0: signal and ping of each hunter before the names, in a quest and in the table of an online hall (asm/party.asm, ping.asm, ping_gate.asm), in place of the health, which the game draws itself as a line under each name. Shown only while another hunter is there. The mod opens a data channel of its own (port 0x4D58) and asks twice a second; shown is the best of the last four round trips, for the own row the average of the others. In the hall a moving hunter's place is sent more often and reached sooner (asm/hall_moves.asm; the game: every 20 ticks). MHX 1.3: its server has a relay on TCP 27313, and hunters behind one address no longer leave ghosts in a hall.
 • 1.22.1: at 60 FPS, bones are paired by the nearest of the same model, so people who come into view no longer make the hunter flicker (section 8). Flat pieces that jump far in one step, like a cursor and the lines of a menu, are no longer drawn halfway. 60 pictures only with a loaded character and never in movies. MHX makes the patched game itself from web/public/patch/latest.json and mhf1x.xdelta.
@@ -237,7 +248,7 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 • 1.1.0: A part goes dark when the game has really broken it. The last hit shows only the HP that was left. Dark plate behind the panel (PLATE_ALPHA in asm/config.asm). ID 48 has no bar any more: it only borrows Basarios' name and data and never takes damage.
 • 1.0.0: HP panel, status buildup, breakable parts, damage numbers, web patcher.
 
-8. 60 Pictures a Second (1.20.0, made anew in 1.22.0, a test; asm/smooth.asm and smooth_blend.asm, option in the View tab, off at first)
+8. 60 Pictures a Second (1.20.0, made anew in 1.22.0, a test; asm/smooth.asm and smooth_blend.asm, option in the System group, off at first)
 
 What the game does
 • The vblank handler 0x088493A0 counts refreshes at 0x0897A2D8 and wakes the game at 2. The main loop (0x08870B78) waits in 0x088492D8, which shows the last picture (0x088494AC), changes to the other of its two lists and clears the next picture buffer (0x08849428), starts the graphics chip on the finished list (0x08849978), and goes on with the logic. 0x088499B8 is called when the chip is done and sets 0x0897A2D5.
