@@ -11,7 +11,7 @@ import java.util.zip.Adler32;
 
 /** Makes the game with the mod from the hunter's own ISO and the patch of the website. The original is only read. */
 final class Patch {
-    static final String SITE = "https://mhf1x.vercel.app/patch/";
+    static final String SITE = "https://mhf1x.vercel.app/patch/", APPS = "https://mhf1x.vercel.app/download/";
     static final long SIZE = 741277696; // of the one ISO it fits
     private static final int MOST = 16 << 20, PIECE = 1 << 20;
 
@@ -36,6 +36,20 @@ final class Patch {
         p.size = size instanceof Number ? ((Number) size).intValue() : 0;
         if (!p.name.matches("[0-9]{1,3}(\\.[0-9]{1,3}){2}") || p.size < 1 || p.size > MOST) throw new IOException("Not a patch");
         return p;
+    }
+
+    /** The newest MHX for Android, as the website says it. */
+    static String app(String site) throws IOException {
+        String version = Json.text(Json.get(Json.read(new String(Server.load(site + "latest.json", 4096), StandardCharsets.UTF_8)), "android"), "version");
+        if (!version.matches("[0-9]{1,3}\\.[0-9]{1,3}")) throw new IOException("Not a version");
+        return version;
+    }
+
+    /** Is a a later version than b? 1.10 is later than 1.9. */
+    static boolean later(String a, String b) {
+        String[] x = a.split("\\."), y = b.split("\\.");
+        for (int i = 0; i < Math.min(x.length, y.length); i++) if (!x[i].equals(y[i])) return Integer.parseInt(x[i]) > Integer.parseInt(y[i]);
+        return x.length > y.length;
     }
 
     byte[] load(String site) throws IOException {

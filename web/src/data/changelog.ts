@@ -1,5 +1,5 @@
 // What changed in every version. The entries are in src/locales/en/changelog-entries.json, newest first. The changelog page, its feed, CHANGELOG.md and the release notes on
-// GitHub are all made from them: after a change run `npm run changelog`. SPEC.md has the technical side.
+// GitHub are all made from them: after a change run `npm run changelog`. docs/SPEC.md has the technical side.
 
 import entries from "#locale/changelog-entries.json" with { type: "json" };
 import words from "#locale/changelog.json" with { type: "json" };

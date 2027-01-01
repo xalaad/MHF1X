@@ -1,0 +1,642 @@
+{
+ "updated": "2027-01-01",
+ "groups": [
+  {
+   "id": "start",
+   "where": "offline",
+   "tests": [
+    {
+     "id": "patch",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "load-save",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "update",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "phone-start",
+     "status": "passed",
+     "version": "1.24.0",
+     "date": "2026-12-31",
+     "on": "phone"
+    }
+   ]
+  },
+  {
+   "id": "options",
+   "where": "offline",
+   "tests": [
+    {
+     "id": "open",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "change",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "kept",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "off",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "hunt",
+   "where": "offline",
+   "tests": [
+    {
+     "id": "health",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "damage",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "two",
+     "status": "passed",
+     "version": "1.22.0",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "parts",
+     "status": "open"
+    },
+    {
+     "id": "sharpness",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "time",
+     "status": "passed",
+     "version": "1.25.1",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "time-gathering",
+     "status": "passed",
+     "version": "1.25.1",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "hold",
+     "status": "passed",
+     "version": "1.18.0",
+     "date": "2026-12-29",
+     "on": "pc"
+    },
+    {
+     "id": "ghost",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "feel",
+   "where": "offline",
+   "tests": [
+    {
+     "id": "buffer",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "buffer-weapons",
+     "status": "open"
+    },
+    {
+     "id": "buffer-30",
+     "status": "open"
+    },
+    {
+     "id": "taps",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "camera",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "fps",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "fps-phone",
+     "status": "open"
+    },
+    {
+     "id": "roll",
+     "status": "passed",
+     "version": "1.22.0",
+     "date": "2026-12-31",
+     "on": "pc"
+    }
+   ]
+  },
+  {
+   "id": "drops",
+   "where": "offline",
+   "tests": [
+    {
+     "id": "counter",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "in-quest",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "true",
+     "status": "open"
+    },
+    {
+     "id": "events",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "town",
+   "where": "offline",
+   "tests": [
+    {
+     "id": "box",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "sets",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "pages",
+     "status": "open"
+    },
+    {
+     "id": "meal",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "cats",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "hall-kitchen",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    }
+   ]
+  },
+  {
+   "id": "farm",
+   "where": "offline",
+   "tests": [
+    {
+     "id": "harvest",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "plant",
+     "status": "passed",
+     "version": "1.17.1",
+     "date": "2026-12-29",
+     "on": "pc"
+    },
+    {
+     "id": "hall",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    }
+   ]
+  },
+  {
+   "id": "smith",
+   "where": "offline",
+   "tests": [
+    {
+     "id": "materials",
+     "status": "passed",
+     "version": "1.21.6",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "wishlist",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "skills",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "quests",
+   "where": "offline",
+   "tests": [
+    {
+     "id": "event",
+     "status": "open"
+    },
+    {
+     "id": "event-all",
+     "status": "open"
+    },
+    {
+     "id": "treasure",
+     "status": "open"
+    },
+    {
+     "id": "long",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "connect",
+   "where": "online",
+   "tests": [
+    {
+     "id": "servers",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "worlds",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "local",
+     "status": "passed",
+     "version": "1.21.5",
+     "date": "2026-12-30",
+     "on": "both"
+    },
+    {
+     "id": "change",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "signal",
+     "status": "passed",
+     "version": "1.24.0",
+     "date": "2026-12-31",
+     "on": "both"
+    }
+   ]
+  },
+  {
+   "id": "together",
+   "where": "online",
+   "tests": [
+    {
+     "id": "hall",
+     "status": "passed",
+     "version": "1.23.0",
+     "date": "2026-12-31",
+     "on": "both"
+    },
+    {
+     "id": "two",
+     "status": "passed",
+     "version": "1.24.0",
+     "date": "2026-12-31",
+     "on": "both"
+    },
+    {
+     "id": "small",
+     "status": "passed",
+     "version": "1.24.0",
+     "date": "2026-12-31",
+     "on": "both"
+    },
+    {
+     "id": "four",
+     "status": "open"
+    },
+    {
+     "id": "gear",
+     "status": "passed",
+     "version": "1.23.0",
+     "date": "2026-12-31",
+     "on": "pc"
+    },
+    {
+     "id": "original",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "board",
+   "where": "online",
+   "tests": [
+    {
+     "id": "village",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "hall",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "join",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "middle",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "middle-four",
+     "status": "open"
+    },
+    {
+     "id": "both-ways",
+     "status": "open"
+    },
+    {
+     "id": "last",
+     "status": "open"
+    },
+    {
+     "id": "password",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    }
+   ]
+  },
+  {
+   "id": "private",
+   "where": "online",
+   "tests": [
+    {
+     "id": "code",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "board",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "phone",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "sos",
+   "where": "online",
+   "tests": [
+    {
+     "id": "fire",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "hunt",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "notice",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "accept",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "server",
+     "status": "open"
+    },
+    {
+     "id": "ends",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "lost",
+     "status": "passed",
+     "version": "1.25.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "closed",
+     "status": "open"
+    }
+   ]
+  },
+  {
+   "id": "mhx",
+   "where": "online",
+   "tests": [
+    {
+     "id": "install",
+     "status": "open"
+    },
+    {
+     "id": "phone-patch",
+     "status": "passed",
+     "version": "1.4",
+     "date": "2027-01-01",
+     "on": "phone"
+    },
+    {
+     "id": "phone-play",
+     "status": "passed",
+     "version": "1.4",
+     "date": "2027-01-01",
+     "on": "phone"
+    },
+    {
+     "id": "phone-host",
+     "status": "open"
+    },
+    {
+     "id": "pc-patch",
+     "status": "passed",
+     "version": "1.4",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "pc-play",
+     "status": "passed",
+     "version": "1.4",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "pc-cable",
+     "status": "open"
+    },
+    {
+     "id": "pc-wifi",
+     "status": "open"
+    },
+    {
+     "id": "newer",
+     "status": "open",
+     "version": "1.5",
+     "date": "2027-01-01"
+    }
+   ]
+  }
+ ],
+ "plan": [
+  {
+   "id": "now",
+   "status": "testing",
+   "version": "1.25.1",
+   "date": "2027-01-01"
+  },
+  {
+   "id": "fixes",
+   "status": "next",
+   "date": "2027-01-01"
+  },
+  {
+   "id": "discord",
+   "status": "planned",
+   "date": "2027-01-01"
+  },
+  {
+   "id": "gear",
+   "status": "planned",
+   "date": "2027-01-01"
+  },
+  {
+   "id": "challenges",
+   "status": "planned",
+   "date": "2027-01-01"
+  },
+  {
+   "id": "tempered",
+   "status": "planned",
+   "date": "2027-01-01"
+  },
+  {
+   "id": "saves",
+   "status": "planned",
+   "date": "2027-01-01"
+  }
+ ]
+}

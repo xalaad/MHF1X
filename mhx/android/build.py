@@ -7,10 +7,10 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 FROM, SHARED, KEYS = ROOT / "mhx/android", ROOT / "mhx/shared", ROOT / "keys"
-VERSION, CODE = "1.4", 5
+VERSION, CODE = "1.5", 6
 sys.path.insert(0, str(ROOT / "mhx"))
 sys.dont_write_bytecode = True
-import quests
+import latest, quests
 SDK = Path(os.environ.get("ANDROID_HOME") or Path(os.environ["LOCALAPPDATA"]) / "Android/Sdk")
 TOOLS, ANDROID = SDK / "build-tools/36.1.0", SDK / "platforms/android-36/android.jar"
 JAVA = Path(shutil.which("javac")).parent
@@ -84,3 +84,4 @@ if __name__ == "__main__":
     if not test:
         (ROOT / "web/public/download").mkdir(exist_ok=True)
         shutil.copy(out, ROOT / "web/public/download/MHX.apk")
+        latest.write("android", VERSION, ROOT / "web/public/download/MHX.apk")

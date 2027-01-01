@@ -1,7 +1,7 @@
 # MHX for Windows
 
 The Windows program that plays Monster Hunter for the PSP together. How to use it:
-[the main guide](../../README.md#mhx-connect). The phone has [its own](../android/README.md). Made by Aoratos.
+[the guide](../../docs/GUIDE.md#mhx-connect). The phone has [its own](../android/README.md). Made by Aoratos.
 
     python mhx/windows/build.py                    output/MHX.exe, and web/public/download/MHX.zip for the website
     python mhx/windows/test.py EMPTY_FOLDER        tests it on a made-up PPSSPP; --online also asks the real servers, --wifi opens its own Wi-Fi for some seconds, --iso ORIGINAL makes, replaces and deletes games

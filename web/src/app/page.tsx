@@ -29,23 +29,18 @@ const CHOICES: { href: string; look: string; picture: string; name: string; abou
 export default function Home() {
   return (
     <>
-      <section className="dawn isolate grid items-center gap-x-8 gap-y-4 py-4 md:min-h-[calc(100svh-3.75rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-        <div>
-          <h1 className="carved gold text-6xl leading-none sm:text-7xl lg:text-8xl">{NAME}</h1>
-          <p className="mt-3 max-w-[28ch] text-xl font-bold text-balance sm:text-2xl">{fillIn(texts.gameWithEverythingTheGame, { game: GAME })}</p>
-          <ul className="mt-6 hidden gap-2 md:grid"><Choices /></ul>
-        </div>
+      <section className="dawn isolate grid grid-cols-1 gap-2 py-3 md:py-4">
         <Highlights />
-        <ul className="grid gap-2 md:hidden"><Choices /></ul>
+        <ul className="gates grid gap-2 sm:grid-cols-2 xl:grid-cols-4"><Choices /></ul>
       </section>
 
-      <section className="mt-10">
+      <section className="mt-6">
         <h2 className="carved mb-4 text-3xl">{texts.whatItAddsToYour}</h2>
         <FeatureShow />
         <Link href="/features/" className="button mt-4 w-full sm:w-auto">{texts.seeEveryFeature}</Link>
       </section>
 
-      <section id="connect" className="connect mt-16 grid scroll-mt-24 items-center gap-6 md:grid-cols-[1fr_1.25fr]">
+      <section id="connect" className="connect mt-10 grid scroll-mt-24 items-center gap-6 md:grid-cols-[1fr_1.25fr]">
         <div>
           <h2 className="carved text-3xl">{texts.mhxConnect}</h2>
           <p className="mt-2 max-w-[42ch] text-lg">{texts.huntTogetherOnPpssppSee}</p>
@@ -61,7 +56,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="patch" className="mt-16 scroll-mt-24">
+      <section id="patch" className="mt-10 scroll-mt-24">
         <div className="mb-4">
           <h2 className="carved text-3xl">{texts.patchYourGame}</h2>
           <p className="mt-2 max-w-[75ch]">{texts.youNeedYourOwnIso}</p>
@@ -82,7 +77,7 @@ export default function Home() {
 function Choices() {
   return CHOICES.map(({ href, look, picture, name, about }) => (
     <li key={href}>
-      <Link href={href} className={`gate ${look}`}>
+      <Link href={href} className={`gate gloss ${look}`}>
         <img src={asset(picture)} alt="" />
         <span className="leading-tight"><strong className="carved block text-2xl">{name}</strong><span className="mt-1 block">{about}</span></span>
       </Link>

@@ -1,4 +1,4 @@
-// Reads a hunter out of the game's save file. The places of everything are in SPEC.md, section 4.
+// Reads a hunter out of the game's save file. The places of everything are in docs/SPEC.md, section 4.
 import { openSave } from "./psp-save.ts";
 import type { Chef } from "./kitchen.ts";
 import type { Gender } from "./types";

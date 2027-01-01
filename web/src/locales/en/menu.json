@@ -9,6 +9,10 @@
     "about": "Rewards, maps and gathering points",
     "all": "The quest board"
   },
+  "gear": {
+    "name": "Gear",
+    "about": "What you wield, wear and carry"
+  },
   "weapons": {
     "name": "Weapons",
     "about": "Every upgrade path with its materials",
@@ -51,6 +55,10 @@
   "features": {
     "name": "Features",
     "about": "What changes in the game"
+  },
+  "testing": {
+    "name": "Testing",
+    "about": "What was tried, what was not, and what comes next"
   },
   "changelog": {
     "name": "Changelog",

@@ -86,6 +86,7 @@ namespace Mhx
                 case "patch": // the newest mod, made from an ISO
                     core.Newest = Patch.Newest();
                     { double share = 0; core.Changed += () => share = Math.Max(share, core.Making); return new { newest = core.Newest.Name, file = core.Make(get("file"), get("folder"), get("old")), share, chosen = core.Store.Game, there = core.Games.Any(g => g.File == core.Store.Game && g.Mod == "MHF1X " + core.Newest.Name) }; }
+                case "app": core.NewestApp = null; core.AskPatch(); return new { own = Core.Own.ToString(), newest = core.NewestApp == null ? null : core.NewestApp.ToString(), old = core.Old, silent = core.Silent };
                 case "delete": Patch.Delete(Copy.Read(get("file"))); return new { gone = !File.Exists(get("file")) };
                 case "sos-watch": Task.Run(async () => { while (true) await Task.Delay(Math.Min(300, await core.Sos.Listen(CancellationToken.None))); }); core.Sos.New += f => { lock (news) news.Add(f.Id); }; return new { };
                 case "sos-hear": core.Sos.Take(get("text")); return Flares(core);
@@ -188,6 +189,7 @@ namespace Mhx
             for (int i = 0; i < 5; i++) { tabs.SelectedIndex = i < 2 ? i : i + 1; shoot("tab" + (i + 1)); }
             core.Hotspot.On = true; core.Shut = new[] { "MHX", "PPSSPP" }; core.Store.HotspotName = "MHX-W2JC"; core.Store.HotspotPassword = "k7mfp2wqzt";
             tabs.SelectedIndex = 3; view.Draw(); shoot("wifi");
+            core.NewestApp = Core.Own; tabs.SelectedIndex = 5; view.Draw(); shoot("about"); core.NewestApp = new Version(9, 9); view.Draw(); shoot("about-old"); tabs.SelectedIndex = 0; shoot("old"); core.NewestApp = Core.Own; view.Draw();
             core.Hotspot.On = false; core.Shut = new string[0]; view.Draw();
             tabs.SelectedIndex = 0;
             view.Show(@"C:\Games\PSP\Monster Hunter Freedom.iso"); shoot("plan");

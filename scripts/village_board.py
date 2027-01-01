@@ -1,6 +1,6 @@
 """The quest board of the Gathering Hall, taken from the hall's model on the disc, for the village (asm/village.asm).
 
-The model stays on your disc: only the build reads it. The format is in SPEC.md, section 4.
+The model stays on your disc: only the build reads it. The format is in docs/SPEC.md, section 4.
 """
 import struct
 from chest import VERTEX

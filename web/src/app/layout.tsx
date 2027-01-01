@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   icons: { icon: asset("/game/icon.png"), apple: asset("/game/icon.png") },
 };
 
-const FOOTER = [["", texts.github], ["/releases", texts.releases], ["#readme", texts.guideToTheMod], ["/issues", texts.reportAProblem], ["/blob/main/LICENSE", "MIT License"]];
+const FOOTER = [["", texts.github], ["/releases", texts.releases], ["/blob/main/docs/GUIDE.md", texts.guideToTheMod], ["/issues", texts.reportAProblem], ["/blob/main/LICENSE", "MIT License"]];
 
 export const viewport: Viewport = { themeColor: "#2b1a10", colorScheme: "dark", viewportFit: "cover" };
 
@@ -72,7 +72,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             {richText(texts.nameIsAFreeMod, { name: NAME, game: GAME, link: (inner) => <a href={SOURCE} rel="author" className="link">{inner}</a>, author: AUTHOR })}
           </p>
         </footer>
-        <BottomNavigation signs={ways.pages} />
+        <BottomNavigation menu={ways} />
         <Search />
         <ItemSheet />
         <HintLayer />

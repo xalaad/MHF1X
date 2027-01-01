@@ -34,7 +34,7 @@ node_modules/
 /dataset/
 
 # Tests and notes for them, only on the developer's computer
-/TESTING.md
+/TESTING_OLD.md
 /web/test/
 /web/scripts/check-links.mjs
 

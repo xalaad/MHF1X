@@ -65,7 +65,7 @@
 | `data.asm` | variables, colours, statuses, texts |
 | `monsters.asm` | names, breakable parts and icons |
 
-`mhx/` is MHX Connect, everything of both apps ([overview](mhx/README.md)): `mhx/windows/`, `mhx/android/`, and in
+`mhx/` is MHX Connect, everything of both apps ([overview](../mhx/README.md)): `mhx/windows/`, `mhx/android/`, and in
 `mhx/shared/` the fonts and pictures of both. Each app has its guide, `build.py` and `test.py` in its folder.
 `python mhx/windows/build.py` needs only Windows, `python mhx/android/build.py` the Android SDK and Java.
 
@@ -90,50 +90,32 @@ The steps are at the top of `asm/settings.asm`. A setting goes at the end of its
 
 ## The SOS service
 
-`sos/` is a Cloudflare Worker, and [its page](sos/README.md) is the contract for the game, the website and MHX. For a test without the
+`sos/` is a Cloudflare Worker, and [its page](../sos/README.md) is the contract for the game, the website and MHX. For a test without the
 real one, run `npm run dev -- --port 27480` there and build the game with `--sos-here`. Never release such a build.
 
-## Debug builds
+## Building
 
-    python scripts/build_patch.py your_game.iso --debug
+    python scripts/build_patch.py your_game.iso
 
-This makes `output/MHF1X_debug.iso`. It leaves the website's patch alone, and nothing of it is in a normal build:
-everything stands between `.if DEBUG_BUILD` and `.endif`. Never release one.
+You need Python 3.11 or newer and [armips](https://github.com/Kingcom/armips) 0.11.0, on the PATH or in `tools/armips/`. Without an
+ISO in the command it takes the only one in the project's folder. The 19 event quests have to be in `quests/60001.bin` to
+`60019.bin`. Neither they nor the ISO are in the repository.
 
-**In the game:** Options, View, **Movement Table**: Off, Table, or Table and log. In a quest you then see your last
-movements on the left, and those of the nearest large monster on the right.
+It makes an ISO to play and an xdelta patch to share in `output/`, and updates the patch of the website in `web/public/patch/`.
+Never share the ISO. Default settings, positions and color limits are in `asm/config.asm`.
 
-| You see | It means |
+To see what the game does while it runs: [debug builds and live reading](DEBUGGING.md).
+
+| Script | What it does |
 |---|---|
-| `0.28   28    32  2-7` | kind and number of the action, movement, its frames, and in which of them you are safe |
-| the same on the right | there, the last part says in which frames the attack can hit |
-| green, red | now: you are safe, or its attack can hit |
-| `Roll`, `Dodge 2`, `Dodge 3` | which of the game's three dodges it was |
-| `THROUGH` | an attack touched you while a dodge kept you safe. The game's own test for hits decides that |
-| `HIT 31` | it got you, and the health you lost |
-| `60 FPS: 91 ms, whole 107, x27` | from the button to the first picture of a dodge and to the finished one, average of 27 |
-
-With 60 FPS on, the table counts 60 frames a second. The delay starts when the PSP looks at the buttons: controller,
-computer and screen come on top.
-
-**The log** is `PSP/SAVEDATA/MHF1XLOG.CSV` on the memory stick, one line for each movement of yours and of every monster in
-the area, always in steps of the game's logic (30 a second). Its first line names the columns. For a summary:
-
-    python scripts/read_log.py path/to/PSP/SAVEDATA/MHF1XLOG.CSV
-
-**All movements** of the hunter and the monsters, with their lengths, from your own ISO: `python scripts/motions.py`.
-They are game data: don't publish them.
-
-**The extra memory:** `--test-memory` fills what is free of it with a pattern and looks through it again and again, so you
-find out if the game or the system writes there. Both switches work together, and with `--check`.
-
-When you add to `debug.asm`:
-
-- It is in the extra memory. Call it from elsewhere only through a small function that looks at `ExtraState` first, like
-  `DebugTick` in `dodge.asm`.
-- Look at every register the code around your call still needs, `a0` to `a3` too. A lost `a0` before `SmoothCollect`
-  crashed a debug build, and only with 60 FPS on.
-- Some of it runs in interrupts (`DebugEvent`): no files and no drawing there.
+| `build_patch.py` | assembles the mod and patches a copy of the ISO, with `vcdiff.py` for the patch |
+| `live.py`, `read_log.py`, `motions.py` | [read the running game](DEBUGGING.md), its log, and every movement in the ISO |
+| `board.py`, `village_board.py`, `chest.py` | the signs of the quest boards, the village's board and the hall's item box, from your disc |
+| `events.py` | the event quests and their English texts |
+| `drops.py`, `materials.py`, `weakness.py` | where the quests are on the disc, where every item comes from, the monsters' weaknesses and drawings |
+| `gamefiles.py`, `gamedata.py` | read the disc and the game's tables, for all others |
+| `export_data.py` | quests, drops, items, weapons, armor and skills as JSON in `dataset/` |
+| `export_web.py`, `site_db.py`, `models.py`, `pictures.py` | the website's database, 3D models and pictures |
 
 ## Changing the website
 
@@ -147,9 +129,10 @@ It is in `web/`: Next.js with an SQLite file. It needs Node.js 24 and, once, the
 
 - `src/app/`: the pages. `src/components/`: what they are made of. `src/lib/data/`: everything that reads the database, only for the server.
 - `scripts/site_db.py` (in the project's folder): the tables and their checks. `python scripts/export_web.py --data` makes only the database, in seconds.
-- `src/locales/en/`: every text of the site, by its part. New texts go there and not into the code. [How languages work](web/src/locales/README.md).
-- `src/data/features.ts`: the features with their pictures. Their texts are in `src/locales/en/features.json`. The README has the same facts: keep them in step.
+- `src/locales/en/`: every text of the site, by its part. New texts go there and not into the code. [How languages work](../web/src/locales/README.md).
+- `src/data/features.ts`: the features with their pictures. Their texts are in `src/locales/en/features.json`. [The guide](GUIDE.md) has the same facts: keep them in step.
 - `src/locales/en/changelog-entries.json`: every version. `npm run changelog` writes `CHANGELOG.md` from it.
+- `src/data/testing.json`: the status, version and date of every test and of the plan; their texts are in `src/locales/en/testing.json`. After a test change it there, and `npm run testing` writes `docs/TESTING.md`.
 - `src/lib/kitchen.ts`: the chances of Felyne skills, the same as in `asm/kitchen.asm`. `src/lib/odds.ts`: the rolls of quest rewards. `src/lib/armor.ts`: the search for armor sets.
 - `src/lib/psp-save.ts`: opens the encrypted save. `src/lib/save.ts`: the hunter and the wishlist in it. `src/lib/kept.ts`: what the browser remembers. Never add a real save to the project.
 - `src/lib/labels.ts`: `rankOf` names the ranks (Village, GH Low, High and G Rank, ...) from a quest's counter and stars. Never show the drop level itself.
@@ -159,6 +142,12 @@ It is in `web/`: Next.js with an SQLite file. It needs Node.js 24 and, once, the
 - Only components that react to the visitor are client components. They may only import types from `src/lib/data/`.
 
 Before a pull request: `npm run check` and `npm run build`, then look at the pages you changed with `npm start`.
+
+The finished site needs its address and a host that runs Node.js 24: `SITE_URL=https://your.site npm run build`, then `npm start`.
+[mhf1x.vercel.app](https://mhf1x.vercel.app) updates by itself with every push to `main`. The game's data is not in the repository: the
+build gets it from the site's private storage, in the version that `web/game-data.json` names. After making new data, run
+`npm run save-game` in `web/` and commit that file. `/control/` makes the data again and lets you look into every table, only on your
+own computer.
 
 ## Things that bite
 
@@ -181,6 +170,6 @@ the pull request what you tested and on what (PPSSPP version, or PSP model and f
 ## Releasing
 
 1. Change `VERSION` and run `python scripts/build_patch.py` with your ISO, without `--debug` or `--test-memory`.
-2. Describe the version in `web/src/locales/en/changelog-entries.json` for players and in `SPEC.md` for developers, and run `npm run changelog` in `web/`.
+2. Describe the version in `web/src/locales/en/changelog-entries.json` for players and in `docs/SPEC.md` for developers, and run `npm run changelog` in `web/`. Add what is new to `web/src/data/testing.json`, and run `npm run testing`.
 3. Commit, including `web/public/patch/` and `web/src/data/patch.json`: the website uses them. Every push to `main` updates the live site.
 4. Make a release with the tag `v` and the version, with the text of `node scripts/changelog.mjs --notes`. Attach the `.xdelta` file from `output/`. Never attach an ISO.

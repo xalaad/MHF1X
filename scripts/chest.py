@@ -1,6 +1,6 @@
 """The item box of the player's house, taken from the village's model on the disc, for the Gathering Hall.
 
-The model stays on your disc: only the build reads it. The format is in SPEC.md, section 4.
+The model stays on your disc: only the build reads it. The format is in docs/SPEC.md, section 4.
 """
 import math
 import struct

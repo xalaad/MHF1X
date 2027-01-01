@@ -1,6 +1,6 @@
 """Builds MHX for Windows, one file for Windows, with the C# compiler that comes with it, and packs it for the website.
 python mhx/windows/build.py [--test FOLDER]"""
-import hashlib, os, subprocess, sys, tempfile, zipfile
+import hashlib, os, re, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,7 +22,7 @@ except PermissionError:
     print("MHX.exe is open, so the new one is beside it.")
 sys.path.insert(0, str(ROOT / "mhx"))
 sys.dont_write_bytecode = True
-import quests
+import latest, quests
 made = tempfile.TemporaryDirectory()
 listed = quests.write(Path(made.name) / "quests.json")
 run = subprocess.run([str(NET / "csc.exe"), "/nologo", "/optimize", "/warn:4", "/codepage:65001", f"/target:{'exe' if test else 'winexe'}", f"/out:{out}", *(["/define:TEST"] if test else []),
@@ -57,4 +57,5 @@ if not test:
     with zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name, data in inside.items():
             z.writestr(f"MHX/{name}", data)
+    latest.write("windows", re.search(r'AssemblyVersion\("(\d+\.\d+)', (FROM / "App.cs").read_text(encoding="utf-8")).group(1), pack)
     print(f"OK: {pack} ({pack.stat().st_size} bytes), SHA-256 {hashlib.sha256(pack.read_bytes()).hexdigest()}")

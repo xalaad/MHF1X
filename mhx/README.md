@@ -1,7 +1,7 @@
 # MHX Connect
 
 Plays Monster Hunter for the PSP together, on Windows and Android. Each app works alone and needs no other device.
-How to use them: [the main guide](../README.md#mhx-connect). Made by Aoratos.
+How to use them: [the guide](../docs/GUIDE.md#mhx-connect). Made by Aoratos.
 
 | Folder | What is in it | Build | Test |
 |---|---|---|---|

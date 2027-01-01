@@ -1,5 +1,49 @@
 [
  {
+  "version": "1.25.1",
+  "date": "2027-01-01",
+  "title": "Quest Time in its place, and a list of everything to test",
+  "source": "/releases/tag/v1.25.1",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Testing: everything the mod does as a list to play through, with what passed, when and with which version, and what comes next. Your own ticks stay on your device.",
+    "link": {
+     "href": "/testing/",
+     "name": "Testing"
+    }
+   },
+   {
+    "kind": "new",
+    "text": "MHX 1.5 says when a newer MHX is out. Both apps look for it and for a new patch when they open, and again when you ask.",
+    "link": {
+     "href": "/mhx/",
+     "name": "MHX Connect"
+    }
+   },
+   {
+    "kind": "better",
+    "text": "Quest Time is under your money on the screen with the reward, in the same style, and no longer on the one with the guild points.",
+    "link": {
+     "href": "/features/#quest-time",
+     "name": "Quest time"
+    }
+   },
+   {
+    "kind": "better",
+    "text": "This site: real pictures of the game at the top, and a smaller menu, the same on PC and phone. Gear holds the weapons, the armor and the items.",
+    "link": {
+     "href": "/weapons/",
+     "name": "Weapons"
+    }
+   },
+   {
+    "kind": "fixed",
+    "text": "Quest Time showed nearly the whole limit after a quest that ended early, like a gathering quest: the countdown to the way home was counted too."
+   }
+  ]
+ },
+ {
   "version": "1.25.0",
   "date": "2027-01-01",
   "title": "SOS flares, and quest boards for every world",

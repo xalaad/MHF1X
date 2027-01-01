@@ -1,7 +1,7 @@
 """Tests the parts of MHX for Android that need no phone, on this PC: python mhx/android/test.py [ISO ...] [--online]
 
 It speaks to the app's own server like PPSSPP does, at port 27399 of this PC only."""
-import json, os, shutil, socket, struct, subprocess, sys, tempfile, time
+import http.server, json, os, shutil, socket, struct, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -61,6 +61,7 @@ def main():
         for iso in [x for x in sys.argv[1:] if not x.startswith("--")]:
             folders(t, Path(iso).resolve())
         try:
+            newer(say)
             flares(say, service)
             tests(say)
         finally:
@@ -105,6 +106,20 @@ def flares(say, service):
     say(do="sos-again"); time.sleep(.2); lost = service.fire("Third", quest=1001)["call"]["id"]
     s = until(lambda: (s := say(do="sos"))["live"] and len(s["flares"]) == 2 and s); check("back after the network changed", any(f["id"] == lost for f in s["flares"]))
     say(do="sos-listen", on=False); until(lambda: not say(do="sos")["live"]); check("stops listening", True)
+
+
+def newer(say):
+    """The JSON of the website that says which MHX is the newest"""
+    class Site(http.server.BaseHTTPRequestHandler):
+        text = ""
+        def do_GET(self): self.send_response(200); self.end_headers(); self.wfile.write(Site.text.encode())
+        def log_message(self, *a): pass
+    site = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Site); threading.Thread(target=site.serve_forever, daemon=True).start()
+    for text, newest, later in (("1.5", "1.5", False), ("1.4", "1.4", False), ("1.10", "1.10", True), ("2.0", "2.0", True), ("2.0<b>", "", None)):
+        Site.text = json.dumps({"windows": {"version": "9.9"}, "android": {"version": text}})
+        r = say(do="app", site=f"http://127.0.0.1:{site.server_address[1]}/", own="1.5"); check(f"MHX {text} beside 1.5", (r["newest"], r.get("later")) == (newest, later), r)
+    Site.text = json.dumps({"windows": {"version": "9.9"}}); check("a website without it", say(do="app", site=f"http://127.0.0.1:{site.server_address[1]}/", own="1.5")["newest"] == "")
+    site.shutdown()
 
 
 def tests(say):

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { type Feature, FEATURES } from "@/data/features";
+import { type Feature, FEATURES, TOP } from "@/data/features";
 import { richText } from "@/lib/rich-text";
 import { fillIn } from "@/lib/text";
 import words from "#locale/features.json" with { type: "json" };
@@ -12,10 +12,11 @@ import { Icon } from "./icons";
 
 const texts = words.view;
 
-const GROUPS = FEATURES.map(({ id, name, features }) => ({
+/** What is at the top of the page already is not here again. */
+const GROUPS = FEATURES.filter(({ id }) => id !== "sos").map(({ id, name, features }) => ({
   id, name,
   // Real pictures first
-  features: [...features].sort((a, b) => worth(a.art) - worth(b.art)),
+  features: features.filter((feature) => !TOP.includes(feature)).sort((a, b) => worth(a.art) - worth(b.art)),
 }));
 
 function worth(art: Feature["art"]) {
@@ -24,7 +25,7 @@ function worth(art: Feature["art"]) {
 
 const ALL = GROUPS.flatMap((g) => g.features);
 
-/** All features: a tab for each group, a whole picture, and the next one by itself until somebody chooses. */
+/** The other features: a tab for each group, a whole picture, and the next one by itself until somebody chooses. */
 export function FeatureShow() {
   const [[group, at], setShown] = useState([0, 0]);
   const [runs, setRuns] = useState(false);
@@ -97,8 +98,8 @@ export function FeatureShow() {
         <ul className="show-list">
           {features.map((f, i) => (
             <li key={f.id}>
-              <button type="button" className="show-row" aria-pressed={i === at} onClick={() => choose(group, i)}>
-                <strong>{f.title}</strong><span>{f.short}</span>
+              <button type="button" className="show-row gloss" aria-pressed={i === at} onClick={() => choose(group, i)}>
+                <FeatureArt of={f} /><span><strong>{f.title}</strong><small>{f.short}</small></span>
               </button>
               {i === at && runs && <i key={`${group} ${i}`} className="show-time" onAnimationEnd={next} />}
             </li>

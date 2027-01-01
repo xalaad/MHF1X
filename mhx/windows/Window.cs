@@ -93,7 +93,7 @@ namespace Mhx
             Click("Source", () => Open(GitHub));
             Click("News", () => Open(GitHub + "/releases"));
             Click("Problem", () => Open(GitHub + "/issues"));
-            Text("Version1").Text = "Version " + System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(2);
+            Text("Version1").Text = "Version " + Core.Own;
             core.Changed += () =>
             {
                 if (waiting) return;
@@ -206,6 +206,8 @@ namespace Mhx
             Click("AddThis", AddIso);
             Click("Forge", Forge);
             Click("CheckPatch", CheckPatch);
+            Click("CheckApp", CheckPatch);
+            Click("GetApp", () => Open("https://mhf1x.vercel.app/download/MHX.zip"));
             Click("ShowFile", () => { if (Chosen != null) Process.Start("explorer.exe", "/select,\"" + Chosen.File + "\""); });
             Click("DeleteFile", () => { if (Chosen != null && Chosen.Made) { doomed = Chosen; Box("delete"); } });
             Click("BoxClose", CloseBox);
@@ -243,7 +245,8 @@ namespace Mhx
             var had = core.Newest;
             bool good = await Task.Run(() => core.AskPatch());
             Draw();
-            Say(!good ? "The website does not answer. Is this PC online?" : had != null && had.Number < core.Newest.Number ? "New: MHF1X " + core.Newest.Name + "." : "MHF1X " + core.Newest.Name + " is the newest.", !good);
+            Say(!good ? "The website does not answer. Is this PC online?" : had != null && had.Number < core.Newest.Number ? "New: MHF1X " + core.Newest.Name + "." : "The newest mod is MHF1X " + core.Newest.Name + ".", !good);
+            if (good && core.NewestApp != null) Text("Say").Text = (core.Old ? "New: MHX " + core.NewestApp + ". " : "You have the newest MHX, " + Core.Own + ". ") + Text("Say").Text;
         }
 
         async void Forge()
@@ -750,7 +753,10 @@ namespace Mhx
             Find<StackPanel>("ForgePart").Visibility = game0.Key == "F1" ? Visibility.Visible : Visibility.Collapsed;
             Find<Button>("Forge").Style = (Style)Window.FindResource(wanted ? "Go" : "Quiet");
             Text("ForgeName").Text = newest == null ? (had.Major > 0 ? "Patch it again" : "Patch my game") : wanted ? (had.Major > 0 ? "Update to " : "Get ") + "MHF1X " + newest.Name : "Patch it again";
-            Find<Button>("CheckPatch").IsEnabled = !core.Checking;
+            Find<Button>("CheckPatch").IsEnabled = Find<Button>("CheckApp").IsEnabled = !core.Checking;
+            Find<Button>("GetApp").Visibility = core.Old ? Visibility.Visible : Visibility.Collapsed;
+            Text("GetAppName").Text = "MHX " + core.NewestApp + " is out";
+            Text("AppAbout").Text = core.Checking ? "Asking the website." : core.NewestApp == null ? "The website does not answer." : core.Old ? "MHX " + core.NewestApp + " is out." : "You have the newest.";
             Text("ForgeAbout").Text = newest == null ? (core.Checking ? "Asking for the newest patch." : "The website does not answer.") : !wanted ? "You have the newest, " + newest.Name + "." : copies.Any(Patch.Fits) ? "Made from your original ISO." : "Choose your original ISO, USA.";
             Find<Button>("DeleteFile").Visibility = chosen != null && chosen.Made ? Visibility.Visible : Visibility.Collapsed;
             if (box == "run") Box("run");

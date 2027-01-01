@@ -55,6 +55,7 @@ namespace Mhx
         readonly SemaphoreSlim askNow = new SemaphoreSlim(0, 1), searchNow = new SemaphoreSlim(0, 1), hearNow = new SemaphoreSlim(0, 1);
         DateTime listed;
         public volatile Patch Newest;                               // the newest patch. null = the website did not say yet
+        public volatile Version NewestApp;                          // the newest MHX, in the same way
         public volatile bool Checking, Silent;                      // the website is asked for it, and it did not answer
         public volatile bool StopMaking;
         public volatile string Doing = "";                          // load, write, end
@@ -161,7 +162,10 @@ namespace Mhx
         /// The flares and hunts anew, over a new connection: the old one may be dead already.
         public void HearAgain() { Now(hearNow); Sos.Again(); }
         public void RefreshAll() { Refresh(); HearAgain(); Task.Run(() => AskPatch()); }
-        /// Is there a newer patch? false = the website does not answer.
+        /// This MHX, as the website writes it.
+        public static Version Own { get { var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version; return new Version(v.Major, v.Minor); } }
+        public bool Old { get { return NewestApp != null && Own < NewestApp; } }
+        /// Is there a newer patch, or a newer MHX? false = the website does not answer.
         public bool AskPatch()
         {
             if (Checking) return !Silent;
@@ -169,6 +173,7 @@ namespace Mhx
             Changed();
             try { Newest = Patch.Newest(); Silent = false; }
             catch (Exception) { Silent = true; }
+            if (!Silent) try { NewestApp = Patch.App(); } catch (Exception) { } // the patch is what counts
             Checking = false;
             Changed();
             return !Silent;

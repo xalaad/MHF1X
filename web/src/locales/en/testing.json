@@ -1,0 +1,494 @@
+{
+ "page": {
+  "title": "Testing",
+  "metaTitle": "Testing {name}: what works and what comes next",
+  "metaDescription": "The checklist of {name} in the game, alone and online: {passed} of {all} tests passed, with dates, and the plan for the next versions.",
+  "about": "Everything {name} changes in the game, as a list to play through. What passed is checked; tick the rest when it works for you.",
+  "passedOf": "{passed} of {all} passed",
+  "where": "Where",
+  "all": "All",
+  "offline": "Offline",
+  "online": "Online",
+  "still": "Still to test",
+  "updated": "Last change on {date}",
+  "mine": "{mine} more by you",
+  "forget": "Clear my ticks",
+  "copy": "Copy my results",
+  "copied": "Copied",
+  "report": "Report",
+  "file": "The list as a file",
+  "tests": "Tests",
+  "plan": "What comes next",
+  "planAbout": "The order can change with what the tests show.",
+  "tick": "It works for me: {what}",
+  "issueTitle": "Test {id} does not work",
+  "issueBody": "**Test:** {do}\n\n**Should:** {expect}\n\n**What happened instead:**\n\n\n**Version, and phone or PC:**\n",
+  "results": "My results with {name}, {date}",
+  "releasedVersions": "All released versions",
+  "done": "Passed: {what}"
+ },
+ "status": {
+  "passed": "Passed",
+  "open": "To test",
+  "failed": "Fails",
+  "testing": "In testing",
+  "next": "Next",
+  "planned": "Planned",
+  "done": "Done"
+ },
+ "on": {
+  "pc": "PC",
+  "phone": "Phone",
+  "both": "Phone and PC"
+ },
+ "groups": {
+  "start": {
+   "name": "Patch and start",
+   "needs": "Needs your own unmodified ISO (USA, ULUS-10084).",
+   "tests": {
+    "patch": {
+     "do": "Patch your original ISO and save the new game.",
+     "expect": "It finishes with MHF1X in the name of the file. An ISO that was patched before is refused, with the reason."
+    },
+    "load-save": {
+     "do": "Start the new game and load your save in the game, not a savestate.",
+     "expect": "Your hunter, items, equipment and quests are as before."
+    },
+    "update": {
+     "do": "Patch the original again with a newer version and load the same save.",
+     "expect": "Your MHF1X Options are still set as you left them."
+    },
+    "phone-start": {
+     "do": "Start the same ISO on an Android phone.",
+     "expect": "It loads your save and runs as fast as the original."
+    }
+   }
+  },
+  "options": {
+   "name": "MHF1X Options",
+   "tests": {
+    "open": {
+     "do": "Press START in the village, in the Gathering Hall and in a quest, and open MHF1X Options.",
+     "expect": "The same screen everywhere: Monster, Display, Camera, Controls, Online, Town and System."
+    },
+    "change": {
+     "do": "Change options with left and right, and the group with L and R.",
+     "expect": "Every option shows what it does, and no text leaves its place."
+    },
+    "kept": {
+     "do": "Change two options, close PPSSPP and start the game again.",
+     "expect": "They are still changed."
+    },
+    "off": {
+     "do": "Switch every option off, one after the other.",
+     "expect": "Its display or function is gone, and the game's own is untouched."
+    }
+   }
+  },
+  "hunt": {
+   "name": "In a hunt",
+   "tests": {
+    "health": {
+     "do": "Fight a large monster.",
+     "expect": "Its health and ailments are shown at the bottom left and change with every hit."
+    },
+    "damage": {
+     "do": "Hit it with a weapon that has an element.",
+     "expect": "The damage floats up at the hit: raw, element and ailment each in its color."
+    },
+    "two": {
+     "do": "Hunt two large monsters in one area.",
+     "expect": "Each has its own bar."
+    },
+    "parts": {
+     "do": "Hit one wing, the head and the tail until they break.",
+     "expect": "Only that part's number falls. Its icon goes dark when the part really breaks."
+    },
+    "sharpness": {
+     "do": "Hit until the color of the sharpness drops, then use a whetstone.",
+     "expect": "The line in the blade gets shorter, changes its color, and is full again after the whetstone."
+    },
+    "time": {
+     "do": "Finish a hunt and look at the screen with the reward money.",
+     "expect": "Quest Time is under Current Money, in the same style. It is the time you really took. The screen with the guild points has none."
+    },
+    "time-gathering": {
+     "do": "Take a gathering quest and end it early with the Paw Pass Ticket.",
+     "expect": "Quest Time is the few minutes you took, not the whole limit."
+    },
+    "hold": {
+     "do": "Hold circle at a gathering place, and at a monster to carve it.",
+     "expect": "One item after the other, without letting go."
+    },
+    "ghost": {
+     "do": "Hurt a monster in a quest where it can flee, fail the quest and take it again.",
+     "expect": "It still has the damage. After a kill it is a new one with full health."
+    }
+   }
+  },
+  "feel": {
+   "name": "Controls, camera and 60 FPS",
+   "tests": {
+    "buffer": {
+     "do": "Press the next attack or a roll while the last move still runs.",
+     "expect": "It follows by itself when the move ends."
+    },
+    "buffer-weapons": {
+     "do": "The same with every kind of weapon, also the bowguns.",
+     "expect": "It follows with each of them, and nothing happens that you did not press."
+    },
+    "buffer-30": {
+     "do": "The same with 60 FPS off.",
+     "expect": "It works as well as with 60 FPS."
+    },
+    "taps": {
+     "do": "Tap triangle and circle quickly, many times, with the weapon out.",
+     "expect": "Every tap counts. Both together are still their own move."
+    },
+    "camera": {
+     "do": "Change distance, height, angle and speed of the camera.",
+     "expect": "It changes at once and stays for the next quest."
+    },
+    "fps": {
+     "do": "Switch 60 FPS on and run, turn the camera and fight.",
+     "expect": "Smooth, without flicker on body, arms or menus. The speed of the game is the same."
+    },
+    "fps-phone": {
+     "do": "60 FPS on a phone, for a whole hunt.",
+     "expect": "It stays smooth, and the phone does not get slow."
+    },
+    "roll": {
+     "do": "Roll through an attack, with 60 FPS and without.",
+     "expect": "Both keep you safe for the same time."
+    }
+   }
+  },
+  "drops": {
+   "name": "Drop list",
+   "tests": {
+    "counter": {
+     "do": "At a quest counter, press triangle on a quest.",
+     "expect": "Rewards, drops, gathering and weaknesses of this quest, and circle goes back to it."
+    },
+    "in-quest": {
+     "do": "In the quest, press START and then triangle.",
+     "expect": "The same lists."
+    },
+    "true": {
+     "do": "Finish the quest and compare.",
+     "expect": "Every reward you got is on its list."
+    },
+    "events": {
+     "do": "Open the drops of an event quest, then of a normal one.",
+     "expect": "Each has its own list."
+    }
+   }
+  },
+  "town": {
+   "name": "Village and hall",
+   "tests": {
+    "box": {
+     "do": "Open the item box in the village and the one in the hall.",
+     "expect": "The same boxes as in your house, and weapon and armor change at once."
+    },
+    "sets": {
+     "do": "Save the pouch as an item set, use some items, and load the set.",
+     "expect": "The pouch is full again, and nothing is lost."
+    },
+    "pages": {
+     "do": "Put items on the last page of the box, save, close the game and load.",
+     "expect": "They are still there."
+    },
+    "meal": {
+     "do": "Order a meal in the kitchen.",
+     "expect": "Meal Forecast shows the effect before you eat, and that is the one you get."
+    },
+    "cats": {
+     "do": "Hire a cat.",
+     "expect": "Its Felyne skills and their chance are beside it."
+    },
+    "hall-kitchen": {
+     "do": "Eat at a long table in the hall, then hunt.",
+     "expect": "Health, stamina and the skill are as after a normal meal."
+    }
+   }
+  },
+  "farm": {
+   "name": "Kokoto Farm",
+   "tests": {
+    "harvest": {
+     "do": "Open the farm's box and choose Harvest All.",
+     "expect": "The report lists everything, and it is in your item box."
+    },
+    "plant": {
+     "do": "Plant and fertilize the fields from the menu.",
+     "expect": "The seeds are gone from the box, and after a quest the crops are there."
+    },
+    "hall": {
+     "do": "Do the same from the farm's box in the Gathering Hall.",
+     "expect": "It works as at the farm."
+    }
+   }
+  },
+  "smith": {
+   "name": "Smith, wishlist and armor sets",
+   "tests": {
+    "materials": {
+     "do": "At the smith, press triangle on a weapon or armor.",
+     "expect": "What it needs, what you have, and where to get the rest."
+    },
+    "wishlist": {
+     "do": "Press square there, then open the wishlist from START anywhere.",
+     "expect": "The piece is on it with what is still missing, also after a restart."
+    },
+    "skills": {
+     "do": "Search an armor set by skill and wear exactly what it says.",
+     "expect": "The status page shows the skill. Without one of the pieces it is gone."
+    }
+   }
+  },
+  "quests": {
+   "name": "Quests",
+   "tests": {
+    "event": {
+     "do": "Take an event quest from the hall's guild girl, and finish it.",
+     "expect": "It loads, and you get its reward."
+    },
+    "event-all": {
+     "do": "Start each of the 19 event quests once.",
+     "expect": "The map loads, and the monster is there."
+    },
+    "treasure": {
+     "do": "Play a treasure hunt offline, to its end.",
+     "expect": "Your pouch is put away, and comes back afterwards."
+    },
+    "long": {
+     "do": "Play several quests in a row for an hour.",
+     "expect": "No slowdown, no missing text and no freeze."
+    }
+   }
+  },
+  "connect": {
+   "name": "Going online",
+   "needs": "PPSSPP with networking on. MHX sets it up by itself.",
+   "tests": {
+    "servers": {
+     "do": "Talk to the lady at the hall's door and play online.",
+     "expect": "Only servers that answer are listed, with their ping and hunters."
+    },
+    "worlds": {
+     "do": "Choose a server and a world.",
+     "expect": "Public, Low Rank, High Rank and Events, with the hunters in every hall."
+    },
+    "local": {
+     "do": "Two devices in the same Wi-Fi, without the internet.",
+     "expect": "One finds the other's server by itself."
+    },
+    "change": {
+     "do": "In the hall, talk to the Felyne beside the quest board.",
+     "expect": "Change World takes you to another world, hall or server without going back to the village."
+    },
+    "signal": {
+     "do": "Look at the names in the hall's table and in the hunt.",
+     "expect": "Every hunter has a signal and a ping. Alone and offline there is none."
+    }
+   }
+  },
+  "together": {
+   "name": "Hunting together",
+   "needs": "At least two hunters, both with this version.",
+   "tests": {
+    "hall": {
+     "do": "Walk in a circle in the hall.",
+     "expect": "The other one sees a circle."
+    },
+    "two": {
+     "do": "Finish a hunt with two hunters, one on a phone and one on a PC.",
+     "expect": "Monsters are at the same place on both, and both get the rewards."
+    },
+    "small": {
+     "do": "Kill a small monster on each device.",
+     "expect": "It dies at the same place on both."
+    },
+    "four": {
+     "do": "Finish a hunt with three or four hunters.",
+     "expect": "Everybody sees the same monsters, health and names, and nobody is disconnected."
+    },
+    "gear": {
+     "do": "Change weapon and armor at the hall's box.",
+     "expect": "The others see it a moment later."
+    },
+    "original": {
+     "do": "Hunt with somebody who has the original game.",
+     "expect": "The hunt works. They only don't have what the mod adds."
+    }
+   }
+  },
+  "board": {
+   "name": "Quest boards and joining",
+   "needs": "At least two hunters.",
+   "tests": {
+    "village": {
+     "do": "Open the board beside the village elder.",
+     "expect": "Every open quest of the server, with its paper, drops, hunters and time left."
+    },
+    "hall": {
+     "do": "Open the board in the hall.",
+     "expect": "The same quests, and the others' new ones appear by themselves."
+    },
+    "join": {
+     "do": "Press X on a quest in another world.",
+     "expect": "You come to its hall and into the quest by yourself."
+    },
+    "middle": {
+     "do": "Join a hunt that is running.",
+     "expect": "You start at the camp with the host's time left. Dead monsters are dead, and the others as hurt as they are."
+    },
+    "middle-four": {
+     "do": "With two hunters in the hunt already, a third and a fourth join in the middle.",
+     "expect": "All four see each other, and the monsters are the same for all."
+    },
+    "both-ways": {
+     "do": "Phone joins the PC in the middle of a hunt, then the PC joins the phone.",
+     "expect": "It works in both directions."
+    },
+    "last": {
+     "do": "Try to join in the last 10 minutes.",
+     "expect": "The board says that it is closed."
+    },
+    "password": {
+     "do": "Post a quest with a password.",
+     "expect": "The board shows that it has one. Only the right password lets you in, also in the middle of the hunt."
+    }
+   }
+  },
+  "private": {
+   "name": "Private worlds",
+   "needs": "At least two hunters.",
+   "tests": {
+    "code": {
+     "do": "Two hunters enter the same private code.",
+     "expect": "They meet in the same hall. With another code they don't."
+    },
+    "board": {
+     "do": "Look at the board from outside.",
+     "expect": "A private quest is only there for those with the code, and never on this site, in MHX or in the statistics."
+    },
+    "phone": {
+     "do": "Phone and PC in one private world, with a quest that has a password too.",
+     "expect": "Both are asked for what they need, and hunt together."
+    }
+   }
+  },
+  "sos": {
+   "name": "SOS Flares",
+   "needs": "Two hunters, best on two different servers or worlds.",
+   "tests": {
+    "fire": {
+     "do": "Post a quest and fire a flare: START, SOS Flares.",
+     "expect": "It is in the list in the game, on this site and in MHX within seconds."
+    },
+    "hunt": {
+     "do": "Fire one in the middle of a hunt.",
+     "expect": "The same, with the time that is left."
+    },
+    "notice": {
+     "do": "Be in the village or hall while somebody else fires one.",
+     "expect": "A notice says who calls, and with several flares it goes from one to the next."
+    },
+    "accept": {
+     "do": "Accept a flare from another world.",
+     "expect": "You come to the hall and into the quest without another step."
+    },
+    "server": {
+     "do": "Accept a flare from another server.",
+     "expect": "MHX or PPSSPP changes the server, and the game goes on from there."
+    },
+    "ends": {
+     "do": "Finish or cancel the quest.",
+     "expect": "A message says so to everybody, and the flare is gone."
+    },
+    "lost": {
+     "do": "The host closes the game without a word.",
+     "expect": "Flare and quest are gone within 3 minutes."
+    },
+    "closed": {
+     "do": "Close MHX on the phone, and let somebody fire a flare.",
+     "expect": "The phone still shows a notification."
+    }
+   }
+  },
+  "mhx": {
+   "name": "MHX, the app for the phone and the PC",
+   "needs": "Android 8 or newer, Windows 10 or 11.",
+   "tests": {
+    "install": {
+     "do": "Install the new MHX.apk over the old one.",
+     "expect": "Your name, folders and servers are kept."
+    },
+    "phone-patch": {
+     "do": "On the phone: open the folder with your original ISO and press Patch my game.",
+     "expect": "The new game is made beside it, and starts."
+    },
+    "phone-play": {
+     "do": "On the phone: choose a server and press Play.",
+     "expect": "PPSSPP starts the game with this server and your name."
+    },
+    "phone-host": {
+     "do": "On the phone: switch its own server on, and join from another device.",
+     "expect": "Both hunt together, in the Wi-Fi and on the hotspot."
+    },
+    "pc-patch": {
+     "do": "On the PC: press Patch my game.",
+     "expect": "The new game is made from your original, and the cover stays the game's own."
+    },
+    "pc-play": {
+     "do": "On the PC: choose a server and press Play.",
+     "expect": "PPSSPP starts the game with this server and your name."
+    },
+    "pc-cable": {
+     "do": "PC on the cable, phone in the Wi-Fi of the same router: switch the PC's server on.",
+     "expect": "The phone finds it."
+    },
+    "pc-wifi": {
+     "do": "PC without any network: let it open its own Wi-Fi.",
+     "expect": "The phone joins with the name and password shown, and both hunt together."
+    },
+    "newer": {
+     "do": "Open MHX, then press the button that checks again in Settings.",
+     "expect": "It says which MHX and which MHF1X are the newest. When there is a newer MHX, a button on the first page says so and loads it."
+    }
+   }
+  }
+ },
+ "plan": {
+  "now": {
+   "name": "Quest Time in its place, and MHX 1.5",
+   "about": "The time of a hunt under your money, and apps that say when they are old."
+  },
+  "fixes": {
+   "name": "What testing finds",
+   "about": "Everything that fails in the list comes first."
+  },
+  "discord": {
+   "name": "SOS flares on Discord",
+   "about": "A flare is also posted in a Discord server, with the quest and the way in."
+  },
+  "gear": {
+   "name": "Gear nobody could craft",
+   "about": "Weapons and armor that are in the game, but that nobody could ever get. With a progress file of its own, so that your save stays one of the original game."
+  },
+  "challenges": {
+   "name": "New quests and challenges",
+   "about": "Quests made for MHF1X, with goals and rewards of their own."
+  },
+  "tempered": {
+   "name": "Tempered monsters",
+   "about": "Stronger monsters with moves that are not in the original."
+  },
+  "saves": {
+   "name": "Save converter",
+   "about": "Take a save from the European or Japanese version over to the USA version."
+  }
+ }
+}

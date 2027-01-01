@@ -57,9 +57,9 @@ const LIST: { id: FeatureGroup["id"]; features: Pick<Feature, "id" | "href" | "a
   ] },
   { id: "hunt", features: [
     { id: "monster-health", art: game("fight") },
-    { id: "breakable-parts", art: game("parts") },
-    { id: "ailments", art: game("ailments") },
     { id: "damage-numbers", art: game("damage") },
+    { id: "ailments", art: game("ailments") },
+    { id: "breakable-parts", art: game("parts") },
     { id: "sharpness-bar", art: game("sharpness") },
     { id: "party-health", art: { colours: ["jade", "note", "most"] } },
     { id: "hold-to-gather", art: game("play") },
@@ -134,5 +134,4 @@ function pick(ids: string[]): Feature[] {
 }
 
 /** What the home page shows first. Only highlights.json changes from release to release: ids from the list above, in their order. */
-export const TOP = pick(highlights.top);
-export const MORE = pick(highlights.more);
+export const TOP = pick(highlights);

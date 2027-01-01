@@ -1,0 +1,14 @@
+{
+ "android": {
+  "version": "1.5",
+  "file": "MHX.apk",
+  "size": 850013,
+  "sha256": "b58225ed67d1af2c644af583a49045518a52bd5db1b64c189b031a07a1ee2438"
+ },
+ "windows": {
+  "version": "1.5",
+  "file": "MHX.zip",
+  "size": 724754,
+  "sha256": "407790854d847d57635626148e0059bae92b4b16f813e45c06ca29852110bd6b"
+ }
+}

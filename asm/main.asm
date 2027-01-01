@@ -3,7 +3,7 @@
 ; MOD_VERSION, EVENTS (their number), EVENT_FIRST_ID, EVENT_SIZE, EVENT_PATH, ART_PATH and CHEST_* (chest.py),
 ; SECTORS_PATH, QUESTS_PATH and QUEST_READ (drops.py), WEAKNESS_PATH (weakness.py),
 ; SCREENS_FILE, SCREENS_PATH, NET_FILE, NET_PATH, EXTRA_FILE, EXTRA_PATH, TEST_MEMORY, DEBUG_BUILD, MATERIALS_PATH and SKILLS_PATH (materials.py).
-; How the game's side works is documented in SPEC.md, section 4.
+; How the game's side works is documented in docs/SPEC.md, section 4.
 .psp
 
 .include "config.asm"
@@ -130,14 +130,10 @@
     .halfword 38
 .org MENU_ARROW_QUEST + 2
     .halfword 36
-.org HOOK_RESULT_1
-    jal     ResultHook
-.org HOOK_RESULT_2
-    jal     ResultHook
-.org HOOK_RESULT_3
-    jal     ResultHook
-.org HOOK_RESULT_4
-    jal     ResultHook
+.org HOOK_MONEY_1
+    jal     MoneyHook
+.org HOOK_MONEY_2
+    jal     MoneyHook
 .org HOOK_BOX_TEXT
     jal     BoxTextHook
 .org HOOK_HINT_1

@@ -261,7 +261,7 @@ RarityNames:                        ; text, colour, x
 RarityNamesEnd:
 
 ; By skill from SKILL_FIRST on: how often it comes up, over all 32 sets and the three ranks.
-; Under 1.5% orange, under 2.3% blue, under 4% green. SPEC.md has the numbers.
+; Under 1.5% orange, under 2.3% blue, under 4% green. docs/SPEC.md has the numbers.
 SkillRarities:
     .byte C_ORANGE, C_GREEN, C_GREEN, C_GREEN, C_SKY, C_SKY, C_WHITE        ; 171
     .byte C_GREEN, C_GREEN, C_GREEN, C_GREEN, C_WHITE, C_WHITE, C_WHITE     ; 178

@@ -196,12 +196,18 @@ def flares():
 def patching(iso):
     """The game with the mod from a copy of the original ISO, with the patch in web/public/patch"""
     class Site(http.server.BaseHTTPRequestHandler):
-        broken = False
+        broken, app = False, None
         def do_GET(self):
+            if self.path == "/download/latest.json":
+                self.send_response(200 if Site.app else 404); self.end_headers(); self.wfile.write((Site.app or "").encode()); return
             b = (ROOT / "web/public/patch" / Path(self.path).name).read_bytes()
             self.send_response(200); self.end_headers(); self.wfile.write(b[:-1] + b"x" if Site.broken and "xdelta" in self.path else b)
         def log_message(self, *a): pass
     site = http.server.ThreadingHTTPServer(("127.0.0.1", 27398), Site); threading.Thread(target=site.serve_forever, daemon=True).start()
+    a = say("app"); own = a["own"]; assert a == {"own": own, "newest": None, "old": False, "silent": False}, a
+    for text, newest, old in ((own, own, False), ("0.9", "0.9", False), (own.split(".")[0] + ".99", own.split(".")[0] + ".99", True), ("1.5.1<b>", None, False)):
+        Site.app = json.dumps({"windows": {"version": text}, "android": {"version": "77.7"}}); a = say("app"); assert (a["newest"], a["old"]) == (newest, old), a
+    print("newer MHX fine")
     games = here / "games"; games.mkdir(); (here / "other").mkdir(); first = games / "Original.iso"; shutil.copy(iso, first)
     version = json.loads((ROOT / "web/public/patch/latest.json").read_text())["version"]; name = f"MHF1X_v{version}.iso"
     def names(folder=games): return sorted(f.name for f in folder.iterdir())

@@ -33,7 +33,7 @@ export default function ChangelogPage() {
               [asset("/patch/mhf1x.xdelta"), fillIn(texts.onlyThePatchCeilKb, { ceil: Math.ceil(PATCH_SIZE / 1024) })],
               [asset("/changelog/feed.xml"), texts.feedOfNewVersions],
               [`${SOURCE}/issues`, texts.reportAProblem],
-              [`${SOURCE}/blob/main/SPEC.md`, texts.technicalNotes],
+              [`${SOURCE}/blob/main/docs/SPEC.md`, texts.technicalNotes],
             ].map(([href, name]) => <li key={href}><a href={href} className="row px-1! max-lg:w-auto"><Icon name="next" className="size-4 text-note" />{name}</a></li>)}
           </ul>
         </aside>

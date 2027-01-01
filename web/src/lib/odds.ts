@@ -1,4 +1,4 @@
-// How the game hands out what a hunt gives. The numbers are those of the game's own code, see SPEC.md, "Rewards".
+// How the game hands out what a hunt gives. The numbers are those of the game's own code, see docs/SPEC.md, "Rewards".
 import type { Drop, ItemName } from "./types";
 
 /** Something a hunt pays out. quest: the quest's own rewards. one: a single item. carve: one item for each carve. */

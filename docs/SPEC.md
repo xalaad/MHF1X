@@ -33,15 +33,14 @@ Core Features
 
 2. Workspace Structure
 
-<root> is the folder containing this file.
+<root> is the folder above this file.
 
-• <root>\SPEC.md — This living specification & progress checklist.
-• <root>\README.md, CONTRIBUTING.md, LICENSE — For players and contributors.
-• <root>\asm\ — The mod (armips source); main.asm includes the rest. CONTRIBUTING.md lists the files.
+• <root>\README.md, CHANGELOG.md, LICENSE — The start, and every version.
+• <root>\asm\ — The mod (armips source); main.asm includes the rest. docs\CONTRIBUTING.md lists the files.
 • <root>\scripts\ — Python scripts for ELF and DATA.BIN inspection and for the build. They read everything from the ISO.
 • <root>\output\ — Builds, named by version: .iso to play, .xdelta to share. Old versions are kept as .xdelta only: apply one to the original ISO to get it back. Also backups of the save, and dev_tests.zip: the simulator tests with the memory copies they need (game data). The original ISO is never modified.
-• <root>\web\ — The website (Next.js, needs a Node.js host): landing with a 3D monster and the patcher, monsters, quests, items, a page for one's own hunter from the save (read in the browser only), weapon trees, armor builder, kitchen, farm, Gathering Hall, features, and /control/ for this computer only. build_patch.py writes the current patch to web\public\patch\ and its version to web\src\data\patch.json. scripts/export_web.py makes the game's part from the ISO: web\data\mhf1.db (SQLite, scripts/site_db.py) and web\public\game\ (models, pictures, music), not in the repository. web\public\screens\ has the captures of PPSSPP that the site and the README show.
-• <root>\docs\ — Pictures of the website for the README.
+• <root>\web\ — The website (Next.js, needs a Node.js host): landing with a 3D monster and the patcher, monsters, quests, items, a page for one's own hunter from the save (read in the browser only), weapon trees, armor builder, kitchen, farm, Gathering Hall, features, and /control/ for this computer only. build_patch.py writes the current patch to web\public\patch\ and its version to web\src\data\patch.json. scripts/export_web.py makes the game's part from the ISO: web\data\mhf1.db (SQLite, scripts/site_db.py) and web\public\game\ (models, pictures, music), not in the repository. web\public\screens\ has the captures of PPSSPP that the site and the guide show.
+• <root>\docs\ — GUIDE.md for players, TESTING.md, CONTRIBUTING.md and DEBUGGING.md for developers, and SPEC.md, this living specification.
 • <root>\quests\ — The 19 event quests as downloaded, 60001.bin to 60019.bin. Game data: not in the repository.
 • <root>\VERSION — The mod's version. It is also in the payload as "MHF1X x.y.z" ("Freedom Reforged x.y.z" in 1.3.0, "MHF1 HUD x.y.z" before).
 • <root>\tools\armips\ — armips v0.11.0 assembler.
@@ -170,7 +169,7 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 • Whetstone (github.com/vallode/mhfu-blacksmith): MHFU, MIT license. Has monster health and damage numbers; design reference only, its addresses do not apply here.
 • mhfu_damage_numbers (github.com/pggkun/mhfu_damage_numbers): MHFU, no license; learn from only.
 
-6. Known Limits (1.25.0)
+6. Known Limits (1.25.1)
 
 • Tested online: two players, on one PC and with a second device. Each sees only their own damage numbers. Not yet tested in the running game: more than two players, the bug fixes and the event quests.
 • Small monsters are shared only between hunters with 1.24.0 or newer. With others they walk and die in different places on each device, as in the original: a species is shared only if byte 0x5C of its entry (400 bytes each, from 0x099FF0D0) has bit 0, read by 0x0990CFF8: all large monsters, no small ones. For the others the game starts actions without sending them, and each device picks its own with its own random numbers (0x08870F00). Between two devices with the mod the same animal is a step or two behind on the one that follows, plus half the ping.
@@ -203,6 +202,8 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 
 7. Changes
 
+• 1.25.1: Quest Time is drawn after "Current Money" (hooks 0x08861C84 and 0x08862420, the two screens with the reward) at line 194, and not on the two with the guild points. Once a quest ends, the game counts its closing time on the same clock (quest +0x10: 150 frames, then 600 or 1800) while the state at save +0x2B stays 2; the phase at quest +0 is above 0 from then on, so KeepQuestTime stops there.
+  MHX 1.5: both apps read /download/latest.json, which their builds write (mhx/latest.py), together with the patch's latest.json. Website: one menu (src/lib/pages.ts, MENU) for PC and phones; /testing/ and docs/TESTING.md from src/data/testing.json.
 • 1.25.0: SOS flares and quest boards. report.asm tells the service which quest this hunter leads (PUT /v1/hunts) and asks for the lists (GET /v1/board, which answers with the next change or after 25 seconds); a little each frame, nothing waits. board.asm draws them, in the hall in place of the game's board and in the village on a board cut out of the hall's model (scripts/village_board.py). posted.asm tells a posted quest again over the channel of the ping, for hunters who came later. late.asm fills a free place of a running hunt with the game's own steps, with the host's time. figures.asm asks again for a hunter who would stay hidden: the game asks a single time, and if the other is still loading, no answer comes. private.asm keeps the code of the private world and the passwords. The Felyne of halls.asm is one of those who work on the farm, with the game's own talk. toast.asm has the pop-ups, menu.asm the START menu with eight rows.
   Input Buffer (buffer.asm, hook 0x088AC150): the last attack or roll is given again each step until the hunter does something with it or its time is over (6, 10 or 15 steps). Camera Distance scales the game's table of distances (hook 0x0886B110) by 0.8, 1, 1.25 or 1.5, Turn Speed hooks 0x0886AE14.
   Loading (files.asm): the queue of files made one step per frame, so each piece of at most 128 KB waited two frames or more. It now goes on while the frame has room. Measured in PPSSPP on one PC, from the button until the hunter stands there, before and after: next area 4.25 and 1.06 s, quest 4.7 and 2.2, farm 4.4 and 1.8, hall 6.4 and 4.4, house 1.4 and 1.3.

@@ -1,6 +1,6 @@
 """Quests, rewards, monster drops, items, weapons, armor and skills, read from the game's own tables.
 
-Used by export_data.py (the JSON files) and drops.py (the in-game drop list). SPEC.md, section 4,
+Used by export_data.py (the JSON files) and drops.py (the in-game drop list). docs/SPEC.md, section 4,
 says which code each table was found in.
 """
 import struct

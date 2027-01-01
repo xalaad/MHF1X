@@ -42,6 +42,7 @@ final class Core {
     private volatile List<Net.Address> networks = Collections.emptyList();
     private long askedAt, searchedAt, newestAt;
     private volatile Patch newest;      // null = the website did not say yet
+    private volatile String newestApp = ""; // the newest MHX, in the same way
     private volatile boolean checking, silent; // the website is asked for it, and it did not answer
     private volatile int making = -1;   // percent of the new game. -1 = none is made
     private volatile String doing = "";
@@ -89,7 +90,10 @@ final class Core {
         }
     };
 
-    /** Is there a newer patch? told = the hunter asked, so they hear the answer. */
+    /** The MHX that is out when it is newer than this one, or "". */
+    private String newerApp() { return !newestApp.isEmpty() && Patch.later(newestApp, version()) ? newestApp : ""; }
+
+    /** Is there a newer patch, or a newer MHX? told = the hunter asked, so they hear the answer. */
     private void askPatch(boolean told) {
         if (checking) return;
         checking = true;
@@ -98,9 +102,10 @@ final class Core {
         work.execute(() -> {
             Patch had = newest;
             try { newest = Patch.newest(Patch.SITE); silent = false; } catch (IOException | RuntimeException e) { silent = true; }
+            if (!silent) try { newestApp = Patch.app(Patch.APPS); } catch (IOException | RuntimeException e) { /* the patch is what counts */ }
             checking = false;
             tell();
-            if (told) note(silent ? "The website does not answer. Is this phone online?" : had != null && !had.name.equals(newest.name) ? "New: MHF1X " + newest.name + "." : "MHF1X " + newest.name + " is the newest.", silent);
+            if (told) note(silent ? "The website does not answer. Is this phone online?" : (newerApp().isEmpty() ? "" : "New: MHX " + newerApp() + ". ") + (had != null && !had.name.equals(newest.name) ? "New: MHF1X " + newest.name + "." : "The newest mod is MHF1X " + newest.name + "."), silent);
         });
     }
 
@@ -473,7 +478,7 @@ final class Core {
             for (Sos.Flare f : sos.hunts) hunts.add(f.show());
             Object calls = Json.of("live", sos.live, "flares", burning, "hunts", hunts, "tell", kept("tell", "").equals("yes"), "rank", kept("tellRank", ""));
             s.show("state", Json.of("sos", calls, "newest", newest == null ? "" : newest.name, "checking", checking, "original", original == null ? "" : original.uri, "into", into == null ? "" : kept("into", ""), "making", making, "step", doing, "name", kept("name", ""), "game", chosen.key, "server", kept("server", ""), "games", games, "servers", all, "asking", asking, "searching", searching,
-                "hosting", serving, "problem", host.problem(), "networks", nets, "people", people, "folders", folders, "ppsspp", program() != null, "settings", !files.settings.isEmpty(), "version", version()));
+                "hosting", serving, "problem", host.problem(), "networks", nets, "people", people, "folders", folders, "ppsspp", program() != null, "settings", !files.settings.isEmpty(), "version", version(), "app", newerApp()));
         });
     }
 }

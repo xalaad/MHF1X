@@ -99,6 +99,7 @@ public final class MainActivity extends Activity implements Core.Screen {
                     case "tick": page.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); break;
                     case "site": open(new Intent(Intent.ACTION_VIEW, Uri.parse("https://mhf1x.vercel.app/"))); break;
                     case "quest": if (Json.text(q, "value").matches("[a-z0-9-]+")) open(new Intent(Intent.ACTION_VIEW, Uri.parse("https://mhf1x.vercel.app/quests/" + Json.text(q, "value") + "/"))); break;
+                    case "getapp": open(new Intent(Intent.ACTION_VIEW, Uri.parse(Patch.APPS + "MHX.apk"))); break;
                     case "github": open(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB))); break;
                     case "news": open(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB + "/releases"))); break;
                     case "problem": open(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB + "/issues"))); break;

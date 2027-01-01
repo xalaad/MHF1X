@@ -50,6 +50,9 @@ final class Say {
                             a = Json.of("id", d.id(), "icon", icon == null ? 0 : icon.length, "mod", Disc.mod(Json.text(q, "file")), "patched", d.patched());
                         }
                         break;
+                    case "app":
+                        try { String v = Patch.app(Json.text(q, "site")); a = Json.of("newest", v, "later", Patch.later(v, Json.text(q, "own"))); } catch (java.io.IOException | RuntimeException e) { a = Json.of("newest", ""); }
+                        break;
                     case "patch":
                         Patch patch = Patch.newest(Json.text(q, "site"));
                         byte[] what = patch.load(Json.text(q, "site"));

@@ -488,10 +488,8 @@ PAGE_SLOT       equ 0x7C            ; the slot of the quest shown
 ; The end of a quest, and the screen after it
 QuestEnded      equ 0x08859FA8      ; (quest, 1): 0 while it goes on
 ResultLine      equ 0x08863C00      ; (screen, y, text): in the middle
-HOOK_RESULT_1   equ 0x08861944      ; jal ResultLine, for the total, on each kind of screen
-HOOK_RESULT_2   equ 0x088621FC
-HOOK_RESULT_3   equ 0x08864658
-HOOK_RESULT_4   equ 0x08865160
+HOOK_MONEY_1    equ 0x08861C84      ; jal ResultLine, for "Current Money", on both screens with the reward
+HOOK_MONEY_2    equ 0x08862420
 
 ; The item box (lobby_task.ovl)
 SAVE_BOX        equ 0x49A8          ; BOX_MOST places: u16 item, s16 how many. See boxes.asm
@@ -605,6 +603,7 @@ HOOK_SUPPLY     equ 0x0882CF08      ; jal StartSupply
 StartSupply     equ 0x0882CECC      ; (?, hunter)
 HUNTER_WAIT     equ 0x53E           ; u8 frames
 HOOK_CARVE      equ 0x0885A864      ; jal GetText
+QUEST_PHASE     equ 0x00            ; u8: 0 while it goes on, then the steps of its end
 QUEST_TIMER     equ 0x10            ; s32 frames until the end
 GOAL_HUNT       equ 2               ; the kind of a goal: slay or repel a monster
 CARVE_FRAMES    equ 2250            ; 75 seconds; the game gives 1800

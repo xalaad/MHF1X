@@ -1,19 +1,7 @@
-{
-  "top": [
-    "sos-flares",
-    "quest-board",
-    "join-mid-hunt",
-    "faster-loading",
-    "60-fps-test"
-  ],
-  "more": [
-    "input-buffer",
-    "camera-and-map",
-    "weakness",
-    "quest-rewards",
-    "armor-set-search",
-    "wishlist",
-    "farm-menu",
-    "four-games-one-play-button"
-  ]
-}
+[
+  "monster-health",
+  "sos-flares",
+  "quest-board",
+  "join-mid-hunt",
+  "weakness"
+]

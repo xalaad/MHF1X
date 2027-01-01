@@ -25,7 +25,7 @@ export interface Menu {
   weapons: Way[];
   sets: Way[];
   items: Way[];
-  /** The icons of the pages under Town and Mod. */
+  /** The icons of the pages that share a place in the menu. */
   pages: Record<string, Pick<ItemName, "icon" | "tint">>;
 }
 
@@ -35,7 +35,8 @@ const SETS = ["rathalos", "kirin", "rathian", "gravios", "khezu", "diablo", "bas
 const PREY: Partial<Record<Rank, string>> = { village: "yian-kut-ku", low: "rathian", high: "gravios", g: "fatalis", event: "yian-garuga", treasure: "felyne", training: "velocidrome" };
 const SIGNS: Record<string, string> = {
   "/kitchen/": "gourmet-steak", "/farm/": "iron-pickaxe", "/gathering-hall/": "guild-ticket", "/sos/": "flash-bomb",
-  "/patcher/": "whetstone", "/mhx/": "map", "/features/": "alchemy-guide", "/changelog/": "commendation",
+  "/patcher/": "whetstone", "/mhx/": "map", "/features/": "alchemy-guide", "/testing/": "binoculars", "/changelog/": "commendation",
+  "/items/": "mega-potion",
 };
 
 let made: Menu | undefined;

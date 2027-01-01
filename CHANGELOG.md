@@ -2,7 +2,25 @@
 
 Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters and a search: [mhf1x.vercel.app/changelog](https://mhf1x.vercel.app/changelog/).
 
-[Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [Technical notes](SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
+[Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [Technical notes](docs/SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
+
+## [1.25.1](https://github.com/xalaad/MHF1X/releases/tag/v1.25.1): Quest Time in its place, and a list of everything to test
+
+January 1, 2027
+
+**New**
+
+- Testing: everything the mod does as a list to play through, with what passed, when and with which version, and what comes next. Your own ticks stay on your device. [Testing](https://mhf1x.vercel.app/testing/)
+- MHX 1.5 says when a newer MHX is out. Both apps look for it and for a new patch when they open, and again when you ask. [MHX Connect](https://mhf1x.vercel.app/mhx/)
+
+**Better**
+
+- Quest Time is under your money on the screen with the reward, in the same style, and no longer on the one with the guild points. [Quest time](https://mhf1x.vercel.app/features/#quest-time)
+- This site: real pictures of the game at the top, and a smaller menu, the same on PC and phone. Gear holds the weapons, the armor and the items. [Weapons](https://mhf1x.vercel.app/weapons/)
+
+**Fixed**
+
+- Quest Time showed nearly the whole limit after a quest that ended early, like a gathering quest: the countdown to the way home was counted too.
 
 ## [1.25.0](https://github.com/xalaad/MHF1X/releases/tag/v1.25.0): SOS flares, and quest boards for every world
 

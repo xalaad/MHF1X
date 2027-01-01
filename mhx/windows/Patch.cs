@@ -15,9 +15,9 @@ namespace Mhx
     class Patch
     {
 #if TEST
-        public static string From = "http://127.0.0.1:27398/";
+        public static string From = "http://127.0.0.1:27398/", Apps = "http://127.0.0.1:27398/download/";
 #else
-        const string From = "https://mhf1x.vercel.app/patch/";
+        const string From = "https://mhf1x.vercel.app/patch/", Apps = "https://mhf1x.vercel.app/download/";
 #endif
         public const long Size = 741277696;     // of the one ISO it fits
         const string Id = "ULUS10084";
@@ -37,6 +37,15 @@ namespace Mhx
             if (!Regex.IsMatch(p.Name, @"\A\d{1,3}(\.\d{1,3}){2}\z") || p.size < 1 || p.size > Most) throw new InvalidDataException();
             p.Number = new Version(p.Name);
             return p;
+        }
+
+        /// The newest MHX for Windows. Throws like Newest.
+        public static Version App()
+        {
+            var said = new JavaScriptSerializer().DeserializeObject(Encoding.UTF8.GetString(Fetch(Apps + "latest.json", 4096))) as Dictionary<string, object>;
+            var name = (string)((Dictionary<string, object>)said["windows"])["version"];
+            if (!Regex.IsMatch(name, @"\A\d{1,3}\.\d{1,3}\z")) throw new InvalidDataException();
+            return new Version(name);
         }
 
         static byte[] Fetch(string address, int most)

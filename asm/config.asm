@@ -211,8 +211,7 @@ PARTS_GAP       equ 4               ; on each side of a separator
 POP_LIFE        equ 34              ; frames
 
 ; The time a quest took, on the screen that ends it
-RESULT_MONEY_Y  equ 132
-RESULT_TIME_Y   equ 148
+RESULT_TIME_Y   equ 194             ; the line under "Current Money"
 
 ; The item sets
 SETS_X          equ 28

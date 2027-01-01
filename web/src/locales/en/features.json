@@ -182,7 +182,7 @@
     "quest-time": {
       "title": "Quest time",
       "short": "How fast were you?",
-      "text": "The time the quest took, under the reward money at its end.",
+      "text": "The time the quest took, under your money on the screen with the reward.",
       "details": [
         "Shown on the page with your reward.",
         "Good for comparing weapons and armor.",
@@ -768,7 +768,14 @@
   },
   "highlights": {
     "top": "The best of MHF1X",
-    "more": "And much more",
-    "about": "All about it"
+    "about": "All about it",
+    "all": "All features",
+    "slides": {
+      "monster-health": { "title": "MHF1X", "text": "Monster Hunter Freedom, with everything the game never told you: every health bar, every drop, every weak spot." },
+      "sos-flares": { "title": "Call for help", "text": "Fire an SOS flare, even in the middle of a hunt. Hunters in every world and on every server see it." },
+      "quest-board": { "title": "See who hunts", "text": "A board in the village and in the hall shows every open quest, with its hunters and the time left." },
+      "join-mid-hunt": { "title": "Join a running hunt", "text": "Come in while the others fight. You start at the camp, with the host's time left." },
+      "weakness": { "title": "Find the weak spot", "text": "What hurts each part of a monster most, in color. Look it up at the quest counter, before you go." }
+    }
   }
 }

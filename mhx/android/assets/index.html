@@ -268,6 +268,10 @@ function patchRow(state) {
   return h("div.mod", null, h(`button.card${fresh ? ".new" : ""}`, { on: () => (!state ? send("check") : s.original ? openPlan() : openGame()) }, h("span.tile", null, icon("hammer")), h("span.grow", null, h("b", null, title), h("small", null, about)), fresh ? h("span.badge", null, "New") : null),
     h(`button.btn${s.checking ? ".turning" : ""}`, { "aria-label": "Check for a new patch", on: () => send("check") }, icon("fresh")));
 }
+/** Only while there is a newer MHX than this one. */
+function appRow() {
+  return s.app ? h("button.card.new", { on: () => send("getapp") }, h("span.tile", null, icon("news")), h("span.grow", null, h("b", null, `MHX ${s.app} is out`), h("small", null, "Load it and open it: your settings stay")), h("span.badge", null, "New")) : null;
+}
 /** What will happen, before it does. */
 function openPlan() {
   let keep = false;
@@ -390,6 +394,7 @@ const PAGES = {
       h("div", null,
         stages,
         h("div.dots", { role: "group", "aria-label": "Games" }, s.games.map((x) => h("button", { "aria-pressed": String(x.key === s.game), "aria-label": x.title, on: () => pick(x.key) }, h("i")))),
+        appRow(),
         g.key === "F1" ? patchRow(state) : null,
         h("button.card", { on: openGame }, h("span.tile.dark", null, icon("disc")), h("span.grow", null, h("b.cut", null, copy ? copy.title : "No game file yet"), h("small.cut", null, copy ? `${copy.file}, in ${copy.place}` : "Open the folder with your games")), icon("next"))),
       h("div", null,
@@ -438,6 +443,8 @@ const PAGES = {
         fact("shield", "Its own server", "Takes only devices of your own network. In a public Wi-Fi, leave it off."),
         h("button.btn.wide", { on: () => send("info") }, "PPSSPP's page in Android")),
       h("div.about", null, h("img.art", { src: "F1.jpg", alt: "" }), h("img", { src: "icon.png", alt: "", width: 72 }), h("div.grow", null, h("h1", null, "MHX"), h("div", null, "Made by ", h("b.amber", null, "Aoratos")), h("small", null, "Version " + s.version))),
+      appRow(),
+      h("div.row", null, h("p.grow", null, s.checking ? "Asking the website." : s.app ? `The newest mod is MHF1X ${s.newest}.` : s.newest ? `You have the newest MHX. The newest mod is MHF1X ${s.newest}.` : "The website does not answer."), h(`button.btn${s.checking ? ".turning" : ""}`, { on: () => send("check") }, icon("fresh"), "Check again")),
       h("div.list", null, link("github", "github", "GitHub", "The source of the mod and MHX"), link("news", "news", "New versions", "What changed, and downloads"), link("site", "online", "Website", "Monsters, quests, gear, guides"), link("problem", "bug", "Report a problem", "Tell what went wrong")),
       h("p.dim", null, "Free and open, MIT License. Made by fans, with no connection to Capcom. The titles of the games belong to Capcom.")];
   },

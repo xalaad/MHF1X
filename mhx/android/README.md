@@ -1,7 +1,7 @@
 # MHX for Android
 
 Plays Monster Hunter for the PSP together, alone on the phone: no PC needed. How to use it:
-[the main guide](../../README.md#mhx-connect). Made by Aoratos.
+[the guide](../../docs/GUIDE.md#mhx-connect). Made by Aoratos.
 
     python mhx/android/build.py            output/MHX.apk, and web/public/download/MHX.apk for the website
     python mhx/android/test.py [ISO]       tests all that needs no phone on this PC, with the original ISO also making, replacing and deleting games; --online also asks the real servers

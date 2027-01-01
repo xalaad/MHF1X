@@ -1,6 +1,6 @@
-; The time a quest took, under the money on the screen that ends it.
+; The time a quest took, under the money the hunter has now, on the screen with the reward.
 
-; Every frame of a quest: the clock runs on after the end, so the time is only taken before it.
+; Every frame of a quest: after the end its clock counts down to the way home, so the time is only taken before it.
 ; s0 = hud
 KeepQuestTime:
     addiu   sp, sp, -0x10
@@ -8,6 +8,9 @@ KeepQuestTime:
     lui     v0, hi(QUEST_PTR)
     lw      a0, lo(QUEST_PTR)(v0)
     beqz    a0, @@return
+    nop
+    lbu     v0, QUEST_PHASE(a0)
+    bnez    v0, @@return
     nop
     jal     QuestEnded
     li      a1, 1
@@ -23,8 +26,8 @@ KeepQuestTime:
     jr      ra
     addiu   sp, sp, 0x10
 
-; In place of the call that writes the total reward: (a0 = screen, a1 = y, a2 = text)
-ResultHook:
+; In place of the call that writes "Current Money", with our line under it: (a0 = screen, a1 = y, a2 = text)
+MoneyHook:
     li      v0, SettingValues
     lbu     v0, OPT_QUEST_TIME(v0)
     bnez    v0, @@ours
@@ -34,16 +37,11 @@ ResultHook:
 @@ours:
     addiu   sp, sp, -0x60
     sw      ra, 0x5C(sp)
-    sw      s0, 0x58(sp)
-    move    s0, a0
     jal     ResultLine
-    li      a1, RESULT_MONEY_Y      ; a little higher, for the line under it
+    sw      a0, 0x58(sp)
     li      v0, QuestTime
     lw      v0, 0(v0)
-    bgtz    v0, @@time
     li      v1, 30
-    li      v0, 0
-@@time:
     divu    v0, v1
     mflo    v0
     li      v1, 60
@@ -53,23 +51,14 @@ ResultHook:
     li      a1, FormatQuestTime
     jal     Sprintf
     addiu   a0, sp, 0x10
-    lui     v0, hi(FONT_PTR)
-    lw      a0, lo(FONT_PTR)(v0)
-    jal     SetTextColour
-    li      a1, C_YELLOW
-    move    a0, s0
+    lw      a0, 0x58(sp)
     li      a1, RESULT_TIME_Y
     jal     ResultLine
     addiu   a2, sp, 0x10
-    lui     v0, hi(FONT_PTR)
-    lw      a0, lo(FONT_PTR)(v0)
-    jal     SetTextColour
-    li      a1, C_WHITE
-    lw      s0, 0x58(sp)
     lw      ra, 0x5C(sp)
     jr      ra
     addiu   sp, sp, 0x60
 
-FormatQuestTime: .ascii "Quest Time  :%5d'%02d", 0x22, 0
+FormatQuestTime: .ascii "Quest Time   :%4d'%02d", 0x22, 0
 .align 4
 QuestTime:      .word 0

@@ -46,10 +46,7 @@
       "one": "{n} star",
       "other": "{n} stars"
     },
-    "nOnTheWishlist": "{n} on the wishlist",
-    "more": "More",
-    "allPages": "All pages",
-    "github": "GitHub"
+    "nOnTheWishlist": "{n} on the wishlist"
   },
   "pick": {
     "typeToFind": "Type to find",

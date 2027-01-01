@@ -49,7 +49,7 @@ ELF_HOOKS = {
     0x088384E8: 0x32020020, 0x088384EC: 0x14400004, 0x08837D70: 0x0E63A4B6, 0x08847E74: 0x90820295,
     0x0887F2C8: 0x2C610010, 0x0887F2CC: 0x1020011F, 0x08870BD0: 0x0E210CF3,
     0x088B1100: 0xB3888AD4,
-    0x08861944: 0x0E218F00, 0x088621FC: 0x0E218F00, 0x08864658: 0x0E218F00, 0x08865160: 0x0E218F00,
+    0x08861C84: 0x0E218F00, 0x08862420: 0x0E218F00,
     0x08833C60: 0x0E63A4B6, 0x08839C90: 0x0E63A4B6, 0x08839CC8: 0x0E63A4B6,
     0x08846210: 0x24420001, 0x08846230: 0x24430001, 0x0884629C: 0x304400FF, 0x0889B960: 0x0E2039C9, 0x0889C3D4: 0x0E2039C9,
     0x0889CDE8: 0x0E2039C9, 0x0889D028: 0x0E2039C9, 0x08845230: 0x0E203AD0, 0x08848E74: 0x03E00008,
@@ -137,7 +137,7 @@ def find_armips(given):
     local = [ROOT / "tools/armips" / name for name in ("armips.exe", "armips")]
     found = given or next((str(p) for p in local if p.is_file()), None) or shutil.which("armips")
     if not found or not shutil.which(found):
-        fail("armips not found. Put it in tools/armips/, on the PATH, or pass --armips (see README.md)")
+        fail("armips not found. Put it in tools/armips/, on the PATH, or pass --armips (see docs/CONTRIBUTING.md)")
     return str(Path(shutil.which(found)).resolve())
 
 
@@ -178,7 +178,7 @@ def check_changes(original, new, base, hooks, *areas):
 
 
 def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), sectors=b"", quests_path="",
-             weakness_path="", skills=b"\0\0\0", screens_paths=("", "", "", ""), test_memory=False, debug=False, sos_here=False, quests=b"", village=b""):
+             weakness_path="", skills=b"\0\0\0", screens_paths=("", "", "", ""), test_memory=False, debug=False, sos_here=False, quests=b"", village=b"", labels=None):
     """Return patched copies of BOOT.BIN, game_sub.ovl, lobby_task.ovl and game_task.ovl, and the code of the materials and online screens
     and of the extra memory."""
     check_source()
@@ -220,7 +220,7 @@ def assemble(armips, elf, ovl, lobby, task, art=b"", art_equs=chest.equs(0, 0), 
                             "-strequ", "MOD_VERSION", VERSION,
                             "-strequ", "EVENT_PATH", events.path(), "-equ", "EVENTS", str(len(events.TEXTS)),
                             "-equ", "EVENT_FIRST_ID", str(events.FIRST_ID), "-equ", "EVENT_SIZE", str(events.SIZE),
-                            "-equ", "QUEST_READ", str(drops.READ)],
+                            "-equ", "QUEST_READ", str(drops.READ), *(["-sym", str(labels)] if labels else [])],
                            cwd=ASM, capture_output=True, text=True)
         if r.returncode or r.stdout.strip():
             fail("armips: " + (r.stdout + r.stderr).strip())
@@ -292,6 +292,7 @@ def main():
         print("OK: the source assembles")
         return
 
+    OUT.mkdir(exist_ok=True)
     source = open_iso(a.iso)
     target, patch = OUT / (a.out + ".iso"), OUT / (a.out + ".xdelta")
     if target.resolve() == source.path.resolve():
@@ -317,7 +318,8 @@ def main():
                                                       (materials.path(screens_at, drops.READ),
                                                        materials.path(sources_at, len(sources)),
                                                        materials.path(net_at, drops.READ),
-                                                       materials.path(extra_at, EXTRA_ROOM)), a.test_memory, a.debug, a.sos_here, board.build(game), village_board.read(databin)))
+                                                       materials.path(extra_at, EXTRA_ROOM)), a.test_memory, a.debug, a.sos_here, board.build(game), village_board.read(databin),
+                                                      OUT / (a.out + ".sym") if a.debug else None))
     if not a.unmodified:
         weak += bytes(screens_at - weakness.OFFSET - len(weak)) + screens
         weak += bytes(sources_at - weakness.OFFSET - len(weak)) + sources
@@ -342,7 +344,6 @@ def main():
     if padding < 0:
         fail("the ELF does not fit in EBOOT.BIN")
 
-    OUT.mkdir(exist_ok=True)
     shutil.copyfile(source.path, target)
     with open(target, "r+b") as iso:
         write_checked(iso, eboot_offset, new_elf + bytes(padding))

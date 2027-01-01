@@ -14,7 +14,7 @@ const list = ({ changes }) => KINDS.flatMap(({ kind, name }) => {
 
 const all = [
   "# Changelog", "", `Every version of [MHF1X](${SITE}), newest first. With filters and a search: [${SITE.slice(8)}/changelog](${SITE}/changelog/).`, "",
-  `[Patch your game](${SITE}/patcher/) · [Releases](${SOURCE}/releases) · [Technical notes](SPEC.md) · [Feed](${SITE}/changelog/feed.xml)`, "",
+  `[Patch your game](${SITE}/patcher/) · [Releases](${SOURCE}/releases) · [Technical notes](docs/SPEC.md) · [Feed](${SITE}/changelog/feed.xml)`, "",
   ...CHANGELOG.flatMap((entry) => [
     `## [${entry.version}](${entry.source ? SOURCE + entry.source : `${SITE}/changelog/#${anchor(entry.version)}`}): ${entry.title}`, "",
     ...(entry.date ? [day(entry.date), ""] : []), ...list(entry),
@@ -28,7 +28,7 @@ if (process.argv.includes("--notes")) {
     `**[Patch your game in the browser](${SITE}/patcher/)**: choose your own ISO (USA, ULUS-10084, unmodified) and save the new one. Nothing is uploaded.`, "",
     `Or apply \`MHF1X_v${version}.xdelta\` below to that ISO with an xdelta tool. To update, always start from the original ISO. Load your save in the game, not a savestate.`, "",
     `**[MHX Connect](${SITE}/mhx/)**, to play together: \`MHX.apk\` for Android 8 or newer, \`MHX.zip\` for Windows 10 and 11.`, "",
-    `[All versions](${SITE}/changelog/) · [Features](${SITE}/features/) · [Guide](${SOURCE}#readme) · [Report a problem](${SOURCE}/issues)`,
+    `[All versions](${SITE}/changelog/) · [Features](${SITE}/features/) · [Guide](${SOURCE}/blob/main/docs/GUIDE.md) · [Report a problem](${SOURCE}/issues)`,
   ].join("\n"));
 } else if (process.argv.includes("--check")) {
   if (readFileSync(FILE, "utf8").replaceAll("\r\n", "\n") !== all) throw new Error("CHANGELOG.md is not up to date: npm run changelog");
