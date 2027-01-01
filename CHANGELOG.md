@@ -2,7 +2,7 @@
 
 Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters and a search: [mhf1x.vercel.app/changelog](https://mhf1x.vercel.app/changelog/).
 
-[Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [Technical notes](docs/SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
+[Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [What comes next](docs/ROADMAP.md) · [Technical notes](docs/SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
 
 ## [1.25.1](https://github.com/xalaad/MHF1X/releases/tag/v1.25.1): Quest Time in its place, and a list of everything to test
 
@@ -10,7 +10,8 @@ January 1, 2027
 
 **New**
 
-- Testing: everything the mod does as a list to play through, with what passed, when and with which version, and what comes next. Your own ticks stay on your device. [Testing](https://mhf1x.vercel.app/testing/)
+- Testing: everything the mod does as a list to play through, with what passed, when and with which version. Your own ticks stay on your device. [Testing](https://mhf1x.vercel.app/testing/)
+- What comes next: the plan with its months, and a place for your ideas. [What comes next](https://mhf1x.vercel.app/roadmap/)
 - MHX 1.5 says when a newer MHX is out. Both apps look for it and for a new patch when they open, and again when you ask. [MHX Connect](https://mhf1x.vercel.app/mhx/)
 
 **Better**

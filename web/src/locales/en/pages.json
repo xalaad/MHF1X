@@ -40,7 +40,8 @@
     "onlyThePatchCeilKb": "Only the patch, {ceil} KB",
     "feedOfNewVersions": "Feed of new versions",
     "reportAProblem": "Report a problem",
-    "technicalNotes": "Technical notes"
+    "technicalNotes": "Technical notes",
+    "whatComesNext": "What comes next"
   },
   "farm": {
     "kokotoFarmInOneMenu": "Kokoto Farm in one menu, with the MHF1X mod",

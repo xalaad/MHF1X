@@ -40,7 +40,7 @@ Core Features
 • <root>\scripts\ — Python scripts for ELF and DATA.BIN inspection and for the build. They read everything from the ISO.
 • <root>\output\ — Builds, named by version: .iso to play, .xdelta to share. Old versions are kept as .xdelta only: apply one to the original ISO to get it back. Also backups of the save, and dev_tests.zip: the simulator tests with the memory copies they need (game data). The original ISO is never modified.
 • <root>\web\ — The website (Next.js, needs a Node.js host): landing with a 3D monster and the patcher, monsters, quests, items, a page for one's own hunter from the save (read in the browser only), weapon trees, armor builder, kitchen, farm, Gathering Hall, features, and /control/ for this computer only. build_patch.py writes the current patch to web\public\patch\ and its version to web\src\data\patch.json. scripts/export_web.py makes the game's part from the ISO: web\data\mhf1.db (SQLite, scripts/site_db.py) and web\public\game\ (models, pictures, music), not in the repository. web\public\screens\ has the captures of PPSSPP that the site and the guide show.
-• <root>\docs\ — FEATURES.md and GUIDE.md for players, TESTING.md, CONTRIBUTING.md and DEBUGGING.md for developers, and SPEC.md, this living specification.
+• <root>\docs\ — FEATURES.md and GUIDE.md for players, TESTING.md, ROADMAP.md, CONTRIBUTING.md and DEBUGGING.md for developers, and SPEC.md, this living specification.
 • <root>\quests\ — The 19 event quests as downloaded, 60001.bin to 60019.bin. Game data: not in the repository.
 • <root>\VERSION — The mod's version. It is also in the payload as "MHF1X x.y.z" ("Freedom Reforged x.y.z" in 1.3.0, "MHF1 HUD x.y.z" before).
 • <root>\tools\armips\ — armips v0.11.0 assembler.

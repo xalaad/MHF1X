@@ -44,6 +44,7 @@ export const MENU: (Page | Group)[] = [
     { href: "/features/", ...texts.features, icon: "mod" },
     { href: "/testing/", ...texts.testing, icon: "mod" },
     { href: "/changelog/", ...texts.changelog, icon: "mod" },
+    { href: "/roadmap/", ...texts.roadmap, icon: "mod" },
   ] },
 ];
 

@@ -11,8 +11,9 @@
     "start": "next start",
     "changelog": "node scripts/changelog.mjs",
     "testing": "node scripts/testing.mjs",
+    "plan": "node scripts/plan.mjs",
     "features": "node scripts/features.mjs",
-    "check": "node scripts/changelog.mjs --check && node scripts/testing.mjs --check && node scripts/features.mjs --check && next typegen && tsc --noEmit",
+    "check": "node scripts/changelog.mjs --check && node scripts/testing.mjs --check && node scripts/features.mjs --check && node scripts/plan.mjs --check && next typegen && tsc --noEmit",
     "save-game": "vercel env run -- node scripts/game-data.mjs save",
     "locale": "node scripts/locale.mjs"
   },

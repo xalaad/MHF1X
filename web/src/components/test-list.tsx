@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { day } from "@/data/changelog";
-import { COUNT, GROUPS, PLAN, type Stage, type Status, type Test, type TestGroup, UPDATED } from "@/data/testing";
+import { COUNT, GROUPS, type Status, type Test, type TestGroup, UPDATED } from "@/data/testing";
 import { kept } from "@/lib/kept";
 import { NAME, SOURCE } from "@/lib/site";
 import { fillIn } from "@/lib/text";
@@ -14,13 +14,13 @@ const texts = words.page;
 const { read, write, use } = kept<{ done: string[] }>("tests", { done: [] });
 
 const WHERE = [["all", texts.all], ["offline", texts.offline], ["online", texts.online]] as const;
-const COLOURS: Record<Status | Stage, string> = { passed: "text-jade", done: "text-jade", open: "text-dust", planned: "text-dust", testing: "text-note", next: "text-note", failed: "text-ember" };
+const COLOURS: Record<Status, string> = { passed: "text-jade", open: "text-dust", failed: "text-ember" };
 const passed = (tests: Test[]) => tests.filter(({ status }) => status === "passed").length;
 const share = (part: number, all: number) => `${Math.round((part / all) * 100)}%`;
 
 const problem = (test: Test) => `${SOURCE}/issues/new?${new URLSearchParams({ title: fillIn(texts.issueTitle, { id: test.id }), body: fillIn(texts.issueBody, { do: test.do, expect: test.expect }) })}`;
 
-/** The checklist of the whole mod, and the plan beside it. What passed is checked; a tick for the rest stays on this device. */
+/** The checklist of the whole mod. What passed is checked; a tick for the rest stays on this device. */
 export function TestList() {
   const { done } = use();
   const mine = GROUPS.flatMap(({ tests }) => tests).filter(({ id, status }) => status !== "passed" && done.includes(id)).map(({ id }) => id);
@@ -55,7 +55,7 @@ export function TestList() {
   };
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[1fr_21rem]">
+    <div className="grid items-start gap-5 lg:grid-cols-[1fr_19rem]">
       <div className="min-w-0">
         <section className="panel p-3" aria-label={texts.tests}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -77,24 +77,10 @@ export function TestList() {
         </div>
       </div>
       <aside className="grid gap-3 lg:sticky lg:top-20">
-        <section className="panel p-3">
-          <h2 className="carved text-xl">{texts.plan}</h2>
-          <p className="text-base leading-snug text-dust">{texts.planAbout}</p>
-          <ol className="mt-3 border-l-2 border-slate">
-            {PLAN.map(({ id, name, about, status, version, date }) => (
-              <li key={id} className="relative pb-3 pl-4 last:pb-0">
-                <span className={`absolute top-1.5 -left-[7px] size-3 rotate-45 ${status === "testing" ? "bg-note" : status === "done" ? "bg-jade" : "bg-dust"}`} aria-hidden="true" />
-                <h3 className="leading-tight font-bold">{name}</h3>
-                <p className="text-base leading-snug text-dust">{about}</p>
-                <p className={`numbers text-base ${COLOURS[status]}`}>{words.status[status]}{version && ` ${version}`} <time dateTime={date} className="text-dust">{day(date)}</time></p>
-              </li>
-            ))}
-          </ol>
-          <Link href="/changelog/" className="link mt-2 inline-flex min-h-11 items-center">{texts.releasedVersions}</Link>
-        </section>
         <div className="grid gap-2 sm:max-lg:grid-cols-2">
           <button type="button" className="button" onClick={copy}><Icon name={copied ? "check" : "plan"} className="size-5" />{copied ? texts.copied : texts.copy}</button>
           <a href={`${SOURCE}/blob/main/docs/TESTING.md`} className="button quiet"><GitHub className="size-5" />{texts.file}</a>
+          <Link href="/roadmap/" className="button quiet"><Icon name="next" className="size-5" />{texts.plan}</Link>
           {mine.length > 0 && <button type="button" className="link min-h-11 text-dust" onClick={() => write(null)}>{texts.forget}</button>}
         </div>
       </aside>

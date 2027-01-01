@@ -1,8 +1,8 @@
 {
  "page": {
   "title": "Testing",
-  "metaTitle": "Testing {name}: what works and what comes next",
-  "metaDescription": "The checklist of {name} in the game, alone and online: {passed} of {all} tests passed, with dates, and the plan for the next versions.",
+  "metaTitle": "Testing {name}: what works, and what is still to test",
+  "metaDescription": "The checklist of {name} in the game, alone and online: {passed} of {all} tests passed, with the date and version of each.",
   "about": "Everything {name} changes in the game, as a list to play through. What passed is checked; tick the rest when it works for you.",
   "passedOf": "{passed} of {all} passed",
   "where": "Where",
@@ -19,22 +19,16 @@
   "file": "The list as a file",
   "tests": "Tests",
   "plan": "What comes next",
-  "planAbout": "The order can change with what the tests show.",
   "tick": "It works for me: {what}",
   "issueTitle": "Test {id} does not work",
   "issueBody": "**Test:** {do}\n\n**Should:** {expect}\n\n**What happened instead:**\n\n\n**Version, and phone or PC:**\n",
   "results": "My results with {name}, {date}",
-  "releasedVersions": "All released versions",
   "done": "Passed: {what}"
  },
  "status": {
   "passed": "Passed",
   "open": "To test",
-  "failed": "Fails",
-  "testing": "In testing",
-  "next": "Next",
-  "planned": "Planned",
-  "done": "Done"
+  "failed": "Fails"
  },
  "on": {
   "pc": "PC",
@@ -459,36 +453,6 @@
      "expect": "It says which MHX and which MHF1X are the newest. When there is a newer MHX, a button on the first page says so and loads it."
     }
    }
-  }
- },
- "plan": {
-  "now": {
-   "name": "Quest Time in its place, and MHX 1.5",
-   "about": "The time of a hunt under your money, and apps that say when they are old."
-  },
-  "fixes": {
-   "name": "What testing finds",
-   "about": "Everything that fails in the list comes first."
-  },
-  "discord": {
-   "name": "SOS flares on Discord",
-   "about": "A flare is also posted in a Discord server, with the quest and the way in."
-  },
-  "gear": {
-   "name": "Gear nobody could craft",
-   "about": "Weapons and armor that are in the game, but that nobody could ever get. With a progress file of its own, so that your save stays one of the original game."
-  },
-  "challenges": {
-   "name": "New quests and challenges",
-   "about": "Quests made for MHF1X, with goals and rewards of their own."
-  },
-  "tempered": {
-   "name": "Tempered monsters",
-   "about": "Stronger monsters with moves that are not in the original."
-  },
-  "saves": {
-   "name": "Save converter",
-   "about": "Take a save from the European or Japanese version over to the USA version."
   }
  }
 }

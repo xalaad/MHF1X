@@ -58,11 +58,15 @@
   },
   "testing": {
     "name": "Testing",
-    "about": "What was tried, what was not, and what comes next"
+    "about": "What was tried, and what was not"
   },
   "changelog": {
     "name": "Changelog",
     "about": "What is new in every version"
+  },
+  "roadmap": {
+    "name": "What comes next",
+    "about": "The plan with its months, and your ideas"
   },
   "hunter": {
     "name": "Hunter",

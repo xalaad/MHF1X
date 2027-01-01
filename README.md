@@ -12,7 +12,7 @@ A free mod for Monster Hunter Freedom 1 on the PSP (USA, ULUS-10084), for PPSSPP
 
 [**Patch your game**](https://mhf1x.vercel.app/patcher/) · [**MHX for Android**](https://mhf1x.vercel.app/download/MHX.apk) · [**MHX for Windows**](https://mhf1x.vercel.app/download/MHX.zip) 
 
-[Features](docs/FEATURES.md) · [Guide](docs/GUIDE.md) · [Changelog](CHANGELOG.md) · [Testing](docs/TESTING.md)
+[Features](docs/FEATURES.md) · [Guide](docs/GUIDE.md) · [Changelog](CHANGELOG.md) · [Testing](docs/TESTING.md) · [What comes next](docs/ROADMAP.md)
 
 </div>
 
@@ -59,7 +59,7 @@ Almost everything [can be switched off](docs/GUIDE.md#options).
 | For players | For developers |
 |---|---|
 | [Features](docs/FEATURES.md): everything the mod does, with pictures. [Guide](docs/GUIDE.md): how to use it | [Contributing](docs/CONTRIBUTING.md): the source, the build, the website, a release |
-| [Testing](docs/TESTING.md): what is tested, and what comes next | [Debugging](docs/DEBUGGING.md): debug builds, and reading the running game |
+| [Testing](docs/TESTING.md): what is tested. [What comes next](docs/ROADMAP.md): the plan, and where to suggest something | [Debugging](docs/DEBUGGING.md): debug builds, and reading the running game |
 | [Changelog](CHANGELOG.md): every version | [Technical notes](docs/SPEC.md): the game's addresses and structures |
 
 | Folder | What is in it |

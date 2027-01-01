@@ -1,0 +1,23 @@
+name: Suggestion
+description: Something you would like in MHF1X, MHX or on the site
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "What is planned already: [What comes next](https://mhf1x.vercel.app/roadmap/). If your idea is there or among the [suggestions](https://github.com/xalaad/MHF1X/issues?q=is%3Aissue+label%3Aenhancement), a thumbs up on it counts as a vote."
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would you use it?
+      description: For example in which quest, with which weapon, alone or online.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options: [In the game, In MHX, On the site, Somewhere else]

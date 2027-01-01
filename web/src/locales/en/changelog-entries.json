@@ -7,10 +7,18 @@
   "changes": [
    {
     "kind": "new",
-    "text": "Testing: everything the mod does as a list to play through, with what passed, when and with which version, and what comes next. Your own ticks stay on your device.",
+    "text": "Testing: everything the mod does as a list to play through, with what passed, when and with which version. Your own ticks stay on your device.",
     "link": {
      "href": "/testing/",
      "name": "Testing"
+    }
+   },
+   {
+    "kind": "new",
+    "text": "What comes next: the plan with its months, and a place for your ideas.",
+    "link": {
+     "href": "/roadmap/",
+     "name": "What comes next"
     }
    },
    {

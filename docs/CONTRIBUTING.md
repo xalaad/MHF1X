@@ -132,7 +132,8 @@ It is in `web/`: Next.js with an SQLite file. It needs Node.js 24 and, once, the
 - `src/locales/en/`: every text of the site, by its part. New texts go there and not into the code. [How languages work](../web/src/locales/README.md).
 - `src/data/features.ts`: the features with their pictures. Their texts are in `src/locales/en/features.json`. `npm run features` writes `docs/FEATURES.md` and the README's part from them. [The guide](GUIDE.md) says how to use them: keep it in step.
 - `src/locales/en/changelog-entries.json`: every version. `npm run changelog` writes `CHANGELOG.md` from it.
-- `src/data/testing.json`: the status, version and date of every test and of the plan; their texts are in `src/locales/en/testing.json`. After a test change it there, and `npm run testing` writes `docs/TESTING.md`.
+- `src/data/testing.json`: the status, version and date of every test; their texts are in `src/locales/en/testing.json`. After a test change it there, and `npm run testing` writes `docs/TESTING.md`.
+- `src/data/plan.json`: what comes next, with its months; the texts are in `src/locales/en/plan.json`. `npm run plan` writes `docs/ROADMAP.md`.
 - `src/lib/kitchen.ts`: the chances of Felyne skills, the same as in `asm/kitchen.asm`. `src/lib/odds.ts`: the rolls of quest rewards. `src/lib/armor.ts`: the search for armor sets.
 - `src/lib/psp-save.ts`: opens the encrypted save. `src/lib/save.ts`: the hunter and the wishlist in it. `src/lib/kept.ts`: what the browser remembers. Never add a real save to the project.
 - `src/lib/labels.ts`: `rankOf` names the ranks (Village, GH Low, High and G Rank, ...) from a quest's counter and stars. Never show the drop level itself.

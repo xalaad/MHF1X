@@ -1,7 +1,7 @@
 // Writes docs/TESTING.md from src/data/testing.json and its texts. --check only compares.
 import { readFileSync, writeFileSync } from "node:fs";
 import { day } from "../src/data/changelog.ts";
-import { COUNT, GROUPS, PLAN, UPDATED } from "../src/data/testing.ts";
+import { COUNT, GROUPS, UPDATED } from "../src/data/testing.ts";
 
 const { status: STATUS, on: ON } = JSON.parse(readFileSync(new URL("../src/locales/en/testing.json", import.meta.url), "utf8"));
 const SITE = "https://mhf1x.vercel.app", SOURCE = "https://github.com/xalaad/MHF1X";
@@ -17,12 +17,10 @@ const part = (where) => GROUPS.filter((group) => group.where === where).flatMap(
 const text = [
   "# Testing", "",
   `Everything MHF1X does, from patching the game to hunting together: **${COUNT.passed} of ${COUNT.all}** tests passed. Last change on ${day(UPDATED)}.`, "",
-  `[As a page to tick off](${SITE}/testing/) · [Something does not work](${SOURCE}/issues) · [Patch your game](${SITE}/patcher/) · [Changelog](../CHANGELOG.md)`, "",
+  `[As a page to tick off](${SITE}/testing/) · [Something does not work](${SOURCE}/issues) · [Patch your game](${SITE}/patcher/) · [What comes next](ROADMAP.md) · [Changelog](../CHANGELOG.md)`, "",
   "| | Passed | |", "|---|---|---|",
   ...GROUPS.map(({ name, where, tests }) => `| [${name}](#${name.toLowerCase().replace(/[^a-z0-9 -]/g, "").replaceAll(" ", "-")}) | ${count(tests)} | ${where === "online" ? "Online" : "Offline"} |`), "",
   "## Offline", "", ...part("offline"), "## Online", "", ...part("online"),
-  "## What comes next", "", "| | Status | Since |", "|---|---|---|",
-  ...PLAN.map(({ name, about, status, version, date }) => `| **${name}**<br>${about} | ${STATUS[status]}${version ? `, ${version}` : ""} | ${day(date)} |`), "",
   "<sub>Made from `web/src/data/testing.json` (status, version and date) and `web/src/locales/en/testing.json` (texts) with `npm run testing` in `web/`.</sub>",
 ].join("\n") + "\n";
 

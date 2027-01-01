@@ -14,7 +14,7 @@ const list = ({ changes }) => KINDS.flatMap(({ kind, name }) => {
 
 const all = [
   "# Changelog", "", `Every version of [MHF1X](${SITE}), newest first. With filters and a search: [${SITE.slice(8)}/changelog](${SITE}/changelog/).`, "",
-  `[Patch your game](${SITE}/patcher/) · [Releases](${SOURCE}/releases) · [Technical notes](docs/SPEC.md) · [Feed](${SITE}/changelog/feed.xml)`, "",
+  `[Patch your game](${SITE}/patcher/) · [Releases](${SOURCE}/releases) · [What comes next](docs/ROADMAP.md) · [Technical notes](docs/SPEC.md) · [Feed](${SITE}/changelog/feed.xml)`, "",
   ...CHANGELOG.flatMap((entry) => [
     `## [${entry.version}](${entry.source ? SOURCE + entry.source : `${SITE}/changelog/#${anchor(entry.version)}`}): ${entry.title}`, "",
     ...(entry.date ? [day(entry.date), ""] : []), ...list(entry),

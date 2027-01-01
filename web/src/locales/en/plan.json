@@ -1,0 +1,32 @@
+{
+ "page": {
+  "title": "What comes next",
+  "metaTitle": "What comes next for {name}: the plan with its months",
+  "metaDescription": "The plan for {name}, the free mod for {game}: Discord flares, new gear, quests and challenges, tempered monsters, and the European and Japanese versions.",
+  "about": "The plan for {name}, in the order it will be made. The months are targets and can move: what fails in testing always comes first.",
+  "plan": "The plan",
+  "updated": "Last change on {date}",
+  "suggest": "Suggest something",
+  "suggestAbout": "What would make you hunt again? Ideas and votes are on GitHub, and need a free account there. A thumbs up on an idea counts as a vote.",
+  "suggestions": "All suggestions",
+  "say": "Say something about it",
+  "sayLabel": "Say something about: {name}",
+  "issueTitle": "{name}: ",
+  "report": "Report a problem",
+  "file": "The plan as a file",
+  "first": "Needs:",
+  "early": "Early {month}",
+  "middle": "Middle of {month}",
+  "end": "End of {month}"
+ },
+ "status": { "testing": "In testing", "next": "Next", "planned": "Planned", "done": "Done" },
+ "plan": {
+  "beta": { "name": "The end of the beta", "about": "Every test on the list passed, alone and online with up to four hunters, and everything fixed that fails.", "first": "more hunters to test with, on phone and PC" },
+  "discord": { "name": "SOS flares on Discord", "about": "A Discord server for {name}, where every flare is posted with its quest and the way in.", "first": "the end of the beta" },
+  "gear": { "name": "Gear nobody could craft", "about": "Weapons and armor that are in the game, but that nobody could ever make. What you earn is kept in a file of its own, so your save stays one of the original game.", "first": "a look at which pieces are complete in the game" },
+  "challenges": { "name": "New quests and challenges", "about": "Quests made for {name}, with goals and rewards of their own.", "first": "the new gear, as a reward" },
+  "tempered": { "name": "Tempered monsters", "about": "Stronger monsters with moves that are not in the original, the same for every hunter in the quest.", "first": "a trial with one monster. New moves are the least certain part of this plan" },
+  "saves": { "name": "Save converter", "about": "Bring your hunter from the European or Japanese version over to the USA version.", "first": "saves of both versions to compare" },
+  "regions": { "name": "Europe and Japan, hunting together", "about": "{name} for the European and the Japanese version too. Everybody keeps their own game and language, and all meet in the same halls.", "first": "a trial whether the versions understand each other online" }
+ }
+}

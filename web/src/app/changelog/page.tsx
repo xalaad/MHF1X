@@ -27,6 +27,7 @@ export default function ChangelogPage() {
         <aside className="panel grid gap-2 p-3 max-lg:-order-1 sm:max-lg:grid-cols-2 lg:sticky lg:top-20">
           <Link href="/patcher/" className="button">{fillIn(texts.getVersion, { version: VERSION })}</Link>
           <a href={`${SOURCE}/releases/latest`} className="button quiet"><GitHub className="size-5" />{texts.releaseOnGithub}</a>
+          <Link href="/roadmap/" className="button quiet sm:max-lg:col-span-2"><Icon name="next" className="size-5" />{texts.whatComesNext}</Link>
           <p className="text-base text-dust sm:max-lg:col-span-2">{texts.toUpdatePatchYourOriginal}</p>
           <ul className="max-sm:hidden max-lg:flex max-lg:flex-wrap max-lg:gap-x-2 sm:max-lg:col-span-2">
             {[

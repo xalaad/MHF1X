@@ -600,43 +600,5 @@
     }
    ]
   }
- ],
- "plan": [
-  {
-   "id": "now",
-   "status": "testing",
-   "version": "1.25.1",
-   "date": "2027-01-01"
-  },
-  {
-   "id": "fixes",
-   "status": "next",
-   "date": "2027-01-01"
-  },
-  {
-   "id": "discord",
-   "status": "planned",
-   "date": "2027-01-01"
-  },
-  {
-   "id": "gear",
-   "status": "planned",
-   "date": "2027-01-01"
-  },
-  {
-   "id": "challenges",
-   "status": "planned",
-   "date": "2027-01-01"
-  },
-  {
-   "id": "tempered",
-   "status": "planned",
-   "date": "2027-01-01"
-  },
-  {
-   "id": "saves",
-   "status": "planned",
-   "date": "2027-01-01"
-  }
  ]
 }

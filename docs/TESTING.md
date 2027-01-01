@@ -2,7 +2,7 @@
 
 Everything MHF1X does, from patching the game to hunting together: **57 of 84** tests passed. Last change on January 1, 2027.
 
-[As a page to tick off](https://mhf1x.vercel.app/testing/) · [Something does not work](https://github.com/xalaad/MHF1X/issues) · [Patch your game](https://mhf1x.vercel.app/patcher/) · [Changelog](../CHANGELOG.md)
+[As a page to tick off](https://mhf1x.vercel.app/testing/) · [Something does not work](https://github.com/xalaad/MHF1X/issues) · [Patch your game](https://mhf1x.vercel.app/patcher/) · [What comes next](ROADMAP.md) · [Changelog](../CHANGELOG.md)
 
 | | Passed | |
 |---|---|---|
@@ -352,17 +352,5 @@ Everything MHF1X does, from patching the game to hunting together: **57 of 84** 
 - [ ] **9. Open MHX, then press the button that checks again in Settings.**<br>
   It says which MHX and which MHF1X are the newest. When there is a newer MHX, a button on the first page says so and loads it.<br>
   <sub>To test, new in 1.5 · [`mhx-newer`](https://mhf1x.vercel.app/testing/#mhx)</sub>
-
-## What comes next
-
-| | Status | Since |
-|---|---|---|
-| **Quest Time in its place, and MHX 1.5**<br>The time of a hunt under your money, and apps that say when they are old. | In testing, 1.25.1 | January 1, 2027 |
-| **What testing finds**<br>Everything that fails in the list comes first. | Next | January 1, 2027 |
-| **SOS flares on Discord**<br>A flare is also posted in a Discord server, with the quest and the way in. | Planned | January 1, 2027 |
-| **Gear nobody could craft**<br>Weapons and armor that are in the game, but that nobody could ever get. With a progress file of its own, so that your save stays one of the original game. | Planned | January 1, 2027 |
-| **New quests and challenges**<br>Quests made for MHF1X, with goals and rewards of their own. | Planned | January 1, 2027 |
-| **Tempered monsters**<br>Stronger monsters with moves that are not in the original. | Planned | January 1, 2027 |
-| **Save converter**<br>Take a save from the European or Japanese version over to the USA version. | Planned | January 1, 2027 |
 
 <sub>Made from `web/src/data/testing.json` (status, version and date) and `web/src/locales/en/testing.json` (texts) with `npm run testing` in `web/`.</sub>
