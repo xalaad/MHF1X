@@ -419,7 +419,7 @@
    },
    {
     "kind": "new",
-    "text": "This site's kitchen explains all 28 Felyne skills: what each does, how rare it is in its own colour, and the best chance a cat can give.",
+    "text": "This site's kitchen explains all 28 Felyne skills: what each does, how rare it is in its own color, and the best chance a cat can give.",
     "link": {
      "href": "/kitchen/",
      "name": "Felyne skills"
@@ -443,7 +443,7 @@
    },
    {
     "kind": "new",
-    "text": "Rarity on the armor page: its colour is the light behind every set and piece, with a filter, sorting, resistances and from when on the materials can be had.",
+    "text": "Rarity on the armor page: its color is the light behind every set and piece, with a filter, sorting, resistances and from when on the materials can be had.",
     "link": {
      "href": "/armor/",
      "name": "Armor"
@@ -768,7 +768,7 @@
   "changes": [
    {
     "kind": "better",
-    "text": "The Weakness tab draws every monster in shaded shapes, with part names in the colour of the drawing.",
+    "text": "The Weakness tab draws every monster in shaded shapes, with part names in the color of the drawing.",
     "link": {
      "href": "/features/#weakness",
      "name": "Weakness"

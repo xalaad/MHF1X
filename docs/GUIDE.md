@@ -2,7 +2,7 @@
 
 Everything MHF1X adds to Monster Hunter Freedom, and how to use it. [Back to the start](../README.md)
 
-[SOS flares and quest boards](#sos-flares-and-quest-boards) · [In a hunt](#in-a-hunt) · [Drop list](#drop-list) · [Materials, wishlist and armor sets](#materials-wishlist-and-armor-sets) · [In town](#in-town) · [Controls and camera](#controls-and-camera) · [60 FPS](#60-fps) · [Quests](#quests) · [Online](#online) · [MHX Connect](#mhx-connect) · [Bug fixes](#bug-fixes) · [Options](#options) · [Install](#install) · [Problems](#problems)
+[SOS flares and quest boards](#sos-flares-and-quest-boards) · [In a hunt](#in-a-hunt) · [Drop list](#drop-list) · [Materials, wishlist and armor sets](#materials-wishlist-and-armor-sets) · [In town](#in-town) · [Controls and camera](#controls-and-camera) · [60 FPS](#60-fps) · [Faster loading](#faster-loading) · [Quests](#quests) · [Online](#online) · [MHX Connect](#mhx-connect) · [Bug fixes](#bug-fixes) · [Options](#options) · [Install](#install) · [Problems](#problems)
 
 ## SOS flares and quest boards
 
@@ -54,7 +54,7 @@ quests from the boards, and a flare is always your own choice. How the service w
 - **Status buildup**: poison, paralysis, sleep and tranquilizer, in percent.
 - **Breakable parts**: an icon per part with the damage left until it breaks. Broken parts turn dark. For the tail,
   only cutting damage counts.
-- **Damage numbers** on every hit, coloured by how good the hitzone is, with separate numbers for elemental damage
+- **Damage numbers** on every hit, colored by how good the hitzone is, with separate numbers for elemental damage
   and status. Online, you see only your own.
 - **Party ping**: signal bars and the ping in milliseconds before each name, in an online quest and in an online hall.
   It is measured between hunters who have the mod; for others it shows a dash. The green line under a name is the health.
@@ -174,7 +174,7 @@ The website does the same, with your save if you like: [mix a set by skill](http
   - *Machines*: the bug tree (300z), the casting machine (3 Nets) and the mining bomb (your best Barrel Bomb). Cross
     switches one off or on for Harvest All. One you can't pay for is skipped.
   - Seeds, fertilizer, Nets and bombs come from the item box first, then from your pouch.
-- **Felyne Skills**: the three skills of each cat, coloured by rarity, with their chances at level 1, 4 and 7. Shown
+- **Felyne Skills**: the three skills of each cat, colored by rarity, with their chances at level 1, 4 and 7. Shown
   when you hire or dismiss cats, and in the kitchen's Felyne Shift.
 - **True attack**: behind the attack of a weapon, in brackets, the one the game calculates with: a Great Sword's 288 is
   really (60), and a Sword and Shield's 84 is (60) too. In the weapon's window and on the status pages.
@@ -189,7 +189,7 @@ The website does the same, with your save if you like: [mix a set by skill](http
 | ![The farm menu](../web/public/screens/live/farm.webp) | ![The report after Harvest All](../web/public/screens/live/report.webp) |
 | The farm menu, before Harvest All | Its report: 63 items, and what the machines cost |
 | ![The Meal Forecast in the kitchen](../web/public/screens/live/meal.webp) | ![The three skills of a cat](../web/public/screens/live/felyne.webp) |
-| Meal Forecast: both foods, and each skill with its chance | Felyne Skills: coloured by rarity, at level 1, 4 and 7 |
+| Meal Forecast: both foods, and each skill with its chance | Felyne Skills: colored by rarity, at level 1, 4 and 7 |
 
 ![The status page: attack 888, and 185 in brackets](../web/public/screens/live/attack.webp)
 
@@ -238,6 +238,11 @@ Your buttons feel the same. Measured on PPSSPP for Windows, from the button to t
 The roll's length, distance and stamina never change, and it counts for your own hunter only.
 
 ![The System group with 60 FPS on](../web/public/screens/live/fps.webp)
+
+## Faster loading
+
+The original reads its files one small piece a frame. Now it reads them without the waits, in towns, in quests and between areas.
+There is nothing to set. In the Gathering Hall, the connection to the others still takes its own time.
 
 ## Quests
 

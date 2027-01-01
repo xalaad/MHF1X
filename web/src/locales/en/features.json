@@ -49,7 +49,7 @@
         "A quest with a password is marked, and X asks for it.",
         "Quests of a private world are shown only to those who have set its code."
       ],
-      "link": "The board on this site",
+      "link": "The board, live",
       "option": "Online, Show my Quests"
     },
     "join-mid-hunt": {
@@ -120,10 +120,10 @@
     "sharpness-bar": {
       "title": "Sharpness bar",
       "short": "A line in the blade",
-      "text": "It gets shorter with each hit. When it runs out, the blade flashes and drops to the next colour.",
+      "text": "It gets shorter with each hit. When it runs out, the blade flashes and drops to the next color.",
       "details": [
         "It sits in the blade beside the clock, where you look anyway.",
-        "Its length is what is left of the colour you have now.",
+        "Its length is what is left of the color you have now.",
         "When it flashes, hits bounce off sooner: time for a whetstone."
       ],
       "option": "Display, Sharpness Bar",
@@ -215,12 +215,12 @@
     },
     "weakness": {
       "title": "Weakness",
-      "short": "Hitzones in colour",
+      "short": "Hitzones in color",
       "text": "How much each part takes from every kind of damage, on a drawing of the monster, and how well ailments work.",
       "details": [
         "Left and right change the kind of damage.",
         "Square shows the ailments, and whether it can be captured.",
-        "18 drawings, each part coloured by the damage it takes."
+        "18 drawings, each part colored by the damage it takes."
       ],
       "link": "Try it on Rathalos"
     },
@@ -365,10 +365,10 @@
     "felyne-skills": {
       "title": "Felyne skills",
       "short": "Before you hire",
-      "text": "The three skills of each cat, coloured by rarity, with their chances at level 1, 4 and 7.",
+      "text": "The three skills of each cat, colored by rarity, with their chances at level 1, 4 and 7.",
       "details": [
         "Shown when you hire a cat, send one away or change the shift.",
-        "Rarer skills stand out by their colour.",
+        "Rarer skills stand out by their color.",
         "The site has all 28 skills with what they do."
       ],
       "option": "Town, Felyne Skills",

@@ -328,7 +328,7 @@ Everything MHF1X does, from patching the game to hunting together: **57 of 84** 
 - [ ] **1. Install the new MHX.apk over the old one.**<br>
   Your name, folders and servers are kept.<br>
   <sub>To test · [`mhx-install`](https://mhf1x.vercel.app/testing/#mhx)</sub>
-- [x] **2. On the phone: open the folder with your original ISO and press Patch my game.**<br>
+- [x] **2. On the phone: open the folder with your original ISO and press Get MHF1X.**<br>
   The new game is made beside it, and starts.<br>
   <sub>Passed with 1.4 (Phone), January 1, 2027 · [`mhx-phone-patch`](https://mhf1x.vercel.app/testing/#mhx)</sub>
 - [x] **3. On the phone: choose a server and press Play.**<br>
@@ -337,7 +337,7 @@ Everything MHF1X does, from patching the game to hunting together: **57 of 84** 
 - [ ] **4. On the phone: switch its own server on, and join from another device.**<br>
   Both hunt together, in the Wi-Fi and on the hotspot.<br>
   <sub>To test · [`mhx-phone-host`](https://mhf1x.vercel.app/testing/#mhx)</sub>
-- [x] **5. On the PC: press Patch my game.**<br>
+- [x] **5. On the PC: press Get MHF1X.**<br>
   The new game is made from your original, and the cover stays the game's own.<br>
   <sub>Passed with 1.4 (PC), January 1, 2027 · [`mhx-pc-patch`](https://mhf1x.vercel.app/testing/#mhx)</sub>
 - [x] **6. On the PC: choose a server and press Play.**<br>

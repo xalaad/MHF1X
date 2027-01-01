@@ -10,11 +10,13 @@ A free mod for Monster Hunter Freedom 1 on the PSP (USA, ULUS-10084), for PPSSPP
 [![Version](https://img.shields.io/badge/version-1.25.1-e3c33a?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-7a5243?style=for-the-badge)](LICENSE)
 
-[**Patch your game**](https://mhf1x.vercel.app/patcher/) · [**MHX for Android**](https://mhf1x.vercel.app/download/MHX.apk) · [**MHX for Windows**](https://mhf1x.vercel.app/download/MHX.zip) · [Guide](docs/GUIDE.md) · [Changelog](CHANGELOG.md) · [Testing](docs/TESTING.md)
+[**Patch your game**](https://mhf1x.vercel.app/patcher/) · [**MHX for Android**](https://mhf1x.vercel.app/download/MHX.apk) · [**MHX for Windows**](https://mhf1x.vercel.app/download/MHX.zip) 
+
+[Features](docs/FEATURES.md) · [Guide](docs/GUIDE.md) · [Changelog](CHANGELOG.md) · [Testing](docs/TESTING.md)
 
 </div>
 
-![A hunt against two Gravios, with their health at the bottom left](web/public/screens/live/fight.webp)
+[![MHF1X, call for help, see who hunts, join a running hunt, find the weak spot](docs/banner.webp)](https://mhf1x.vercel.app)
 
 ## Play
 
@@ -27,19 +29,28 @@ Your save works with and without the mod. [If something goes wrong](docs/GUIDE.m
 
 ## What it adds
 
+<!-- features, by npm run features -->
 | | |
 |---|---|
-| ![SOS Flare Fired: hunters everywhere can see your call](web/public/screens/live/sos-fired.webp) | ![The quest board with a quest's paper](web/public/screens/live/quest-board.webp) |
-| **[SOS flares](docs/GUIDE.md#sos-flares-and-quest-boards)**: call hunters from every world and server, also in the middle of a hunt | **Quest boards**: every open quest with its hunters and time left. X takes you there, also into a running one |
-| ![A hit on Yian Kut-Ku shows 68, and 12 for its element](web/public/screens/live/damage.webp) | ![Weakness of Crimson Fatalis](web/public/screens/live/weakness.webp) |
-| **[In a hunt](docs/GUIDE.md#in-a-hunt)**: monster health, breakable parts, ailments, damage numbers, sharpness | **[Drop list](docs/GUIDE.md#drop-list)**: every reward, drop and weakness with its real chance, at the quest counter |
-| ![What a piece needs, and where to get the chosen material](web/public/screens/live/materials.webp) | ![The farm menu](web/public/screens/live/farm.webp) |
-| **[At the smith](docs/GUIDE.md#materials-wishlist-and-armor-sets)**: where to get each material, a wishlist, and armor sets by skill | **[In town](docs/GUIDE.md#in-town)**: a farm in one press, bigger boxes, item sets, meal and Felyne skills |
-| ![The servers that answer, with their hunters in each world](web/public/screens/live/servers.webp) | ![The Camera group of the options](web/public/screens/live/options-camera.webp) |
-| **[Online](docs/GUIDE.md#online)**: servers, worlds and halls with who is there, ping, private worlds | **[Controls and camera](docs/GUIDE.md#controls-and-camera)**: input buffer, camera distance and angle, [60 FPS](docs/GUIDE.md#60-fps) |
+| <img src="web/public/screens/live/sos-fired.webp" width="430" alt="Call for help"> | <img src="web/public/screens/live/quest-board.webp" width="430" alt="See who hunts"> |
+| **[Call for help](docs/FEATURES.md#sos-flares)**<br>Fire an SOS flare, even in the middle of a hunt. Hunters in every world and on every server see it. | **[See who hunts](docs/FEATURES.md#quest-board)**<br>A board in the village and in the hall shows every open quest, with its hunters and the time left. |
+| <img src="web/public/screens/live/joined.webp" width="430" alt="Join a running hunt"> | <img src="web/public/screens/live/weakness.webp" width="430" alt="Find the weak spot"> |
+| **[Join a running hunt](docs/FEATURES.md#join-mid-hunt)**<br>Come in while the others fight. You start at the camp, with the host's time left. | **[Find the weak spot](docs/FEATURES.md#weakness)**<br>What hurts each part of a monster most, in color. Look it up at the quest counter, before you go. |
 
-Also the 19 event quests in English, treasure hunts offline, and [repairs of the game's own bugs](docs/GUIDE.md#bug-fixes). Almost
-everything [can be switched off](docs/GUIDE.md#options).
+**And much more in your game**: [all 53 features](docs/FEATURES.md) with pictures.
+
+| | |
+|---|---|
+| [**Hunt**](docs/FEATURES.md#hunt) | Damage numbers · Ailments · Breakable parts · Sharpness bar · Party ping · Hold to gather · Longer carving · Quest time |
+| [**Drops**](docs/FEATURES.md#drops) | Quest rewards · Carves · Gathering |
+| [**Smith**](docs/FEATURES.md#smith) | Materials at the smith · Wishlist · Armor set search · The smith in a quest |
+| [**Town**](docs/FEATURES.md#town) | Bigger boxes · Item sets · Farm menu · Meal forecast · Felyne skills · Boxes nearby · Meals in the hall · True attack · PS2 bonuses |
+| [**Online**](docs/FEATURES.md#online) | Servers in the game · List of halls · See the others · Event quests · Treasure hunts alone |
+| [**MHX Connect**](docs/FEATURES.md#mhx-connect) | MHX on your phone · Your phone as the server · SOS flares in MHX · Four games, one Play button · All servers with their halls · Your PC as the server · Add any server · Who came and left |
+| [**Feel**](docs/FEATURES.md#feel) | 60 FPS (test) · Faster loading · Input buffer · Roll protection · Camera · Buttons that count · Yian Garuga · Friendship · One options screen |
+<!-- end -->
+
+Almost everything [can be switched off](docs/GUIDE.md#options).
 
 **[MHX](docs/GUIDE.md#mhx-connect)**, the app for Android and Windows, patches the game, sets up PPSSPP, shows who is online and runs a server for your own network.
 
@@ -47,7 +58,7 @@ everything [can be switched off](docs/GUIDE.md#options).
 
 | For players | For developers |
 |---|---|
-| [Guide](docs/GUIDE.md): everything the mod does | [Contributing](docs/CONTRIBUTING.md): the source, the build, the website, a release |
+| [Features](docs/FEATURES.md): everything the mod does, with pictures. [Guide](docs/GUIDE.md): how to use it | [Contributing](docs/CONTRIBUTING.md): the source, the build, the website, a release |
 | [Testing](docs/TESTING.md): what is tested, and what comes next | [Debugging](docs/DEBUGGING.md): debug builds, and reading the running game |
 | [Changelog](CHANGELOG.md): every version | [Technical notes](docs/SPEC.md): the game's addresses and structures |
 

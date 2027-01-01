@@ -151,8 +151,8 @@ December 31, 2026
 - Your phone or PC can be the server for the hunters around you, in a Wi-Fi, on a hotspot or by cable, without the internet. Others with MHX find it by themselves. [Your phone as the server](https://mhf1x.vercel.app/features/#your-phone-as-the-server)
 - This site shows who is online now, in every hall of the public servers. You can add a server of your own. [Gathering Hall](https://mhf1x.vercel.app/gathering-hall/)
 - Every item on this site says what it does in numbers: healing, bomb and knife damage, traps, whetstones and charms, with the game's own icon. [Items](https://mhf1x.vercel.app/items/)
-- This site's kitchen explains all 28 Felyne skills: what each does, how rare it is in its own colour, and the best chance a cat can give. [Felyne skills](https://mhf1x.vercel.app/kitchen/)
-- Rarity on the armor page: its colour is the light behind every set and piece, with a filter, sorting, resistances and from when on the materials can be had. [Armor](https://mhf1x.vercel.app/armor/)
+- This site's kitchen explains all 28 Felyne skills: what each does, how rare it is in its own color, and the best chance a cat can give. [Felyne skills](https://mhf1x.vercel.app/kitchen/)
+- Rarity on the armor page: its color is the light behind every set and piece, with a filter, sorting, resistances and from when on the materials can be had. [Armor](https://mhf1x.vercel.app/armor/)
 
 **Better**
 
@@ -303,7 +303,7 @@ December 29, 2026
 
 **Better**
 
-- The Weakness tab draws every monster in shaded shapes, with part names in the colour of the drawing. [Weakness](https://mhf1x.vercel.app/features/#weakness)
+- The Weakness tab draws every monster in shaded shapes, with part names in the color of the drawing. [Weakness](https://mhf1x.vercel.app/features/#weakness)
 
 ## [1.13.0](https://mhf1x.vercel.app/changelog/#v1-13-0): Gathering and weaknesses
 

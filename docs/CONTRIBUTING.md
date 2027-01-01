@@ -130,7 +130,7 @@ It is in `web/`: Next.js with an SQLite file. It needs Node.js 24 and, once, the
 - `src/app/`: the pages. `src/components/`: what they are made of. `src/lib/data/`: everything that reads the database, only for the server.
 - `scripts/site_db.py` (in the project's folder): the tables and their checks. `python scripts/export_web.py --data` makes only the database, in seconds.
 - `src/locales/en/`: every text of the site, by its part. New texts go there and not into the code. [How languages work](../web/src/locales/README.md).
-- `src/data/features.ts`: the features with their pictures. Their texts are in `src/locales/en/features.json`. [The guide](GUIDE.md) has the same facts: keep them in step.
+- `src/data/features.ts`: the features with their pictures. Their texts are in `src/locales/en/features.json`. `npm run features` writes `docs/FEATURES.md` and the README's part from them. [The guide](GUIDE.md) says how to use them: keep it in step.
 - `src/locales/en/changelog-entries.json`: every version. `npm run changelog` writes `CHANGELOG.md` from it.
 - `src/data/testing.json`: the status, version and date of every test and of the plan; their texts are in `src/locales/en/testing.json`. After a test change it there, and `npm run testing` writes `docs/TESTING.md`.
 - `src/lib/kitchen.ts`: the chances of Felyne skills, the same as in `asm/kitchen.asm`. `src/lib/odds.ts`: the rolls of quest rewards. `src/lib/armor.ts`: the search for armor sets.
@@ -170,6 +170,6 @@ the pull request what you tested and on what (PPSSPP version, or PSP model and f
 ## Releasing
 
 1. Change `VERSION` and run `python scripts/build_patch.py` with your ISO, without `--debug` or `--test-memory`.
-2. Describe the version in `web/src/locales/en/changelog-entries.json` for players and in `docs/SPEC.md` for developers, and run `npm run changelog` in `web/`. Add what is new to `web/src/data/testing.json`, and run `npm run testing`.
+2. Describe the version in `web/src/locales/en/changelog-entries.json` for players and in `docs/SPEC.md` for developers, and run `npm run changelog` in `web/`. Add what is new to `web/src/data/testing.json`, and run `npm run testing` and `npm run features`.
 3. Commit, including `web/public/patch/` and `web/src/data/patch.json`: the website uses them. Every push to `main` updates the live site.
 4. Make a release with the tag `v` and the version, with the text of `node scripts/changelog.mjs --notes`. Attach the `.xdelta` file from `output/`. Never attach an ISO.

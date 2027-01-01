@@ -427,7 +427,7 @@
      "expect": "Your name, folders and servers are kept."
     },
     "phone-patch": {
-     "do": "On the phone: open the folder with your original ISO and press Patch my game.",
+     "do": "On the phone: open the folder with your original ISO and press Get MHF1X.",
      "expect": "The new game is made beside it, and starts."
     },
     "phone-play": {
@@ -439,7 +439,7 @@
      "expect": "Both hunt together, in the Wi-Fi and on the hotspot."
     },
     "pc-patch": {
-     "do": "On the PC: press Patch my game.",
+     "do": "On the PC: press Get MHF1X.",
      "expect": "The new game is made from your original, and the cover stays the game's own."
     },
     "pc-play": {
