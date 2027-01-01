@@ -80,5 +80,33 @@
     "chooseFiles": "Choose files",
     "forgetMyHunter": "Forget my hunter",
     "whichOneAreYou": "Which one are you?"
+  },
+  "saveConverter": {
+    "metaTitle": "Save converter for {game}: USA, Europe and Japan",
+    "metaDescription": "Take your {game} 1 save from any version to any other: USA (ULUS-10084), Europe (ULES-00318) and Japan (ULJM-05066), in your browser.",
+    "title": "Save converter",
+    "about": "Take your hunter from any version of the game to any other: USA, Europe and Japan. Everything happens in your browser, and your old save stays as it is.",
+    "yourSave": "Your save",
+    "where": "In your PPSSPP folder or on the memory stick, open PSP, then SAVEDATA. Choose the whole folder SAVEDATA, or the files {save} and {about} of the game.",
+    "chooseTheFolder": "Choose the folder",
+    "chooseFiles": "Choose files",
+    "whichSave": "Which save?",
+    "found": "Found {hunters}, from the {region} version.",
+    "convertTo": "Convert it to",
+    "regions": {
+      "usa": "USA",
+      "europe": "European",
+      "japan": "Japanese"
+    },
+    "saveIt": "Save {file}",
+    "putItThere": "Unpack it into PSP/SAVEDATA, so that the folder {folder} is there. If you already play that version, keep a copy of its folder first: this one takes its place.",
+    "noSaveInThere": "No save of this game in there. It needs {save} and {about} from the same folder.",
+    "couldNotBeRead": "The save could not be read. Close the game and try again.",
+    "notes": [
+      "All three hunters come along, with their gear, items, money, quests and farm.",
+      "The mod works with the USA version: convert to USA to play MHF1X with your old hunter.",
+      "Checked with a USA save there and back. Not yet tried in a European or Japanese game, so keep your old save, and say if something is wrong."
+    ],
+    "thanks": "Thanks to svanheulen, whose <link>mhef</link> and mhsc showed how these saves are locked."
   }
 }

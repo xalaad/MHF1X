@@ -1,6 +1,6 @@
 # Testing
 
-Everything MHF1X does, from patching the game to hunting together: **57 of 84** tests passed. Last change on January 1, 2027.
+Everything MHF1X does, from patching the game to hunting together: **58 of 87** tests passed. Last change on January 1, 2027.
 
 [As a page to tick off](https://mhf1x.vercel.app/testing/) · [Something does not work](https://github.com/xalaad/MHF1X/issues) · [Patch your game](https://mhf1x.vercel.app/patcher/) · [What comes next](ROADMAP.md) · [Changelog](../CHANGELOG.md)
 
@@ -8,7 +8,7 @@ Everything MHF1X does, from patching the game to hunting together: **57 of 84** 
 |---|---|---|
 | [Patch and start](#patch-and-start) | 4 of 4 | Offline |
 | [MHF1X Options](#mhf1x-options) | 3 of 4 | Offline |
-| [In a hunt](#in-a-hunt) | 7 of 9 | Offline |
+| [In a hunt](#in-a-hunt) | 8 of 12 | Offline |
 | [Controls, camera and 60 FPS](#controls-camera-and-60-fps) | 5 of 8 | Offline |
 | [Drop list](#drop-list) | 2 of 4 | Offline |
 | [Village and hall](#village-and-hall) | 5 of 6 | Offline |
@@ -46,7 +46,7 @@ Everything MHF1X does, from patching the game to hunting together: **57 of 84** 
 3 of 4 passed.
 
 - [x] **1. Press START in the village, in the Gathering Hall and in a quest, and open MHF1X Options.**<br>
-  The same screen everywhere: Monster, Display, Camera, Controls, Online, Town and System.<br>
+  The same screen everywhere: Monster, Display, Camera, Controls, Items, Online, Town and System.<br>
   <sub>Passed with 1.25.0 (PC), January 1, 2027 · [`options-open`](https://mhf1x.vercel.app/testing/#options)</sub>
 - [x] **2. Change options with left and right, and the group with L and R.**<br>
   Every option shows what it does, and no text leaves its place.<br>
@@ -60,7 +60,7 @@ Everything MHF1X does, from patching the game to hunting together: **57 of 84** 
 
 ### In a hunt
 
-7 of 9 passed.
+8 of 12 passed.
 
 - [x] **1. Fight a large monster.**<br>
   Its health and ailments are shown at the bottom left and change with every hit.<br>
@@ -86,7 +86,16 @@ Everything MHF1X does, from patching the game to hunting together: **57 of 84** 
 - [x] **8. Hold circle at a gathering place, and at a monster to carve it.**<br>
   One item after the other, without letting go.<br>
   <sub>Passed with 1.18.0 (PC), December 29, 2026 · [`hunt-hold`](https://mhf1x.vercel.app/testing/#hunt)</sub>
-- [ ] **9. Hurt a monster in a quest where it can flee, fail the quest and take it again.**<br>
+- [ ] **9. Stand at a gathering place, ore, bugs and a dead monster in a quest, and at the places of the farm. Gather at each.**<br>
+  The right icon appears above the place, and the edge is full when the item comes.<br>
+  <sub>To test · [`hunt-ring`](https://mhf1x.vercel.app/testing/#hunt)</sub>
+- [ ] **10. Look at the map of a quest, with a Map and without, then use up a gathering place.**<br>
+  The icons are where the places are. The used up one disappears.<br>
+  <sub>To test · [`hunt-spots`](https://mhf1x.vercel.app/testing/#hunt)</sub>
+- [x] **11. Hold L and press R with things in the pouch that go together, choose one and let go of L.**<br>
+  The bar shows what you can make, and letting go makes it. R once more shows your items again.<br>
+  <sub>Passed with 1.26.0 (PC), January 1, 2027 · [`hunt-combine`](https://mhf1x.vercel.app/testing/#hunt)</sub>
+- [ ] **12. Hurt a monster in a quest where it can flee, fail the quest and take it again.**<br>
   It still has the damage. After a kill it is a new one with full health.<br>
   <sub>To test · [`hunt-ghost`](https://mhf1x.vercel.app/testing/#hunt)</sub>
 

@@ -47,8 +47,8 @@ quests from the boards, and a flare is always your own choice. How the service w
 |---|---|
 | ![A hit on Yian Kut-Ku shows 68, and 12 for its element](../web/public/screens/live/damage.webp) | ![The panel with three monsters, their ailments and parts](../web/public/screens/live/ailments.webp) |
 | Damage numbers: orange is the best hitzone, and the smaller number is the element | The panel staged with test monsters, to show ailments and every kind of icon |
-| ![The quest time under the current money](../web/public/screens/live/time.webp) | ![The Controls group: Input Buffer, Roll Protection, Hold to Gather, Fast Supplies and Longer Carving](../web/public/screens/live/play.webp) |
-| The quest time, under your money | The Controls group of the options |
+| ![The quest time under the current money](../web/public/screens/live/time.webp) | ![The Controls group of 1.25: Input Buffer, Roll Protection, Hold to Gather, Fast Supplies and Longer Carving](../web/public/screens/live/play.webp) |
+| The quest time, under your money | The options, with Hold to Gather. Since 1.26 it is in the Items group |
 
 - **HP panel**: name, HP and bar of up to three large monsters in your area.
 - **Status buildup**: poison, paralysis, sleep and tranquilizer, in percent.
@@ -59,6 +59,12 @@ quests from the boards, and a flare is always your own choice. How the service w
 - **Party ping**: signal bars and the ping in milliseconds before each name, in an online quest and in an online hall.
   It is measured between hunters who have the mod; for others it shows a dash. The green line under a name is the health.
 - **Quest time**: how long the quest took, under your money on the screen with the reward.
+- **Action ring**: stand where you can gather, mine, catch bugs, fish or carve, and its icon appears in the frame of the game's
+  clock. The edge fills until you get the item. At the farm too.
+- **Spots on the map**: gathering, mining, bugs and fishing, as long as there is something left. Without a Map in the pouch,
+  only those near you.
+- **Quick combine**: hold L to open the item bar and press R. The bar now shows what you can make from your pouch: choose
+  with square and circle, and let go of L to combine. R once more goes back to your items. In towns too.
 - **Hold to gather**: hold circle to keep gathering or carving, instead of pressing it for each item. Square stands up.
 - **Fast supplies**: no wait after each item from the supply box.
 - **Longer carving**: 75 seconds instead of 60 after Lao-Shan Lung and Fatalis. Only alone: in an online quest the
@@ -386,7 +392,7 @@ square puts it back to its default. An orange mark shows what you have changed. 
 |---|---|---|
 | Monster | Monster HP, Ailments, Breakable parts, Damage numbers, Ailment numbers | On |
 | Monster | Panel background: Off, Low, Mid, High | Mid |
-| Display | Sharpness Bar, Quest Time, True Attack | On |
+| Display | Map Spots, Sharpness Bar, Quest Time, True Attack | On |
 | Display | Map Size: Normal, Medium, Small | Normal |
 | Display | Status Display, Map Display | the game's own options |
 | Camera | Camera Distance: Close, Normal, Far, Farther | Normal |
@@ -396,8 +402,9 @@ square puts it back to its default. An orange mark shows what you have changed. 
 | Camera | Camera Type, Camera Direction | the game's own options |
 | Controls | Input Buffer: Off, Short, Normal, Long | Normal |
 | Controls | Roll Protection: Normal, Longer, Long, Auto | Auto |
-| Controls | Hold to Gather, Fast Supplies, Longer Carving | On |
 | Controls | Targeting | the game's own option |
+| Items | Quick Combine: One or All | One |
+| Items | Action Ring, Hold to Gather, Fast Supplies, Longer Carving | On |
 | Online | Gathering Hall: Manual shows the online screen, Auto lets the game pick a hall | Manual |
 | Online | Show my Quests, SOS Notices, Party Ping | On |
 | Town | Item Box and Kitchen, Item Sets, Farm Menu, Meal Forecast, Felyne Skills, Treasure Hunts | On |
@@ -411,6 +418,9 @@ MD5 `7c29d81c4fc05002527ffe7dc95b2ba0`. This project contains no ISO; please don
 
 The European (ULES-00318) and Japanese (ULJM-05066) versions don't work: the mod is tied to
 exact addresses in the USA version.
+
+**A save from the European or Japanese version:** the [save converter](https://mhf1x.vercel.app/save-converter/) takes it over to the USA version, or from
+any version to any other. It runs in your browser. Keep your old save: it is not yet tried in a European or Japanese game.
 
 **On the website:** open the [patcher](https://mhf1x.vercel.app/patcher/), choose your ISO and save the result. Everything happens on your device;
 nothing is uploaded.

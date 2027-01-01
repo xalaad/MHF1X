@@ -4,6 +4,23 @@ Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters a
 
 [Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [What comes next](docs/ROADMAP.md) · [Technical notes](docs/SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
 
+## [1.26.0](https://github.com/xalaad/MHF1X/releases/tag/v1.26.0): Action ring, spots on the map, and quick combine
+
+January 1, 2027
+
+**New**
+
+- Action Ring: stand where you can gather, mine, catch bugs, fish or carve, and the icon shows it in the frame of the game's own clock. Its edge fills until you get the item. In quests and at the farm. [Action ring](https://mhf1x.vercel.app/features/#action-ring)
+- Map Spots: gathering, mining, bugs and fishing on the quest's map, as long as there is something left. [Spots on the map](https://mhf1x.vercel.app/features/#map-spots)
+- Quick Combine: hold L and press R, and the item bar shows what you can make from your pouch. Let go of L to combine. [Quick combine](https://mhf1x.vercel.app/features/#quick-combine)
+- Save converter: take your hunter from any version of the game to any other, USA, Europe and Japan, in your browser. [Save converter](https://mhf1x.vercel.app/save-converter/)
+
+**Better**
+
+- The options have a group Items, and their lists scroll. [One options screen](https://mhf1x.vercel.app/features/#one-options-screen)
+- SOS Flares in the START menu is grey in a quest that is not online, instead of an empty row.
+- Thanks to Vallode: MHF1X is inspired by Whetstone, the mod for Monster Hunter Freedom Unite. It is now named and linked on every page.
+
 ## [1.25.1](https://github.com/xalaad/MHF1X/releases/tag/v1.25.1): Quest Time in its place, and a list of everything to test
 
 January 1, 2027

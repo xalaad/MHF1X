@@ -199,7 +199,7 @@
     "itCantBeCaptured": "It can't be captured."
   },
   "home": {
-    "freeModAndGuideFor": "Free mod and guide for {game} 1 (MHF1, PSP): every drop with its chance, monster weaknesses in 3D, all quests, weapon trees and armor skills.",
+    "freeModAndGuideFor": "Free mod and guide for {game} 1 (MHF1, PSP), inspired by Whetstone: drop chances, monster weaknesses, quests, weapons and armor.",
     "nameTheGameMod": "{name}, the {game} mod",
     "nameGameModQuestsDrops": "{name}: {game} mod, quests, drops and weapon trees",
     "patchMyGame": "Patch my game",
@@ -235,6 +235,8 @@
     "thatHasNotBeenTested": "That has not been tested. It needs custom firmware, because the patched game is not signed.",
     "whichVersionsOfTheGame": "Which versions of the game work?",
     "onlyTheUsaVersionUlus": "Only the USA version, ULUS-10084. The European (ULES-00318) and Japanese (ULJM-05066) versions don't.",
+    "canIBringMySave": "Can I bring my save from the European or Japanese version?",
+    "withTheSaveConverter": "Yes: the <link>save converter</link> takes it over to the USA version, which {name} needs. It also goes from any version to any other.",
     "whyDoesMyBrowserDownload": "Why does my browser download a file at the end?",
     "itDoesntTheSaveButton": "It doesn't: the Save button only writes the finished game from your browser to your disk. Chrome and Edge on a computer can write it there directly.",
     "howDoIUpdate": "How do I update?",

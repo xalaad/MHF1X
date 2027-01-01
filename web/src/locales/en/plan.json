@@ -26,7 +26,7 @@
   "gear": { "name": "Gear nobody could craft", "about": "Weapons and armor that are in the game, but that nobody could ever make. What you earn is kept in a file of its own, so your save stays one of the original game.", "first": "a look at which pieces are complete in the game" },
   "challenges": { "name": "New quests and challenges", "about": "Quests made for {name}, with goals and rewards of their own.", "first": "the new gear, as a reward" },
   "tempered": { "name": "Tempered monsters", "about": "Stronger monsters with moves that are not in the original, the same for every hunter in the quest.", "first": "a trial with one monster. New moves are the least certain part of this plan" },
-  "saves": { "name": "Save converter", "about": "Bring your hunter from the European or Japanese version over to the USA version.", "first": "saves of both versions to compare" },
+  "saves": { "name": "Save converter", "about": "Take your hunter from any version of the game to any other, on the page Save converter.", "first": "hunters who try it in a European or Japanese game" },
   "regions": { "name": "Europe and Japan, hunting together", "about": "{name} for the European and the Japanese version too. Everybody keeps their own game and language, and all meet in the same halls.", "first": "a trial whether the versions understand each other online" }
  }
 }

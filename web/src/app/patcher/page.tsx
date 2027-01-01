@@ -20,6 +20,7 @@ const QUESTIONS = [
   [texts.doesItWorkOnMy, texts.itShouldInPpssppFor],
   [texts.doesItWorkOnA, texts.thatHasNotBeenTested],
   [texts.whichVersionsOfTheGame, texts.onlyTheUsaVersionUlus],
+  [texts.canIBringMySave, fillIn(texts.withTheSaveConverter, { name: NAME })],
   [texts.whyDoesMyBrowserDownload, texts.itDoesntTheSaveButton],
   [texts.howDoIUpdate, texts.patchYourOriginalIsoAgain],
   [texts.canYouGiveMeThe, texts.noYouNeedYourOwn],
@@ -38,7 +39,7 @@ export default function PatcherPage() {
           {QUESTIONS.map(([question, answer]) => (
             <details key={question} className="break-inside-avoid border-b border-slate">
               <summary className="min-h-11 py-2 font-bold">{question}</summary>
-              <p className="pb-3">{answer}</p>
+              <p className="pb-3">{richText(answer, { link: (inner) => <Link href="/save-converter/" className="link">{inner}</Link> })}</p>
             </details>
           ))}
         </div>
@@ -49,7 +50,7 @@ export default function PatcherPage() {
       }} />
       <JsonLd data={{
         "@type": "FAQPage",
-        mainEntity: QUESTIONS.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
+        mainEntity: QUESTIONS.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text: text.replace(/<\/?link>/g, "") } })),
       }} />
     </>
   );

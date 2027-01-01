@@ -100,8 +100,11 @@ OPT_NOTICE      equ 33
 OPT_BUFFER      equ 34
 OPT_DISTANCE    equ 35
 OPT_TURN        equ 36
-OPT_DEBUG       equ 37              ; only in builds made with --debug
-SETTING_COUNT   equ (37 + DEBUG_BUILD)
+OPT_COMBINE     equ 37
+OPT_RING        equ 38
+OPT_NODES       equ 39
+OPT_DEBUG       equ 40              ; only in builds made with --debug
+SETTING_COUNT   equ (40 + DEBUG_BUILD)
 
 ; One entry of Groups
 GROUP_NAME      equ 0

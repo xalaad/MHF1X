@@ -9,7 +9,7 @@ import { HintLayer } from "@/components/hint";
 import { BottomNavigation, HunterButton, Navigation } from "@/components/navigation";
 import { Search, SearchButton } from "@/components/search";
 import { menu } from "@/lib/data/menu";
-import { asset, AUTHOR, GAME, NAME, SITE_URL, SOURCE, VERSION } from "@/lib/site";
+import { asset, AUTHOR, GAME, NAME, SITE_URL, SOURCE, VERSION, WHETSTONE } from "@/lib/site";
 import "./globals.css";
 import words from "#locale/site.json" with { type: "json" };
 import { fillIn, LOCALE } from "@/lib/text";
@@ -70,6 +70,9 @@ export default function Layout({ children }: { children: ReactNode }) {
           </nav>
           <p className="mx-auto max-w-7xl px-2 sm:px-6">
             {richText(texts.nameIsAFreeMod, { name: NAME, game: GAME, link: (inner) => <a href={SOURCE} rel="author" className="link">{inner}</a>, author: AUTHOR })}
+          </p>
+          <p className="mx-auto max-w-7xl px-2 sm:px-6">
+            {richText(texts.inspiredByWhetstone, { whetstone: (inner) => <a href={WHETSTONE} className="link">{inner}</a> })}
           </p>
         </footer>
         <BottomNavigation menu={ways} />

@@ -3,8 +3,8 @@
 ;
 ; To add a setting: append an OPT_ number to records.asm and raise SETTING_COUNT, give it an
 ; entry in Settings and SettingValues below, and read its value from SettingValues where it
-; matters. SettingOrder has them as the groups show them, MENU_ROWS at most in each.
-; To add a group: give it an entry in Groups (options.asm).
+; matters. SettingOrder has them as the groups show them.
+; To add a group: give it an entry in Groups (options.asm) and raise GROUPS_SHOWN. Both lists scroll when they are longer.
 
 .align 4
 Settings:                           ; name, help, options, how many, offset in the save or 0
@@ -82,15 +82,22 @@ Settings:                           ; name, help, options, how many, offset in t
     .halfword 4, 0
     .word SetTurn, SetTurnHelp, Speeds
     .halfword 4, 0
+    .word SetCombine, SetCombineHelp, Makes
+    .halfword 2, 0
+    .word SetRing, SetRingHelp, OffOn
+    .halfword 2, 0
+    .word SetNodes, SetNodesHelp, OffOn
+    .halfword 2, 0
 .if DEBUG_BUILD
     .word SetDebug, SetDebugHelp, DebugModes
     .halfword 3, 0
 .endif
 
 SettingOrder:   .byte OPT_HP, OPT_STATUS, OPT_PARTS, OPT_DAMAGE, OPT_BUILDUP, OPT_BACKING
-                .byte OPT_GAME_HUD, OPT_MAP, OPT_MAP_SIZE, OPT_SHARP, OPT_QUEST_TIME, OPT_RAW
+                .byte OPT_GAME_HUD, OPT_MAP, OPT_MAP_SIZE, OPT_NODES, OPT_SHARP, OPT_QUEST_TIME, OPT_RAW
                 .byte OPT_DISTANCE, OPT_ANGLE, OPT_HEIGHT, OPT_TURN, OPT_CAMERA_TYPE, OPT_CAMERA
-                .byte OPT_BUFFER, OPT_DODGE, OPT_TARGETING, OPT_GATHER, OPT_SUPPLY, OPT_CARVE
+                .byte OPT_BUFFER, OPT_DODGE, OPT_TARGETING
+                .byte OPT_COMBINE, OPT_RING, OPT_GATHER, OPT_SUPPLY, OPT_CARVE
                 .byte OPT_HALL, OPT_SHARE, OPT_NOTICE, OPT_PARTY
                 .byte OPT_SPOTS, OPT_SETS, OPT_FARM, OPT_MEAL, OPT_CATS, OPT_TREASURE
                 .byte OPT_SMOOTH, OPT_DROPS, OPT_LINK
@@ -110,7 +117,7 @@ SettingValues:  .byte DEFAULT_HP, DEFAULT_STATUS, DEFAULT_PARTS
                 .byte DEFAULT_GATHER, DEFAULT_SUPPLY, DEFAULT_CARVE, DEFAULT_ANGLE
                 .byte DEFAULT_HEIGHT, DEFAULT_MAP_SIZE, DEFAULT_RAW, DEFAULT_LINK, DEFAULT_SMOOTH
                 .byte DEFAULT_DODGE, DEFAULT_SHARE, DEFAULT_NOTICE
-                .byte DEFAULT_BUFFER, DISTANCE_GAME, DEFAULT_TURN
+                .byte DEFAULT_BUFFER, DISTANCE_GAME, DEFAULT_TURN, DEFAULT_COMBINE, DEFAULT_RING, DEFAULT_NODES
 .if DEBUG_BUILD
                 .byte 1
 .endif

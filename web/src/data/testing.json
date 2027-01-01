@@ -124,6 +124,21 @@
      "on": "pc"
     },
     {
+     "id": "ring",
+     "status": "open"
+    },
+    {
+     "id": "spots",
+     "status": "open"
+    },
+    {
+     "id": "combine",
+     "status": "passed",
+     "version": "1.26.0",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
      "id": "ghost",
      "status": "open"
     }

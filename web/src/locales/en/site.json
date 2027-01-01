@@ -15,7 +15,8 @@
     "nameOnGithub": "{name} on GitHub",
     "aboutName": "About {name}",
     "versionVersionWhatIsNew": "Version {version}: what is new",
-    "nameIsAFreeMod": "{name} is a free mod made by fans, not affiliated with or endorsed by Capcom. {game}, its artwork, music and data belong to Capcom. You need your own copy of the game. Made by <link>{author}</link>."
+    "nameIsAFreeMod": "{name} is a free mod made by fans, not affiliated with or endorsed by Capcom. {game}, its artwork, music and data belong to Capcom. You need your own copy of the game. Made by <link>{author}</link>.",
+    "inspiredByWhetstone": "Inspired by <whetstone>Whetstone</whetstone>, the mod by Vallode for Monster Hunter Freedom Unite. Thank you!"
   },
   "manifest": {
     "nameTheGameMod": "{name}, the {game} mod"

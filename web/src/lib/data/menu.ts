@@ -35,7 +35,7 @@ const SETS = ["rathalos", "kirin", "rathian", "gravios", "khezu", "diablo", "bas
 const PREY: Partial<Record<Rank, string>> = { village: "yian-kut-ku", low: "rathian", high: "gravios", g: "fatalis", event: "yian-garuga", treasure: "felyne", training: "velocidrome" };
 const SIGNS: Record<string, string> = {
   "/kitchen/": "gourmet-steak", "/farm/": "iron-pickaxe", "/gathering-hall/": "guild-ticket", "/sos/": "flash-bomb",
-  "/patcher/": "whetstone", "/mhx/": "map", "/features/": "alchemy-guide", "/testing/": "binoculars", "/changelog/": "commendation", "/roadmap/": "organizer-guide",
+  "/patcher/": "whetstone", "/save-converter/": "book-of-combos-1", "/mhx/": "map", "/features/": "alchemy-guide", "/testing/": "binoculars", "/changelog/": "commendation", "/roadmap/": "organizer-guide",
   "/items/": "mega-potion",
 };
 

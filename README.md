@@ -6,8 +6,10 @@
 
 A free mod for Monster Hunter Freedom 1 on the PSP (USA, ULUS-10084), for PPSSPP on PC and Android
 
+Inspired by [Whetstone](https://whetstone.vallode.com/), the mod for Freedom Unite
+
 [![Website](https://img.shields.io/badge/website-mhf1x.vercel.app-24b152?style=for-the-badge)](https://mhf1x.vercel.app)
-[![Version](https://img.shields.io/badge/version-1.25.1-e3c33a?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.26.0-e3c33a?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-7a5243?style=for-the-badge)](LICENSE)
 
 [**Patch your game**](https://mhf1x.vercel.app/patcher/) · [**MHX for Android**](https://mhf1x.vercel.app/download/MHX.apk) · [**MHX for Windows**](https://mhf1x.vercel.app/download/MHX.zip) 
@@ -37,11 +39,11 @@ Your save works with and without the mod. [If something goes wrong](docs/GUIDE.m
 | <img src="web/public/screens/live/joined.webp" width="430" alt="Join a running hunt"> | <img src="web/public/screens/live/weakness.webp" width="430" alt="Find the weak spot"> |
 | **[Join a running hunt](docs/FEATURES.md#join-mid-hunt)**<br>Come in while the others fight. You start at the camp, with the host's time left. | **[Find the weak spot](docs/FEATURES.md#weakness)**<br>What hurts each part of a monster most, in color. Look it up at the quest counter, before you go. |
 
-**And much more in your game**: [all 53 features](docs/FEATURES.md) with pictures.
+**And much more in your game**: [all 56 features](docs/FEATURES.md) with pictures.
 
 | | |
 |---|---|
-| [**Hunt**](docs/FEATURES.md#hunt) | Damage numbers · Ailments · Breakable parts · Sharpness bar · Party ping · Hold to gather · Longer carving · Quest time |
+| [**Hunt**](docs/FEATURES.md#hunt) | Damage numbers · Ailments · Breakable parts · Sharpness bar · Party ping · Hold to gather · Action ring · Spots on the map · Quick combine · Longer carving · Quest time |
 | [**Drops**](docs/FEATURES.md#drops) | Quest rewards · Carves · Gathering |
 | [**Smith**](docs/FEATURES.md#smith) | Materials at the smith · Wishlist · Armor set search · The smith in a quest |
 | [**Town**](docs/FEATURES.md#town) | Bigger boxes · Item sets · Farm menu · Meal forecast · Felyne skills · Boxes nearby · Meals in the hall · True attack · PS2 bonuses |
@@ -71,6 +73,14 @@ Almost everything [can be switched off](docs/GUIDE.md#options).
 | `web/` | the website with the patcher, and the pictures of the game on this page |
 
 To build it, with Python 3.11 and [armips](https://github.com/Kingcom/armips) 0.11.0: `python scripts/build_patch.py your_game.iso`
+
+## Thanks
+
+To [Vallode](https://github.com/vallode) for [Whetstone](https://whetstone.vallode.com/), the overhaul mod for Monster Hunter Freedom Unite that inspired this one.
+If you play Freedom Unite, play it with Whetstone.
+
+Saves from Europe and Japan: the [save converter](https://mhf1x.vercel.app/save-converter/) takes them to any version, thanks to svanheulen's
+[mhef](https://github.com/svanheulen/mhef).
 
 ## License
 

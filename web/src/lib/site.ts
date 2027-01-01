@@ -5,6 +5,10 @@ export const NAME = "MHF1X";
 export const GAME = "Monster Hunter Freedom";
 export const AUTHOR = "Alaa El-Daour";
 export const SOURCE = "https://github.com/xalaad/MHF1X";
+/** The mod for Freedom Unite that gave the idea for this one. */
+export const WHETSTONE = "https://whetstone.vallode.com/";
+/** How the saves of the game are locked. */
+export const SAVE_TOOLS = "https://github.com/svanheulen/mhef";
 export const VERSION = patch.version;
 export const PATCH_SIZE = patch.size;
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";

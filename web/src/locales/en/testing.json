@@ -63,7 +63,7 @@
    "tests": {
     "open": {
      "do": "Press START in the village, in the Gathering Hall and in a quest, and open MHF1X Options.",
-     "expect": "The same screen everywhere: Monster, Display, Camera, Controls, Online, Town and System."
+     "expect": "The same screen everywhere: Monster, Display, Camera, Controls, Items, Online, Town and System."
     },
     "change": {
      "do": "Change options with left and right, and the group with L and R.",
@@ -113,6 +113,18 @@
     "hold": {
      "do": "Hold circle at a gathering place, and at a monster to carve it.",
      "expect": "One item after the other, without letting go."
+    },
+    "ring": {
+     "do": "Stand at a gathering place, ore, bugs and a dead monster in a quest, and at the places of the farm. Gather at each.",
+     "expect": "The right icon appears above the place, and the edge is full when the item comes."
+    },
+    "spots": {
+     "do": "Look at the map of a quest, with a Map and without, then use up a gathering place.",
+     "expect": "The icons are where the places are. The used up one disappears."
+    },
+    "combine": {
+     "do": "Hold L and press R with things in the pouch that go together, choose one and let go of L.",
+     "expect": "The bar shows what you can make, and letting go makes it. R once more shows your items again."
     },
     "ghost": {
      "do": "Hurt a monster in a quest where it can flee, fail the quest and take it again.",

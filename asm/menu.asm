@@ -365,7 +365,13 @@ MenuSos:
     nop
 @@board:
     lw      v0, 0x0C(sp)
-    beqz    v0, @@return            ; a quest that is not online
+    bnez    v0, @@town
+    li      v1, C_GREY              ; a quest that is not online
+    li      t9, HelpSosOffline
+    li      v0, TextSosBoard
+    b       @@return
+    nop
+@@town:
     li      v1, C_WHITE
     li      t9, HelpSosBoard
     li      t0, Menu
@@ -798,7 +804,14 @@ TownHud:
     or      v0, v0, v1
     lbu     v1, HUD_START(s0)
     or      v0, v0, v1
-    bnez    v0, @@return
+    sltiu   s3, v0, 1
+    li      t0, Board                   ; nor while the quest board is used
+    lw      v1, B_PHASE(t0)
+    sltiu   v1, v1, 1
+    move    a0, s0
+    jal     CombineTownDraw
+    and     a1, s3, v1
+    beqz    s3, @@return
     nop
     jal     ToastDraw
     move    a0, s0
@@ -950,6 +963,7 @@ FormatSosBoard: .asciiz "SOS Flares (%d)"
 TextSosFire:    .asciiz "Fire SOS Flare"
 TextSosEnd:     .asciiz "End SOS Flare"
 HelpSosBoard:   .ascii "Hunters in need on every server.", 10, "Answer their call!", 0
+HelpSosOffline: .ascii "Only in quests played online,", 10, "from the Gathering Hall.", 0
 HelpSosFire:    .ascii "Call hunters from every world", 10, "to your side.", 0
 HelpSosSends:   .ascii "Lighting the flare...", 0
 HelpSosBurns:   .ascii "Your flare lights up the sky.", 10, "Help may arrive at any moment.", 0

@@ -35,6 +35,9 @@ DEFAULT_RAW     equ 1
 DEFAULT_BUFFER  equ 2               ; 0 off, 1 short, 2 normal, 3 long: BufferSteps
 DISTANCE_GAME   equ 1               ; of the camera: 0 close, 1 the game's, 2 far, 3 farther
 DEFAULT_TURN    equ 1               ; of the camera: 0 slow, 1 the game's, 2 fast, 3 faster
+DEFAULT_COMBINE equ 0               ; 1: quick combine goes on until the items are used up
+DEFAULT_RING    equ 1                   ; gather.asm
+DEFAULT_NODES   equ 1
 DEFAULT_LINK    equ 1
 DEFAULT_SMOOTH  equ 0               ; 60 FPS
 DODGE_AUTO      equ 3
@@ -95,6 +98,7 @@ VILLAGE_SPOT_Z  equ 12500.0
 VILLAGE_SPOT_R  equ 150.0
 LABEL_ABOVE     equ 35.0            ; from the top of a thing to its name
 TABLE_TOP       equ 120.0
+SPOTS_HUNTER    equ 20              ; in SpotsSeen
 SPOTS_FRAMES    equ 3               ; how long they stay after the player was last updated
 
 ; The box at the farm that opens its menu: beside the path, a step from where one arrives
@@ -151,6 +155,33 @@ WIN_H           equ 224
 ROWS_X          equ 130
 ROWS_Y          equ 66
 ROWS_STEP       equ 22
+; The strip above the item bar with what is combined (combine.asm)
+CB_STRIP_W      equ 66
+CB_STRIP_X      equ (400 - CB_STRIP_W/2)
+CB_STRIP_Y      equ 172
+CB_STRIP_H      equ 28
+CB_STRIP_EDGE   equ 2
+CB_SLOT         equ 24
+CB_ICON         equ 18
+CB_SLOT_EDGE    equ 3
+; What can be done here (gather.asm)
+RING_W          equ 36              ; the clock is 52 * 48
+RING_H          equ 33
+RING_TINT_R     equ 255             ; its blue studs are greener
+RING_TINT_G     equ 225
+RING_TINT_B     equ 150
+RING_IN         equ 36              ; quarters of a pixel
+RING_OUT        equ 42
+RING_ICON       equ 13
+RING_ABOVE      equ 0x43520000      ; float 210, over the ground
+RING_OVER_NAME  equ 0x42A00000      ; float 80, more in towns: the hunter's name is there
+RING_BACK       equ 0xD0141614      ; colours: transparency, blue, green, red
+RING_TRACK      equ 0xC0363A30
+RING_FILL       equ 0xFFB4D6C8
+RING_DONE       equ 0xFF96D6EC
+MAP_ICON        equ 5               ; times the size of the map,
+MAP_ICON_LEAST  equ 4               ; and this
+MAP_ICON_ZOOMED equ 16
 KEYS_Y          equ 236             ; the buttons at the bottom
 
 ; HP panel layout

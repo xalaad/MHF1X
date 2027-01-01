@@ -2,11 +2,11 @@
  "updated": "2027-01-01",
  "plan": [
   { "id": "beta", "status": "testing", "month": "2027-01", "part": "middle", "icon": "whetstone" },
+  { "id": "saves", "status": "testing", "month": "2027-01", "part": "middle", "icon": "alchemy-guide" },
   { "id": "discord", "status": "next", "month": "2027-01", "part": "end", "icon": "flash-bomb" },
   { "id": "gear", "status": "planned", "month": "2027-01", "part": "end", "icon": "gold-ticket" },
   { "id": "challenges", "status": "planned", "month": "2027-02", "part": "early", "icon": "commendation" },
   { "id": "tempered", "status": "planned", "month": "2027-02", "part": "middle", "icon": "rathalos-plate" },
-  { "id": "saves", "status": "planned", "month": "2027-02", "part": "end", "icon": "alchemy-guide" },
   { "id": "regions", "status": "planned", "month": "2027-02", "part": "end", "icon": "guild-ticket" }
  ]
 }

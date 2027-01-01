@@ -22,6 +22,7 @@ Core Features
 4j. Treasure Hunts: the five of Treshi, without a connection too.
 4k. Farm Menu: an item box where one arrives at Kokoto Farm, and another in the Gathering Hall. Harvest All collects everything that is ready into the item box and reports it; the fields can be planted and fertilized; the three machines can be left out. Costs come from the box, then the pouch, and the money.
 4l. Controls and Camera: Input Buffer, Roll Protection, Hold to Gather, Fast Supplies, Longer Carving (alone only); Camera Distance, View Angle, Camera Height, Turn Speed, Map Size.
+4l2. Action Ring, Map Spots, Quick Combine: what can be done where the hunter stands, with the time until the item; gathering places on the map; combining from the item bar (L, then R).
 4m. True Attack: behind the shown attack of a weapon, in brackets, the one the game calculates with.
 4n. PS2 Bonuses: what the original only unlocks by a link to the PlayStation 2 game.
 4o. SOS Flares: fired from the START menu by any hunter of a posted or running quest, shown in every game with the mod (notice, START menu, boards), on the website and in MHX. Joining goes to the world, the hall and the quest, also into a hunt that is running, until its last 10 minutes.
@@ -100,6 +101,7 @@ Core Features
 • Equipment (BOOT.BIN): melee 0x088FE19C and bowguns 0x089003E8, 20 bytes; upgrades 0x088FB874, 24 bytes per melee weapon: 3 materials to get it, then the 5 weapons it can become; creation 0x088FA44C and 0x088F2604; armor 28 bytes, 5 tables; skill points 0x0891DAC0; items 0x0890B454; combining 0x0890E898. Fields and checks in scripts/gamedata.py and export_data.py.
 • Item box: save +0xA08 box, +0xEE0 pouch, pairs of u16 item, s16 count. Menu window 0x09939738, rows 0x09935398. Books: save +0xF47 bits 0 and 1; pages 0x088461FC, places 0x0884621C, last page when turning 0x08846250. Equipment box: save +0x300, 6 bytes a piece, as many places as the item box.
 • Item box in the mod (asm/boxes.asm): 3 pages, + 1 for each book, up to 500 places of each kind. In memory the items are at save +0x49A8, where the game had its HUD object (0xA08 bytes, now in the mod's memory), so the equipment can grow over their old place. The 53 instructions that touch the box are in asm/boxes_boot.asm and asm/boxes_lobby.asm. Rotate sorts in the memory of the Weakness drawing, as the game's list has room for 300.
+• Saves of other regions: ULUS10084, ULES00318 and ULJM05066 have the same file, MHPSP.BIN, and differ in the key that locks it (Europe has Japan's) and in PARAM.SFO (folder, sums). web/src/lib/save-region.ts converts any to any: the first 16 bytes are mixed with both keys, and the sums made anew. A save of the USA version converted to itself comes out the same byte for byte. Not tried in a European or Japanese game.
 • Save file: 0x30000 bytes, characters at 0x1000 + n*0x5000, each a copy of save +0x288, 0x46A0 bytes (saving 0x0889B960 and 0x0889C3D4, loading 0x0889CDE8 and 0x0889D028). The mod keeps the first 300 places where they were, and at +0x46A0, which the game leaves empty: a mark mixed with the hunter's name, equipment 301 to 500, items 301 to 500. Without the mark they count as empty.
 • A character in the file (= save +0x288): +0 in use, +1 female, +0xD and +0xE kind and ID of the weapon, +0x12 five u16 of armor (legs, head, chest, arms, waist), +0x1C name (UTF-16, 10 letters), +0x30 rank points, +0x34 money, +0x78 equipment (300 x 6), +0x780 items (300 x 4), +0xC30 bits of finished quests in the order of 0x0890AAB4, +0xC50 seconds played, +0xC58 pouch (20 x 4).
 • Hunter rank (0x08845560) comes from quests, not points: 2216 done = 5, 2109 = 4, 3002 = 3, 1119 = 2, else 1. Steps of the points bar: 0x0890ACA0.
@@ -166,15 +168,15 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 5. Reference Mods
 
 • Freedom DX (github.com/SilverJolteon/FreedomDX): same game and version. No monster HP display or damage numbers. No license, so use it to learn from and do not copy its code.
-• Whetstone (github.com/vallode/mhfu-blacksmith): MHFU, MIT license. Has monster health and damage numbers; design reference only, its addresses do not apply here.
+• Whetstone (whetstone.vallode.com, source github.com/vallode/mhfu-blacksmith) by Vallode: MHFU, MIT license. The inspiration for this mod, with thanks. Has monster health and damage numbers; design reference only, its addresses do not apply here.
 • mhfu_damage_numbers (github.com/pggkun/mhfu_damage_numbers): MHFU, no license; learn from only.
 
-6. Known Limits (1.25.1)
+6. Known Limits (1.26.0)
 
 • Tested online: two players, on one PC and with a second device. Each sees only their own damage numbers. Not yet tested in the running game: more than two players, the bug fixes and the event quests.
 • Small monsters are shared only between hunters with 1.24.0 or newer. With others they walk and die in different places on each device, as in the original: a species is shared only if byte 0x5C of its entry (400 bytes each, from 0x099FF0D0) has bit 0, read by 0x0990CFF8: all large monsters, no small ones. For the others the game starts actions without sending them, and each device picks its own with its own random numbers (0x08870F00). Between two devices with the mod the same animal is a step or two behind on the one that follows, plus half the ping.
 • Left and right wing: confirmed from the skeleton for Kut-Ku, Garuga and Rathalos, not for Rathian.
-• A group of the options holds 6 settings (MENU_ROWS). Online has room for 2 more and System for 3; the other groups are full.
+• Action Ring: the time of a carve and of an egg nest is from the code, not measured in play. The map also lists the spots of an area that the volcano's map does not draw.
 • SOS flares, quest boards and joining a running hunt need 1.25.0 on all sides and the internet. Played with two hunters; not yet with three or four. The first hunter's game must be reachable: a quest without a sign of life for 3 minutes leaves the boards.
 • Flares reach hunters on other servers, but changing the server is still a step in PPSSPP (or a button in MHX).
 • Input Buffer: played with a Long Sword at 60 FPS; not yet with the other weapons or at 30 FPS.
@@ -191,7 +193,7 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 • The third step of the PS2 equipment, and what bits 1 and 0x2000 of the link are for, are not seen in play.
 • Materials: items from fishing, the shop, gifts and the farm are only named as such, without a place or a chance. The wishlist is one per memory stick, not per character.
 • Armor sets: that a Torso Inc piece counts the chest's points once more is how the skill is known to work; the game's own sum was not read. The search leaves out weapons and what the smith can't make, unless the hunter has it. It lists the 1,000 ways that are easiest to get (one skill has at most 932; two or three can have more). "Any" means any piece that takes no points away: those are not checked.
-• 1,236 of 71,584 bytes are left for code, 47 of 83 gaps of 320 bytes in the table of letters for texts, tables and small functions, 96 behind the quest that was read last, where the farm's menu is. The extra memory (section 8) has used 164,160 bytes of 3 MB: new things go there.
+• 1,236 of 71,584 bytes are left for code, 47 of 83 gaps of 320 bytes in the table of letters for texts, tables and small functions, 96 behind the quest that was read last, where the farm's menu is. The extra memory (section 8) has used 172,608 bytes of 3 MB: new things go there.
 • Counting takes about 4 seconds per open hall. Settings saved with Auto keep it: the list shows only with Manual.
 • Meal Forecast: a chef whose taste suits neither food still succeeds in about 1 of 10,000 meals. The box leaves that out, and shows 10 lines at most (then "and n more").
 • The part breaks are read on each player's own console. How that behaves in multiplayer is not tested.
@@ -202,6 +204,9 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 
 7. Changes
 
+• 1.26.0: Action Ring and Map Spots (gather.asm), Quick Combine (combine.asm), a group Items, and groups longer than 6 rows scroll. All of it is in the extra memory, behind gates in the gaps of the letters.
+  Movements, hunter +0x2C8, clock at +0xB0 (2 a step) when the item comes: 0x47 gather 136, 0x4A carve 128, 0x51 mine 120, 0x52 bugs 120, 0x5D and 0x60 the same crouched 182. At the farm (kind 8): ore and bugs 120, mushrooms and honey 136, crops 270.
+  Map: DrawMap asks for the map's number at 0x0881F4B8, before the hunters' marks, and the zoomed one at 0x0881FE88; the spots are drawn there. At the farm the ring is drawn after the scene (0x08870BD0). Its frame is sprite 0x00 of the HUD's table (0x088F0B80), the clock of quests.
 • 1.25.1: Quest Time is drawn after "Current Money" (hooks 0x08861C84 and 0x08862420, the two screens with the reward) at line 194, and not on the two with the guild points. Once a quest ends, the game counts its closing time on the same clock (quest +0x10: 150 frames, then 600 or 1800) while the state at save +0x2B stays 2; the phase at quest +0 is above 0 from then on, so KeepQuestTime stops there.
   MHX 1.5: both apps read /download/latest.json, which their builds write (mhx/latest.py), together with the patch's latest.json. Website: one menu (src/lib/pages.ts, MENU) for PC and phones; /testing/ and docs/TESTING.md from src/data/testing.json.
 • 1.25.0: SOS flares and quest boards. report.asm tells the service which quest this hunter leads (PUT /v1/hunts) and asks for the lists (GET /v1/board, which answers with the next change or after 25 seconds); a little each frame, nothing waits. board.asm draws them, in the hall in place of the game's board and in the village on a board cut out of the hall's model (scripts/village_board.py). posted.asm tells a posted quest again over the channel of the ping, for hunters who came later. late.asm fills a free place of a running hunt with the game's own steps, with the host's time. figures.asm asks again for a hunter who would stay hidden: the game asks a single time, and if the other is still loading, no answer comes. private.asm keeps the code of the private world and the passwords. The Felyne of halls.asm is one of those who work on the farm, with the game's own talk. toast.asm has the pop-ups, menu.asm the START menu with eight rows.

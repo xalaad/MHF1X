@@ -103,6 +103,20 @@
     jal     MenuBoxGate             ; the delay slot sets a3 = row
 .org HOOK_QUEST_BOX
     jal     MenuBoxGate             ; the delay slot sets t1 = 0
+.org HOOK_BAR_PLACE_1
+    jal     BarPlaceGate            ; the delay slots set a0 = hunter
+.org HOOK_BAR_PLACE_2
+    jal     BarPlaceGate
+.org HOOK_BAR_PLACE_3
+    jal     BarPlaceGate
+.org HOOK_BAR_USABLE
+    jal     BarUsableGate           ; the delay slot sets a2 = place
+.org HOOK_BAR_DRAW
+    jal     BarDrawGate             ; the delay slot sets a0 = hud
+.org HOOK_BAR_NAME_1
+    jal     BarNameGate             ; the delay slot sets a1 = item
+.org HOOK_BAR_NAME_2
+    jal     BarNameGate
 .org HOOK_TOWN_HUD
     jal     TownHudGate             ; the delay slot sets a0 = hud
 ; Two more rows: the window grows and starts higher, above the help
@@ -177,7 +191,7 @@
     subu    v1, zero, t9
     move    v1, t9
 .org HOOK_BUTTONS
-    jal     GiveBuffered            ; a0 = hunter
+    jal     ButtonsGate             ; a0 = hunter
 .org HOOK_ANGLE_1
     lui     v0, hi(AngleNow)
     lw      v0, lo(AngleNow)(v0)
@@ -201,6 +215,10 @@
     lw      v0, lo(AngleNow)(v0)
 .org HOOK_MAP
     jal     MapSize
+.org HOOK_MAP_SPOTS
+    jal     MapGate
+.org HOOK_ZOOM_SPOTS
+    jal     ZoomGate
 .org HOOK_ATTACK_1
     jal     AttackDetail            ; the delay slots finish a3 = format
 .org HOOK_ATTACK_2
@@ -225,7 +243,7 @@
     nop
 
 .org HOOK_DRAW_SCENE
-    jal     SpotsDraw               ; the delay slot sets a0
+    jal     FarmGate                ; the delay slot sets a0
 
 .org NET_NAME_ID
     .word   0x162E6FD5              ; sceNetInetGetsockname
@@ -297,6 +315,8 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 .include "board_gate.asm"
 .include "menu_gate.asm"
 .include "village_gate.asm"
+.include "combine_gate.asm"
+.include "gather_gate.asm"
 .close
 
 .open OVL_PATH, OVL_BASE
@@ -325,6 +345,8 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 
 .open TASK_PATH, TASK_BASE
 
+.org HOOK_BAR_STEP
+    jal     BarStepGate             ; the delay slot sets a0 = hunter
 .org HOOK_GATHER
     jal     HoldGather              ; the delay slot sets a0 = hunter
 .org HOOK_DODGE_1

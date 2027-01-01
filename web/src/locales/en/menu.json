@@ -48,6 +48,10 @@
     "name": "Patcher",
     "about": "Put the mod into your own ISO"
   },
+  "saveConverter": {
+    "name": "Save converter",
+    "about": "Your hunter in any version of the game"
+  },
   "mhx": {
     "name": "MHX Connect",
     "about": "Play together, on Android and Windows"

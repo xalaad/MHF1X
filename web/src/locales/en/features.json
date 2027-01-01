@@ -166,7 +166,48 @@
         "Square stands up.",
         "Fast Supplies takes away the wait after each item."
       ],
-      "option": "Controls, Hold to Gather and Fast Supplies"
+      "option": "Items, Hold to Gather and Fast Supplies"
+    },
+    "action-ring": {
+      "title": "Action ring",
+      "short": "What you can do here",
+      "text": "Stand where you can gather, mine, catch bugs, fish or carve, and its icon appears in the frame of the game's own clock. The edge fills until you get the item.",
+      "details": [
+        "In quests and at Kokoto Farm.",
+        "You see when the item comes, and so when you can leave.",
+        "The game's own icons: a texture pack changes them too."
+      ],
+      "option": "Items, Action Ring"
+    },
+    "map-spots": {
+      "title": "Spots on the map",
+      "short": "Where to gather",
+      "text": "Gathering, mining, bugs and fishing are on the quest's map with their icons, as long as there is something left.",
+      "details": [
+        "On every size of the map, and on the zoomed one.",
+        "Without a Map in the pouch, only the spots near you.",
+        "A used up spot disappears."
+      ],
+      "option": "Display, Map Spots",
+      "card": {
+        "title": "Area 6",
+        "lines": [["Gathering", "3 spots"], ["Mining", "2 spots"], ["Bugs", "1 spot"], ["Fishing", "1 spot"]]
+      }
+    },
+    "quick-combine": {
+      "title": "Quick combine",
+      "short": "Hold L, press R",
+      "text": "The item bar shows what you can make from your pouch. Choose with square and circle, and let go of L to combine.",
+      "details": [
+        "No menu: in quests and in towns, while you walk.",
+        "Chances, books and skills count as always.",
+        "Makes one at a time, or all until the items are used up."
+      ],
+      "option": "Items, Quick Combine",
+      "card": {
+        "title": "Quick combine",
+        "lines": [["Hold L", "item bar"], ["Press R", "what you can make"], ["Let go of L", "combine"]]
+      }
     },
     "longer-carving": {
       "title": "Longer carving",
@@ -177,7 +218,7 @@
         "Only alone: online, the others' games end it after 60.",
         "After all other monsters, the time stays as it was."
       ],
-      "option": "Controls, Longer Carving"
+      "option": "Items, Longer Carving"
     },
     "quest-time": {
       "title": "Quest time",
@@ -710,11 +751,11 @@
     "one-options-screen": {
       "title": "One options screen",
       "short": "In START, everywhere",
-      "text": "Seven groups for everything the mod and the game let you choose, in towns and in quests. Your choices are kept.",
+      "text": "Eight groups for everything the mod and the game let you choose, in towns and in quests. Your choices are kept.",
       "details": [
         "Press START, then MHF1X Options. L and R change the group.",
         "Square puts a setting back to its default. An orange mark shows what you have changed.",
-        "Groups: Monster, Display, Camera, Controls, Online, Town and System.",
+        "Groups: Monster, Display, Camera, Controls, Items, Online, Town and System.",
         "Kept on the memory stick, beside your saves."
       ]
     },

@@ -30,6 +30,8 @@
 | `sharpness.asm` | the sharpness line in the blade |
 | `result.asm` | the time a quest took |
 | `sets.asm` | the item sets |
+| `gather.asm`, `gather_gate.asm` | the action ring, and the spots on the map |
+| `combine.asm`, `combine_gate.asm` | quick combine in the item bar |
 | `drops.asm` | the drop list, with the gathering places |
 | `weakness.asm` | the drop list's Weakness tab |
 | `smith.asm` | opens the materials screens at the smith and in quests; the wishlist |

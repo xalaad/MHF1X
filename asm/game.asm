@@ -595,6 +595,33 @@ DROP_LAST_ID    equ 50
 DropTables      equ 0x09ACD5B0      ; pointers to pairs of u16 chance, item
 MonsterCarves   equ 0x09ACF0F8      ; by level, by ID: u16 table, u8 carves, ... of 12 bytes; body, tail
 
+; gather.asm
+QUEST_PTR_      equ 0x0897A6E4
+QUEST_BASE      equ 0x68            ; added to the offsets in its file,
+QUEST_PLACES    equ 0x90            ; as in this one: FILE_PLACES
+PLACE_USES      equ 18
+UNIT_TOWN_SPOT  equ PLAYER_SPOT
+FARM_SPOT_FIRST equ 13              ; kinds of its places: ore, bugs, mushrooms, honey, fishing, crops
+SAVE_HARVEST    equ 0x4736          ; u16 items, 0 = taken: 3*4 ores, 3*4 bugs, 18 mushrooms, 5 honey, then the crops
+PLACE_KIND      equ 20
+PLACE_SIZE      equ 24
+CARCASSES       equ 0x098D4E60      ; pointer; from +4 on 20 of 28 bytes: float x, y, z, how near, u16 what (0xFFFF none), ... u8 area
+CARCASS_AREA    equ 0x18
+FindRoomPlace   equ 0x088A9038      ; (hunter, out x y z, out u16 angle, out u8): v0 = the kind of the room's own place there, or 0
+MAP_ORIGINS     equ 0x08919C74      ; per room 32 bytes: float x, z of its corner on the map, ...
+HOOK_MAP_SPOTS  equ 0x0881F4B8      ; in DrawMap: jal, which gives the map's number
+HOOK_ZOOM_SPOTS equ 0x0881FE88      ; the same in the zoomed map
+SAVE_MAP        equ 0x499A          ; u8
+HUD_MAP_SCALE   equ 0x258           ; 2 floats
+HasMap          equ 0x0882D4B4      ; (hud, hunter): v0 = 1, or only the piece around the hunter is drawn
+UNIT_ON_MAP     equ 0x290           ; floats x, y, z
+UNIT_CLOCK_STEP equ 0xB4            ; float
+UNIT_ACTION_KIND equ 0x2C8
+UNIT_PHASE      equ 0x1F5           ; u8 of an action
+SetTexture      equ 0x08835670      ; (hud, two numbers of a sprite's entry)
+SPRITES         equ 0x088F0B80      ; 12 bytes: s16 x, y, w, h, u16 texture, u16
+LIST_NEXT       equ 0x198           ; + 0x80000: where the next word goes
+
 ; play.asm
 HOOK_GATHER     equ 0x098FA2BC      ; jal CirclePressed (game_task.ovl)
 CirclePressed   equ 0x098F1508      ; (hunter, buttons)
@@ -783,3 +810,60 @@ PROGRAM_START   equ 0x08804000
 EXTRA_START     equ 0x09AF8980      ; where the game's program ended. From here on it is ours, as we ask for more
 GAPS            equ 0x088B6FB4      ; the first gap of the table of letters (settings_texts.asm), one every 512 bytes
 GAP_SIZE        equ 320
+
+; Quick combine (combine.asm)
+HOOK_BAR_STEP   equ 0x098D9B30      ; jal BarStep, the delay slot sets a0 (game_task.ovl)
+HOOK_BAR_PLACE_1 equ 0x08819598     ; jal to what gives HUNTER_ITEM_PLACE, in the step that starts the bar's slide
+HOOK_BAR_PLACE_2 equ 0x088195AC
+HOOK_BAR_PLACE_3 equ 0x088195B8
+HOOK_BAR_USABLE equ 0x088195C8      ; jal BarUsable
+HOOK_BAR_DRAW   equ 0x08819E9C      ; jal BarDraw, the delay slot sets a0
+HOOK_BAR_NAME_1 equ 0x0881D83C      ; jal GetItemName
+HOOK_BAR_NAME_2 equ 0x0881D88C
+BarStep         equ 0x098DD690      ; (hunter): the item bar opens, moves and closes
+BarUsable       equ 0x0882D128      ; (hud, hunter, place): 1 if the item there can be used
+BarDraw         equ 0x0881D688      ; (hud): the item bar, open or closed
+HUD_BAR_PLACE   equ 0x284           ; u16, the place shown last: the bar slides when it changes
+HUD_BAR_SLIDE   equ 0x282           ; u8 frames left of the slide, and 1 or -1 for its way
+HUD_BAR_WAY     equ 0x283
+SOUND_BAR       equ 0x12
+HUNTER_KIND     equ 0x210           ; u8, 1 and 5 = bowguns
+HUNTER_RAW      equ 0x4AC           ; buttons held, pressed, let go, also while the bar keeps them from the hunter
+HUNTER_BARS     equ 0x5FC           ; u32 flags
+BAR_ITEMS       equ 1               ; the item bar is open
+BAR_FORCED      equ 0x8000          ; it has to close
+HUNTER_ITEM_PLACE equ 0x62E         ; u16
+DrawHudBox      equ 0x08832B4C      ; (hud, x, y, w, h, t1 = alpha)
+BAR_SLOT_SPRITE equ 0x9B            ; 32 pixels, the icons in it 24
+ICON_SPRITES    equ 0x4A            ; the first
+ICON_RAW_SPRITE equ 0x84            ; the lines around what can be eaten raw
+ICON_TINTS      equ 0x088F1CA8      ; u8 red, green, blue, 0
+DrawSpriteTint  equ 0x088318A4      ; (hud, x, y, w, h, red, green, blue; sprite on the stack)
+DrawItemIcon    equ 0x08832F7C      ; (hud, item, x, y, w, h, t2 = way it slides)
+BAR_NUMBER      equ 0x088EFC58      ; "%d"
+BAR_NUMBER_X    equ 0x088EFE08      ; s16
+BAR_NUMBER_Y    equ 0x088EFE0A
+BAR_NAME_Y      equ 0x088EFE06
+BAR_PLACES      equ 0x088EFE3C      ; 38 of s16: where the parts of the open bar are
+HUD_AMMO_SLIDE  equ 0x286           ; u8, as HUD_BAR_SLIDE
+AddMessage      equ 0x088349F0      ; (hud, 1, kind, item): kind 0 = obtained
+ITEM_RECORDS    equ 0x0890B454
+ITEM_SIZE       equ 20
+ITEM_USABLE     equ 1               ; u8, 1 = stands in the item bar
+ITEM_CARRY      equ 3               ; u8
+ITEM_FLAGS      equ 4
+ITEM_ICON       equ 5
+ITEM_TINT       equ 6
+ChangeItem      equ 0x088A9664      ; (hunter, item, how many more): also in the save's pouch
+RoomFor         equ 0x088A8800      ; (hunter, item): how many more fit, -1 without a free place
+RECIPE_ORDER    equ 0x0890F1B4      ; u16 item, u16 item, as the game lists them
+RECIPES         equ 124
+RECIPE_RESULT   equ 2               ; u16
+FindCombination equ 0x0884CEC0      ; (pouch, item, item): 0 if there is none or a skill is missing
+IsRecipeKnown   equ 0x0884CF98      ; (pouch, recipe): made before
+LearnRecipe     equ 0x0884D5F8      ; (pouch, recipe)
+CombineItems    equ 0x0884D07C      ; (pouch, u8 *how many, hunter, item, item, 0): takes both, v0 = result or -1
+ITEM_SOUNDS_PTR equ 0x0897A72C
+ItemSound       equ 0x0886A100      ; (sounds, item): it was obtained
+WorldSound      equ 0x08869EC8      ; (sounds, id)
+SOUND_COMBINE_FAIL equ 0x165B

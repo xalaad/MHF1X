@@ -15,6 +15,8 @@
 .include "toast.asm"
 .include "village.asm"
 .include "files.asm"
+.include "combine.asm"
+.include "gather.asm"
 .if DEBUG_BUILD
 .include "debug.asm"
 .include "inputs.asm"

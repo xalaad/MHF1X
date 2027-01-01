@@ -40,6 +40,7 @@ export const MENU: (Page | Group)[] = [
   ] },
   { ...texts.mod, icon: "mod", pages: [
     { href: "/patcher/", ...texts.patcher, icon: "mod" },
+    { href: "/save-converter/", ...texts.saveConverter, icon: "mod" },
     { href: "/mhx/", ...texts.mhx, icon: "mod" },
     { href: "/features/", ...texts.features, icon: "mod" },
     { href: "/testing/", ...texts.testing, icon: "mod" },

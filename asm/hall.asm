@@ -36,6 +36,7 @@ SpotHook:
     sw      v0, 8(t4)
     lw      v0, PLAYER_X + 8(s0)
     sw      v0, 12(t4)
+    sw      s0, SPOTS_HUNTER(t4)
     lui     v0, hi(MENU_PTR)
     lw      v0, lo(MENU_PTR)(v0)
     lw      v0, 0(v0)
@@ -791,7 +792,7 @@ BoardSign:                          ; over the quest board, the same as in the v
     .float  38.5
     .word   0
 FarmHere:       .word 0             ; the player stands at a box that opens the farm's menu
-SpotsSeen:      .word 0, 0, 0, 0, 0     ; frames left to draw; room; player's x, z; names on
+SpotsSeen:      .word 0, 0, 0, 0, 0, 0  ; frames left to draw; room; player's x, z; names on; the player
 ; The first word is replaced: the corners' address. Then a rectangle of colour (32 bits) and place
 ; (floats), and for the letters: blending, their texture's filter, and full opacity.
 PlateList:

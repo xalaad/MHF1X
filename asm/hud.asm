@@ -35,6 +35,8 @@ HudHook:
     lbu     v0, OPT_GAME_HUD(t0)
     sb      v0, HUD_GAME_HUD(s0)
     lbu     v0, OPT_MAP(t0)
+    jal     BarMapGate              ; v0 = 1 also while quick combine needs the map's place
+    move    a0, s7
     sb      v0, HUD_MAP(s0)
     jal     KeepQuestTime
     nop
@@ -52,6 +54,8 @@ HudHook:
     jal     DrawPanel
     move    a0, s7
     jal     DrawPops
+    move    a0, s7
+    jal     RingGate
     move    a0, s7
     jal     DrawParty
     nop

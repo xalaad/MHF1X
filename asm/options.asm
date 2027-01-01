@@ -7,6 +7,8 @@ OPT_NAME_X      equ 214
 OPT_ROWS_X      equ 206
 OPT_ROWS_W      equ (WIN_X + WIN_W - 8 - OPT_ROWS_X)
 OPT_CENTRE      equ 406                 ; of the chosen option
+OPT_SIDES       equ 7                   ; groups that fit, as MENU_ROWS settings do. With more the lists scroll
+GROUPS_SHOWN    equ 8                   ; entries in Groups
 
 ; (a0 = hud, a1 = buttons)
 OptionsInput:
@@ -139,7 +141,14 @@ OptionsDraw:
     li      v0, CurrentGroup
     lw      s2, 0(v0)
     li      v0, OptionRow
-    lbu     a3, 0(v0)
+    lbu     a0, 0(v0)
+    lhu     a1, GROUP_COUNT(s2)
+    jal     FirstShown
+    li      a2, MENU_ROWS
+    sw      v0, 0x14(sp)
+    li      v1, OptionRow
+    lbu     a3, 0(v1)
+    subu    a3, a3, v0
     li      a1, OptionsWindow
     li      a2, ModTitle
     li      t0, 0xFF
@@ -153,7 +162,20 @@ OptionsDraw:
     li      t4, C_WHITE
 
     ; The groups
+    li      v0, Groups
+    subu    a0, s2, v0
+    li      v1, GROUP_SIZE
+    divu    a0, v1
+    mflo    a0
+    li      a1, GROUPS_SHOWN
+    jal     FirstShown
+    li      a2, OPT_SIDES
+    sw      v0, 0x18(sp)
+    li      v1, GROUP_SIZE
+    mult    v0, v1
+    mflo    v0
     li      s3, Groups
+    addu    s3, s3, v0
     li      s4, ROWS_Y
 @@group:
     bne     s3, s2, @@group_name
@@ -184,8 +206,19 @@ OptionsDraw:
     lw      a3, GROUP_NAME(s3)
     addiu   s4, s4, OPT_SIDE_STEP
     li      v0, GroupLast
-    bne     s3, v0, @@group
+    beq     s3, v0, @@groups_done
     addiu   s3, s3, GROUP_SIZE
+    li      v0, ROWS_Y + OPT_SIDES*OPT_SIDE_STEP
+    bne     s4, v0, @@group
+    nop
+@@groups_done:
+    lw      a0, 0x18(sp)
+    li      a1, GROUPS_SHOWN
+    li      a2, OPT_SIDES
+    li      a3, OPT_SIDE_X + OPT_SIDE_W - 8
+    li      t0, ROWS_Y + 4
+    jal     DrawMore
+    li      t1, ROWS_Y + OPT_SIDES*OPT_SIDE_STEP - 12
     li      a1, OPT_ROWS_X - 4
     li      a2, ROWS_Y - 3
     li      t0, MENU_ROWS*ROWS_STEP
@@ -193,7 +226,7 @@ OptionsDraw:
     li      a3, 1
 
     ; Its settings
-    li      s3, 0
+    lw      s3, 0x14(sp)
     li      s4, ROWS_Y
 @@row:
     li      a1, OPT_ROWS_X
@@ -301,8 +334,19 @@ OptionsDraw:
 @@row_done:
     lhu     v0, GROUP_COUNT(s2)
     addiu   s3, s3, 1
-    bne     s3, v0, @@row
+    beq     s3, v0, @@rows_done
     addiu   s4, s4, ROWS_STEP
+    li      v0, ROWS_Y + MENU_ROWS*ROWS_STEP
+    bne     s4, v0, @@row
+    nop
+@@rows_done:
+    lw      a0, 0x14(sp)
+    lhu     a1, GROUP_COUNT(s2)
+    li      a2, MENU_ROWS
+    li      a3, OPT_ROWS_X + OPT_ROWS_W/2
+    li      t0, ROWS_Y - 4
+    jal     DrawMore
+    li      t1, ROWS_Y + MENU_ROWS*ROWS_STEP - 6
 
     li      a1, WIN_X + 8
     li      a2, ROWS_Y + MENU_ROWS*ROWS_STEP - 2
@@ -331,6 +375,77 @@ OptionsDraw:
     jr      ra
     addiu   sp, sp, 0x40
 
+; (a0 = chosen, a1 = how many, a2 = how many fit): v0 = the first one shown, so that the chosen one is in the middle
+FirstShown:
+    srl     v0, a2, 1
+    subu    v0, a0, v0
+    bltzl   v0, @@low
+    li      v0, 0
+@@low:
+    subu    v1, a1, a2
+    bltzl   v1, @@high
+    li      v1, 0
+@@high:
+    sltu    t0, v1, v0
+    bnezl   t0, @@return
+    move    v0, v1
+@@return:
+    jr      ra
+    nop
+
+; (a0 = first one shown, a1 = how many, a2 = how many fit, a3 = x, t0, t1 = y): an arrow up if there are more before the
+; list, one down if there are more behind it. s0 = hud
+DrawMore:
+    addiu   sp, sp, -0x30
+    sw      ra, 0x2C(sp)
+    sw      s3, 0x28(sp)
+    sw      s4, 0x24(sp)
+    sw      s5, 0x20(sp)
+    sw      t1, 0x1C(sp)
+    move    s3, a3
+    addu    v0, a0, a2
+    sltu    v0, v0, a1
+    sw      v0, 0x18(sp)
+    beqz    a0, @@down
+    move    s4, t0
+    li      s5, 1                       ; 1, 3, 5, 7 wide from its tip
+@@up_line:
+    jal     @@line
+    nop
+    addiu   s5, s5, 2
+    li      v0, 9
+    bne     s5, v0, @@up_line
+    addiu   s4, s4, 1
+@@down:
+    lw      v0, 0x18(sp)
+    beqz    v0, @@return
+    lw      s4, 0x1C(sp)
+    li      s5, 7
+@@down_line:
+    jal     @@line
+    nop
+    addiu   s5, s5, -2
+    bgtz    s5, @@down_line
+    addiu   s4, s4, 1
+@@return:
+    lw      s5, 0x20(sp)
+    lw      s4, 0x24(sp)
+    lw      s3, 0x28(sp)
+    lw      ra, 0x2C(sp)
+    jr      ra
+    addiu   sp, sp, 0x30
+@@line:
+    srl     v0, s5, 1
+    subu    a1, s3, v0
+    move    a0, s0
+    move    a2, s4
+    move    a3, s5
+    li      t0, 1
+    li      t1, 0xF0
+    li      t2, 0xE0
+    j       FillRect
+    li      t3, 0x40
+
 ; In the game's window format: its place, text size, colour and style; rows; the chosen row's
 ; colour and place; the title's place. It is told of one row, so that it draws no lines.
 .align 4
@@ -346,18 +461,20 @@ Groups:                                 ; name, what it is about, first place in
     .word GroupMonster, AboutMonster
     .halfword 0, 6
     .word GroupDisplay, AboutDisplay
-    .halfword 6, 6
+    .halfword 6, 7
     .word GroupCamera, AboutCamera
-    .halfword 12, 6
+    .halfword 13, 6
     .word GroupControls, AboutControls
-    .halfword 18, 6
+    .halfword 19, 3
+    .word GroupItems, AboutItems
+    .halfword 22, 5
     .word GroupOnline, AboutOnline
-    .halfword 24, 4
+    .halfword 27, 4
     .word GroupTown, AboutTown
-    .halfword 28, 6
+    .halfword 31, 6
 GroupLast:
     .word GroupSystem, AboutSystem
-    .halfword 34, 3 + DEBUG_BUILD
+    .halfword 37, 3 + DEBUG_BUILD
 CurrentGroup:   .word Groups
 OptionRow:      .word 0
 
@@ -370,6 +487,8 @@ GroupCamera:    .asciiz "Camera"
 AboutCamera:    .asciiz "How you see the hunt"
 GroupControls:  .asciiz "Controls"
 AboutControls:  .asciiz "How your hunter answers"
+GroupItems:     .asciiz "Items"
+AboutItems:     .asciiz "Combining, gathering and carving"
 GroupOnline:    .asciiz "Online"
 AboutOnline:    .asciiz "Halls, quests and other hunters"
 GroupTown:      .asciiz "Town"
@@ -385,6 +504,14 @@ SetDistance:    .asciiz "Camera Distance"
 SetDistanceHelp: .ascii "How far the camera stays behind you. Walls", 10, "still bring it closer.", 0
 SetTurn:        .asciiz "Turn Speed"
 SetTurnHelp:    .asciiz "How fast the camera turns left and right."
+SetCombine:     .asciiz "Quick Combine"
+SetCombineHelp: .ascii "Hold L, press R, let go of L: makes one, or", 10, "all until the items are used up.", 0
+SetRing:        .asciiz "Action Ring"
+SetRingHelp:    .ascii "Shows what you can do where you stand, and", 10, "a ring that fills until you get the item.", 0
+SetNodes:       .asciiz "Map Spots"
+SetNodesHelp:   .ascii "Gathering, mining, bugs and fishing on the", 10, "map, as long as there is something left.", 0
+TOne:           .asciiz "One"
+TAll:           .asciiz "All"
 TShort:         .asciiz "Short"
 TClose:         .asciiz "Close"
 TFar:           .asciiz "Far"
@@ -393,6 +520,7 @@ TSlow:          .asciiz "Slow"
 TFast:          .asciiz "Fast"
 TFaster:        .asciiz "Faster"
 .align 4
+Makes:          .word TOne, TAll
 Buffers:        .word TOff, TShort, TNormal, TLong
 Distances:      .word TClose, TNormal, TFar, TFarther
 Speeds:         .word TSlow, TNormal, TFast, TFaster

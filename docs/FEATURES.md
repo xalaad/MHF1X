@@ -1,8 +1,8 @@
 # Features
 
-All 53 features of MHF1X 1.25.1 and of MHX, its app for Android and Windows, as [on the site](https://mhf1x.vercel.app/features/). How to use them is in [the guide](GUIDE.md).
+All 56 features of MHF1X 1.26.0 and of MHX, its app for Android and Windows, as [on the site](https://mhf1x.vercel.app/features/). How to use them is in [the guide](GUIDE.md).
 
-[SOS Flares](#sos-flares) 5 · [Hunt](#hunt) 9 · [Drops](#drops) 4 · [Smith](#smith) 4 · [Town](#town) 9 · [Online](#online) 5 · [MHX Connect](#mhx-connect) 8 · [Feel](#feel) 9
+[SOS Flares](#sos-flares) 5 · [Hunt](#hunt) 12 · [Drops](#drops) 4 · [Smith](#smith) 4 · [Town](#town) 9 · [Online](#online) 5 · [MHX Connect](#mhx-connect) 8 · [Feel](#feel) 9
 
 ## SOS Flares
 
@@ -91,13 +91,32 @@ All 53 features of MHF1X 1.25.1 and of MHX, its app for Android and Windows, as 
 <td width="340"><img src="../web/public/screens/live/play.webp" width="320" alt="Hold to gather"></td>
 <td><a id="hold-to-gather"></a><b>Hold to gather</b><br>Hold circle to keep gathering or carving. Supplies come out of the box without a wait.
 <ul><li>The same for gathering spots and for carving.</li><li>Square stands up.</li><li>Fast Supplies takes away the wait after each item.</li></ul>
-<sub>In the MHF1X options: <b>Controls, Hold to Gather and Fast Supplies</b></sub>
+<sub>In the MHF1X options: <b>Items, Hold to Gather and Fast Supplies</b></sub>
+</td>
+</tr>
+<tr>
+<td colspan="2"><a id="action-ring"></a><b>Action ring</b><br>Stand where you can gather, mine, catch bugs, fish or carve, and its icon appears in the frame of the game's own clock. The edge fills until you get the item.
+<ul><li>In quests and at Kokoto Farm.</li><li>You see when the item comes, and so when you can leave.</li><li>The game's own icons: a texture pack changes them too.</li></ul>
+<sub>In the MHF1X options: <b>Items, Action Ring</b></sub>
+<sub><a href="https://mhf1x.vercel.app/farm/">undefined</a></sub>
+</td>
+</tr>
+<tr>
+<td colspan="2"><a id="map-spots"></a><b>Spots on the map</b><br>Gathering, mining, bugs and fishing are on the quest's map with their icons, as long as there is something left.
+<ul><li>On every size of the map, and on the zoomed one.</li><li>Without a Map in the pouch, only the spots near you.</li><li>A used up spot disappears.</li></ul>
+<sub>In the MHF1X options: <b>Display, Map Spots</b></sub>
+</td>
+</tr>
+<tr>
+<td colspan="2"><a id="quick-combine"></a><b>Quick combine</b><br>The item bar shows what you can make from your pouch. Choose with square and circle, and let go of L to combine.
+<ul><li>No menu: in quests and in towns, while you walk.</li><li>Chances, books and skills count as always.</li><li>Makes one at a time, or all until the items are used up.</li></ul>
+<sub>In the MHF1X options: <b>Items, Quick Combine</b></sub>
 </td>
 </tr>
 <tr>
 <td colspan="2"><a id="longer-carving"></a><b>Longer carving</b><br>Instead of 60, after Lao-Shan Lung and Fatalis, when you hunt alone.
 <ul><li>15 seconds more for the longest bodies in the game.</li><li>Only alone: online, the others' games end it after 60.</li><li>After all other monsters, the time stays as it was.</li></ul>
-<sub>In the MHF1X options: <b>Controls, Longer Carving</b></sub>
+<sub>In the MHF1X options: <b>Items, Longer Carving</b></sub>
 </td>
 </tr>
 <tr>
@@ -398,8 +417,8 @@ All 53 features of MHF1X 1.25.1 and of MHX, its app for Android and Windows, as 
 </tr>
 <tr>
 <td width="340"><img src="../web/public/screens/live/options.webp" width="320" alt="One options screen"></td>
-<td><a id="one-options-screen"></a><b>One options screen</b><br>Seven groups for everything the mod and the game let you choose, in towns and in quests. Your choices are kept.
-<ul><li>Press START, then MHF1X Options. L and R change the group.</li><li>Square puts a setting back to its default. An orange mark shows what you have changed.</li><li>Groups: Monster, Display, Camera, Controls, Online, Town and System.</li><li>Kept on the memory stick, beside your saves.</li></ul>
+<td><a id="one-options-screen"></a><b>One options screen</b><br>Eight groups for everything the mod and the game let you choose, in towns and in quests. Your choices are kept.
+<ul><li>Press START, then MHF1X Options. L and R change the group.</li><li>Square puts a setting back to its default. An orange mark shows what you have changed.</li><li>Groups: Monster, Display, Camera, Controls, Items, Online, Town and System.</li><li>Kept on the memory stick, beside your saves.</li></ul>
 </td>
 </tr>
 </table>

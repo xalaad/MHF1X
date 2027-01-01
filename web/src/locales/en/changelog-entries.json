@@ -1,5 +1,61 @@
 [
  {
+  "version": "1.26.0",
+  "date": "2027-01-01",
+  "title": "Action ring, spots on the map, and quick combine",
+  "source": "/releases/tag/v1.26.0",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Action Ring: stand where you can gather, mine, catch bugs, fish or carve, and the icon shows it in the frame of the game's own clock. Its edge fills until you get the item. In quests and at the farm.",
+    "link": {
+     "href": "/features/#action-ring",
+     "name": "Action ring"
+    }
+   },
+   {
+    "kind": "new",
+    "text": "Map Spots: gathering, mining, bugs and fishing on the quest's map, as long as there is something left.",
+    "link": {
+     "href": "/features/#map-spots",
+     "name": "Spots on the map"
+    }
+   },
+   {
+    "kind": "new",
+    "text": "Quick Combine: hold L and press R, and the item bar shows what you can make from your pouch. Let go of L to combine.",
+    "link": {
+     "href": "/features/#quick-combine",
+     "name": "Quick combine"
+    }
+   },
+   {
+    "kind": "better",
+    "text": "The options have a group Items, and their lists scroll.",
+    "link": {
+     "href": "/features/#one-options-screen",
+     "name": "One options screen"
+    }
+   },
+   {
+    "kind": "better",
+    "text": "SOS Flares in the START menu is grey in a quest that is not online, instead of an empty row."
+   },
+   {
+    "kind": "new",
+    "text": "Save converter: take your hunter from any version of the game to any other, USA, Europe and Japan, in your browser.",
+    "link": {
+     "href": "/save-converter/",
+     "name": "Save converter"
+    }
+   },
+   {
+    "kind": "better",
+    "text": "Thanks to Vallode: MHF1X is inspired by Whetstone, the mod for Monster Hunter Freedom Unite. It is now named and linked on every page."
+   }
+  ]
+ },
+ {
   "version": "1.25.1",
   "date": "2027-01-01",
   "title": "Quest Time in its place, and a list of everything to test",
