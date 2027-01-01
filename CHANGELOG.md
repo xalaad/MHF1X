@@ -19,7 +19,6 @@ January 1, 2027
 
 - The options have a group Items, and their lists scroll. [One options screen](https://mhf1x.vercel.app/features/#one-options-screen)
 - SOS Flares in the START menu is grey in a quest that is not online, instead of an empty row.
-- Thanks to Vallode: MHF1X is inspired by Whetstone, the mod for Monster Hunter Freedom Unite. It is now named and linked on every page.
 
 ## [1.25.1](https://github.com/xalaad/MHF1X/releases/tag/v1.25.1): Quest Time in its place, and a list of everything to test
 

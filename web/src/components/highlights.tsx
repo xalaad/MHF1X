@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { TOP } from "@/data/features";
+import { richText } from "@/lib/rich-text";
+import { WHETSTONE } from "@/lib/site";
 import { fillIn } from "@/lib/text";
 import words from "#locale/features.json" with { type: "json" };
 import { FeatureArt } from "./feature-art";
@@ -59,6 +61,7 @@ export function Highlights() {
                 <li key={feature.id} data-on={i === at || undefined} inert={i !== at}>
                   <Title className={`carved gold best-title ${i ? "" : "best-name"}`}>{title}</Title>
                   <p className="best-text">{text}</p>
+                  {!i && <p className="mt-2 text-dust">{richText(texts.inspired, { link: (inner) => <a href={WHETSTONE} className="link">{inner}</a> })}</p>}
                   <Link href={href} className="link inline-flex min-h-11 items-center text-lg">{more}</Link>
                 </li>
               );
