@@ -1,5 +1,93 @@
 [
  {
+  "version": "1.26.1",
+  "date": "2027-01-02",
+  "title": "Hunting together without crashes",
+  "source": "/releases/tag/v1.26.1",
+  "changes": [
+   {
+    "kind": "new",
+    "text": "Send to Item Box: a second row on the reward screen of every quest, alone and online. X sends the chosen item, triangle sends all of them. What does not fit stays there."
+   },
+   {
+    "kind": "new",
+    "text": "Rejoin: who loses the connection in a hunt is asked, and goes back into it without leaving the map. Later the START menu has it too: Rejoin Hunt."
+   },
+   {
+    "kind": "new",
+    "text": "Combine in the item box: a row of its own in the box's menu. It uses what is in the box, shows the chance, and makes one or all."
+   },
+   {
+    "kind": "new",
+    "text": "MHF1X Options on the title screen, under Options: the same screen as in the game, before you load a save."
+   },
+   {
+    "kind": "new",
+    "text": "Choose the settings before you patch: the website and MHX show every option of the mod. Leave them, and what you have set in the game stays."
+   },
+   {
+    "kind": "new",
+    "text": "Confirm Button: O to confirm and X to go back, as in the Japanese version. In the options, under System."
+   },
+   {
+    "kind": "new",
+    "text": "Map spots show what to do there, and turn gray when they are empty."
+   },
+   {
+    "kind": "better",
+    "text": "News in the hall and in quests, such as a posted quest, a flare or who joined, comes as one small message in the middle of the screen, and every pop-up has the same border."
+   },
+   {
+    "kind": "better",
+    "text": "The quest board names the host and shows each quest once, also those of players with the original game until they depart."
+   },
+   {
+    "kind": "better",
+    "text": "Change World counts the hunters while it is open, and counts your own hall too."
+   },
+   {
+    "kind": "better",
+    "text": "Small monsters follow the same hunter's game for everybody, without jumping, also while somebody joins or leaves."
+   },
+   {
+    "kind": "better",
+    "text": "To update, patch the game you have: the website and MHX now take the original or any game with MHF1X from 1.19.0 on. The result is the same."
+   },
+   {
+    "kind": "better",
+    "text": "Quick Combine shows what can be made, and a cross over what you have no tool for."
+   },
+   {
+    "kind": "better",
+    "text": "The options show with a scroll bar that there is more, and the hall says who departed on a quest."
+   },
+   {
+    "kind": "fixed",
+    "text": "The same quest of the same hunter could stand on the board twice after departing."
+   },
+   {
+    "kind": "fixed",
+    "text": "Changing weapon or armor at the hall's item box could freeze the game for everybody in the hall."
+   },
+   {
+    "kind": "fixed",
+    "text": "Who left a hall and came back could stay invisible to the others. Everybody needs this version for it."
+   },
+   {
+    "kind": "fixed",
+    "text": "Joining a running hunt after somebody had left it, fainting, and changing the area while somebody joins: nobody is stuck any more, and the camera stays with its hunter."
+   },
+   {
+    "kind": "fixed",
+    "text": "\"You Entered the Hunt!\" is said once, not twice."
+   },
+   {
+    "kind": "fixed",
+    "text": "A savestate from an older version could crash the game, for example on the way into the Gathering Hall. Each version now has its own savestates in PPSSPP, so an old one is no longer offered. Your save is not touched: load it in the game."
+   }
+  ]
+ },
+ {
   "version": "1.26.0",
   "date": "2027-01-01",
   "title": "Action ring, spots on the map, and quick combine",

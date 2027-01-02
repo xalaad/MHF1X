@@ -17,6 +17,7 @@ final class Disc {
     private static final Pattern MOD = Pattern.compile("MHF1X(?:[_ ]?v?([0-9]+(?:\\.[0-9]+)+))?", Pattern.CASE_INSENSITIVE);
     private final FileChannel file;
     private final int block, shift; // block 0 = not packed
+    private byte[] program;         // once patched() has looked
 
     Disc(FileChannel file) throws IOException {
         this.file = file;
@@ -83,7 +84,7 @@ final class Disc {
 
     /** What is in the game's program: null = the original one, which is encrypted; "MHF1X 1.22.1"; or "" for another change. */
     String patched() throws IOException {
-        byte[] b = inside("PSP_GAME/SYSDIR/EBOOT.BIN");
+        byte[] b = program = inside("PSP_GAME/SYSDIR/EBOOT.BIN");
         if (b == null || b.length < 4) return "";
         if (b[1] != 'E' || b[2] != 'L' || b[3] != 'F') return null;
         Matcher m = INSIDE.matcher(new String(b, StandardCharsets.ISO_8859_1));
@@ -92,8 +93,8 @@ final class Disc {
 
     boolean packed() { return block != 0; }
 
-    /** The first 2,048 bytes of a file of the disc. null = not there. */
-    byte[] start(String way) throws IOException { int[] f = find(way); return f == null || f[1] < 2048 ? null : sector(f[0]); }
+    /** The settings that were chosen for a game with the mod, after patched(). null = none. */
+    int[] chosen() { return program == null ? null : Patch.Options.chosen(program); }
 
     /** A file of the disc, at most 2 MB. null = not there. */
     byte[] inside(String way) throws IOException { int[] f = find(way); return f == null || f[1] < 0 || f[1] > 2 << 20 ? null : sectors(f[0], f[1]); }

@@ -238,7 +238,8 @@
       "details": [
         "A yellow line is an item you always get.",
         "L and R change between rewards, carves, gathering and weakness.",
-        "Treasure hunts show what each number of points pays."
+        "Treasure hunts show what each number of points pays.",
+        "After the quest, Send to Item Box puts one reward or all of them into your box."
       ],
       "option": "System, Drop List",
       "link": "Quest board"
@@ -569,7 +570,7 @@
       "short": "On Android and Windows",
       "text": "Freedom, Freedom 2, Freedom Unite and Portable 3rd, each with all your versions. Choose your hunter's name and a server: MHX writes both into PPSSPP and starts the game.",
       "details": [
-        "It makes MHF1X from your original ISO with one button, and can make it again or look for a new patch at any time.",
+        "It makes MHF1X with one button, from the original or from the game you have, with the settings you choose, and looks for a new patch at any time.",
         "Several ISOs of one game stand under Version.",
         "Keyboard and controller work in it, F9 plays.",
         "It changes nothing else in PPSSPP."

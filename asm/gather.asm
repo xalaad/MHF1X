@@ -6,6 +6,9 @@ KIND_MINE       equ 2
 KIND_BUGS       equ 3
 KIND_FISH       equ 4
 KIND_CARCASS    equ 5
+KIND_BED        equ 8
+KIND_SEEDS      equ 15
+KIND_ITEM       equ 0x100               ; and more: the icon of that item itself
 ; Ring
 R_ACTION        equ 0                   ; the one it shows, 0 = none
 R_PHASE         equ 4
@@ -13,6 +16,8 @@ R_CLOCK         equ 8                   ; float: how far it is, in the clock of 
 R_KIND          equ 12
 R_PLACE         equ 16                  ; float x, y, z, 1
 R_FARM          equ 32                  ; 1 = at the farm
+R_GRAY          equ 40                  ; 1 = nothing is left
+R_CROSS         equ 36                  ; 1 = the hunter does not have what it takes
 ; RingActions
 RA_ACTION       equ 0
 RA_KIND         equ 1
@@ -28,6 +33,10 @@ QUAD_WORDS      equ 18                  ; 4 corners, 2 commands
 MAP_PIXELS      equ 0x43160000          ; float 150: the whole map at size 1
 MAP_NEAR        equ 20                  ; without a map the game draws so much of it around the hunter
 MAP_MOST        equ 100                 ; places
+GRAY_ICON       equ 72                  ; of 255: of a place that is used up
+CROSS_QUADS     equ 4                   ; two bars, each with a dark edge
+ZZZ_QUADS       equ 9
+TABLES          equ 512                 ; of items: more than places use
 
 ; Once a step at the farm: the hunter is the one the spots are looked up for (hall.asm)
 FarmRing:
@@ -37,6 +46,9 @@ FarmRing:
     li      v1, SpotsSeen
     lw      a0, SPOTS_HUNTER(v1)
     beqz    a0, @@return
+    lw      v0, 4(v1)
+    li      t0, ROOM_FARM               ; until then it is the hunter of the last place
+    bne     v0, t0, @@return
     lw      v0, 0(v1)
     blez    v0, @@busy
     lw      v0, 16(v1)                  ; no menu is open
@@ -125,7 +137,25 @@ RingShow:
     sw      zero, R_CLOCK(s3)
     jal     RingFind                    ; where: the last use may end it while it is still shown
     move    a0, s2
+    sw      zero, R_CROSS(s3)           ; the tool may break now
+    sw      zero, R_GRAY(s3)
+    sltiu   v1, v0, KIND_ITEM           ; what the place gives most
+    beqz    v1, @@shown
+    move    t0, v0
+    lw      t0, R_KIND(s3)              ; or what was shown just now
+@@shown:
     lbu     v0, RA_KIND(s4)
+    li      v1, KIND_GATHER
+    beq     v0, v1, @@place
+    li      v1, KIND_SEEDS
+    bne     v0, v1, @@kind
+    nop
+    li      v0, 0                       ; nothing while one plants a field
+@@place:
+    sltiu   v1, t0, KIND_ITEM
+    beqzl   v1, @@kind
+    move    v0, t0
+@@kind:
     sw      v0, R_KIND(s3)
 @@goes_on:
     beqz    s5, @@counted
@@ -158,6 +188,22 @@ RingShow:
     jal     RingFind
     move    a0, s2
     sw      v0, R_KIND(s3)
+    move    a3, v0
+    lw      v1, R_FARM(s3)
+    beqz    v1, @@tool
+    li      v1, KIND_SEEDS
+    bne     a3, v1, @@has_it            ; at the farm only planting needs something
+    li      v0, 1
+@@tool:
+    jal     HasTool
+    move    a0, s2
+@@has_it:
+    xori    v0, v0, 1
+    lw      v1, R_GRAY(s3)
+    bnezl   v1, @@crossed               ; no tool helps there
+    li      v0, 0
+@@crossed:
+    sw      v0, R_CROSS(s3)
     li      s5, SEGMENTS
     li      s6, 0
 @@show:
@@ -209,12 +255,31 @@ RingShow:
     move    t0, s6
 @@icon:
     lw      a3, R_KIND(s3)
+    li      v0, KIND_BED
+    bne     a3, v0, @@picture
+    sw      s4, 0x18(sp)
+    addiu   a0, sp, 0x18
+    li      a1, 1
+    li      a2, RING_ICON/2
+    li      a3, ZzzWays
+    jal     DrawShape
+    li      t0, ZZZ_QUADS
+    b       @@return
+    nop
+@@picture:
     sra     a1, s4, 16
     addiu   a1, a1, -RING_ICON/2
     seh     a2, s4
     addiu   a2, a2, -RING_ICON/2
+    lw      t4, R_GRAY(s3)
     jal     DrawKind
     move    a0, s0
+    lw      a1, R_CROSS(s3)
+    beqz    a1, @@return
+    sw      s4, 0x18(sp)
+    addiu   a0, sp, 0x18
+    jal     DrawCrosses
+    li      a2, RING_ICON/2
 @@return:
     lw      s6, 0x28(sp)
     lw      s5, 0x2C(sp)
@@ -292,6 +357,8 @@ RingFind:
     addiu   sp, sp, -0x30
     sw      ra, 0x2C(sp)
     sw      a0, 0x28(sp)
+    li      v0, Ring
+    sw      zero, R_GRAY(v0)
     lwc1    f4, UNIT_SPOT(a0)
     lwc1    f5, UNIT_SPOT+4(a0)
     lwc1    f6, UNIT_SPOT+8(a0)
@@ -321,15 +388,20 @@ RingFind:
     nop
     beqz    v0, @@next_place
     lhu     v0, PLACE_USES(t0)
-    beqz    v0, @@room                  ; the game looks at the first one only: nothing left
+    sltiu   v0, v0, 1                   ; nothing left. The game looks at the first place only
+    li      v1, Ring
+    sw      v0, R_GRAY(v1)
     lhu     v1, PLACE_KIND(t0)
     sltiu   v0, v1, 5
     beqz    v0, @@room
     nop
     li      v0, PlaceKindsHere
     addu    v0, v0, v1
+    lbu     a3, 0(v0)
+    jal     PlaceIcon
+    nop
     b       @@found
-    lbu     v0, 0(v0)
+    move    v0, a3
 @@next_place:
     b       @@place
     addiu   t0, t0, PLACE_SIZE
@@ -416,15 +488,43 @@ FarmFind:
     lui     v0, hi(SAVE_PTR)
     lw      v0, lo(SAVE_PTR)(v0)
     addu    t5, t5, v0
+    move    t7, v0
+    lbu     t6, 0(t2)
+    li      v1, KIND_FISH
+    bne     t6, v1, @@item
+    nop
+    lbu     v0, SAVE_CASTS(t7)          ; a u8, and not an item
+    bnez    v0, @@left
+    nop
+    b       @@none
+    nop
 @@item:
     lhu     v0, SAVE_HARVEST(t5)
-    bnez    v0, @@left
+    bnez    v0, @@ready
     addiu   t3, t3, -1
     bnez    t3, @@item
     addiu   t5, t5, 2
+    ; Nothing. A field of one's own that is empty can be planted
+    li      v1, KIND_SEEDS
+    bne     t6, v1, @@none
+    lhu     t3, 0x16(t0)
+    lbu     v1, SAVE_FARM(t7)
+    slt     v0, v1, t3
+    bnez    v0, @@none
+    li      v1, CROPS_SIZE
+    mult    t3, v1
+    mflo    v1
+    addu    v1, v1, t7
+    lhu     v0, SAVE_CROPS(v1)
+    beqz    v0, @@left
+    nop
 @@none:
     jr      ra
     li      v0, 0
+@@ready:
+    li      v1, KIND_SEEDS
+    beql    t6, v1, @@left              ; what grew there
+    addiu   t6, v0, KIND_ITEM
 @@left:
     li      v1, Ring
     lw      v0, UNIT_SPOT(a0)
@@ -434,7 +534,119 @@ FarmFind:
     lw      v0, UNIT_SPOT+8(a0)
     sw      v0, R_PLACE+8(v1)
     jr      ra
-    lbu     v0, 0(t2)
+    move    v0, t6
+
+; (t0 = place, a3 = its kind): a3 = KIND_ITEM + the item of whose icon it gives most, the likeliest of those. Mining and bugs stay as they are.
+; Each table is added up once. Changes only v0, v1 and t3 to t9
+PlaceIcon:
+    li      v0, KIND_GATHER
+    bne     a3, v0, @@return
+    lhu     t3, PLACE_TABLE(t0)
+    sltiu   v0, t3, TABLES
+    beqz    v0, @@return
+    sll     t4, t3, 1
+    li      t9, PlaceItems
+    addu    t9, t9, t4
+    lhu     v0, 0(t9)
+    bnez    v0, @@known
+    sll     t4, t3, 2
+    li      v0, DropTables
+    addu    t4, t4, v0
+    lw      t4, 0(t4)                   ; u16 chance, item; ends with 0xFFFF
+    srl     v0, t4, 25
+    li      v1, 0x08000000 >> 25
+    bne     v0, v1, @@return            ; the tables are not loaded
+    nop
+    li      t8, 0                       ; the best yet: chance of its icon << 16 | its own
+    li      v0, 1                       ; the herb, if there is nothing at all
+    sh      v0, 0(t9)
+    move    t5, t4
+@@item:
+    lhu     v0, 0(t5)
+    li      v1, 0xFFFF
+    beq     v0, v1, @@added_up
+    lhu     v1, 2(t5)
+    beqz    v1, @@next_item
+    sltiu   v0, v1, 0xFFF               ; 0xFFFF is nothing
+    beqz    v0, @@next_item
+    move    t6, t4
+    sll     v0, v1, 2
+    addu    v0, v0, v1
+    sll     v0, v0, 2
+    lui     v1, hi(ITEM_RECORDS + ITEM_ICON)
+    addu    v1, v1, v0
+    lbu     t7, lo(ITEM_RECORDS + ITEM_ICON)(v1)
+    li      t3, 0
+@@like_it:
+    lhu     v0, 0(t6)
+    li      v1, 0xFFFF
+    beq     v0, v1, @@compare
+    lhu     v1, 2(t6)
+    beqz    v1, @@other
+    sltiu   v0, v1, 0xFFF
+    beqz    v0, @@other
+    sll     v0, v1, 2
+    addu    v0, v0, v1
+    sll     v0, v0, 2
+    lui     v1, hi(ITEM_RECORDS + ITEM_ICON)
+    addu    v1, v1, v0
+    lbu     v0, lo(ITEM_RECORDS + ITEM_ICON)(v1)
+    bne     v0, t7, @@other
+    lhu     v0, 0(t6)
+    addu    t3, t3, v0
+@@other:
+    b       @@like_it
+    addiu   t6, t6, 4
+@@compare:
+    sll     t3, t3, 16
+    lhu     v0, 0(t5)
+    or      t3, t3, v0
+    sltu    v0, t8, t3
+    beqz    v0, @@next_item
+    lhu     v0, 2(t5)
+    move    t8, t3
+    sh      v0, 0(t9)
+@@next_item:
+    b       @@item
+    addiu   t5, t5, 4
+@@added_up:
+    lhu     v0, 0(t9)
+@@known:
+    addiu   a3, v0, KIND_ITEM
+@@return:
+    jr      ra
+    nop
+
+; (a0 = hunter, a3 = kind): v0 = 1 if the pouch has what it takes, or nothing is needed
+HasTool:
+    li      t0, KindTools
+@@kind:
+    lbu     v0, 0(t0)
+    beqz    v0, @@yes
+    lbu     t1, 1(t0)
+    addu    t2, t0, t1
+    addiu   t2, t2, 2                   ; behind its tools
+    bnel    v0, a3, @@kind
+    move    t0, t2
+    addiu   t0, t0, 2
+@@tool:
+    lbu     t3, 0(t0)
+    move    t4, a0
+    li      t5, 20
+@@place:
+    lhu     v0, HUNTER_ITEMS(t4)
+    beq     v0, t3, @@yes
+    addiu   t5, t5, -1
+    bnez    t5, @@place
+    addiu   t4, t4, 4
+    addiu   t0, t0, 1
+    bne     t0, t2, @@tool
+    nop
+    jr      ra
+    li      v0, 0
+@@yes:
+    jr      ra
+    li      v0, 1
 
 ; (t0 = float x, y, z, how near; f4 to f6 = hunter, f7 = 100, f8 = 200): v0 = 1 as the game decides it
 RingNear:
@@ -464,7 +676,7 @@ RingNear:
     jr      ra
     nop
 
-; (a0 = hud, a1 = x, a2 = y, a3 = kind): its icon
+; (a0 = hud, a1 = x, a2 = y, a3 = kind, t4 = 1 for gray): its icon
 DrawKind:
     addiu   sp, sp, -0x10
     sw      ra, 0x0C(sp)
@@ -480,6 +692,12 @@ DrawKind:
     lbu     t1, 0(v1)
     lbu     t2, 1(v1)
     lbu     t3, 2(v1)
+    beqz    t4, @@tinted
+    nop
+    li      t1, GRAY_ICON
+    move    t2, t1
+    move    t3, t1
+@@tinted:
     li      a3, RING_ICON
     jal     DrawSpriteTint
     li      t0, RING_ICON
@@ -487,12 +705,16 @@ DrawKind:
     jr      ra
     addiu   sp, sp, 0x10
 
-; (a3 = kind): v0 = the record of the item whose icon it has
+; (a3 = kind): v0 = the record of the item whose icon it has. Changes only v0 and v1
 KindItem:
+    sltiu   v0, a3, KIND_ITEM
+    beqz    v0, @@record
+    addiu   v0, a3, -KIND_ITEM
     sll     v0, a3, 1
     li      v1, KindItems
     addu    v1, v1, v0
     lhu     v0, 0(v1)
+@@record:
     li      v1, ITEM_SIZE
     mult    v0, v1
     mflo    v0
@@ -625,6 +847,95 @@ DrawRing:
     jr      ra
     addiu   sp, sp, 0x20
 
+; (a0 = list of x << 16 | y, a1 = how many, a2 = half an icon): a small red X at each icon. s0 = hud
+DrawCrosses:
+    li      a3, CrossWays
+    li      t0, CROSS_QUADS
+; The same with any shape: a3 = for each piece a colour and 4 corners, t0 = how many pieces
+DrawShape:
+    addiu   sp, sp, -0x20
+    sw      ra, 0x1C(sp)
+    sw      a0, 0x18(sp)
+    beqz    a1, @@return
+    sw      a1, 0x14(sp)
+    sw      a3, 0x10(sp)
+    mtc1    a2, f6
+    cvt.s.w f6, f6
+    sll     v0, t0, 3
+    addu    v0, v0, t0
+    sll     v0, v0, 2                   ; 36 bytes each
+    addu    t8, a3, v0                  ; the end of the shape
+    mult    a1, t0
+    mflo    t9
+    li      v0, QUAD_WORDS
+    mult    t9, v0
+    mflo    a0
+    jal     PacketStart
+    addiu   a0, a0, 6
+    beqz    v0, @@return
+    move    t2, v0                      ; corners
+    lw      a3, 0x14(sp)
+    lw      t4, 0x18(sp)
+    sll     v1, t9, 6
+    addu    a1, v0, v1
+    li      v0, 0x1E000000              ; as in DrawRing
+    sw      v0, 0(a1)
+    li      v0, 0x50000001
+    sw      v0, 4(a1)
+    li      v0, 0x1280019C
+    sw      v0, 8(a1)
+    srl     v0, t2, 24
+    sll     v0, v0, 16
+    lui     v1, 0x1000
+    or      v0, v0, v1
+    sw      v0, 12(a1)
+    addiu   a2, a1, 16
+@@cross:
+    lh      v0, 2(t4)
+    mtc1    v0, f4
+    cvt.s.w f4, f4
+    lh      v0, 0(t4)
+    mtc1    v0, f5
+    cvt.s.w f5, f5
+    lw      t3, 0x10(sp)
+@@bar:
+    ext     v0, t2, 0, 24
+    lui     v1, 0x0100
+    or      v0, v0, v1
+    sw      v0, 0(a2)
+    li      v0, 0x04040004              ; a strip with 4 corners
+    sw      v0, 4(a2)
+    addiu   a2, a2, 8
+    lw      t5, 0(t3)
+    addiu   t3, t3, 4
+    li      t6, 4
+@@corner:
+    lwc1    f0, 0(t3)
+    lwc1    f1, 4(t3)
+    mul.s   f0, f0, f6
+    mul.s   f1, f1, f6
+    add.s   f0, f0, f4
+    add.s   f1, f1, f5
+    sw      t5, 0(t2)
+    swc1    f0, 4(t2)
+    swc1    f1, 8(t2)
+    sw      zero, 12(t2)
+    addiu   t2, t2, 16
+    addiu   t6, t6, -1
+    bnez    t6, @@corner
+    addiu   t3, t3, 8
+    bne     t3, t8, @@bar
+    nop
+    addiu   a3, a3, -1
+    bnez    a3, @@cross
+    addiu   t4, t4, 4
+    jal     PacketEnd
+    nop
+@@return:
+    lw      ra, 0x1C(sp)
+    jr      ra
+    addiu   sp, sp, 0x20
+
 ; ---- The map
 
 ; (a0 = hud, a1 = x, a2 = y, a3 = pixels of an icon, f12 = size, f13, f14 = the left and upper end of the part that is shown,
@@ -712,8 +1023,6 @@ MapSpots:
     lw      v0, 0(t0)
     li      v1, 0xBF800000
     beq     v0, v1, @@fish
-    lhu     v0, PLACE_USES(t0)
-    beqz    v0, @@next_place
     lhu     v1, PLACE_KIND(t0)
     sltiu   v0, v1, 5
     beqz    v0, @@next_place
@@ -721,6 +1030,9 @@ MapSpots:
     li      v0, PlaceKindsHere
     addu    v0, v0, v1
     lbu     a3, 0(v0)
+    jal     PlaceIcon
+    nop
+    lhu     t9, PLACE_USES(t0)          ; used up: gray
     lwc1    f0, 0(t0)
     jal     @@add
     lwc1    f1, 8(t0)
@@ -736,6 +1048,7 @@ MapSpots:
     bne     v0, t1, @@next_fish
     lwc1    f0, 4(t2)
     lwc1    f1, 8(t2)
+    li      t9, 1
     jal     @@add
     li      a3, KIND_FISH
 @@next_fish:
@@ -785,7 +1098,7 @@ MapSpots:
     jr      ra
     addiu   sp, sp, 0x60
 
-; (f0 = x, f1 = z in the room, a3 = kind): two corners. Keeps t0 to t2
+; (f0 = x, f1 = z in the room, a3 = kind, t9 = 0 for gray): two corners. Keeps t0 to t2
 @@add:
     lw      v0, 0x1C(sp)
     subu    v0, s4, v0
@@ -853,7 +1166,11 @@ MapSpots:
     li      v1, ICON_TINTS
     addu    v1, v1, v0
     lw      t6, 0(v1)
-    li      v0, 0xFF000000
+    bnez    t9, @@tinted
+    lui     v0, 0xFF00
+    li      t6, GRAY_ICON * 0x10101
+    lui     v0, 0xA000                  ; and one can see through it
+@@tinted:
     or      t6, t6, v0
     addiu   t5, t5, ICON_SPRITES
     li      v1, 12
@@ -887,7 +1204,8 @@ MapSpots:
     nop
 
 .align 4
-Ring:           .fill 36
+PlaceItems:     .fill 2*TABLES          ; by table, 0 = not added up yet
+Ring:           .fill 44
 RingActions:                            ; action, kind, clock. They start some frames before the movement itself
     .byte 0x47, KIND_GATHER
     .halfword 136
@@ -923,8 +1241,13 @@ FarmFinds:                              ; kind, first and how many u16 from SAVE
     .byte 14, 42, 5, 0
     .byte KIND_FISH, 89, 1, 0
     .byte 15, 49, 12, 28
-KindItems:                              ; herb, pickaxe, bugnet, fish, bone, map, egg, first-aid, egg, ballista, cannon, barrel bomb, mushroom, honey, seed
-    .halfword 0, 131, 114, 118, 178, 216, 552, 562, 553, 562, 558, 559, 69, 143, 130, 151
+KindItems:                              ; herb, pickaxe, bugnet, fish, the question mark of rust stones, map, egg, first-aid, egg, ballista, cannon, barrel bomb, mushroom, honey, seed
+    .halfword 0, 131, 114, 118, 178, 505, 552, 562, 553, 562, 558, 559, 69, 143, 130, 151
+KindTools:                              ; kind, how many, the items of which one is enough
+    .byte KIND_MINE, 4, 0x71, 0x72, 0x73, 0xBD
+    .byte KIND_BUGS, 4, 0x75, 0x76, 0x77, 0xBE
+    .byte KIND_SEEDS, 10, 71, 131, 132, 135, 150, 151, 152, 155, 157, 158
+    .byte 0
 PlaceKindsHere: .byte KIND_GATHER, KIND_GATHER, KIND_GATHER, KIND_MINE, KIND_BUGS
 RoomKinds:                              ; the room's own places: fishing, supplies, delivery, bed, nest, ballista, cannon, lance
     .byte 0x14, KIND_FISH, 0x15, 6, 0x1D, 7, 0x1B, 8, 0x16, 9, 0x1C, 10, 0x1E, 11, 0x1F, 12, 0, 0
@@ -961,6 +1284,34 @@ FishPlaces:                             ; room, x, z: from the rooms' own lists,
     .word 75
     .float 12050, 9750
     .word 0
+CrossWays:                              ; at the icon's lower right. Colour and 4 corners of each bar: the dark ones first
+    .word 0xFF101418
+    .float -0.11, 0.34, 0.39, -0.16, 1.21, 1.66, 1.71, 1.16
+    .word 0xFF101418
+    .float 1.71, 0.34, 1.21, -0.16, 0.39, 1.66, -0.11, 1.16
+    .word 0xFF2A2AE0
+    .float 0.13, 0.32, 0.37, 0.08, 1.23, 1.42, 1.47, 1.18
+    .word 0xFF2A2AE0
+    .float 1.47, 0.32, 1.23, 0.08, 0.37, 1.42, 0.13, 1.18
+ZzzWays:                                ; the same for three Z
+    .word 0xFFF4E4C8
+    .float -0.86, 0.35, -0.86, 0.53, -0.38, 0.35, -0.38, 0.53
+    .word 0xFFF4E4C8
+    .float -0.52, 0.44, -0.91, 0.92, -0.33, 0.44, -0.72, 0.92
+    .word 0xFFF4E4C8
+    .float -0.86, 0.83, -0.86, 1.01, -0.38, 0.83, -0.38, 1.01
+    .word 0xFFF4E4C8
+    .float -0.48, -0.36, -0.48, -0.16, 0.24, -0.36, 0.24, -0.16
+    .word 0xFFF4E4C8
+    .float 0.09, -0.26, -0.53, 0.46, 0.29, -0.26, -0.33, 0.46
+    .word 0xFFF4E4C8
+    .float -0.48, 0.36, -0.48, 0.56, 0.24, 0.36, 0.24, 0.56
+    .word 0xFFF4E4C8
+    .float 0.10, -1.18, 0.10, -0.94, 1.06, -1.18, 1.06, -0.94
+    .word 0xFFF4E4C8
+    .float 0.88, -1.06, 0.04, -0.10, 1.12, -1.06, 0.28, -0.10
+    .word 0xFFF4E4C8
+    .float 0.10, -0.22, 0.10, 0.02, 1.06, -0.22, 1.06, 0.02
 RingWays:                               ; sine and cosine, from the top on and round to the right
     .float 0.000000, -1.000000
     .float 0.195090, -0.980785

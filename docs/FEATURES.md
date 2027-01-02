@@ -1,6 +1,6 @@
 # Features
 
-All 56 features of MHF1X 1.26.0 and of MHX, its app for Android and Windows, as [on the site](https://mhf1x.vercel.app/features/). How to use them is in [the guide](GUIDE.md).
+All 56 features of MHF1X 1.26.1 and of MHX, its app for Android and Windows, as [on the site](https://mhf1x.vercel.app/features/). How to use them is in [the guide](GUIDE.md).
 
 [SOS Flares](#sos-flares) 5 · [Hunt](#hunt) 12 · [Drops](#drops) 4 · [Smith](#smith) 4 · [Town](#town) 9 · [Online](#online) 5 · [MHX Connect](#mhx-connect) 8 · [Feel](#feel) 9
 
@@ -134,7 +134,7 @@ All 56 features of MHF1X 1.26.0 and of MHX, its app for Android and Windows, as 
 <tr>
 <td width="340"><img src="../web/public/screens/live/rewards.webp" width="320" alt="Quest rewards"></td>
 <td><a id="quest-rewards"></a><b>Quest rewards</b><br>Press triangle on a quest at the counter: all it pays, for finishing it and for each broken part.
-<ul><li>A yellow line is an item you always get.</li><li>L and R change between rewards, carves, gathering and weakness.</li><li>Treasure hunts show what each number of points pays.</li></ul>
+<ul><li>A yellow line is an item you always get.</li><li>L and R change between rewards, carves, gathering and weakness.</li><li>Treasure hunts show what each number of points pays.</li><li>After the quest, Send to Item Box puts one reward or all of them into your box.</li></ul>
 <sub>In the MHF1X options: <b>System, Drop List</b></sub>
 <sub><a href="https://mhf1x.vercel.app/quests/">Quest board</a></sub>
 </td>
@@ -331,7 +331,7 @@ All 56 features of MHF1X 1.26.0 and of MHX, its app for Android and Windows, as 
 <tr>
 <td width="340"><img src="../web/public/screens/mhx.png" width="320" alt="Four games, one Play button"></td>
 <td><a id="four-games-one-play-button"></a><b>Four games, one Play button</b><br>Freedom, Freedom 2, Freedom Unite and Portable 3rd, each with all your versions. Choose your hunter's name and a server: MHX writes both into PPSSPP and starts the game.
-<ul><li>It makes MHF1X from your original ISO with one button, and can make it again or look for a new patch at any time.</li><li>Several ISOs of one game stand under Version.</li><li>Keyboard and controller work in it, F9 plays.</li><li>It changes nothing else in PPSSPP.</li></ul>
+<ul><li>It makes MHF1X with one button, from the original or from the game you have, with the settings you choose, and looks for a new patch at any time.</li><li>Several ISOs of one game stand under Version.</li><li>Keyboard and controller work in it, F9 plays.</li><li>It changes nothing else in PPSSPP.</li></ul>
 <sub><a href="https://mhf1x.vercel.app/mhx/">Get MHX</a></sub>
 </td>
 </tr>

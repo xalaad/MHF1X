@@ -26,7 +26,11 @@ B_STILL         equ 76                  ; and for how many frames
 B_AGE           equ 80                  ; frames since the list was made
 B_STAMP         equ 84                  ; when the service's list came, in microseconds
 B_FAR           equ 88                  ; B_MARK for later: the flare's server has to be set in PPSSPP first
-B_BYTES         equ 100
+B_GONE          equ 100                 ; so many frames the game has had another menu than our board
+B_RUNS          equ 104                 ; what was chosen: 1 waits, 2 runs. The poster of one that runs can have left it and wait with
+                                        ; a new one: both have the same mark
+B_BYTES         equ 108
+BOARD_GONE      equ 10
 ; Private worlds and passwords (private.asm)
 WORLD_SECRET    equ 4                   ; as WORLD_PRIVATE in net.asm
 SECRET_SIZE     equ 20                  ; two bytes a letter, 8 at most
@@ -62,15 +66,16 @@ BR_PLACES       equ 6
 BR_SOS          equ 7                   ; u8: 1 a flare
 BR_WORLD        equ 8
 BR_HALL         equ 9
-BR_KEY          equ 40                  ; u16: tells it from the others
+BR_KEY          equ 62                  ; u16: tells it from the others
 BR_COUNTED      equ 10                  ; u8: the game itself keeps the flare up to date
 BR_LOCKED       equ 11                  ; u8: it takes a password
 BR_INFO         equ 12                  ; in BoardQuests, or 0
 BR_LEFT         equ 16                  ; u16: seconds, or NO_TIME
 BR_AGE          equ 18                  ; u16: of a flare, seconds
 BR_HOST         equ 20                  ; of a flare: its server,
+BR_HOST_ROOM    equ 22
 BR_NAME         equ 42                  ; and who calls
-BR_TEXT         equ 20                  ; the room of each
+BR_TEXT         equ 20                  ; the room of a name
 BR_NAMES        equ 64                  ; who hunts, the host first: BR_HUNTER each, empty behind the last
 BR_HUNTER       equ 16
 BR_SIZE         equ (BR_NAMES + 4*BR_HUNTER)
@@ -78,7 +83,7 @@ NO_TIME         equ 0xFFFF
 BOARD_LATE      equ 600
 BOARD_MOST      equ 48
 BOARD_UNKNOWN   equ 3
-BOARD_KEPT      equ 4096                ; bytes of the service's list
+BOARD_KEPT      equ RP_IN_ROOM                ; bytes of the service's list
 ; In BoardQuests
 BQ_STARS        equ 2
 BQ_RANK         equ 3
@@ -91,9 +96,11 @@ BQ_SIZE         equ 20
 BOARD_EVERY     equ 2000000             ; it is asked for again, if report.asm does not wait for news anyway
 BOARD_FIND      equ 12000000            ; so long the quest is looked for in its hall
 BOARD_JOIN      equ 30000000
+BOARD_FULL      equ 12000000            ; the party is full: after this a hunter who dropped out would have made room
 BOARD_ROWS      equ 4
 BOARD_STEP      equ 44
 BOARD_LIST_W    equ 222                 ; the paper is beside it
+BOARD_WHERE     equ 30                  ; so many letters of host, world and hall fit in a row
 BOARD_HERE_X    equ (DROPS_X + BOARD_LIST_W + 6)
 BOARD_NOTE_Y    equ 184
 BOARD_BAR_X     equ (DROPS_X + BOARD_LIST_W - 11)  ; the scroll bar, if there are more quests than rows
@@ -195,11 +202,17 @@ BoardFrame:
     lw      s1, lo(MENU_PTR)(v0)
     lui     v0, hi(SCENE_PTR)
     lw      s3, lo(SCENE_PTR)(v0)
+    jal     ScreensForget
+    nop
+    jal     BoardLost
+    nop
     jal     HallsPlace
     nop
     jal     VillageFrame
     nop
     jal     MenuFrame
+    nop
+    jal     RejoinReturn
     nop
     jal     ToastFrame
     nop
@@ -219,6 +232,40 @@ BoardFrame:
     lw      ra, 0x1C(sp)
     jr      ra
     addiu   sp, sp, 0x20
+
+; The game can close its board without us, as when the quest is cancelled while the hunter still reads that he is in it. Without
+; this, ours would go on with that quest the next time the board is opened. s1 = menu, s2 = Board
+BoardLost:
+    lw      v0, B_OPEN(s2)
+    beqz    v0, @@fine
+    lui     v0, hi(SAVE_PTR)
+    lw      v0, lo(SAVE_PTR)(v0)
+    beqz    v0, @@fine
+    nop
+    lbu     v0, SAVE_ROOM(v0)       ; elsewhere there is no menu to look at
+    li      v1, ROOM_HALL
+    beq     v0, v1, @@look
+    li      v1, ROOM_VILLAGE
+    bne     v0, v1, @@fine
+    nop
+@@look:
+    beqz    s1, @@fine
+    nop
+    lw      v0, 0(s1)
+    li      v1, MENU_BOARD
+    beq     v0, v1, @@fine
+    lw      v0, B_GONE(s2)
+    addiu   v0, v0, 1
+    sltiu   v1, v0, BOARD_GONE
+    bnez    v1, @@return
+    sw      v0, B_GONE(s2)
+    j       ScreensClose
+    sw      zero, B_GONE(s2)
+@@fine:
+    sw      zero, B_GONE(s2)
+@@return:
+    jr      ra
+    nop
 
 ; (a0 = function): the scene goes on with it. s3 = scene
 BoardScene:
@@ -478,6 +525,17 @@ BoardFinds:
     sltu    v0, v1, v0
     bnez    v0, @@gone
     nop
+    lw      v0, B_RUNS(s2)
+    xori    v0, v0, 2
+    bnez    v0, @@posted
+    nop
+    jal     BoardResolve
+    nop
+    jal     BoardHunter
+    nop
+    bnez    v0, @@found
+    move    s0, v0
+@@posted:
     jal     BoardPosted
     nop
     bltz    v0, @@runs
@@ -493,35 +551,30 @@ BoardFinds:
 @@runs:
     jal     BoardResolve            ; of a flare from another server we have only the quest: this server's list knows the rest
     nop
-    ; somebody of the hall who is in that quest
-    lui     v0, hi(NETWORK_PTR)
-    lw      s0, lo(NETWORK_PTR)(v0)
-    lb      t1, MEMBER_COUNT(s0)
-    addiu   t2, s0, HALL_MEMBERS
-@@member:
-    blez    t1, BoardNext
-    lbu     v0, MEMBER_STATE(t2)
-    li      v1, MEMBER_LEAVING
-    bne     v0, v1, @@next
+    jal     BoardHunter
     nop
-    addiu   a0, t2, MEMBER_PARTY
-    jal     ReportMark
+    beqz    v0, BoardNext
+    move    s0, v0
+    lw      v0, B_RUNS(s2)
+    xori    v0, v0, 1
+    bnez    v0, @@found
     nop
-    lw      v1, B_MARK(s2)
-    beq     v0, v1, @@found
-@@next:
-    addiu   t1, t1, -1
-    b       @@member
-    addiu   t2, t2, MEMBER_SIZE
+    jal     PosterWaits             ; we want the one that waits, and have not heard of it yet
+    addiu   a0, s0, MEMBER_PARTY
+    bnez    v0, BoardNext
+    nop
 @@found:
     li      a0, LateParty
-    addiu   a1, t2, MEMBER_PARTY
+    addiu   a1, s0, MEMBER_PARTY
     jal     CopyBytes
     li      a2, 6
     li      v0, 1
     li      v1, Late
-    sw      v0, LT_WANT(v1)
+    sw      zero, LT_WELCOME(v1)    ; one from the last search would lead into a hunt that may be over
     sw      zero, LT_REFUSED(v1)
+    sw      zero, LT_WAITS(v1)
+    sw      zero, LT_NO(v1)
+    sw      v0, LT_WANT(v1)
     li      v0, 4
     sw      v0, B_PHASE(s2)
     jal     SystemTimeLow
@@ -536,6 +589,61 @@ BoardFinds:
     li      t1, 0
     b       BoardNext
     nop
+
+; v0 = somebody of the hall who is in the hunt B_MARK, or 0
+BoardHunter:
+    move    t9, ra
+    lui     v0, hi(NETWORK_PTR)
+    lw      t2, lo(NETWORK_PTR)(v0)
+    lb      t1, MEMBER_COUNT(t2)
+    addiu   t2, t2, HALL_MEMBERS
+@@member:
+    blez    t1, @@none
+    lbu     v0, MEMBER_STATE(t2)
+    li      v1, MEMBER_LEAVING
+    bne     v0, v1, @@next
+    nop
+    jal     ReportMark
+    addiu   a0, t2, MEMBER_PARTY
+    lw      v1, B_MARK(s2)
+    beq     v0, v1, @@found
+@@next:
+    addiu   t1, t1, -1
+    b       @@member
+    addiu   t2, t2, MEMBER_SIZE
+@@none:
+    li      t2, 0
+@@found:
+    jr      t9
+    move    v0, t2
+
+; (a0 = an address): v0 = 1 if that hunter is in the hall and not on a hunt. Keeps all but v1, a1, a2
+PosterWaits:
+    lui     v1, hi(NETWORK_PTR)
+    lw      v1, lo(NETWORK_PTR)(v1)
+    lb      a1, MEMBER_COUNT(v1)
+    addiu   v1, v1, HALL_MEMBERS
+@@member:
+    blez    a1, @@none
+    lhu     v0, 0(v1)
+    lhu     a2, 0(a0)
+    bne     v0, a2, @@next
+    lhu     v0, 2(v1)
+    lhu     a2, 2(a0)
+    bne     v0, a2, @@next
+    lhu     v0, 4(v1)
+    lhu     a2, 4(a0)
+    bne     v0, a2, @@next
+    lbu     v0, MEMBER_STATE(v1)
+    jr      ra
+    sltiu   v0, v0, MEMBER_LEAVING
+@@next:
+    addiu   a1, a1, -1
+    b       @@member
+    addiu   v1, v1, MEMBER_SIZE
+@@none:
+    jr      ra
+    li      v0, 0
 
 ; v0 = 1: the hunter does something else by now, out of the hall or with another quest, so the search is over
 BoardStrays:
@@ -600,6 +708,35 @@ BoardResolve:
     jr      ra
     addiu   sp, sp, 0x10
 
+; For late.asm: v0 = 1 if no menu keeps the hunter from asking those inside, or from going there. If it is only the card, that is
+; closed first when the invitation has come. s0 = Late, s3 = menu
+BoardLets:
+    addiu   sp, sp, -0x10
+    sw      ra, 0x0C(sp)
+    lw      v0, 0(s3)
+    beqz    v0, @@return
+    li      v1, MENU_BOARD
+    bne     v0, v1, @@no
+    nop
+    li      t0, Board
+    lw      v0, B_PHASE(t0)
+    li      v1, 4
+    bne     v0, v1, @@no
+    lw      v0, B_OPEN(t0)
+    bnez    v0, @@no
+    lw      v0, LT_WELCOME(s0)
+    beqz    v0, @@return
+    li      v0, GAME_BOARD
+    jal     CloseGameBoard
+    addu    a0, s3, v0
+@@no:
+    li      v0, 1
+@@return:
+    sltiu   v0, v0, 1               ; those who come here with 0 may
+    lw      ra, 0x0C(sp)
+    jr      ra
+    addiu   sp, sp, 0x10
+
 ; 4: late.asm asks those inside
 BoardJoins:
     addiu   sp, sp, -0x10
@@ -615,15 +752,34 @@ BoardJoins:
     bnez    v0, BoardNext
     nop
     li      v1, Late
+    lw      t0, LT_NO(v1)
+    sw      t0, 0x04(sp)
     lw      v0, LT_REFUSED(v1)
     sw      v0, 0x08(sp)
     bnez    v0, @@over
+    li      v0, NO_LATE
+    beq     t0, v0, @@over
     nop
     jal     SystemTimeLow
     nop
+    li      v1, Late
+    lw      t0, LT_WAITS(v1)
+    beqz    t0, @@next
+    nop
+    sw      v0, B_START(s2)         ; others come in before us
+    sw      zero, LT_NO(v1)
+@@next:
+    sw      zero, LT_WAITS(v1)
     lw      v1, B_START(s2)
     subu    v0, v0, v1
-    li      v1, BOARD_JOIN
+    lw      t0, 0x04(sp)
+    li      v1, NO_FULL
+    beq     t0, v1, @@limit
+    nop
+    li      v1, BOARD_JOIN - BOARD_FULL
+@@limit:
+    li      t0, BOARD_FULL
+    addu    v1, v1, t0
     sltu    v0, v1, v0
     beqz    v0, BoardNext
     nop
@@ -635,8 +791,20 @@ BoardJoins:
     sw      zero, 0(v0)
     sw      zero, 4(v0)
     sw      zero, B_PHASE(s2)
+    lw      v1, 0x04(sp)
+    li      a0, ToastLate
+    li      a1, ToastLateSub
+    li      v0, NO_LATE
+    beq     v1, v0, @@why
+    nop
+    li      a0, ToastNoRoom
+    li      a1, ToastNoRoomSub
+    li      v0, NO_FULL
+    beq     v1, v0, @@why
+    nop
     li      a0, ToastBusy
     li      a1, ToastBusySub
+@@why:
     lw      v0, 0x08(sp)
     beqz    v0, @@say
     nop
@@ -651,9 +819,14 @@ BoardJoins:
 ; v0 = 1: the hunter stands in the online hall and has nothing open
 BoardReady:
     lw      v0, 0(s1)
+    li      v1, MENU_BOARD          ; only the card: nothing of a board is open
+    beq     v0, v1, @@scene
+    nop
     bnez    v0, @@no
     lbu     v0, MENU_BUSY(s1)
     bnez    v0, @@no
+    nop
+@@scene:
     lw      v0, SC_RUNS+8(s3)
     li      v1, SceneNormal
     bne     v0, v1, @@no
@@ -765,6 +938,26 @@ BoardRun:
 @@travel:
     jal     BoardCard
     nop
+    ; In the hall, where it looks for the quest or asks to be let in, the hunter has opened the board again and can stop that here.
+    ; Without him it goes on behind the card (BoardReady, BoardLets)
+    lw      v0, B_PHASE(s2)
+    sltiu   v0, v0, 3
+    bnez    v0, @@return
+    lui     v0, hi(SAVE_PTR)
+    jal     GetButtons
+    lw      a0, lo(SAVE_PTR)(v0)
+    andi    v0, v0, BUTTON_CIRCLE
+    beqz    v0, @@return
+    nop
+    li      v1, Late
+    sw      zero, LT_WANT(v1)
+    sw      zero, LT_WELCOME(v1)
+    sw      zero, LT_REFUSED(v1)
+    sw      zero, B_PHASE(s2)
+    jal     CloseGameBoard
+    move    a0, s0
+    jal     MenuSound
+    li      a2, SOUND_BACK
     b       @@return
     nop
 @@game:
@@ -883,7 +1076,9 @@ BoardScreen:
     jal     SystemTimeLow
     nop
     lw      v1, B_CLOCK(s2)
-    beqz    v1, @@ask
+    beqz    v1, @@ask               ; just opened
+    li      a0, 2
+    li      a0, 1
     subu    v1, v0, v1
     li      t0, BOARD_EVERY
     sltu    v1, v1, t0
@@ -892,8 +1087,7 @@ BoardScreen:
     li      v1, Report
     ori     v0, v0, 1               ; 0 means never
     sw      v0, B_CLOCK(s2)
-    li      v0, 1
-    sw      v0, RP_ASK(v1)
+    sw      a0, RP_ASK(v1)
 @@asked:
     lui     v0, hi(SAVE_PTR)
     jal     GetButtons
@@ -1087,6 +1281,11 @@ BoardInput:
     or      v1, v1, t0
 @@marked:
     sw      v1, B_MARK(s2)
+    lbu     v1, BR_STAGE(v0)
+    xori    v1, v1, 1
+    sltiu   v1, v1, 1
+    addiu   v1, v1, 1
+    sw      v1, B_RUNS(s2)
     lbu     v1, BR_WORLD(v0)
     sw      v1, B_WORLD(s2)
     lbu     v1, BR_HALL(v0)
@@ -1186,7 +1385,7 @@ BoardGuide:
     li      a0, CatLine             ; the list is made again in between
     addiu   a1, v0, BR_HOST
     jal     CopyBytes
-    li      a2, BR_TEXT
+    li      a2, BR_HOST_ROOM
     jal     CatLoad
     nop
     beqz    v0, @@failed
@@ -1380,6 +1579,10 @@ BoardRead:
 @@record:
     beqz    s5, @@service
     nop
+    jal     PosterWaits             ; the game keeps the quest in its list when its poster has gone on the hunt: the service has that
+    move    a0, s0                  ; one, as running, and the board had it twice
+    beqz    v0, @@left
+    nop
     jal     ReportMark
     move    a0, s0
     sh      v0, BR_MARK(s1)
@@ -1500,6 +1703,11 @@ BoardQuest:
     sh      v0, BR_QUEST(s1)
     jal     BoardStageOf
     nop
+    lbu     v0, BR_STAGE(s1)        ; the two of one poster have the same mark
+    sll     v0, v0, 15
+    lhu     v1, BR_KEY(s1)
+    xor     v0, v0, v1
+    sh      v0, BR_KEY(s1)
     jal     BoardNumber
     li      a1, 10
     sb      v0, BR_HUNTERS(s1)
@@ -1612,9 +1820,9 @@ BoardFlare:
     jr      ra
     addiu   sp, sp, 0x10
 
-; (a0 = from, a1 = to, BR_TEXT long): a word; a0 = behind it. A name may have spaces
+; (a0 = from, a1 = to, BR_HOST_ROOM long): a word; a0 = behind it. A name may have spaces
 BoardCopy:
-    li      t1, BR_TEXT - 1
+    li      t1, BR_HOST_ROOM - 1
     b       BoardCopies
     li      t2, 0x20
 ; The same up to a comma: a name in a row of them
@@ -1684,7 +1892,9 @@ BoardPartyNames:
     sw      s3, 0x18(sp)
     sw      s4, 0x14(sp)
     sw      s5, 0x10(sp)
+    jal     PosterWaits
     move    s3, a0
+    sw      v0, 0x0C(sp)
     li      s4, 0
     addiu   s5, s1, BR_NAMES
 @@pass:                                 ; first who posted it, then the others
@@ -1698,6 +1908,11 @@ BoardPartyNames:
     jal     RpSame
     addiu   a0, t9, MEMBER_PARTY
     beqz    v0, @@other
+    lbu     v0, MEMBER_STATE(t9)
+    sltiu   v0, v0, MEMBER_LEAVING
+    lw      v1, 0x0C(sp)
+    sltu    v0, v0, v1
+    bnez    v0, @@other             ; still in the hunt that its poster has left
     nop
     jal     RpSame
     move    a0, t9
@@ -1773,6 +1988,10 @@ BoardMatch:
     lhu     v1, BR_QUEST(t0)
     bne     v0, v1, @@skip
     nop
+    jal     BoardSameParty          ; a hall can have that quest twice
+    nop
+    beqz    v0, @@skip
+    lw      t0, 0x14(sp)
     lhu     v0, BR_MARK(s1)
     sh      v0, BR_MARK(t0)
     lhu     v0, BR_LEFT(s1)
@@ -1804,8 +2023,50 @@ BoardMatch:
     jr      ra
     addiu   sp, sp, 0x20
 
+; (t0 = a flare, s1 = a quest): v0 = 1 if it can be its quest: as many free places and the same hunters. Those of a flare from
+; outside the game are not known, and of BoardLooks only the place is given: then any is right
+BoardSameParty:
+    li      v0, BoardLooks
+    beq     t0, v0, @@same
+    lbu     v0, BR_NAMES(t0)
+    beqz    v0, @@same
+    lbu     t1, BR_PLACES(t0)
+    lbu     t2, BR_HUNTERS(t0)
+    subu    t1, t1, t2
+    lbu     t2, BR_PLACES(s1)
+    lbu     t3, BR_HUNTERS(s1)
+    subu    t2, t2, t3
+    bne     t1, t2, @@other
+    li      t1, 4
+    addiu   t2, t0, BR_NAMES
+    addiu   t3, s1, BR_NAMES
+@@name:
+    move    t4, t2
+    move    t5, t3
+@@letter:
+    lbu     v0, 0(t4)
+    lbu     v1, 0(t5)
+    bne     v0, v1, @@other
+    addiu   t4, t4, 1
+    bnez    v0, @@letter
+    addiu   t5, t5, 1
+    addiu   t2, t2, BR_HUNTER
+    addiu   t1, t1, -1
+    bnez    t1, @@name
+    addiu   t3, t3, BR_HUNTER
+@@same:
+    jr      ra
+    li      v0, 1
+@@other:
+    jr      ra
+    li      v0, 0
+
 ; (a0 = a posted quest's record): v0 = how many of the hall belong to it
 BoardParty:
+    move    t9, ra
+    jal     PosterWaits
+    nop
+    move    t8, v0                  ; then nobody who still is in the hunt that its poster has left
     lui     v0, hi(NETWORK_PTR)
     lw      t0, lo(NETWORK_PTR)(v0)
     lb      t1, MEMBER_COUNT(t0)
@@ -1823,13 +2084,16 @@ BoardParty:
     lhu     t2, MEMBER_PARTY+4(t0)
     lhu     t3, 4(a0)
     bne     t2, t3, @@next
-    nop
-    addiu   v0, v0, 1
+    lbu     t2, MEMBER_STATE(t0)
+    sltiu   t2, t2, MEMBER_LEAVING
+    sltu    t2, t2, t8
+    xori    t2, t2, 1
+    addu    v0, v0, t2
 @@next:
     b       @@member
     addiu   t0, t0, MEMBER_SIZE
 @@return:
-    jr      ra
+    jr      t9
     nop
 
 ; Takes the one at s1 into the list, if it belongs to the tab. (a0 = 1: also a quest that we do not know)
@@ -1984,8 +2248,14 @@ BoardCard:
     li      a1, 100
     li      a2, 104
     li      a3, 280
-    jal     BoardBox
+    lw      v0, B_PHASE(s2)
+    sltiu   v0, v0, 3
+    bnez    v0, @@box
     li      t0, 54
+    li      t0, 72                  ; the button too
+@@box:
+    jal     BoardBox
+    nop
     li      a0, 14
     jal     SetTextSize
     li      a1, 16
@@ -2011,6 +2281,15 @@ BoardCard:
 @@only:
     jal     BoardText
     li      t4, C_LIGHT
+    lw      v0, B_PHASE(s2)
+    sltiu   v0, v0, 3
+    bnez    v0, @@drawn
+    li      a1, 314                 ; at the right end
+    li      a2, 150
+    li      a3, KeysStop
+    jal     DrawColoured
+    li      t4, C_WHITE
+@@drawn:
     jal     BoardDrawEnd
     nop
     lw      s1, 0x14(sp)
@@ -2221,9 +2500,25 @@ DrawBoard:
     jal     BoardText
     li      t4, C_ORANGE
 @@no_stars:
+    jal     BoardPlace
+    nop
+    li      t0, BoardLine
+    lbu     v0, BR_LOCKED(s4)
+    lbu     v1, BR_WORLD(s4)
+    xori    v1, v1, WORLD_CLOSED
+    sltiu   v1, v1, 1
+    and     v0, v0, v1
+    lbu     v1, BR_NAMES(s4)
+    beqz    v1, @@where
+    sb      zero, BOARD_WHERE(t0)   ; the end of a long server: the question has it in full
+    bnezl   v0, @@where             ; beside "Code + Password" only the host has room
+    addiu   t0, s4, BR_NAMES
+@@where:
     li      a1, DROPS_X + 14
-    jal     BoardWhere
     addiu   a2, s5, 15
+    li      a3, FormatText
+    jal     BoardText
+    li      t4, C_GREEN
     lbu     v0, BR_LOCKED(s4)
     lbu     v1, BR_WORLD(s4)
     xori    v1, v1, WORLD_CLOSED
@@ -2411,7 +2706,7 @@ BoardInfo:
     jr      ra
     addu    v0, v0, v1
 
-; (a1 = x, a2 = y), s4 = quest: its world, hall and server
+; (a1 = x, a2 = y), s4 = quest: its host, world, hall and server
 BoardWhere:
     addiu   sp, sp, -0x20
     sw      ra, 0x1C(sp)
@@ -2429,7 +2724,7 @@ BoardWhere:
     jr      ra
     addiu   sp, sp, 0x20
 
-; s4 = quest: into BoardLine. The server only if it is not ours, which is said above
+; s4 = quest: into BoardLine. The server only if it is not ours, which is said above; the host if the name is known
 BoardPlace:
     addiu   sp, sp, -0x10
     sw      ra, 0x0C(sp)
@@ -2457,6 +2752,26 @@ BoardPlace:
     lbu     a3, BR_HALL(s4)
     addiu   a3, a3, 0x41
     addiu   t0, s4, BR_HOST
+    addiu   t2, s4, BR_NAMES
+    lbu     v0, 0(t2)
+    bnez    v0, @@host
+    lbu     v0, BR_SOS(s4)
+    beqz    v0, @@print
+    addiu   t2, s4, BR_NAME         ; called from outside the game: who called
+    lbu     v0, 0(t2)
+    beqz    v0, @@print
+    nop
+@@host:
+    move    t1, t0
+    move    t0, a3
+    move    a3, a2
+    move    a2, t2
+    li      v0, FormatWhere
+    li      v1, FormatHost
+    beql    a1, v0, @@print
+    move    a1, v1
+    li      a1, FormatHostOn
+@@print:
     li      a0, BoardLine
     jal     Sprintf
     nop
@@ -2666,6 +2981,7 @@ BoardState:
 
 .align 4
 Board:          .fill B_BYTES
+ScreensRoom:    .word -1                ; where the hunter was in the last frame
 BoardStyle:     .word 0, 0, 0
 BoardPhases:    .word 0, BoardLeaves, BoardEnters, BoardFinds, BoardJoins
 BoardWorlds:    .word TextPublic, TextLowRank, TextHighRank, TextEvents, TextPrivate, TextPrivate
@@ -2709,6 +3025,8 @@ FormatFlares:   .asciiz "SOS %d"
 FormatHereOn:   .asciiz "You: %s %c, %s"
 FormatHereOnly: .asciiz "You: %s %c"
 FormatWhereOn:  .asciiz "%s %c, %s"
+FormatHost:     .asciiz "%s, %s %c"
+FormatHostOn:   .asciiz "%s, %s %c, %s"
 FormatClock:    .asciiz "%02d:%02d"
 FormatWhere:    .asciiz "%s %c"
 FormatPlaces:   .asciiz "%d/%d"
@@ -2738,6 +3056,7 @@ KeysBoard:      .asciiz "~B01 Join  ~B02 Drops  ~B00 Back"
 KeysAsk:        .asciiz "~B01 Yes  ~B00 No"
 KeysAskFar:     .asciiz "~B01 Yes, show me the way  ~B00 No"
 KeysEmpty:      .asciiz "~B00 Back"
+KeysStop:       .asciiz "~B00 Stop"
 .align 4
 
 .include "board_paper.asm"

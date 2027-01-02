@@ -1,5 +1,6 @@
 ; Loading: the game's queue of files makes one step per frame, so each piece of at most 128 KB waits two frames or more,
-; mostly for the next frame and not for the disc. Here it goes on for as long as a frame has room for it.
+; mostly for the next frame and not for the disc. Here it goes on for as long as a frame has room for it. Not while hunters hunt
+; together: a frame that takes longer there comes late for everybody, and a newcomer is loaded in the middle of it.
 
 FILES_LONGEST   equ 12000               ; microseconds per frame
 FILES_WAIT      equ 200                 ; before asking again whether a piece is there
@@ -11,6 +12,17 @@ FilesFrame:
     sw      s0, 0x18(sp)
     sw      s1, 0x14(sp)
     move    s0, a0
+    li      t0, LINK
+    lbu     v0, LK_STATE(t0)
+    li      v1, 4
+    bne     v0, v1, @@goes
+    lbu     v0, LK_OWN(t0)
+    addu    v0, v0, t0
+    lbu     v0, LK_PEER(v0)
+    li      v1, 3
+    beq     v0, v1, @@done          ; we play. On the way in, or between two areas, the others do not wait for our frames
+    nop
+@@goes:
     jal     SystemTimeLow
     nop
     move    s1, v0

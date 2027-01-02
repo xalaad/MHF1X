@@ -166,14 +166,26 @@ ReportFrame:
     lw      v0, RP_STEP(s0)
     beqz    v0, @@free
     lw      v0, RP_SERVER(s0)
-    bnez    v0, @@return
+    lw      v1, RP_ASK(s0)
+    bnez    v0, @@listens
     sw      zero, RP_ASK(s0)
     jal     RpClose                 ; the network or the server has changed: ask anew
     nop
     b       @@return
     sw      zero, RP_STEP(s0)
+@@listens:                              ; for news: the connection can be dead, and would be for RP_NEWS_WAIT
+    li      v0, 2
+    bne     v0, v1, @@return
+    nop
+    b       @@ask
+    sw      zero, RP_FOR(s0)
 @@free:
     lw      v0, RP_ASK(s0)
+    addiu   v1, v0, -2
+    bnez    v1, @@wanted
+    nop
+    sw      zero, RP_FOR(s0)
+@@wanted:
     bnez    v0, @@ask
     sw      zero, RP_ASK(s0)
     jal     ReportPolls
@@ -330,6 +342,9 @@ ReportLook:
     sh      v0, RN_QUEST(t0)
     sb      zero, RN_STAGE(t0)
     ; who belongs to it: t2, t3, t4 is the address of its poster
+    jal     PosterWaits
+    move    a0, t1
+    move    t8, v0                  ; then nobody who still is in the hunt that its poster has left
     lb      t5, MEMBER_COUNT(s1)
     addiu   t6, s1, HALL_MEMBERS
     li      t7, 0
@@ -341,8 +356,11 @@ ReportLook:
     bne     v0, t3, @@other
     lhu     v0, MEMBER_PARTY+4(t6)
     bne     v0, t4, @@other
-    nop
-    addiu   t7, t7, 1
+    lbu     v0, MEMBER_STATE(t6)
+    sltiu   v0, v0, MEMBER_LEAVING
+    sltu    v0, v0, t8
+    xori    v0, v0, 1
+    addu    t7, t7, v0
 @@other:
     addiu   t5, t5, -1
     b       @@member
@@ -457,6 +475,9 @@ RpNaming:
     nop
     beqz    v0, @@end
     addiu   s3, v0, MEMBER_PARTY
+    jal     PosterWaits
+    move    a0, s3
+    sw      v0, 0x0C(sp)
 @@pass:                                 ; first who posted it, then the others
     lb      t8, MEMBER_COUNT(s1)
     addiu   t9, s1, HALL_MEMBERS
@@ -466,6 +487,11 @@ RpNaming:
     jal     RpSame
     addiu   a0, t9, MEMBER_PARTY
     beqz    v0, @@other
+    lbu     v0, MEMBER_STATE(t9)
+    sltiu   v0, v0, MEMBER_LEAVING
+    lw      v1, 0x0C(sp)
+    sltu    v0, v0, v1
+    bnez    v0, @@other             ; still in the hunt that its poster has left
     nop
     jal     RpSame
     move    a0, t9
@@ -558,6 +584,10 @@ RpSame:
 RpNameOf:
     lhu     v0, 0(a0)
     beqz    v0, @@return            ; not known yet
+    nop
+    li      v0, RpNames + 48
+    sltu    v0, s5, v0
+    beqz    v0, @@return            ; four have room
     nop
     addiu   sp, sp, -0x10
     sw      ra, 0x0C(sp)
@@ -791,8 +821,13 @@ RpWrite:
     li      a2, RpNoServer
 @@get:
     li      a3, RpSince             ; of another server we know nothing yet
+    li      v0, BoardKept           ; and a list that was too old is gone: without this the service would wait for news first
+    lbu     v0, 0(v0)
+    beqz    v0, @@anew
     lw      v0, RP_FOR(s0)
     beq     v0, a2, @@since
+    nop
+@@anew:
     li      v1, 0x30
     sb      v1, 0(a3)
     sb      zero, 1(a3)
@@ -828,7 +863,12 @@ RpWrite:
     addiu   a0, v0, MEMBER_PARTY
     jal     ReportMark
     nop
-    move    t0, v0
+    sw      v0, 0x08(sp)
+    li      a0, PingOwn
+    jal     ReportMark
+    nop
+    move    t2, v0
+    lw      t0, 0x08(sp)
     li      a0, RpBody
     li      a1, RpFlareText
     lw      a2, RP_SERVER(s0)
@@ -1006,6 +1046,8 @@ RpReceive:
 @@all:
     li      a0, RpIn
     lw      v1, RP_LENGTH(s0)
+    sltiu   v0, v1, 13              ; closed without an answer: the last one is still there
+    bnez    v0, RpFail
     addu    v1, v1, a0
     sb      zero, 0(v1)
     lbu     v0, 9(a0)               ; HTTP/1.1 200
@@ -1093,6 +1135,7 @@ RpFail:
     jal     RpClose
     nop
     sw      zero, RP_STEP(s0)
+    sw      zero, RP_IP(s0)         ; asked for again: it may be wrong, or have moved
     lw      v0, RP_JOB(s0)
     li      v1, 2
     beq     v0, v1, @@board
@@ -1409,7 +1452,7 @@ RpInsideText:   .asciiz "quest"
 RpOverText:     .asciiz "over"
 RpPlaceText:    .asciiz "{\"game\":\"F1\",\"server\":\"%s\",\"hall\":\"%s\",\"mark\":\"%04x\",\"by\":\"%04x\",\"stage\":\"%s\""
 RpQuestText:    .asciiz ",\"quest\":%d,\"hunters\":%d,\"size\":%d,\"left\":%d,\"names\":[%s],\"locked\":%s,\"keep\":30}"
-RpFlareText:    .asciiz "{\"game\":\"F1\",\"server\":\"%s\",\"hall\":\"%s\",\"mark\":\"%04x\",\"on\":%s,\"mod\":\"" + MOD_VERSION + "\",\"name\":\""
+RpFlareText:    .asciiz "{\"game\":\"F1\",\"server\":\"%s\",\"hall\":\"%s\",\"mark\":\"%04x\",\"on\":%s,\"by\":\"%04x\",\"mod\":\"" + MOD_VERSION + "\",\"name\":\""
 RpTrue:         .asciiz "true"
 RpFalse:        .asciiz "false"
 RpNoServer:     .asciiz "-"

@@ -1,32 +1,32 @@
 # Testing
 
-Everything MHF1X does, from patching the game to hunting together: **58 of 87** tests passed. Last change on January 1, 2027.
+Everything MHF1X does, from patching the game to hunting together: **65 of 96** tests passed. Last change on January 2, 2027.
 
 [As a page to tick off](https://mhf1x.vercel.app/testing/) · [Something does not work](https://github.com/xalaad/MHF1X/issues) · [Patch your game](https://mhf1x.vercel.app/patcher/) · [What comes next](ROADMAP.md) · [Changelog](../CHANGELOG.md)
 
 | | Passed | |
 |---|---|---|
 | [Patch and start](#patch-and-start) | 4 of 4 | Offline |
-| [MHF1X Options](#mhf1x-options) | 3 of 4 | Offline |
+| [MHF1X Options](#mhf1x-options) | 3 of 5 | Offline |
 | [In a hunt](#in-a-hunt) | 8 of 12 | Offline |
 | [Controls, camera and 60 FPS](#controls-camera-and-60-fps) | 5 of 8 | Offline |
 | [Drop list](#drop-list) | 2 of 4 | Offline |
-| [Village and hall](#village-and-hall) | 5 of 6 | Offline |
+| [Village and hall](#village-and-hall) | 7 of 8 | Offline |
 | [Kokoto Farm](#kokoto-farm) | 3 of 3 | Offline |
 | [Smith, wishlist and armor sets](#smith-wishlist-and-armor-sets) | 2 of 3 | Offline |
 | [Quests](#quests) | 0 of 4 | Offline |
 | [Going online](#going-online) | 5 of 5 | Online |
-| [Hunting together](#hunting-together) | 4 of 6 | Online |
-| [Quest boards and joining](#quest-boards-and-joining) | 5 of 8 | Online |
+| [Hunting together](#hunting-together) | 7 of 9 | Online |
+| [Quest boards and joining](#quest-boards-and-joining) | 7 of 10 | Online |
 | [Private worlds](#private-worlds) | 2 of 3 | Online |
 | [SOS Flares](#sos-flares) | 6 of 8 | Online |
-| [MHX, the app for the phone and the PC](#mhx-the-app-for-the-phone-and-the-pc) | 4 of 9 | Online |
+| [MHX, the app for the phone and the PC](#mhx-the-app-for-the-phone-and-the-pc) | 4 of 10 | Online |
 
 ## Offline
 
 ### Patch and start
 
-4 of 4 passed. Needs your own unmodified ISO (USA, ULUS-10084).
+4 of 4 passed. Needs your own ISO (USA, ULUS-10084), the original or one with MHF1X.
 
 - [x] **1. Patch your original ISO and save the new game.**<br>
   It finishes with MHF1X in the name of the file. An ISO that was patched before is refused, with the reason.<br>
@@ -43,7 +43,7 @@ Everything MHF1X does, from patching the game to hunting together: **58 of 87** 
 
 ### MHF1X Options
 
-3 of 4 passed.
+3 of 5 passed.
 
 - [x] **1. Press START in the village, in the Gathering Hall and in a quest, and open MHF1X Options.**<br>
   The same screen everywhere: Monster, Display, Camera, Controls, Items, Online, Town and System.<br>
@@ -54,7 +54,10 @@ Everything MHF1X does, from patching the game to hunting together: **58 of 87** 
 - [x] **3. Change two options, close PPSSPP and start the game again.**<br>
   They are still changed.<br>
   <sub>Passed with 1.25.0 (PC), January 1, 2027 · [`options-kept`](https://mhf1x.vercel.app/testing/#options)</sub>
-- [ ] **4. Switch every option off, one after the other.**<br>
+- [ ] **4. On the title screen open Options, go up to MHF1X Options, and change one before you load your save.**<br>
+  The screen is the one from the START menu, and the change is there in the game.<br>
+  <sub>To test · [`options-title`](https://mhf1x.vercel.app/testing/#options)</sub>
+- [ ] **5. Switch every option off, one after the other.**<br>
   Its display or function is gone, and the game's own is untouched.<br>
   <sub>To test · [`options-off`](https://mhf1x.vercel.app/testing/#options)</sub>
 
@@ -147,7 +150,7 @@ Everything MHF1X does, from patching the game to hunting together: **58 of 87** 
 
 ### Village and hall
 
-5 of 6 passed.
+7 of 8 passed.
 
 - [x] **1. Open the item box in the village and the one in the hall.**<br>
   The same boxes as in your house, and weapon and armor change at once.<br>
@@ -155,16 +158,22 @@ Everything MHF1X does, from patching the game to hunting together: **58 of 87** 
 - [x] **2. Save the pouch as an item set, use some items, and load the set.**<br>
   The pouch is full again, and nothing is lost.<br>
   <sub>Passed with 1.21.6 (PC), December 31, 2026 · [`town-sets`](https://mhf1x.vercel.app/testing/#town)</sub>
-- [ ] **3. Put items on the last page of the box, save, close the game and load.**<br>
+- [x] **3. At the hall's item box choose Combine and make one, then all.**<br>
+  It uses only what is in the box, and the result goes into the box. The pouch stays as it is, and a full box refuses.<br>
+  <sub>Passed with 1.26.1 (PC), January 1, 2027 · [`town-combine`](https://mhf1x.vercel.app/testing/#town)</sub>
+- [x] **4. Finish a quest. On the reward screen choose Send to Item Box and send one item with X, then the rest with triangle.**<br>
+  The items are in the box, and nothing is lost. With a full box, what does not fit stays on the screen.<br>
+  <sub>Passed with 1.26.1 (PC), January 2, 2027 · [`town-rewards`](https://mhf1x.vercel.app/testing/#town)</sub>
+- [ ] **5. Put items on the last page of the box, save, close the game and load.**<br>
   They are still there.<br>
   <sub>To test · [`town-pages`](https://mhf1x.vercel.app/testing/#town)</sub>
-- [x] **4. Order a meal in the kitchen.**<br>
+- [x] **6. Order a meal in the kitchen.**<br>
   Meal Forecast shows the effect before you eat, and that is the one you get.<br>
   <sub>Passed with 1.21.6 (PC), December 31, 2026 · [`town-meal`](https://mhf1x.vercel.app/testing/#town)</sub>
-- [x] **5. Hire a cat.**<br>
+- [x] **7. Hire a cat.**<br>
   Its Felyne skills and their chance are beside it.<br>
   <sub>Passed with 1.21.6 (PC), December 31, 2026 · [`town-cats`](https://mhf1x.vercel.app/testing/#town)</sub>
-- [x] **6. Eat at a long table in the hall, then hunt.**<br>
+- [x] **8. Eat at a long table in the hall, then hunt.**<br>
   Health, stamina and the skill are as after a normal meal.<br>
   <sub>Passed with 1.21.6 (PC), December 31, 2026 · [`town-hall-kitchen`](https://mhf1x.vercel.app/testing/#town)</sub>
 
@@ -237,30 +246,39 @@ Everything MHF1X does, from patching the game to hunting together: **58 of 87** 
 
 ### Hunting together
 
-4 of 6 passed. At least two hunters, both with this version.
+7 of 9 passed. At least two hunters, both with this version.
 
 - [x] **1. Walk in a circle in the hall.**<br>
   The other one sees a circle.<br>
   <sub>Passed with 1.23.0 (Phone and PC), December 31, 2026 · [`together-hall`](https://mhf1x.vercel.app/testing/#together)</sub>
-- [x] **2. Finish a hunt with two hunters, one on a phone and one on a PC.**<br>
+- [x] **2. Leave the hall, look at the list of halls, and come back.**<br>
+  The others see you again, and you see them.<br>
+  <sub>Passed with 1.26.1 (PC), January 1, 2027 · [`together-back`](https://mhf1x.vercel.app/testing/#together)</sub>
+- [x] **3. Finish a hunt with two hunters, one on a phone and one on a PC.**<br>
   Monsters are at the same place on both, and both get the rewards.<br>
   <sub>Passed with 1.24.0 (Phone and PC), December 31, 2026 · [`together-two`](https://mhf1x.vercel.app/testing/#together)</sub>
-- [x] **3. Kill a small monster on each device.**<br>
+- [x] **4. Kill a small monster on each device.**<br>
   It dies at the same place on both.<br>
   <sub>Passed with 1.24.0 (Phone and PC), December 31, 2026 · [`together-small`](https://mhf1x.vercel.app/testing/#together)</sub>
-- [ ] **4. Finish a hunt with three or four hunters.**<br>
+- [x] **5. Three hunters go through all areas of the volcano, together and each alone.**<br>
+  Monsters have the same health and lead the same way for everybody, and nobody is stuck between two areas.<br>
+  <sub>Passed with 1.26.1 (PC), January 1, 2027 · [`together-areas`](https://mhf1x.vercel.app/testing/#together)</sub>
+- [ ] **6. Finish a hunt with three or four hunters.**<br>
   Everybody sees the same monsters, health and names, and nobody is disconnected.<br>
   <sub>To test · [`together-four`](https://mhf1x.vercel.app/testing/#together)</sub>
-- [x] **5. Change weapon and armor at the hall's box.**<br>
+- [x] **7. Change weapon and armor at the hall's box.**<br>
   The others see it a moment later.<br>
-  <sub>Passed with 1.23.0 (PC), December 31, 2026 · [`together-gear`](https://mhf1x.vercel.app/testing/#together)</sub>
-- [ ] **6. Hunt with somebody who has the original game.**<br>
+  <sub>Passed with 1.26.1 (PC), January 1, 2027 · [`together-gear`](https://mhf1x.vercel.app/testing/#together)</sub>
+- [x] **8. Three hunters change weapon and armor at the hall's box at the same time, while one leaves the hall and comes back.**<br>
+  Nobody's game freezes, and in the end everybody looks the same on every device.<br>
+  <sub>Passed with 1.26.1 (PC), January 1, 2027 · [`together-gear-all`](https://mhf1x.vercel.app/testing/#together)</sub>
+- [ ] **9. Hunt with somebody who has the original game.**<br>
   The hunt works. They only don't have what the mod adds.<br>
   <sub>To test · [`together-original`](https://mhf1x.vercel.app/testing/#together)</sub>
 
 ### Quest boards and joining
 
-5 of 8 passed. At least two hunters.
+7 of 10 passed. At least two hunters.
 
 - [x] **1. Open the board beside the village elder.**<br>
   Every open quest of the server, with its paper, drops, hunters and time left.<br>
@@ -273,17 +291,23 @@ Everything MHF1X does, from patching the game to hunting together: **58 of 87** 
   <sub>Passed with 1.25.0 (PC), January 1, 2027 · [`board-join`](https://mhf1x.vercel.app/testing/#board)</sub>
 - [x] **4. Join a hunt that is running.**<br>
   You start at the camp with the host's time left. Dead monsters are dead, and the others as hurt as they are.<br>
-  <sub>Passed with 1.25.0 (PC), January 1, 2027 · [`board-middle`](https://mhf1x.vercel.app/testing/#board)</sub>
-- [ ] **5. With two hunters in the hunt already, a third and a fourth join in the middle.**<br>
+  <sub>Passed with 1.26.1 (PC), January 1, 2027 · [`board-middle`](https://mhf1x.vercel.app/testing/#board)</sub>
+- [x] **5. Two hunters join a running hunt at the same moment.**<br>
+  Both come in, one after the other. The second one needs about half a minute.<br>
+  <sub>Passed with 1.26.1 (PC), January 1, 2027 · [`board-middle-two`](https://mhf1x.vercel.app/testing/#board)</sub>
+- [x] **6. Faint while somebody joins, and once more after that.**<br>
+  You wake up at the camp, the newcomer comes in, and everybody counts the same faints.<br>
+  <sub>Passed with 1.26.1 (PC), January 1, 2027 · [`board-middle-faint`](https://mhf1x.vercel.app/testing/#board)</sub>
+- [ ] **7. With two hunters in the hunt already, a third and a fourth join in the middle.**<br>
   All four see each other, and the monsters are the same for all.<br>
   <sub>To test · [`board-middle-four`](https://mhf1x.vercel.app/testing/#board)</sub>
-- [ ] **6. Phone joins the PC in the middle of a hunt, then the PC joins the phone.**<br>
+- [ ] **8. Phone joins the PC in the middle of a hunt, then the PC joins the phone.**<br>
   It works in both directions.<br>
   <sub>To test · [`board-both-ways`](https://mhf1x.vercel.app/testing/#board)</sub>
-- [ ] **7. Try to join in the last 10 minutes.**<br>
+- [ ] **9. Try to join in the last 10 minutes.**<br>
   The board says that it is closed.<br>
   <sub>To test · [`board-last`](https://mhf1x.vercel.app/testing/#board)</sub>
-- [x] **8. Post a quest with a password.**<br>
+- [x] **10. Post a quest with a password.**<br>
   The board shows that it has one. Only the right password lets you in, also in the middle of the hunt.<br>
   <sub>Passed with 1.25.0 (PC), January 1, 2027 · [`board-password`](https://mhf1x.vercel.app/testing/#board)</sub>
 
@@ -332,7 +356,7 @@ Everything MHF1X does, from patching the game to hunting together: **58 of 87** 
 
 ### MHX, the app for the phone and the PC
 
-4 of 9 passed. Android 8 or newer, Windows 10 or 11.
+4 of 10 passed. Android 8 or newer, Windows 10 or 11.
 
 - [ ] **1. Install the new MHX.apk over the old one.**<br>
   Your name, folders and servers are kept.<br>
@@ -340,25 +364,28 @@ Everything MHF1X does, from patching the game to hunting together: **58 of 87** 
 - [x] **2. On the phone: open the folder with your original ISO and press Get MHF1X.**<br>
   The new game is made beside it, and starts.<br>
   <sub>Passed with 1.4 (Phone), January 1, 2027 · [`mhx-phone-patch`](https://mhf1x.vercel.app/testing/#mhx)</sub>
-- [x] **3. On the phone: choose a server and press Play.**<br>
+- [ ] **3. On the phone or the PC: make the new game from one that has MHF1X already, and change a setting before you start.**<br>
+  The game starts with this setting, and what you change in the game later stays.<br>
+  <sub>To test · [`mhx-patch-again`](https://mhf1x.vercel.app/testing/#mhx)</sub>
+- [x] **4. On the phone: choose a server and press Play.**<br>
   PPSSPP starts the game with this server and your name.<br>
   <sub>Passed with 1.4 (Phone), January 1, 2027 · [`mhx-phone-play`](https://mhf1x.vercel.app/testing/#mhx)</sub>
-- [ ] **4. On the phone: switch its own server on, and join from another device.**<br>
+- [ ] **5. On the phone: switch its own server on, and join from another device.**<br>
   Both hunt together, in the Wi-Fi and on the hotspot.<br>
   <sub>To test · [`mhx-phone-host`](https://mhf1x.vercel.app/testing/#mhx)</sub>
-- [x] **5. On the PC: press Get MHF1X.**<br>
+- [x] **6. On the PC: press Get MHF1X.**<br>
   The new game is made from your original, and the cover stays the game's own.<br>
   <sub>Passed with 1.4 (PC), January 1, 2027 · [`mhx-pc-patch`](https://mhf1x.vercel.app/testing/#mhx)</sub>
-- [x] **6. On the PC: choose a server and press Play.**<br>
+- [x] **7. On the PC: choose a server and press Play.**<br>
   PPSSPP starts the game with this server and your name.<br>
   <sub>Passed with 1.4 (PC), January 1, 2027 · [`mhx-pc-play`](https://mhf1x.vercel.app/testing/#mhx)</sub>
-- [ ] **7. PC on the cable, phone in the Wi-Fi of the same router: switch the PC's server on.**<br>
+- [ ] **8. PC on the cable, phone in the Wi-Fi of the same router: switch the PC's server on.**<br>
   The phone finds it.<br>
   <sub>To test · [`mhx-pc-cable`](https://mhf1x.vercel.app/testing/#mhx)</sub>
-- [ ] **8. PC without any network: let it open its own Wi-Fi.**<br>
+- [ ] **9. PC without any network: let it open its own Wi-Fi.**<br>
   The phone joins with the name and password shown, and both hunt together.<br>
   <sub>To test · [`mhx-pc-wifi`](https://mhf1x.vercel.app/testing/#mhx)</sub>
-- [ ] **9. Open MHX, then press the button that checks again in Settings.**<br>
+- [ ] **10. Open MHX, then press the button that checks again in Settings.**<br>
   It says which MHX and which MHF1X are the newest. When there is a newer MHX, a button on the first page says so and loads it.<br>
   <sub>To test, new in 1.5 · [`mhx-newer`](https://mhf1x.vercel.app/testing/#mhx)</sub>
 

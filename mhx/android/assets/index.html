@@ -86,6 +86,8 @@ main.come > *, main.come .play > * > * { animation: come .34s cubic-bezier(.2, .
 .flare.hunt { border-left-color: var(--jade); } .flare.hunt > svg { color: var(--jade); }
 .flare b, .flare small { display: block; } .flare .free { text-align: right; } .flare .slots { justify-content: flex-end; }
 .none { padding: 30px 20px; text-align: center; } .none svg { width: 60px; height: 60px; color: #a8774f; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips .pick { width: auto; min-height: 44px; padding: 6px 14px; }
+.tune { display: grid; gap: 8px; padding: 10px 0; border-bottom: 1px solid #3a5a3c; } .tune.mine b { color: var(--amber, #f0e35a); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .g { color: var(--bad); }
 .hall { border-top: 1px solid #ffffff1f; padding-top: 8px; }
 .slots { display: flex; gap: 3px; margin: 5px 0; } .slots i { width: 13px; height: 12px; background: #2b4a33; } .slots i { transition: background .4s; } .slots i.on { background: var(--jade); }
@@ -145,6 +147,7 @@ const ICONS = {
   bin: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5", check: "M5 13l4.500 4.500L19 7", cross: "M7 7l10 10M17 7L7 17", next: "M9 6l6 6-6 6", disc: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4", user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-5 4-6 8-6s7 1 8 6",
   shield: "M12 3l8 3v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6zM9 12l2 2 4-4", github: "M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" };
 const TABS = [["play", "Play"], ["online", "Online"], ["sos", "SOS"], ["near", "Nearby"], ["set", "Settings"]];
+let options = null, plan = null; // the mod's settings, and the game that is about to be made
 let s = null, tab = "play", last = "", name = null, onShade = null;
 const send = (what, more) => MHX.send(JSON.stringify({ do: what, ...more }));
 
@@ -249,11 +252,11 @@ function openGame() {
   open(() => {
     const g = game(), state = modState(g), mine = newestCopy(g), first = g.key === "F1";
     const check = h("button.btn.wide", { disabled: Boolean(s.checking), on: () => send("check") }, icon("fresh"), s.checking ? "Checking…" : "Check for a new patch");
-    const copies = g.copies.map((c) => sure === c.uri ? h("div.panel", null, h("b", null, `Delete ${c.file}?`), h("br"), h("small", null, s.original ? "Your original and your saves stay. You can make it again here." : "Your saves stay. Without your original ISO you cannot make it again here."), h("div.row", null, h("button.btn.grow", { on: () => { sure = null; redraw(); } }, "Keep"), h("button.btn.grow", { on: () => { sure = null; send("delete", { value: c.uri }); redraw(); } }, icon("bin"), "Delete")))
+    const copies = g.copies.map((c) => sure === c.uri ? h("div.panel", null, h("b", null, `Delete ${c.file}?`), h("br"), h("small", null, s.original ? "Your original and your saves stay. You can make it again here." : "Your saves stay. Without an ISO of the game you cannot make it again here."), h("div.row", null, h("button.btn.grow", { on: () => { sure = null; redraw(); } }, "Keep"), h("button.btn.grow", { on: () => { sure = null; send("delete", { value: c.uri }); redraw(); } }, icon("bin"), "Delete")))
       : h("div.copy", { "data-on": String(c.uri === g.copy) }, h("button.take", { "aria-pressed": String(c.uri === g.copy), on: () => { g.copy = c.uri; send("copy", { value: c.uri }); redraw(); } }, h("span.dot"), h("span.grow", null, h("b", null, c.original ? "Original" : c.title), h("small.cut", null, c.file), h("small.cut", null, "In " + c.place))), c.made ? h("button.bin", { "aria-label": "Delete " + c.file, on: () => { sure = c.uri; redraw(); } }, icon("bin")) : null));
     return [h("h1", null, g.title),
       first && state ? h("div.panel.brown", null, h("div.row", null, h("span.tile", null, icon(state === "new" ? "check" : "hammer")), h("div.grow", null, h("b", null, state === "new" ? mine.title : `MHF1X ${s.newest}`), h("br"), h("small", null, state === "new" ? "You have the newest one." : state === "old" ? `New. You have ${mine.title}.` : "The mod, made from your own ISO.")))
-        , s.original ? h(`button.btn.wide${state === "new" ? "" : ".go"}`, { on: openPlan }, icon(state === "new" ? "fresh" : "hammer"), { none: "Patch my game", old: "Update my game", new: "Patch it again" }[state]) : h("p.bad", null, "Your original ISO (USA) is in none of your folders. MHX needs it to make the game."), check) : first ? h("div.panel.brown", null, h("b", null, "MHF1X"), h("br"), h("small", null, s.checking ? "Asking for the newest patch." : "The website does not answer. Is this phone online?"), check) : null,
+        , s.source ? h(`button.btn.wide${state === "new" ? "" : ".go"}`, { on: openPlan }, icon(state === "new" ? "fresh" : "hammer"), { none: "Patch my game", old: "Update my game", new: "Patch it again" }[state]) : h("p.bad", null, "MHX needs an ISO of the game (USA) in one of your folders: the original, or one with MHF1X."), check) : first ? h("div.panel.brown", null, h("b", null, "MHF1X"), h("br"), h("small", null, s.checking ? "Asking for the newest patch." : "The website does not answer. Is this phone online?"), check) : null,
       h("h2", null, copies.length ? "Which one do you play?" : "No game yet"), ...copies,
       copies.length ? null : h("p.dim", null, `Open the folder with ${g.title}.`),
       h("button.btn.wide", { on: () => send("folder") }, icon("folder"), "Open another folder"),
@@ -264,8 +267,8 @@ function openGame() {
 function patchRow(state) {
   const fresh = state === "none" || state === "old";
   const title = { none: `Get MHF1X ${s.newest}`, old: `Update to MHF1X ${s.newest}`, new: "Patch it again" }[state] || "MHF1X";
-  const about = !state ? (s.checking ? "Asking for the newest patch" : "The website does not answer") : !s.original ? "Needs your original ISO (USA)" : fresh ? "Made from your original ISO" : `You have the newest, ${s.newest}`;
-  return h("div.mod", null, h(`button.card${fresh ? ".new" : ""}`, { on: () => (!state ? send("check") : s.original ? openPlan() : openGame()) }, h("span.tile", null, icon("hammer")), h("span.grow", null, h("b", null, title), h("small", null, about)), fresh ? h("span.badge", null, "New") : null),
+  const about = !state ? (s.checking ? "Asking for the newest patch" : "The website does not answer") : !s.source ? "Needs your ISO of the game (USA)" : fresh ? (s.original ? "Made from your original ISO" : "Made from the game you have") : `You have the newest, ${s.newest}`;
+  return h("div.mod", null, h(`button.card${fresh ? ".new" : ""}`, { on: () => (!state ? send("check") : s.source ? openPlan() : openGame()) }, h("span.tile", null, icon("hammer")), h("span.grow", null, h("b", null, title), h("small", null, about)), fresh ? h("span.badge", null, "New") : null),
     h(`button.btn${s.checking ? ".turning" : ""}`, { "aria-label": "Check for a new patch", on: () => send("check") }, icon("fresh")));
 }
 /** Only while there is a newer MHX than this one. */
@@ -273,25 +276,59 @@ function appRow() {
   return s.app ? h("button.card.new", { on: () => send("getapp") }, h("span.tile", null, icon("news")), h("span.grow", null, h("b", null, `MHX ${s.app} is out`), h("small", null, "Load it and open it: your settings stay")), h("span.badge", null, "New")) : null;
 }
 /** What will happen, before it does. */
-function openPlan() {
-  let keep = false;
+function openPlan() { plan = { keep: false }; planFrom(s.source); drawPlan(); }
+/** The game it is made from. Settings that were chosen for it are chosen again. */
+function planFrom(uri) {
+  plan.from = uri;
+  const had = game().copies.find((c) => c.uri === uri)?.settings;
+  plan.values = options ? [...options.values] : null;
+  if (options && had) for (const g of options.groups) for (const o of g.settings) if (had[o.id] < o.options.length) plan.values[o.id] = had[o.id];
+}
+const tuned = () => plan.values.filter((v, i) => v !== options.values[i]).length;
+const tunedText = () => (tuned() ? `${tuned()} changed` : "Defaults");
+const fromText = (c) => (c.original ? "The original game" : "Has " + c.title);
+function drawPlan() {
   open(() => {
-    const g = game(), from = g.copies.find((c) => c.uri === s.original), to = `MHF1X_v${s.newest}.iso`, mine = newestCopy(g), folder = s.folders.find((f) => f.uri === s.into);
-    if (!from) return [h("p", null, "Your original ISO is gone. Open its folder."), h("button.btn.wide", { on: shut }, "Close")];
-    const old = mine && mine.made && mine.file !== to && /^MHF1X_v[\d.]+\.iso$/.test(mine.file) ? mine : null, again = g.copies.find((c) => c.file === to);
+    const g = game(), from = g.copies.find((c) => c.uri === plan.from), to = `MHF1X_v${s.newest}.iso`, mine = newestCopy(g), folder = s.folders.find((f) => f.uri === s.into);
+    if (!from) return [h("p", null, "That ISO is gone. Open its folder."), h("button.btn.wide", { on: shut }, "Close")];
+    if (options && !plan.values) planFrom(plan.from);
+    const old = mine && mine.made && mine.file !== to && /^MHF1X_v[\d.]+\.iso$/.test(mine.file) ? mine : null, again = g.copies.find((c) => c.file === to), sources = g.copies.filter((c) => c.original || c.again);
     return [h("h1", null, again ? "Patch it again" : mine ? "Update your game" : "Patch your game"),
-      h("div.flow", null, h("div", null, h("small", null, "Your original"), h("b", null, from.file), h("small", null, "stays as it is")), icon("next"), h("div", null, h("small", null, "New"), h("b", null, to), h("small.jade", null, "every part checked"))),
-      h("button.card", { on: () => openInto(openPlan) }, h("span.tile.dark", null, icon("folder")), h("span.grow", null, h("small", null, "It goes to"), h("b.cut", null, folder ? folder.name : from.place)), icon("next")),
+      h("div.flow", null, h("div", null, h("small", null, "From"), h("b", null, from.file), h("small.jade", null, fromText(from))), icon("next"), h("div", null, h("small", null, "New"), h("b", null, to), h("small.jade", null, "every part checked"))),
+      sources.length > 1 ? h("button.card", { on: openFrom }, h("span.tile.dark", null, icon("disc")), h("span.grow", null, h("small", null, "Made from"), h("b.cut", null, fromText(from))), icon("next")) : null,
+      h("button.card", { on: () => openInto(drawPlan) }, h("span.tile.dark", null, icon("folder")), h("span.grow", null, h("small", null, "It goes to"), h("b.cut", null, folder ? folder.name : from.place)), icon("next")),
+      plan.values ? h("button.card", { on: () => openTune(0) }, h("span.tile.dark", null, icon("set")), h("span.grow", null, h("small", null, "Settings"), h("b.cut", null, tunedText()), h("small", null, tuned() ? "They replace what you have set in the game" : "What you have set in the game stays")), icon("next")) : null,
       again ? h("p", null, "The ", h("b", null, to), " that is there now is replaced.") : null,
-      old ? h("div.row", null, h("div.grow", null, h("b", null, "Delete the old version"), h("br"), h("small", null, `${old.file}, when the new one is ready`)), h("button.switch", { role: "switch", "aria-checked": String(!keep), "aria-label": "Delete the old version", on: () => { keep = !keep; redraw(); } })) : null,
+      old ? h("div.row", null, h("div.grow", null, h("b", null, "Delete the old version"), h("br"), h("small", null, `${old.file}, when the new one is ready`)), h("button.switch", { role: "switch", "aria-checked": String(!plan.keep), "aria-label": "Delete the old version", on: () => { plan.keep = !plan.keep; redraw(); } })) : null,
       h("p.dim", null, "Your saves stay. Close PPSSPP first, and keep MHX open. It needs 750 MB."),
-      h("button.btn.go.wide.big", { on: () => { shut(); send("make", { value: old && !keep ? old.uri : "" }); } }, icon("hammer"), "Start"),
+      h("button.btn.go.wide.big", { on: () => { shut(); send("make", { value: old && !plan.keep ? old.uri : "", from: from.uri, settings: plan.values }); } }, icon("hammer"), "Start"),
       h("button.btn.wide", { on: openGame }, "Back")];
+  });
+}
+function openFrom() {
+  open(() => [h("h2", null, "Which game is it made from?"), h("p.dim", null, "The new game is the same from each of them."),
+    ...game().copies.filter((c) => c.original || c.again).map((c) => h("button.pick", { "aria-pressed": String(c.uri === plan.from), on: () => { planFrom(c.uri); drawPlan(); } }, h("span.grow", null, h("b", null, fromText(c)), h("br"), h("small", null, `${c.file}, in ${c.place}`)))),
+    h("button.btn.wide", { on: drawPlan }, "Back")]);
+}
+/** The settings of the mod, in the groups they have in the game. */
+function openTune(at) {
+  open(() => {
+    const group = options.groups[at], set = (o, v) => { plan.values[o.id] = v; redraw(); };
+    return [h("h1", null, "Settings"),
+      h("div.chips", null, options.groups.map((g, i) => h("button.pick", { "aria-pressed": String(i === at), on: () => openTune(i) }, g.name))),
+      h("p.dim", null, group.about),
+      ...group.settings.map((o) => {
+        const v = plan.values[o.id], on = o.options.indexOf("On"), simple = o.options.length === 2 && on >= 0, text = h("div.grow", null, h("b", null, o.name), h("br"), h("small", null, o.help));
+        return h(`div.tune${v !== options.values[o.id] ? ".mine" : ""}`, null, simple ? h("div.row", null, text, h("button.switch", { role: "switch", "aria-checked": String(v === on), "aria-label": o.name, on: () => set(o, 1 - v) }))
+          : [text, h("div.chips", { role: "group", "aria-label": o.name }, o.options.map((name, i) => h("button.pick", { "aria-pressed": String(i === v), on: () => set(o, i) }, name)))]);
+      }),
+      h("button.btn.go.wide.big", { on: drawPlan }, "Done"),
+      h("button.btn.wide", { disabled: !tuned(), on: () => { plan.values = [...options.values]; redraw(); } }, "Reset to defaults")];
   });
 }
 function openInto(then) {
   const pick = (value) => { s.into = value; send("into", { value }); then(); };
-  open(() => [h("h2", null, "Where do new games go?"), ...[["", "Beside your original", ""], ...s.folders.map((f) => [f.uri, f.name, "Open to MHX"])].map(([value, name, more]) => h("button.pick", { "aria-pressed": String(value === s.into), on: () => pick(value) }, h("span.grow", null, h("b", null, name), more ? h("small", null, "  " + more) : null))),
+  open(() => [h("h2", null, "Where do new games go?"), ...[["", "Beside the game it is made from", ""], ...s.folders.map((f) => [f.uri, f.name, "Open to MHX"])].map(([value, name, more]) => h("button.pick", { "aria-pressed": String(value === s.into), on: () => pick(value) }, h("span.grow", null, h("b", null, name), more ? h("small", null, "  " + more) : null))),
     h("button.btn.wide", { on: () => send("folder") }, icon("plus"), "Open another folder"), h("button.btn.wide", { on: then }, "Back")]);
 }
 /** The servers that are worth it, without leaving the page. */
@@ -520,6 +557,7 @@ for (let i = 0; i < 9; i++) { const e = h("i"); e.style.cssText = `left:${(i * 3
 function show(what, value) {
   if (what === "state") { s = value; if (s.making >= 0 && !forged) { forged = { step: s.step, percent: s.making }; drawForge(); } draw(); return; }
   if (what === "quests") { quests = value || []; return; }
+  if (what === "options") { options = value; return; }
   if (what === "go") { if (onShade) shut(); if (tab !== value) go(value); return; }
   if (what === "flare") { if (tab !== "sos") go("sos"); openFlare(value); return; }
   if (what === "making" || what === "made") { forged = value; drawForge(); if (what === "made") send("tick"); return; }

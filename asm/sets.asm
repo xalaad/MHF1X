@@ -1,4 +1,4 @@
-; Item sets: a sixth row in the menu of the item box. A set remembers what is in the pouch. Loading
+; Item sets: a row in the menu of the item box, after Combine (box_combine.asm). A set remembers what is in the pouch. Loading
 ; it puts everything else into the box and takes out what is missing. The sets are in a file of
 ; their own, so the game's save stays as it is.
 
@@ -19,9 +19,26 @@ LOAD_WRONG      equ 3
 BoxMenuHook:
     li      v0, SetsOpen
     sw      zero, 0(v0)
+    li      v0, BoxRowAt
+    sw      a1, 0(v0)
+    li      t0, BOX_MENU_ROWS + 2*5
+    li      a3, 5
+    li      v0, ExtraState
+    lw      v0, 0(v0)
+    bgez    v0, @@combine           ; box_combine.asm is not there
+    li      v0, TEXT_BOX_COMBINE
+    sh      v0, 0(t0)
+    addiu   t0, t0, 2
+    addiu   a3, a3, 1
+@@combine:
     li      v0, SettingValues
     lbu     v0, OPT_SETS(v0)
-    addiu   a3, v0, 5
+    beqz    v0, @@sets
+    li      v0, TEXT_SETS
+    sh      v0, 0(t0)
+    addiu   a3, a3, 1
+@@sets:
+    addiu   v0, a3, -5
     li      v1, BOX_MENU
     sh      a3, 0x12(v1)            ; rows, and the window's height
     sll     v0, v0, 4
@@ -35,8 +52,14 @@ BoxMenuHook:
 ; (a0 = texts, a1 = id): the texts of the rows of a window in a town
 BoxTextHook:
     li      v0, TEXT_SETS
+    beq     a1, v0, @@sets
+    li      v0, TEXT_BOX_COMBINE
     bne     a1, v0, @@game
     nop
+    li      v0, TextBoxCombine
+    jr      ra
+    nop
+@@sets:
     li      v0, TextSets
     jr      ra
     nop
@@ -44,8 +67,28 @@ BoxTextHook:
     j       GetLobbyText
     nop
 
-; Once a frame while the sixth row is open. s2 = menu, s0 = buttons
+; v0 = 1 if the open row is Combine. Uses only v0 and v1
+BoxIsCombine:
+    lui     v0, hi(BoxRowAt)
+    lw      v0, lo(BoxRowAt)(v0)
+    lbu     v0, 0(v0)
+    sll     v0, v0, 1
+    li      v1, BOX_MENU_ROWS
+    addu    v0, v0, v1
+    lhu     v0, 0(v0)
+    xori    v0, v0, TEXT_BOX_COMBINE
+    jr      ra
+    sltiu   v0, v0, 1
+
+; Once a frame while a row of ours is open. s2 = menu, s0 = buttons
 SetsInput:
+    jal     BoxIsCombine
+    nop
+    beqz    v0, @@sets
+    nop
+    j       BoxCombineInput
+    nop
+@@sets:
     addiu   sp, sp, -0x20
     sw      s0, 0x1C(sp)
     sw      s1, 0x18(sp)
@@ -532,6 +575,13 @@ WriteSets:
 ; Once a frame, in the place of the box's own pages
 ; In the function: s0 = hud, s1 = font, s2 = item of the set, s3 = line, s4 = the set
 SetsDraw:
+    jal     BoxIsCombine
+    nop
+    beqz    v0, @@sets
+    nop
+    j       BoxCombineDraw
+    nop
+@@sets:
     addiu   sp, sp, -0x40
     sw      s0, 0x3C(sp)
     sw      s1, 0x38(sp)
@@ -798,6 +848,7 @@ SetsOpen:       .word 0
                 .word 0             ; SETS_MODE_AT
                 .word TextSetsHelp  ; SETS_TEXT_AT
 SetsRead:       .word 0
+BoxRowAt:       .word 0             ; where the game has the row of the box's menu
 SetsFile:       .ascii "MH1S"
 Sets:           .fill SET_TOTAL*SET_BYTES
 LoadTexts:      .word TextSetsLoaded, TextSetsShort, TextSetsFull, TextSetsWrong
@@ -817,6 +868,7 @@ SetItemsWindow:
     .halfword 160, SET_ITEMS_Y, 298, 14, SET_ITEMS_X, 34
 
 TextSets:       .asciiz "Item Sets"
+TextBoxCombine: .asciiz "Combine"
 FormatSet:      .asciiz "Set %d"
 FormatSetItems: .asciiz "%2d items"
 TextNoItems:    .asciiz "Empty"

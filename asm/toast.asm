@@ -2,31 +2,41 @@
 ; some seconds, one after the other. ToastFrame notices what is new, ToastAdd takes any other. To add one: its texts and a call.
 
 TOAST_MOST      equ 4                   ; in the queue
-TOAST_X         equ 90
-TOAST_Y         equ 58
-TOAST_W         equ 300
-TOAST_H         equ 52
-TOAST_TIME      equ 3200000             ; microseconds
+TOAST_X         equ 114
+TOAST_H_TIMED   equ 62                  ; with the time left
+TOAST_Y         equ (272 - TOAST_H_TIMED)/2     ; in the middle of the screen, across and down
+TOAST_W         equ 252
+TOAST_H         equ 46
+TOAST_TIME      equ 2800000             ; microseconds
 TOAST_SLIDE     equ 12                  ; pixels that it comes from above
-TOAST_TITLE_W   equ 20
+TOAST_TITLE_W   equ 16
 ; One of them
 TT_GOOD         equ 0                   ; 1: yellow with a bright sound, 0: orange with a low one
 TT_TITLE        equ 4
 TT_SUB          equ 48
-TT_SIZE         equ 100
+TT_TIMED        equ 100                 ; 1: below it how long the hunt still goes on
+TT_SIZE         equ 104
 ; Toast
 TO_COUNT        equ 0
 TO_START        equ 4                   ; when the first one was shown, 0 = not yet
 TO_TOLD         equ 8                   ; what was so in the last frame: RP_SOS_TOLD,
 TO_STATE        equ 12                  ; the network's state,
-TO_GUEST        equ 16                  ; LT_GUEST
+TO_GUEST        equ 16                  ; 1: we are in a hunt that ran already, and said so,
 TO_PHASE        equ 20                  ; and B_PHASE
 TO_WAIT         equ 24                  ; frames until the party is looked at again
 TO_KNOWN        equ 28                  ; 1: ToastWas is filled
-TO_BYTES        equ 32
+TO_LOST         equ 32                  ; per place: who lost the connection there, as in TH_MARK
+TO_MAKES        equ 48                  ; 1: we have said that one is on the way back
+TO_SINCE        equ 52                  ; since when we are in this hall without a quest, 0 = we are not
+TO_BYTES        equ 56
+TOAST_QUIET     equ 6000000             ; whoever comes into a hall hears about its quests one after the other: they are not new
+HUD_LINES       equ 0x6AC               ; the game's own messages, in the middle of the screen too:
+HUD_LINE        equ 0x24                ; u8 each, not 0 = on the screen
+HUD_LINES_MOST  equ 20
 ; A hunter of the party
 TH_MARK         equ 0
 TH_NAME         equ 4
+TH_PLACE        equ 19                  ; u8, in a hunt
 TH_SIZE         equ 20
 TH_MOST         equ 3
 
@@ -50,6 +60,7 @@ ToastAdd:
     li      s0, Toasts
     addu    s0, s0, v0
     sw      t1, TT_GOOD(s0)
+    sw      zero, TT_TIMED(s0)
     move    a1, a0
     jal     Sprintf
     addiu   a0, s0, TT_TITLE
@@ -63,6 +74,51 @@ ToastAdd:
     lw      ra, 0x1C(sp)
     jr      ra
     addiu   sp, sp, 0x20
+
+; The one that was just added gets the time left, if we hunt
+ToastTimed:
+    li      v0, LINK
+    lbu     v0, LK_STATE(v0)
+    li      v1, 4
+    bne     v0, v1, @@return
+    nop
+    li      v0, Toast
+    lw      v0, TO_COUNT(v0)
+    beqz    v0, @@return
+    li      v1, TT_SIZE
+    mult    v0, v1
+    mflo    v0
+    li      v1, Toasts - TT_SIZE
+    addu    v1, v1, v0
+    li      v0, 1
+    sw      v0, TT_TIMED(v1)
+@@return:
+    jr      ra
+    nop
+
+; (a1 = "Time limit: 50 min."): a quest begins. In a hunt that ran already the limit says nothing, and its pop-up has the time left
+ToastBegins:
+    li      v0, Late
+    lw      v0, LT_JOINED(v0)
+    beqz    v0, @@begins
+    nop
+    jr      ra
+    nop
+@@begins:
+    move    a3, a1
+    li      a0, FormatText
+    li      a1, FormatText
+    li      a2, ToastBeginsText
+    j       ToastAdd
+    li      t1, 1
+
+; (a1 = "Time left: 10 min.")
+ToastTime:
+    move    a2, a1
+    li      a0, FormatText
+    li      a1, ToastTimeSub
+    j       ToastAdd
+    li      t1, 0
 
 ; Once a frame, everywhere: s2 = Board
 ToastFrame:
@@ -160,19 +216,32 @@ ToastFrame:
 @@guest:
     ; Into a running hunt
     li      v1, Late
-    lw      v0, LT_GUEST(v1)
-    lw      t0, TO_GUEST(s0)
+    lw      v0, LT_JOINED(v1)
+    beqz    v0, @@entered
+    li      t1, 5
+    lw      v0, TO_GUEST(s0)
+    bnez    v0, @@way               ; said already. The game loads us a second time just after, and maybe later
+    nop
+    bne     s3, t1, @@entered
+    li      v0, 0
+    li      t1, LINK
+    lbu     t2, LK_STATE(t1)
+    li      t3, 4
+    bne     t2, t3, @@entered
+    lbu     t2, LK_OWN(t1)
+    addu    t2, t2, t1
+    lbu     t2, LK_PEER(t2)
+    xori    t2, t2, 3
+    sltiu   v0, t2, 1               ; all is loaded: the hunter stands there
+@@entered:
+    beqz    v0, @@way
     sw      v0, TO_GUEST(s0)
-    beqz    t0, @@way
-    nop
-    bnez    v0, @@way
-    li      v0, 5
-    bne     s3, v0, @@way
-    nop
     li      a0, ToastHunt
     li      a1, ToastHuntSub
     jal     ToastAdd
     li      t1, 1
+    jal     ToastTimed
+    nop
 @@way:
     ; Into another hall
     lw      v0, B_PHASE(s2)
@@ -210,6 +279,8 @@ ToastFrame:
     jal     ToastAdd
     li      t1, 1
 @@party:
+    jal     ToastPosts
+    nop
     lw      v0, TO_WAIT(s0)
     addiu   v0, v0, -1
     bgez    v0, @@return
@@ -255,6 +326,10 @@ ToastParty:
     beq     s3, v0, @@inside
     nop
     ; In the hall: whose party is ours
+    sw      zero, TO_LOST(s0)
+    sw      zero, TO_LOST+4(s0)
+    sw      zero, TO_LOST+8(s0)
+    sw      zero, TO_LOST+12(s0)
     jal     LateOwn
     nop
     beqz    v0, @@return
@@ -295,6 +370,34 @@ ToastParty:
     lw      v0, lo(QUEST_PTR)(v0)
     beqz    v0, @@return
     nop
+    ; Is one of us on the way back?
+    li      v1, Late
+    lw      v0, LT_BUSY(v1)
+    li      a0, LateRecord
+    lbu     v1, LM_BACK - LM_RECORD(a0)
+    beqz    v1, @@nobody
+    lw      v1, TO_MAKES(s0)
+    beqz    v0, @@nobody
+    nop
+    bnez    v1, @@taken
+    li      v0, 1
+    sw      v0, TO_MAKES(s0)
+    li      s6, RejoinHost
+    sb      zero, TH_NAME(s6)
+    jal     ToastHunter
+    li      s4, 0
+    li      s6, ToastNow
+    li      s7, 0
+    li      a0, ToastMakes
+    li      a1, ToastMakesSub
+    li      a2, RejoinHost + TH_NAME
+    jal     ToastAdd
+    li      t1, 1
+    b       @@taken
+    nop
+@@nobody:
+    sw      zero, TO_MAKES(s0)
+@@taken:
     li      s4, 0
     move    s5, s2
     addiu   a0, s1, QUEST_MEMBERS
@@ -304,6 +407,20 @@ ToastParty:
     lbu     v0, SAVE_PLACE(s2)
     beq     v0, s4, @@empty
     nop
+    li      v1, Late
+    lw      v0, LT_BUSY(v1)         ; a newcomer counts from when it stands there, not from when we make room
+    beqz    v0, @@here
+    lw      v0, LT_PLACE(v1)
+    bne     v0, s4, @@here
+    lw      v0, LT_STEP(v1)
+    sltiu   t0, v0, 9
+    beqz    t0, @@here
+    addiu   v0, v0, -8
+    bnez    v0, @@empty
+    lw      v0, LT_SHOWN(v1)
+    beqz    v0, @@empty
+    nop
+@@here:
     jal     ToastHunter
     nop
 @@empty:
@@ -316,7 +433,17 @@ ToastParty:
 @@compare:
     lw      v0, TO_KNOWN(s0)
     beqz    v0, @@keep              ; the first look: who is there already
+    li      v0, 5
+    bne     s3, v0, @@look
     nop
+    jal     RejoinHolds             ; or is it us who lost the connection?
+    nop
+    li      v1, 1
+    beq     v0, v1, @@return
+    nop
+    bnez    v0, @@keep
+    nop
+@@look:
     li      a0, ToastNow
     li      a1, ToastWas
     jal     ToastMissing
@@ -336,19 +463,59 @@ ToastParty:
     li      a1, ToastFullSub
 @@came:
     li      a0, ToastCame
+    li      v0, 5
+    bne     s3, v0, @@town
+    nop
+    li      a0, ToastEntered
+    lw      t1, TH_MARK-TH_NAME(a2)
+    addiu   t3, s0, TO_LOST
+    li      t2, 4
+@@lost:
+    lw      v0, 0(t3)
+    bne     v0, t1, @@other
+    addiu   t2, t2, -1
+    sw      zero, 0(t3)
+    li      a0, ToastIsBack         ; not somebody new
+@@other:
+    bnez    t2, @@lost
+    addiu   t3, t3, 4
+@@town:
     jal     ToastAdd
     li      t1, 1
+    jal     ToastTimed
+    nop
 @@left:
     li      a0, ToastWas
     li      a1, ToastNow
     jal     ToastMissing
     nop
     beqz    v0, @@keep
-    move    a2, v0
+    sw      v0, 0x10(sp)
+    li      v0, 5
+    bne     s3, v0, @@leaves
+    li      v0, 0
+    lw      a0, 0x10(sp)
+    jal     RejoinDropped
+    lbu     a0, TH_PLACE-TH_NAME(a0)
+@@leaves:
+    lw      a2, 0x10(sp)
+    li      a0, ToastDropped
+    li      a1, ToastDroppedSub
+    beqz    v0, @@gone
+    lbu     v1, TH_PLACE-TH_NAME(a2)
+    sll     v1, v1, 2
+    addu    v1, v1, s0
+    lw      v0, TH_MARK-TH_NAME(a2)
+    b       @@says
+    sw      v0, TO_LOST(v1)
+@@gone:
     li      a0, ToastLeft
     li      a1, ToastLeftSub
+@@says:
     jal     ToastAdd
     li      t1, 0
+    jal     ToastTimed
+    nop
 @@keep:
     li      a0, ToastWas
     li      a1, ToastNow
@@ -357,6 +524,127 @@ ToastParty:
     li      v0, 1
     sw      v0, TO_KNOWN(s0)
 @@return:
+    lw      s7, 0x18(sp)
+    lw      s6, 0x1C(sp)
+    lw      s5, 0x20(sp)
+    lw      s4, 0x24(sp)
+    lw      s2, 0x28(sp)
+    lw      ra, 0x2C(sp)
+    jr      ra
+    addiu   sp, sp, 0x30
+
+; Once a frame: somebody else in this hall has posted a quest. The game tells it to nobody. s0 = Toast, s1 = network, s3 = its state
+ToastPosts:
+    li      v0, 2
+    beq     s3, v0, @@hall
+    nop
+    jr      ra
+    sw      zero, TO_SINCE(s0)
+@@hall:
+    addiu   sp, sp, -0x30
+    sw      ra, 0x2C(sp)
+    sw      s2, 0x28(sp)
+    sw      s4, 0x24(sp)
+    sw      s5, 0x20(sp)
+    sw      s6, 0x1C(sp)
+    sw      s7, 0x18(sp)
+    jal     SystemTimeLow
+    nop
+    ori     v0, v0, 1
+    lw      v1, TO_SINCE(s0)
+    beqzl   v1, @@since
+    sw      v0, TO_SINCE(s0)
+@@since:
+    lw      v1, TO_SINCE(s0)
+    subu    v0, v0, v1
+    li      v1, TOAST_QUIET
+    sltu    v0, v0, v1
+    sw      v0, 0x10(sp)            ; 1: do not tell
+    li      s2, 0
+    addiu   s5, s1, NW_QUEST
+@@quest:
+    sltiu   v0, s2, POSTED_MOST
+    beqz    v0, @@done
+    lb      v0, NW_QUESTS(s1)
+    slt     v0, s2, v0
+    beqz    v0, @@empty
+    li      v1, 0
+    jal     ReportMark
+    move    a0, s5
+    lui     v1, 1
+    or      v0, v0, v1
+    sw      v0, 0x14(sp)
+    ; did we know it?
+    li      t0, ToastPostsWas
+    li      t1, POSTED_MOST
+@@known:
+    lw      v1, 0(t0)
+    beq     v1, v0, @@keep
+    addiu   t1, t1, -1
+    bnez    t1, @@known
+    addiu   t0, t0, 4
+    lw      v1, 0x10(sp)
+    bnez    v1, @@keep
+    nop
+    ; its name
+    lb      t0, MEMBER_COUNT(s1)
+    addiu   a0, s1, HALL_MEMBERS
+@@member:
+    blez    t0, @@keep
+    lhu     v0, 0(a0)
+    lhu     v1, 0(s5)
+    bne     v0, v1, @@next
+    lhu     v0, 2(a0)
+    lhu     v1, 2(s5)
+    bne     v0, v1, @@next
+    lhu     v0, 4(a0)
+    lhu     v1, 4(s5)
+    beq     v0, v1, @@found
+    nop
+@@next:
+    addiu   t0, t0, -1
+    b       @@member
+    addiu   a0, a0, MEMBER_SIZE
+@@found:
+    li      v0, PingOwn             ; our own, from a moment ago
+    lhu     v1, 4(v0)
+    lhu     t1, 4(a0)
+    bne     t1, v1, @@other
+    lw      v0, 0(v0)
+    lw      v1, 0(a0)
+    beq     v0, v1, @@keep
+    nop
+@@other:
+    li      s6, RejoinHost
+    sb      zero, TH_NAME(s6)
+    li      s7, 0
+    jal     ToastHunter
+    li      s4, 0
+    beqz    s7, @@keep
+    nop
+    jal     MenuQuestName
+    lhu     a0, PQ_ID(s5)
+    move    a3, v0
+    li      a0, ToastPostsText
+    li      a1, FormatText
+    li      a2, RejoinHost + TH_NAME
+    jal     ToastAdd
+    li      t1, 1
+@@keep:
+    lw      v1, 0x14(sp)
+@@empty:
+    sll     v0, s2, 2
+    li      t0, ToastPostsNow
+    addu    t0, t0, v0
+    sw      v1, 0(t0)
+    addiu   s2, s2, 1
+    b       @@quest
+    addiu   s5, s5, PQ_SIZE
+@@done:
+    li      a0, ToastPostsWas
+    li      a1, ToastPostsNow
+    jal     CopyBytes
+    li      a2, POSTED_MOST*4
     lw      s7, 0x18(sp)
     lw      s6, 0x1C(sp)
     lw      s5, 0x20(sp)
@@ -398,6 +686,7 @@ ToastHunter:
     addiu   t0, t0, 2
 @@end:
     sb      zero, 0(t1)
+    sb      s4, TH_PLACE(s6)
     addiu   s6, s6, TH_SIZE
     addiu   s7, s7, 1
     lw      ra, 0x0C(sp)
@@ -438,6 +727,10 @@ ToastDraw:
     sw      s2, 0x20(sp)
     sw      s3, 0x1C(sp)
     move    s0, a0
+    jal     RejoinDraw              ; a question or the way back is in the same place
+    nop
+    bnez    v0, @@return
+    nop
     li      s2, Toast
     lw      v0, TO_COUNT(s2)
     beqz    v0, @@return
@@ -447,8 +740,17 @@ ToastDraw:
     nop
     jal     SystemTimeLow
     nop
-    lw      v1, TO_START(s2)
     li      s3, Toasts
+    ; the game's own messages come first, or one would cover the other
+    addiu   t0, s0, HUD_LINES
+    li      t1, HUD_LINES_MOST
+@@game:
+    lbu     t2, 0(t0)
+    bnez    t2, @@waits
+    addiu   t1, t1, -1
+    bnez    t1, @@game
+    addiu   t0, t0, HUD_LINE
+    lw      v1, TO_START(s2)
     bnez    v1, @@runs
     nop
     ori     v0, v0, 1               ; 0 means not yet
@@ -462,6 +764,13 @@ ToastDraw:
     nop
     b       @@draw
     li      t8, 0
+@@waits:
+    lw      v1, TO_START(s2)        ; begun already: it comes again when the message is gone, without its sound
+    beqz    v1, @@return
+    ori     v0, v0, 1
+    sw      v0, TO_START(s2)
+    b       @@return
+    li      v0, 0
 @@runs:
     subu    t8, v0, v1
     li      v0, TOAST_TIME
@@ -491,6 +800,10 @@ ToastDraw:
     li      v0, 0
 @@there:
     li      v1, TOAST_Y
+    lw      t0, TT_TIMED(s3)
+    beqzl   t0, @@middle
+    li      v1, (272 - TOAST_H)/2
+@@middle:
     subu    v1, v1, v0
     sw      v1, 0x10(sp)
     jal     BoardDrawBegin
@@ -498,8 +811,13 @@ ToastDraw:
     li      a1, TOAST_X
     lw      a2, 0x10(sp)
     li      a3, TOAST_W
-    jal     BoardBox
+    lw      v0, TT_TIMED(s3)
     li      t0, TOAST_H
+    bnezl   v0, @@high
+    li      t0, TOAST_H_TIMED
+@@high:
+    jal     BoardBox
+    nop
     ; a line under the title, brown for what has ended
     lw      v0, TT_GOOD(s3)
     li      t1, 128
@@ -510,16 +828,16 @@ ToastDraw:
     li      t2, 112
     li      t3, 58
 @@line:
-    li      a1, TOAST_X + 24
+    li      a1, TOAST_X + 20
     lw      a2, 0x10(sp)
-    addiu   a2, a2, 29
-    li      a3, TOAST_W - 48
+    addiu   a2, a2, 24
+    li      a3, TOAST_W - 40
     li      t0, 1
     jal     FillRect
     move    a0, s0
     li      a0, TOAST_TITLE_W
     jal     SetTextSize
-    li      a1, 20
+    li      a1, 16
     li      t4, C_ORANGE
     lw      v0, TT_GOOD(s3)
     bnezl   v0, @@coloured
@@ -527,18 +845,46 @@ ToastDraw:
 @@coloured:
     addiu   t0, s3, TT_TITLE
     lw      a2, 0x10(sp)
-    addiu   a2, a2, 8
+    addiu   a2, a2, 7
     jal     ToastCentred
     li      t5, TOAST_TITLE_W/2
-    li      a0, 14
+    li      a0, 12
     jal     SetTextSize
-    li      a1, 14
+    li      a1, 12
     addiu   t0, s3, TT_SUB
     lw      a2, 0x10(sp)
-    addiu   a2, a2, 33
+    addiu   a2, a2, 28
     li      t4, C_WHITE
     jal     ToastCentred
-    li      t5, 7
+    li      t5, 6
+    lw      v0, TT_TIMED(s3)
+    beqz    v0, @@timed
+    lui     v0, hi(QUEST_PTR)
+    lw      v0, lo(QUEST_PTR)(v0)
+    beqz    v0, @@timed
+    nop
+    lw      v0, QUEST_TIMER(v0)
+    bltzl   v0, @@time
+    li      v0, 0
+@@time:
+    li      v1, 30
+    divu    v0, v1
+    mflo    v0
+    li      v1, 60
+    divu    v0, v1
+    mflo    a2
+    mfhi    a3
+    li      a0, ToastLine
+    li      a1, FormatLateTime
+    jal     Sprintf
+    nop
+    li      t0, ToastLine
+    lw      a2, 0x10(sp)
+    addiu   a2, a2, 43
+    li      t4, C_LIGHT
+    jal     ToastCentred
+    li      t5, 6
+@@timed:
     jal     BoardDrawEnd
     nop
     li      v0, 1
@@ -574,7 +920,11 @@ Toast:          .fill TO_BYTES
 Toasts:         .fill (TOAST_MOST + 1)*TT_SIZE
 ToastNow:       .fill TH_MOST*TH_SIZE
 ToastWas:       .fill TH_MOST*TH_SIZE
+ToastPostsWas:  .fill POSTED_MOST*4         ; whose quests are in this hall, as in TH_MARK
+ToastPostsNow:  .fill POSTED_MOST*4
 ToastLine:      .fill 32
+FormatLateTime: .asciiz "Time left: %d:%02d"
+.align 4
 ToastFired:     .asciiz "SOS Flare Fired!"
 ToastFiredSub:  .asciiz "Hunters everywhere can see your call."
 ToastOut:       .asciiz "SOS Flare Put Out"
@@ -585,18 +935,29 @@ ToastJoined:    .asciiz "Quest Joined!"
 ToastJoinedSub: .asciiz "Get ready, the party is waiting."
 ToastCancelled: .asciiz "Quest Cancelled"
 ToastCancelledSub: .asciiz "The board has more work for you."
-ToastHunt:      .asciiz "You Joined the Hunt!"
-ToastHuntSub:   .asciiz "Follow the paint and stay alive!"
+ToastHunt:      .asciiz "You Entered the Hunt!"
+ToastHuntSub:   .asciiz "Your party is on the map. Good hunting!"
 ToastHall:      .asciiz "%s, Hall %c"
 ToastSearchSub: .asciiz "Catching up with the party..."
 ToastArrivedSub: .asciiz "Welcome, hunter!"
 ToastGone:      .asciiz "Too Late!"
 ToastGoneSub:   .asciiz "This quest is already over."
+ToastLate:      .asciiz "Too Late!"
+ToastLateSub:   .asciiz "Under 10 minutes left."
+ToastNoRoom:    .asciiz "Party Full"
+ToastNoRoomSub: .asciiz "All places are taken."
 ToastBusy:      .asciiz "No Answer"
 ToastBusySub:   .asciiz "The party is too busy. Try again."
 ToastSecret:    .asciiz "Wrong Password"
 ToastSecretSub: .asciiz "Ask the host for the right one."
 ToastCame:      .asciiz "%s Joined!"
+ToastPostsText: .asciiz "%s Posted a Quest!"
+ToastBeginsText: .asciiz "The Quest Begins!"
+ToastTimeSub:   .asciiz "The clock is ticking!"
+ToastIsBack:    .asciiz "%s Is Back!"
+ToastMakes:     .asciiz "%s Is Rejoining..."
+ToastMakesSub:  .asciiz "Your party makes room."
+ToastEntered:   .asciiz "%s Entered!"
 ToastCameSub:   .asciiz "Your party: %d of %d hunters."
 ToastFullSub:   .asciiz "The party is full. Good hunting!"
 ToastLeft:      .asciiz "%s Left"

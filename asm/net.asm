@@ -577,6 +577,39 @@ ConnectTo:
     sw      a1, 0x0C(sp)
     sw      zero, 0x10(sp)
     sw      zero, 0x14(sp)
+.if DEBUG_BUILD
+    ; Copies of PPSSPP on one computer have the addresses 127.0.0.1, 2, 3..., and their number everywhere in the network address.
+    ; This login has to come from the same one, as it does between real devices
+    li      v0, 0x0100007F
+    bne     a1, v0, @@connect
+    nop
+    addiu   a0, sp, 0x10
+    jal     GetNetworkAddress
+    nop
+    lbu     v0, 0x14(sp)
+    lbu     v1, 0x15(sp)
+    sw      zero, 0x10(sp)
+    bne     v0, v1, @@connect
+    sw      zero, 0x14(sp)
+    sll     v0, v0, 24
+    li      v1, 0x7F
+    or      v0, v0, v1
+    lw      t0, 0x08(sp)
+    sw      v0, 0x0C(sp)
+    li      v1, 0x0210              ; the same kind, any port
+    sw      t0, 0x04(sp)
+    sw      v1, 0x08(sp)
+    lw      a0, 0x18(sp)
+    addiu   a1, sp, 0x08
+    jal     NetBind
+    li      a2, 16
+    lw      t0, 0x04(sp)
+    li      v0, 0x0100007F
+    sw      t0, 0x08(sp)
+    sw      v0, 0x0C(sp)
+@@connect:
+    lw      a0, 0x18(sp)
+.endif
     addiu   a1, sp, 0x08
     jal     NetConnect
     li      a2, 16
@@ -858,6 +891,7 @@ ReadAnswer:
     nop
 
 ; (s3 = server)
+OWN_AGAIN       equ 210                 ; frames, with the 120 or 150 that it did not answer
 StepServer:
     addiu   sp, sp, -0x20
     sw      ra, 0x1C(sp)
@@ -867,7 +901,7 @@ StepServer:
     li      v1, ST_CONNECT
     beq     v0, v1, @@connect
     sltiu   v1, v0, ST_DONE
-    beqz    v1, @@return
+    beqz    v1, @@over
     nop
     bnez    v0, @@receive
     nop
@@ -902,6 +936,23 @@ StepServer:
     sb      v0, SV_STATE(s3)
     b       @@return
     sw      zero, SV_TIMER(s3)
+
+@@over:                                 ; the server that PPSSPP is set to is asked again and again: it may have started just now
+    li      v1, ST_FAILED
+    bne     v0, v1, @@return
+    lw      v0, N_MINE(s2)
+    bne     v0, s3, @@return
+    lw      v0, SV_IP(s3)
+    beqz    v0, @@return
+    nop
+    jal     TakesTooLong
+    li      a0, OWN_AGAIN
+    beqz    v0, @@return
+    nop
+    jal     ResetServer
+    nop
+    b       @@return
+    nop
 
 @@receive:
     lw      a0, SV_SOCKET(s3)
@@ -958,7 +1009,7 @@ TakesTooLong:
     slt     v0, a0, v0
 
 ; Logs in, and asks for the open groups: v0 = 0 if that failed. The name tells the screens of others that
-; this is no hunter. The address has to be different on every device, so it comes from the clock.
+; this is no hunter, and a bit in the address tells it the games of those who meet us (FromPdp).
 LOGIN_SIZE      equ (1 + 6 + 128 + 9 + 1)
 SendLogin:
     addiu   sp, sp, -0x10
@@ -970,23 +1021,15 @@ SendLogin:
     jal     MicroTime
     nop
     sw      v0, SV_START(s3)
-    li      v1, Servers             ; the servers are asked at the same time
-    subu    v1, s3, v1
+    li      a0, Packet + 1
+    jal     GetNetworkAddress
+    nop
     li      t0, Packet
     li      t1, 1
     sb      t1, 0(t0)
-    li      t1, 2
+    lbu     t1, 1(t0)
+    ori     t1, t1, LOOKER_BIT
     sb      t1, 1(t0)
-    srl     v1, v1, 2
-    sb      v1, 2(t0)
-    sb      v0, 3(t0)
-    srl     v0, v0, 8
-    sb      v0, 4(t0)
-    srl     v0, v0, 8
-    sb      v0, 5(t0)
-    lw      v1, N_MYIP(s2)
-    srl     v1, v1, 24
-    sb      v1, 6(t0)
     li      a0, Packet + 7
     li      a1, CheckerName
     jal     CopyBytes

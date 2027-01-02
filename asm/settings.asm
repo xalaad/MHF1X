@@ -88,6 +88,8 @@ Settings:                           ; name, help, options, how many, offset in t
     .halfword 2, 0
     .word SetNodes, SetNodesHelp, OffOn
     .halfword 2, 0
+    .word SetConfirm, SetConfirmHelp, Confirms
+    .halfword 2, 0
 .if DEBUG_BUILD
     .word SetDebug, SetDebugHelp, DebugModes
     .halfword 3, 0
@@ -104,10 +106,15 @@ SettingOrder:   .byte OPT_HP, OPT_STATUS, OPT_PARTS, OPT_DAMAGE, OPT_BUILDUP, OP
 .if DEBUG_BUILD
                 .byte OPT_DEBUG
 .endif
+                .byte OPT_CONFIRM
 .align 4
 OptionsShown:   .word 0             ; frames left without the mod's HUD, which would be in the way
 
 ; The file: this mark, then a byte per setting. Those with a place in the save stay 0 here.
+; The patchers of the website and of MHX look for SETTINGS_SIGN on the disc and can write other values behind it, and a stamp. With a
+; stamp that the file does not have yet, the file is from before that choice, and is not read. The next change in the game writes it anew.
+SETTINGS_ROOM   equ 60                  ; how many there can ever be
+SettingsSign:   .ascii "SETS"
 SettingsFile:   .ascii "MH1X"
 SettingValues:  .byte DEFAULT_HP, DEFAULT_STATUS, DEFAULT_PARTS
                 .byte DEFAULT_DAMAGE, DEFAULT_BUILDUP, DEFAULT_BACKING
@@ -117,12 +124,13 @@ SettingValues:  .byte DEFAULT_HP, DEFAULT_STATUS, DEFAULT_PARTS
                 .byte DEFAULT_GATHER, DEFAULT_SUPPLY, DEFAULT_CARVE, DEFAULT_ANGLE
                 .byte DEFAULT_HEIGHT, DEFAULT_MAP_SIZE, DEFAULT_RAW, DEFAULT_LINK, DEFAULT_SMOOTH
                 .byte DEFAULT_DODGE, DEFAULT_SHARE, DEFAULT_NOTICE
-                .byte DEFAULT_BUFFER, DISTANCE_GAME, DEFAULT_TURN, DEFAULT_COMBINE, DEFAULT_RING, DEFAULT_NODES
+                .byte DEFAULT_BUFFER, DISTANCE_GAME, DEFAULT_TURN, DEFAULT_COMBINE, DEFAULT_RING, DEFAULT_NODES, DEFAULT_CONFIRM
 .if DEBUG_BUILD
                 .byte 1
 .endif
-.align 4
-SettingsIn:     .fill 4 + SETTING_COUNT
+                .fill SETTINGS_ROOM - SETTING_COUNT, 0xFF
+SettingsStamp:  .word 0
+SETTINGS_BYTES  equ (4 + SETTINGS_ROOM + 4)
 SettingDefaults: .fill SETTING_COUNT        ; as they were before the file was read
 .align 4
 SettingsLoaded: .word 0
@@ -147,9 +155,10 @@ LoadSettings:
     bnez    v0, @@quick
     li      v0, 1
     sw      v0, 0(v1)
-    addiu   sp, sp, -0x20
-    sw      ra, 0x1C(sp)
-    sw      s0, 0x18(sp)
+    addiu   sp, sp, -0x70
+    sw      ra, 0x6C(sp)
+    sw      s0, 0x68(sp)
+    sw      zero, 0x10 + 4 + SETTINGS_ROOM(sp)
     li      a0, SettingDefaults
     li      a1, SettingValues
     jal     CopyBytes
@@ -161,20 +170,29 @@ LoadSettings:
     bltz    v0, @@return
     move    s0, v0
     move    a0, s0
-    li      a1, SettingsIn
+    addiu   a1, sp, 0x10
     jal     IoRead
-    li      a2, 4 + SETTING_COUNT
-    sw      v0, 0x10(sp)
+    li      a2, SETTINGS_BYTES
+    sw      v0, 0x60(sp)
     jal     IoClose
     move    a0, s0
-    lw      t0, 0x10(sp)            ; an older version's file is shorter
-    li      t1, SettingsIn
+    lw      t0, 0x60(sp)            ; an older version's file is shorter
+    addiu   t1, sp, 0x10
     li      t2, SettingsFile
     lw      v0, 0(t1)
     lw      v1, 0(t2)
     li      t3, Settings
     bne     v0, v1, @@return
     nop
+    li      v1, SettingsStamp
+    lw      v1, 0(v1)
+    beqz    v1, @@stamped
+    lw      v0, 4 + SETTINGS_ROOM(t1)   ; 0 in a shorter file
+    bne     v0, v1, @@return
+@@stamped:
+    slti    v0, t0, 4 + SETTING_COUNT + 1
+    beqzl   v0, @@next
+    li      t0, 4 + SETTING_COUNT
 @@next:
     addiu   t0, t0, -1
     slti    v0, t0, 4
@@ -192,9 +210,9 @@ LoadSettings:
     addiu   t3, t3, SET_SIZE
 @@return:
     jal     SetAngles
-    lw      s0, 0x18(sp)
-    lw      ra, 0x1C(sp)
-    addiu   sp, sp, 0x20
+    lw      s0, 0x68(sp)
+    lw      ra, 0x6C(sp)
+    addiu   sp, sp, 0x70
 @@quick:
     jr      ra
     nop
@@ -212,7 +230,7 @@ SaveSettings:
     move    a0, s0
     li      a1, SettingsFile
     jal     IoWrite
-    li      a2, 4 + SETTING_COUNT
+    li      a2, SETTINGS_BYTES
     jal     IoClose
     move    a0, s0
 @@return:

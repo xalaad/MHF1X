@@ -46,20 +46,29 @@ SS_SIZE         equ 32
 
 ; Steps, 30 a second
 SMALL_TELL      equ 10                  ; the leader tells the state so often
-SMALL_LISTEN    equ 25                  ; a newcomer waits so long for somebody who leads
+SMALL_LISTEN    equ 75                  ; a newcomer waits so long for somebody who leads: with a slow ping the first word takes a second
 SMALL_QUIET     equ 60                  ; nothing heard for so long: the leader is gone
 SMALL_KNOWN     equ 300                 ; heard within this: that hunter has the mod
 SMALL_REPEATS   equ 2
 SMALL_FAR       equ 200                 ; farther away than this: it is put in place
 SMALL_NEAR      equ 24                  ; farther than this: it goes there bit by bit
 
+; In builds with --debug messages can be made to come later, as from far away: SmallDelay, microseconds
+.if DEBUG_BUILD
+SMALL_IN        equ 256
+.else
 SMALL_IN        equ 32                  ; messages waiting
+.endif
 SMALL_IN_SIZE   equ 64                  ; network address, then the message
 
 .align 4
 SmallHead:      .word 0                 ; messages that came, all in all
 SmallDone:      .word 0                 ; and that were looked at
 SmallHereAt:    .word 0                 ; step
+.if DEBUG_BUILD
+SmallDelay:     .word 0
+SmallWhen:      .fill 4*SMALL_IN
+.endif
 SmallHeard:     .word 0, 0, 0, 0        ; per place the step at which that hunter was heard
 SmallStates:    .fill MONSTER_SLOTS*SS_SIZE
 SmallHereOut:   .word PING_MARK, SMALL_HERE, 0
@@ -88,6 +97,22 @@ SmallTake:
     beqz    v1, @@return
     nop
 @@keep:
+.if DEBUG_BUILD
+    addiu   sp, sp, -0x10
+    sw      ra, 0x0C(sp)
+    jal     SystemTimeLow
+    nop
+    lw      ra, 0x0C(sp)
+    addiu   sp, sp, 0x10
+    li      t0, PingIn
+    li      t9, SmallHead
+    lw      t1, 0(t9)
+    andi    t2, t1, SMALL_IN - 1
+    sll     t2, t2, 2
+    li      t3, SmallWhen
+    addu    t3, t3, t2
+    sw      v0, 0(t3)
+.endif
     li      t9, SmallHead
     lw      t1, 0(t9)
     andi    t2, t1, SMALL_IN - 1
@@ -342,6 +367,8 @@ SmallIs:
     beq     v1, v0, @@no
     li      v0, ID_ELDER
     beq     v1, v0, @@no
+    li      v0, ID_CART             ; each game drives its own: led by this, it never lets the hunter out
+    beq     v1, v0, @@no
     nop
     jr      ra
     li      v0, 1
@@ -432,7 +459,7 @@ SmallSend:
     li      a2, PING_PORT
     li      a1, PingAll
     li      t1, 0
-    jal     PdpSend
+    jal     SendPing
     li      t2, 1
 @@return:
     lw      ra, 0x0C(sp)
@@ -540,6 +567,24 @@ SmallRead:
     lw      t0, -4(s0)              ; SmallHead
     lw      t1, 0(s0)
     beq     t0, t1, @@return
+.if DEBUG_BUILD
+    nop
+    jal     SystemTimeLow
+    nop
+    li      s0, SmallDone
+    lw      t0, -4(s0)
+    lw      t1, 0(s0)
+    andi    v1, t1, SMALL_IN - 1
+    sll     v1, v1, 2
+    li      t2, SmallWhen
+    addu    t2, t2, v1
+    lw      t2, 0(t2)
+    subu    v0, v0, t2
+    li      v1, SmallDelay
+    lw      v1, 0(v1)
+    sltu    v0, v0, v1
+    bnez    v0, @@return
+.endif
     subu    t2, t0, t1
     sltiu   v0, t2, SMALL_IN - 8
     bnez    v0, @@there

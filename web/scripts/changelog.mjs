@@ -25,8 +25,8 @@ if (process.argv.includes("--notes")) {
   console.log([
     ...list(CHANGELOG[0]),
     "## Get it", "",
-    `**[Patch your game in the browser](${SITE}/patcher/)**: choose your own ISO (USA, ULUS-10084, unmodified) and save the new one. Nothing is uploaded.`, "",
-    `Or apply \`MHF1X_v${version}.xdelta\` below to that ISO with an xdelta tool. To update, always start from the original ISO. Load your save in the game, not a savestate.`, "",
+    `**[Patch your game in the browser](${SITE}/patcher/)**: choose your own ISO (USA, ULUS-10084, the original or one with MHF1X) and save the new one. Nothing is uploaded.`, "",
+    `Or apply \`MHF1X_v${version}.xdelta\` below to that ISO with an xdelta tool. To update, use the original or the game you have: both give the same. Load your save in the game, not a savestate.`, "",
     `**[MHX Connect](${SITE}/mhx/)**, to play together: \`MHX.apk\` for Android 8 or newer, \`MHX.zip\` for Windows 10 and 11.`, "",
     `[All versions](${SITE}/changelog/) · [Features](${SITE}/features/) · [Guide](${SOURCE}/blob/main/docs/GUIDE.md) · [Report a problem](${SOURCE}/issues)`,
   ].join("\n"));

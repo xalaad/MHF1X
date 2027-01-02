@@ -3,6 +3,7 @@
 ELF_BASE        equ 0x0880326C      ; RAM address of file offset 0 of BOOT.BIN
 OVL_BASE        equ 0x09A5AB80      ; game_sub.ovl
 TASK_BASE       equ 0x098D4F80      ; game_task.ovl, in quests
+TITLE_BASE      equ 0x098D4F80      ; option_task.ovl, the Options of the title menu
 
 ; The game's table from JIS codes to Unicode, 0x088B2CB4, is zero for codes without a letter. The mod
 ; is in the two longest runs of those. LetterOf (fixes.asm) keeps the game from looking there.
@@ -36,6 +37,11 @@ GetLobbyText    equ 0x098E92D8      ; (texts, id), in lobby_task.ovl
 PlaySound       equ 0x088692FC      ; (sounds, bank, id, 0, 0, 0, 0, 0)
 HOOK_QUEST_OPT_DRAW equ 0x08819DF8  ; jal to the game's screen
 HOOK_QUEST_OPT_INPUT equ 0x08826128 ; jal to its input
+HOOK_TITLE_INPUT equ 0x098D50FC     ; lui v0, hi(PRESSED); lw v1, lo(PRESSED)(v0)
+HOOK_TITLE_DRAW equ 0x098D54AC      ; jal TitleRows
+TitleRows       equ 0x098D5778      ; (task): draws them
+TitleFont       equ 0x08871710      ; (font, width, height)
+TitleText       equ 0x08871C84      ; (font, x, y, colour, format, ...)
 HOOK_TOWN_OPT_DRAW_1 equ 0x08837884 ; jal to the game's screen
 HOOK_TOWN_OPT_DRAW_2 equ 0x0883796C
 HOOK_TOWN_OPT_INPUT equ 0x088384E8  ; andi v0, s0, 0x20; bnez v0, ...
@@ -107,8 +113,29 @@ SPOT_DONE       equ 0x0990A020
 SPOT_BOARD      equ 0x09909CA4      ; the code for the quest board
 HOOK_BOARD_HINT equ 0x08839CDC      ; jal IsOnlineToo: the text at the quest board
 IsOnlineToo     equ 0x08819A40
-HOOK_TIME_LIMIT equ 0x0885D554      ; jal QuestPrint: "Time limit: %d min.", at the start of a quest
-QuestPrint      equ 0x0885C0DC      ; (quest, to, text, ...)
+HOOK_REWARD_KEYS equ 0x08863298     ; jal GetButtons, on the screen with a quest's rewards; s4 = its state
+HOOK_REWARD_MOVE equ 0x088632DC     ; jal MoveRow, of two rows
+HOOK_REWARD_ROWS equ 0x0882B830     ; jal DrawHallWindow
+HOOK_REWARD_GRID equ 0x0882B790     ; jal DrawRewards, while one is chosen; s0 = the screen's state
+DrawRewards     equ 0x0882BA64      ; (hud, chosen, 0 or 1 = dark, not below 0: no room)
+HOOK_REWARD_HELP equ 0x0882B61C     ; jal DrawHelp, below the items; s0 = the screen's state
+DrawHelp        equ 0x0882BF40      ; (hud, which kind, which)
+HELP_BOX        equ 0x088F0320      ; its box
+HOOK_REWARD_TIME equ 0x0882B88C     ; jal DrawBox, with the time that is left
+GetQuestText    equ 0x098D7A00      ; (*QUEST_TEXTS, id), only in quests
+QUEST_TEXTS     equ 0x09892734
+KnowItem        equ 0x0884C420      ; (*POUCH_PTR, item): the hunter has had it
+HOOK_ASK_POSTED equ 0x098F46F8      ; jal GameAskPosted, when the game's own quest board opens (lobby_task.ovl)
+GameAskPosted   equ 0x0887E040      ; (network): asks the hall for its quests, which takes 1.5 seconds
+GameAskHall     equ 0x08894738      ; (what to call, a value for it): the same without the network's sign of waiting
+GamePosted      equ 0x0887E8E8      ; what the game calls then: puts the answers in place of the quests it knew
+ASK_RUNS        equ 0x09891B8C      ; u8: 1 while such a question runs. There is room for one
+HOOK_GOLD_FRAME equ 0x088369C4      ; the game's other frame, with the values of DrawCardBox
+HOOK_HALL_LOG   equ 0x088422D4      ; jal GameHallLog, while the lines of a hall are shown
+GameHallLog     equ 0x08842404      ; (hud): who entered, left, went on a quest or came back
+HOOK_TIME_LIMIT equ 0x0885D578      ; jal ShowCopy: "Time limit: %d min.", at the start of a quest
+HOOK_TIME_LEFT  equ 0x0885CCC8      ; jal ShowCopy: "Time left: %d min."
+ShowCopy        equ 0x08834B20      ; (hud, text): as ShowMessage, with a copy of the text
 SPOT_SIT        equ 0x09909BC8      ; the code for seats; 0x90(sp) = place, s2 = angle
 MENU_PTR        equ 0x09942138      ; its state is its first word
 PLAYER_ACTION   equ 0x2C9           ; u8
@@ -215,6 +242,11 @@ SendToAll       equ 0x08891A84      ; (packet)
 IsOnline        equ 0x098E1368      ; (*ONLINE_PTR)
 FindMember      equ 0x098E2E70      ; (network, address): member or 0
 LoadPlayer      equ 0x098EACE8      ; (loader, slot, look): queues it
+UnloadPlayer    equ 0x098EADF0      ; (loader, slot): queues it, if the hunter is there or being loaded
+LoadOwn         equ 0x098EAFA0      ; (loader): queues our own hunter after a change of equipment
+HOOK_LOAD_OWN   equ 0x099010DC      ; jal LoadOwn
+LOADER_JOBS     equ 8               ; u32 kind: 1 = load, 2 = unload, 3 = our own; u32 slot; the look. The first one is at work
+LOADER_JOB      equ 0x28
 CopyBytes       equ 0x0880E724      ; (to, from, size)
 ClearBytes      equ 0x0880EB40      ; (to, byte, size)
 CompareBytes    equ 0x0880E6A0      ; (a, b, size): 0 if the same
@@ -265,6 +297,7 @@ HALL_PREFIX     equ 0x08918580      ; "MHPSP0": the names of the halls are this,
 SOUND_CURSOR    equ 0x17
 NET_NAME_ID     equ 0x088B1100      ; the ID of a function PPSSPP does not have, for NetOwnName instead
 NetSetOption    equ 0x088B05F4      ; (socket, level, option, value, size)
+NetBind         equ 0x088B05EC      ; (socket, address, 16)
 NetConnect      equ 0x088B05FC      ; (socket, address, 16)
 NetSend         equ 0x088B0604      ; (socket, data, size, 0)
 NetSocket       equ 0x088B0614      ; (2, 1 stream or 2 datagrams, 0)
@@ -388,6 +421,7 @@ UNIT_SHARED     equ 2               ; the game tells the others what it does
 SMALL_SEEN      equ 0x40000000      ; ours, the game does not use it (small.asm)
 UNIT_PENDING    equ 0x6F0           ; s16, steps until an action starts, 0 = none; two of them, 0x2C apart
 UNIT_SPOT       equ 0x230           ; 3 floats
+UNIT_MOVES      equ 0x2D0           ; u8: on the way to another area, and not put there yet
 UNIT_TURN       equ 0x220           ; 3 words, 0x10000 = all around
 UNIT_TARGET     equ 0x528           ; 3 bytes: kind, which, hunter
 UNIT_SEED       equ 0x352           ; u16
@@ -401,6 +435,7 @@ MONSTERS_FIRST  equ 0x1660          ; the 20 pointers in there
 QUEST_STEPS     equ 0x10            ; what is left of the time, 30 a second
 ID_ELDER        equ 10
 ID_ROCK         equ 29
+ID_CART         equ 0x12                ; the cats' cart, which brings a hunter who fainted
 InOnlinePlay    equ 0x098D5378      ; (*ONLINE_PTR)
 HOOK_LEADER     equ 0x0990BC30      ; jal MonsterLeader, each step for each monster
 MonsterLeader   equ 0x0990CC90      ; (unit): who leads it now
@@ -532,6 +567,7 @@ BOX_MENU        equ 0x09939738      ; its window, in the format of OptionsWindow
 BOX_KEYS_Y      equ 0x2A            ; from BOX_MENU: s16, where the strip with Rotate and Menu OFF is
 BOX_MENU_ROWS   equ 0x09935398      ; u16 text ids
 TEXT_SETS       equ 0x7FF0          ; not one of the game's
+TEXT_BOX_COMBINE equ 0x7FF1
 HOOK_BOX_MENU   equ 0x09925190      ; jal MoveRow
 HOOK_BOX_INPUT  equ 0x099252BC      ; what follows if the row is none of the five; s2 = menu, s0 = buttons
 BOX_INPUT_DONE  equ 0x0992530C
@@ -599,6 +635,7 @@ MonsterCarves   equ 0x09ACF0F8      ; by level, by ID: u16 table, u8 carves, ...
 QUEST_PTR_      equ 0x0897A6E4
 QUEST_BASE      equ 0x68            ; added to the offsets in its file,
 QUEST_PLACES    equ 0x90            ; as in this one: FILE_PLACES
+PLACE_TABLE     equ 16
 PLACE_USES      equ 18
 UNIT_TOWN_SPOT  equ PLAYER_SPOT
 FARM_SPOT_FIRST equ 13              ; kinds of its places: ore, bugs, mushrooms, honey, fishing, crops
@@ -756,6 +793,18 @@ HOOK_BUY_INPUT  equ 0x098FF9BC      ; jal BuyListInput, in the shop for ready-ma
 BuyListInput    equ 0x09900770
 HOOK_PAD        equ 0x088589F8      ; jal ReadPad, with room for one sample
 ReadPad         equ 0x088B02B4      ; sceCtrlReadBufferPositive (samples of 16 bytes, how many)
+HOOK_PICTURE    equ 0x08872900      ; jal AddPicture, in DrawTextCodes: s3 = the text behind it, fp = its own place
+AddPicture      equ 0x08874DC4      ; (font, x, y, size, colour, which)
+HOOK_SAVE_OPENS_1 equ 0x0889E0A0    ; jal StartSaveWindow
+HOOK_SAVE_OPENS_2 equ 0x0889E214
+HOOK_MESSAGE_OPENS_1 equ 0x0889E2A8 ; jal StartMessageWindow
+HOOK_MESSAGE_OPENS_2 equ 0x0889E3C4
+HOOK_KEYBOARD_OPENS equ 0x088586D8  ; jal StartKeyboardWindow
+HOOK_NET_OPENS  equ 0x0888D2B8      ; jal StartNetWindow
+StartMessageWindow equ 0x088B0794   ; sceUtilityMsgDialogInitStart: (what it shall be), +8 = 1 if X confirms
+StartNetWindow  equ 0x088B07AC      ; sceUtilityNetconfInitStart
+StartSaveWindow equ 0x088B07B4      ; sceUtilitySavedataInitStart
+StartKeyboardWindow equ 0x088B080C  ; sceUtilityOskInitStart
 PAD_HELD        equ 0x0897A6B4      ; u32: held in the last frame, the stick as directions above bit 16
 GetPieceName    equ 0x0884DB44      ; (?, kind, ID)
 GetPiecePrice   equ 0x0884DD44      ; (?, kind, ID): the smith takes half
@@ -793,7 +842,19 @@ GetLocalAddress equ 0x088B0664      ; (room for the network address)
 PdpCreate       equ 0x088B0514      ; (own address, port, room, 0): the channel, or below 0
 PdpDelete       equ 0x088B051C      ; (channel, 0)
 PdpSend         equ 0x088B0544      ; (channel, address, port, data, length, 0, 1 = do not wait)
+PtpSend         equ 0x088B050C      ; (channel, data, *length, 0, 1)
+PtpRecv         equ 0x088B052C      ; (channel, room, *length in and out, 0, 1)
+HOOK_PTP_SEND   equ 0x0888C018      ; the only calls of the game that send and receive
+HOOK_PTP_RECV   equ 0x0888BF54
+HOOK_PDP_SEND   equ 0x0888C23C
+HOOK_PDP_RECV   equ 0x0888C194
+PtpAccept       equ 0x088B0534      ; (channel, room for the address, room for the port, 0, 1)
+HOOK_PTP_ACCEPT equ 0x0888BBA0
 PdpRecv         equ 0x088B0554      ; (channel, address, port, room, length in and out, 0, 1 = do not wait)
+HOOK_BROKE_OFF  equ 0x0888CDCC      ; jal AddMessage, "broke off from the group!"
+HOOK_GONE       equ 0x08889B68      ; jal LinkGone, with each word of another hunter
+LinkGone        equ 0x0888977C      ; (link, what the other thinks of each place): who is gone there is gone here too
+LinkPeer        equ 0x088896C0      ; (link, place, state)
 HOOK_ADHOC_INIT equ 0x0888D538      ; jal AdhocInit
 HOOK_ADHOC_TERM equ 0x0888D8B8      ; jal AdhocTerm
 HOOK_PARTY      equ 0x08819B74      ; jal DrawPartyRows, the delay slot sets a0 = hud
@@ -833,6 +894,8 @@ HUNTER_BARS     equ 0x5FC           ; u32 flags
 BAR_ITEMS       equ 1               ; the item bar is open
 BAR_FORCED      equ 0x8000          ; it has to close
 HUNTER_ITEM_PLACE equ 0x62E         ; u16
+BUTTON_SPRITES  equ 0x088F0DD8          ; O and X in the table of the sprites (0x088F0B80, 12 bytes each: place, size, page)
+DrawSprite      equ 0x088310D4      ; (hud, x, y, sprite), in its own size
 DrawHudBox      equ 0x08832B4C      ; (hud, x, y, w, h, t1 = alpha)
 BAR_SLOT_SPRITE equ 0x9B            ; 32 pixels, the icons in it 24
 ICON_SPRITES    equ 0x4A            ; the first
@@ -861,6 +924,9 @@ RECIPES         equ 124
 RECIPE_RESULT   equ 2               ; u16
 FindCombination equ 0x0884CEC0      ; (pouch, item, item): 0 if there is none or a skill is missing
 IsRecipeKnown   equ 0x0884CF98      ; (pouch, recipe): made before
+CombineChance   equ 0x0884D3C4      ; (pouch, item, item, 0): of 100, with books and skills. 1 instead of 0: 100
+RECIPE_AMOUNT   equ 5               ; u8, a row of the amounts,
+RECIPE_MOST     equ 0x0890F3E0      ; and the most of each row: what the skill makes
 LearnRecipe     equ 0x0884D5F8      ; (pouch, recipe)
 CombineItems    equ 0x0884D07C      ; (pouch, u8 *how many, hunter, item, item, 0): takes both, v0 = result or -1
 ITEM_SOUNDS_PTR equ 0x0897A72C

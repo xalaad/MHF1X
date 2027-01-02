@@ -7,7 +7,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 FROM, SHARED, KEYS = ROOT / "mhx/android", ROOT / "mhx/shared", ROOT / "keys"
-VERSION, CODE = "1.5", 6
+VERSION, CODE = "1.6", 7
 sys.path.insert(0, str(ROOT / "mhx"))
 sys.dont_write_bytecode = True
 import latest, quests

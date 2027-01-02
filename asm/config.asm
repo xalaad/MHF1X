@@ -37,6 +37,7 @@ DISTANCE_GAME   equ 1               ; of the camera: 0 close, 1 the game's, 2 fa
 DEFAULT_TURN    equ 1               ; of the camera: 0 slow, 1 the game's, 2 fast, 3 faster
 DEFAULT_COMBINE equ 0               ; 1: quick combine goes on until the items are used up
 DEFAULT_RING    equ 1                   ; gather.asm
+DEFAULT_CONFIRM equ 0                   ; 0 = X confirms in menus, 1 = O
 DEFAULT_NODES   equ 1
 DEFAULT_LINK    equ 1
 DEFAULT_SMOOTH  equ 0               ; 60 FPS
@@ -157,7 +158,7 @@ ROWS_Y          equ 66
 ROWS_STEP       equ 22
 ; The strip above the item bar with what is combined (combine.asm)
 CB_STRIP_W      equ 66
-CB_STRIP_X      equ (400 - CB_STRIP_W/2)
+CB_STRIP_X      equ 322                 ; the left end of the bar: at the right one is what R does
 CB_STRIP_Y      equ 172
 CB_STRIP_H      equ 28
 CB_STRIP_EDGE   equ 2
@@ -172,14 +173,14 @@ RING_TINT_G     equ 225
 RING_TINT_B     equ 150
 RING_IN         equ 36              ; quarters of a pixel
 RING_OUT        equ 42
-RING_ICON       equ 13
+RING_ICON       equ 16
 RING_ABOVE      equ 0x43520000      ; float 210, over the ground
 RING_OVER_NAME  equ 0x42A00000      ; float 80, more in towns: the hunter's name is there
 RING_BACK       equ 0xD0141614      ; colours: transparency, blue, green, red
 RING_TRACK      equ 0xC0363A30
 RING_FILL       equ 0xFFB4D6C8
 RING_DONE       equ 0xFF96D6EC
-MAP_ICON        equ 5               ; times the size of the map,
+MAP_ICON        equ 8               ; times the size of the map,
 MAP_ICON_LEAST  equ 4               ; and this
 MAP_ICON_ZOOMED equ 16
 KEYS_Y          equ 236             ; the buttons at the bottom
@@ -253,6 +254,14 @@ SET_ITEMS_Y     equ 54
 SET_ITEMS_STEP  equ 14
 SET_COLUMN      equ 152
 SET_MANY_DX     equ 106
+; Combine in the item box
+BC_X            equ 28
+BC_Y            equ 54
+BC_STEP         equ 14
+BC_MANY_DX      equ 124
+BC_PART_X       equ 210
+BC_PART_STEP    equ 32
+BC_COUNT_DX     equ 208
 SETS_HELP_X     equ 16
 SETS_HELP_Y     equ 208
 SETS_HELP_W     equ 448

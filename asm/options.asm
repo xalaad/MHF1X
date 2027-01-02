@@ -5,9 +5,10 @@ OPT_SIDE_W      equ 76
 OPT_SIDE_STEP   equ 19
 OPT_NAME_X      equ 214
 OPT_ROWS_X      equ 206
-OPT_ROWS_W      equ (WIN_X + WIN_W - 8 - OPT_ROWS_X)
-OPT_CENTRE      equ 406                 ; of the chosen option
+OPT_ROWS_W      equ (WIN_X + WIN_W - 13 - OPT_ROWS_X) ; the scroll bar is beside them
+OPT_CENTRE      equ 401                 ; of the chosen option
 OPT_SIDES       equ 7                   ; groups that fit, as MENU_ROWS settings do. With more the lists scroll
+TITLE_SHIFT     equ ((480 - WIN_W)/2 - WIN_X) ; from its place in the game, beside the menu, to the middle
 GROUPS_SHOWN    equ 8                   ; entries in Groups
 
 ; (a0 = hud, a1 = buttons)
@@ -150,6 +151,12 @@ OptionsDraw:
     lbu     a3, 0(v1)
     subu    a3, a3, v0
     li      a1, OptionsWindow
+    li      v0, OptionsShift
+    lw      v0, 0(v0)
+    beqz    v0, @@window
+    nop
+    li      a1, TitleWindow
+@@window:
     li      a2, ModTitle
     li      t0, 0xFF
     li      t1, 0
@@ -158,7 +165,7 @@ OptionsDraw:
     li      a1, OPT_NAME_X          ; what the group is about, in the title bar
     li      a2, WIN_Y + 10
     lw      a3, GROUP_ABOUT(s2)
-    jal     DrawColoured
+    jal     OptText
     li      t4, C_WHITE
 
     ; The groups
@@ -187,7 +194,7 @@ OptionsDraw:
     li      t1, 0
     li      t2, 104
     li      t3, 40
-    jal     FillRect
+    jal     OptFill
     move    a0, s0
     li      a1, OPT_SIDE_X
     addiu   a2, s4, -2
@@ -196,13 +203,13 @@ OptionsDraw:
     li      t1, 0xF0
     li      t2, 0xE0
     li      t3, 0x40
-    jal     FillRect
+    jal     OptFill
     move    a0, s0
     li      t4, C_WHITE
 @@group_name:
     li      a1, OPT_SIDE_X + 9
     move    a2, s4
-    jal     DrawColoured
+    jal     OptText
     lw      a3, GROUP_NAME(s3)
     addiu   s4, s4, OPT_SIDE_STEP
     li      v0, GroupLast
@@ -215,15 +222,8 @@ OptionsDraw:
     lw      a0, 0x18(sp)
     li      a1, GROUPS_SHOWN
     li      a2, OPT_SIDES
-    li      a3, OPT_SIDE_X + OPT_SIDE_W - 8
-    li      t0, ROWS_Y + 4
-    jal     DrawMore
-    li      t1, ROWS_Y + OPT_SIDES*OPT_SIDE_STEP - 12
-    li      a1, OPT_ROWS_X - 4
-    li      a2, ROWS_Y - 3
-    li      t0, MENU_ROWS*ROWS_STEP
-    jal     DrawLine
-    li      a3, 1
+    jal     DrawScroll
+    li      a3, OPT_ROWS_X - 5      ; the line between the two lists
 
     ; Its settings
     lw      s3, 0x14(sp)
@@ -232,7 +232,7 @@ OptionsDraw:
     li      a1, OPT_ROWS_X
     addiu   a2, s4, ROWS_STEP - 4
     li      a3, OPT_ROWS_W
-    jal     DrawLine
+    jal     OptLine
     li      t0, 1
     lhu     a0, GROUP_FIRST(s2)
     jal     FindSetting
@@ -255,7 +255,7 @@ OptionsDraw:
     li      t1, 0xF0
     li      t2, 0xA0
     li      t3, 0x30
-    jal     FillRect
+    jal     OptFill
     move    a0, s0
 @@name:
     sll     t0, s7, 2
@@ -265,7 +265,7 @@ OptionsDraw:
     li      a1, OPT_NAME_X
     move    a2, s4
     lw      a3, SET_NAME(s6)
-    jal     DrawColoured
+    jal     OptText
     li      t4, C_WHITE
     li      a1, OPT_CENTRE*2        ; centred: 7 pixels a letter
     move    v1, s5
@@ -283,7 +283,7 @@ OptionsDraw:
     li      t4, C_GREY
 @@option:
     move    a2, s4
-    jal     DrawColoured
+    jal     OptText
     move    a3, s5
 
     ; One small bar for each option, the chosen one is lit
@@ -308,7 +308,7 @@ OptionsDraw:
     li      t2, 0xE0
     li      t3, 0x40
 @@dark:
-    jal     FillRect
+    jal     OptFill
     move    a0, s0
     addiu   s5, s5, -1
     bnez    s5, @@bar
@@ -317,19 +317,19 @@ OptionsDraw:
     li      v0, OptionRow
     lbu     v0, 0(v0)
     bne     v0, s3, @@row_done
-    li      a1, OPT_CENTRE - 52
+    li      a1, OPT_CENTRE - 45     ; so that the longest name has room
     addiu   a2, s4, -2
-    li      a3, 92
+    li      a3, 78
     li      t0, 0xF0
     li      t1, 0xE0
     li      t2, 0x40
     li      t3, 0xF0
-    jal     DrawArrows
+    jal     OptArrows
     move    a0, s0
     li      a1, ROWS_X              ; its help, under the table
     li      a2, ROWS_Y + MENU_ROWS*ROWS_STEP + 2
     lw      a3, SET_HELP(s6)
-    jal     DrawColoured
+    jal     OptText
     li      t4, C_WHITE
 @@row_done:
     lhu     v0, GROUP_COUNT(s2)
@@ -343,25 +343,27 @@ OptionsDraw:
     lw      a0, 0x14(sp)
     lhu     a1, GROUP_COUNT(s2)
     li      a2, MENU_ROWS
-    li      a3, OPT_ROWS_X + OPT_ROWS_W/2
-    li      t0, ROWS_Y - 4
-    jal     DrawMore
-    li      t1, ROWS_Y + MENU_ROWS*ROWS_STEP - 6
+    sltu    v0, a2, a1
+    beqz    v0, @@all_shown
+    nop
+    jal     DrawScroll
+    li      a3, OPT_ROWS_X + OPT_ROWS_W + 2
+@@all_shown:
 
     li      a1, WIN_X + 8
     li      a2, ROWS_Y + MENU_ROWS*ROWS_STEP - 2
     li      a3, WIN_W - 16
-    jal     DrawLine
+    jal     OptLine
     li      t0, 1
     li      a1, WIN_X + 8
     li      a2, KEYS_Y - 4
     li      a3, WIN_W - 16
-    jal     DrawLine
+    jal     OptLine
     li      t0, 1
     li      a1, ROWS_X
     li      a2, KEYS_Y
     li      a3, KeysOptions
-    jal     DrawColoured
+    jal     OptText
     li      t4, C_WHITE
     lw      s7, 0x1C(sp)
     lw      s6, 0x20(sp)
@@ -393,58 +395,67 @@ FirstShown:
     jr      ra
     nop
 
-; (a0 = first one shown, a1 = how many, a2 = how many fit, a3 = x, t0, t1 = y): an arrow up if there are more before the
-; list, one down if there are more behind it. s0 = hud
-DrawMore:
-    addiu   sp, sp, -0x30
-    sw      ra, 0x2C(sp)
-    sw      s3, 0x28(sp)
-    sw      s4, 0x24(sp)
-    sw      s5, 0x20(sp)
-    sw      t1, 0x1C(sp)
-    move    s3, a3
-    addu    v0, a0, a2
-    sltu    v0, v0, a1
-    sw      v0, 0x18(sp)
-    beqz    a0, @@down
-    move    s4, t0
-    li      s5, 1                       ; 1, 3, 5, 7 wide from its tip
-@@up_line:
-    jal     @@line
-    nop
-    addiu   s5, s5, 2
-    li      v0, 9
-    bne     s5, v0, @@up_line
-    addiu   s4, s4, 1
-@@down:
-    lw      v0, 0x18(sp)
-    beqz    v0, @@return
-    lw      s4, 0x1C(sp)
-    li      s5, 7
-@@down_line:
-    jal     @@line
-    nop
-    addiu   s5, s5, -2
-    bgtz    s5, @@down_line
-    addiu   s4, s4, 1
-@@return:
-    lw      s5, 0x20(sp)
-    lw      s4, 0x24(sp)
-    lw      s3, 0x28(sp)
-    lw      ra, 0x2C(sp)
-    jr      ra
-    addiu   sp, sp, 0x30
-@@line:
-    srl     v0, s5, 1
-    subu    a1, s3, v0
+; (a0 = first one shown, a1 = how many, a2 = how many fit, a3 = x): a scroll bar as high as the lists. s0 = hud
+SCROLL_Y        equ (ROWS_Y - 3)
+SCROLL_H        equ (MENU_ROWS*ROWS_STEP)
+DrawScroll:
+    addiu   sp, sp, -0x20
+    sw      ra, 0x1C(sp)
+    sw      a3, 0x10(sp)
+    li      t0, SCROLL_H
+    mult    a0, t0
+    mflo    v0
+    divu    v0, a1
+    mflo    v0
+    sw      v0, 0x14(sp)            ; what is before it
+    mult    a2, t0
+    mflo    v0
+    divu    v0, a1
+    mflo    v0
+    sw      v0, 0x18(sp)            ; and its height
     move    a0, s0
-    move    a2, s4
-    move    a3, s5
-    li      t0, 1
+    move    a1, a3
+    li      a2, SCROLL_Y
+    li      a3, 3
+    li      t1, 0x48
+    li      t2, 0x58
+    jal     OptFill
+    li      t3, 0x50
+    move    a0, s0
+    lw      a1, 0x10(sp)
+    lw      a2, 0x14(sp)
+    addiu   a2, a2, SCROLL_Y
+    li      a3, 3
+    lw      t0, 0x18(sp)
     li      t1, 0xF0
     li      t2, 0xE0
-    j       FillRect
+    jal     OptFill
     li      t3, 0x40
+    lw      ra, 0x1C(sp)
+    jr      ra
+    addiu   sp, sp, 0x20
+
+; The same as without Opt, but so much to the side as OptionsShift says: on the title the window is in the middle
+OptFill:
+    li      v0, OptionsShift
+    lw      v0, 0(v0)
+    j       FillRect
+    addu    a1, a1, v0
+OptText:
+    li      v0, OptionsShift
+    lw      v0, 0(v0)
+    j       DrawColoured
+    addu    a1, a1, v0
+OptLine:
+    li      v0, OptionsShift
+    lw      v0, 0(v0)
+    j       DrawLine
+    addu    a1, a1, v0
+OptArrows:
+    li      v0, OptionsShift
+    lw      v0, 0(v0)
+    j       DrawArrows
+    addu    a1, a1, v0
 
 ; In the game's window format: its place, text size, colour and style; rows; the chosen row's
 ; colour and place; the title's place. It is told of one row, so that it draws no lines.
@@ -455,6 +466,13 @@ OptionsWindow:
     .halfword ROWS_X, ROWS_Y, ROWS_STEP, 1
     .word 0, 0x8000C040
     .halfword OPT_ROWS_X, ROWS_Y - 3, OPT_ROWS_W, ROWS_STEP - 2, ROWS_X, WIN_Y + 10
+TitleWindow:
+    .halfword WIN_X + TITLE_SHIFT, WIN_Y, WIN_W, WIN_H
+    .byte 14, 14, C_WHITE, 3
+    .halfword ROWS_X + TITLE_SHIFT, ROWS_Y, ROWS_STEP, 1
+    .word 0, 0x8000C040
+    .halfword OPT_ROWS_X + TITLE_SHIFT, ROWS_Y - 3, OPT_ROWS_W, ROWS_STEP - 2, ROWS_X + TITLE_SHIFT, WIN_Y + 10
+OptionsShift:   .word 0
 
 .align 4
 Groups:                                 ; name, what it is about, first place in SettingOrder, how many
@@ -474,7 +492,7 @@ Groups:                                 ; name, what it is about, first place in
     .halfword 31, 6
 GroupLast:
     .word GroupSystem, AboutSystem
-    .halfword 37, 3 + DEBUG_BUILD
+    .halfword 37, 4 + DEBUG_BUILD
 CurrentGroup:   .word Groups
 OptionRow:      .word 0
 
@@ -509,7 +527,11 @@ SetCombineHelp: .ascii "Hold L, press R, let go of L: makes one, or", 10, "all u
 SetRing:        .asciiz "Action Ring"
 SetRingHelp:    .ascii "Shows what you can do where you stand, and", 10, "a ring that fills until you get the item.", 0
 SetNodes:       .asciiz "Map Spots"
-SetNodesHelp:   .ascii "Gathering, mining, bugs and fishing on the", 10, "map, as long as there is something left.", 0
+SetNodesHelp:   .ascii "Gathering, mining, bugs and fishing on the", 10, "map. Gray: nothing is left there.", 0
+SetConfirm:     .asciiz "Confirm Button"
+SetConfirmHelp: .ascii "Yes, OK, talking and doors, as in the", 10, "Japanese game. Attacks and rolls stay.", 0
+TCross:         .asciiz "X"
+TCircle:        .asciiz "O (Japan)"
 TOne:           .asciiz "One"
 TAll:           .asciiz "All"
 TShort:         .asciiz "Short"
@@ -521,6 +543,7 @@ TFast:          .asciiz "Fast"
 TFaster:        .asciiz "Faster"
 .align 4
 Makes:          .word TOne, TAll
+Confirms:       .word TCross, TCircle
 Buffers:        .word TOff, TShort, TNormal, TLong
 Distances:      .word TClose, TNormal, TFar, TFarther
 Speeds:         .word TSlow, TNormal, TFast, TFaster

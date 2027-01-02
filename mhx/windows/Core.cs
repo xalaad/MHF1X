@@ -186,8 +186,8 @@ namespace Mhx
             Games = Ppsspp.Games(Store.Places.ToArray()).Select(Copy.Read).Where(c => c != null).ToArray();
         }
 
-        /// Makes the game with the newest mod from the original, into that folder in place of old, and chooses it.
-        public string Make(string iso, string folder, string old)
+        /// Makes the game with the newest mod from that ISO, into that folder in place of old, and chooses it.
+        public string Make(string iso, string folder, string old, int[] settings)
         {
             var patch = Newest;
             if (patch == null) throw new Problem("The website does not answer. Is this PC online?");
@@ -199,9 +199,9 @@ namespace Mhx
             string made;
             try
             {
-                made = patch.Make(iso, folder, old, (step, share) =>
+                made = patch.Make(iso, folder, old, settings, (step, share) =>
                 {
-                    if (StopMaking && step != "end") throw new Problem("Stopped. Your original is as it was.");
+                    if (StopMaking && step != "end") throw new Problem("Stopped. Your own file is as it was.");
                     bool other = step != Doing;
                     Doing = step; Making = share;
                     if (other || (DateTime.UtcNow - told).TotalMilliseconds > 60) { told = DateTime.UtcNow; Changed(); }

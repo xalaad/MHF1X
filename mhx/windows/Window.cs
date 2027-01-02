@@ -212,6 +212,10 @@ namespace Mhx
             Click("DeleteFile", () => { if (Chosen != null && Chosen.Made) { doomed = Chosen; Box("delete"); } });
             Click("BoxClose", CloseBox);
             Click("BoxGo", GoOn);
+            Click("BoxOther", () => { var file = Ask(Source, "PSP games|*.iso"); if (file != null) Plan(file); });
+            Click("BoxTuneIt", () => Box("tune"));
+            Click("TuneReset", () => { settings = core.Newest.Options.From(null); Tune(); });
+            Find<ListBox>("TuneGroups").SelectionChanged += (o, e) => { if (box == "tune") Tune(); };
             Click("BoxChange", () =>
             {
                 using (var ask = new System.Windows.Forms.FolderBrowserDialog { Description = "Where the new game goes", SelectedPath = folder })
@@ -239,7 +243,9 @@ namespace Mhx
         string said = "";
         Copy before, doomed;                // the version that the new one takes the place of, and the one to delete
 
-        /// From the original that is here, or from the one that is chosen now.
+        int[] settings;                     // chosen for the new game
+
+        /// From the original that is here, or a game with the mod, or from the one that is chosen now.
         async void CheckPatch()
         {
             var had = core.Newest;
@@ -253,19 +259,70 @@ namespace Mhx
         {
             if (core.Making >= 0) return;
             if (core.Newest == null && !await Task.Run(() => core.AskPatch()) || core.Newest == null) { Say("The website with the patch does not answer. Is this PC online?", true); return; }
-            var here = Copies(Seen).FirstOrDefault(Patch.Fits);
-            original = here != null ? here.File : Ask("Your original Monster Hunter Freedom, USA", "PSP games|*.iso");
-            if (original == null) return;
-            try { Patch.Check(original); } catch (Problem e) { Say(e.Message, true); return; }
+            var here = Copies(Seen).FirstOrDefault(Patch.Fits) ?? Copies(Seen).FirstOrDefault(Patch.Again);
+            var file = here != null ? here.File : Ask(Source, "PSP games|*.iso");
+            if (file != null) Plan(file);
+        }
+
+        const string Source = "Monster Hunter Freedom, USA: the original, or a game with MHF1X";
+        void Plan(string file)
+        {
+            try { Patch.Check(file); } catch (Problem e) { Say(e.Message, true); return; }
+            original = file;
             folder = Path.GetDirectoryName(original);
+            settings = core.Newest.Options == null ? null : core.Newest.Options.From(Mhx.Copy.Read(original));
             var mine = Copies(Game.ByKey("F1")).FirstOrDefault(c => c.Mod != "");
             before = mine != null && mine.Made && Path.GetFileName(mine.File) != core.Newest.File && System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(mine.File), @"\AMHF1X_v[\d.]+\.iso\z") ? mine : null;
             Find<CheckBox>("BoxOld").IsChecked = true;
             Box("plan");
         }
 
+        /// The settings of one group, as in the Options of the mod in the game.
+        void Tune()
+        {
+            var all = core.Newest.Options;
+            var groups = Find<ListBox>("TuneGroups");
+            if (groups.Items.Count != all.Groups.Length) { groups.Items.Clear(); foreach (var g in all.Groups) groups.Items.Add(new TextBlock { Text = g.Name, Margin = new Thickness(12, 9, 8, 9) }); groups.SelectedIndex = 0; }
+            var rows = Find<StackPanel>("TuneRows");
+            rows.Children.Clear();
+            var group = all.Groups[Math.Max(0, groups.SelectedIndex)];
+            rows.Children.Add(new TextBlock { Text = group.About, Style = (Style)Window.FindResource("Dim"), Margin = new Thickness(0, 0, 0, 4) });
+            foreach (var one in group.Settings)
+            {
+                var s = one;
+                var name = new TextBlock { FontWeight = FontWeights.Bold, Text = s.Name };
+                Action mark = () => { name.Foreground = settings[s.Id] != all.Values[s.Id] ? amber : bone; Text("TuneSum").Text = Tuned(); Find<Button>("TuneReset").IsEnabled = all.Changed(settings) > 0; };
+                FrameworkElement control;
+                int on = Array.IndexOf(s.Choices, "On");
+                if (s.Choices.Length == 2 && on >= 0)
+                {
+                    var c = new CheckBox { Style = (Style)Window.FindResource("Switch"), IsChecked = settings[s.Id] == on, Content = s.Choices[settings[s.Id]], Width = 100 };
+                    c.Click += (o, e) => { settings[s.Id] = c.IsChecked == true ? on : 1 - on; c.Content = s.Choices[settings[s.Id]]; mark(); };
+                    control = c;
+                }
+                else
+                {
+                    var c = new ComboBox { Width = 130, MinHeight = 36, ItemsSource = s.Choices, SelectedIndex = settings[s.Id] };
+                    c.SelectionChanged += (o, e) => { if (c.SelectedIndex >= 0) { settings[s.Id] = c.SelectedIndex; mark(); } e.Handled = true; };
+                    control = c;
+                }
+                control.VerticalAlignment = VerticalAlignment.Center;
+                System.Windows.Automation.AutomationProperties.SetName(control, s.Name);
+                DockPanel.SetDock(control, Dock.Right);
+                var words = new StackPanel { Margin = new Thickness(0, 0, 16, 0) };
+                words.Children.Add(name);
+                words.Children.Add(new TextBlock { Text = s.Help, Style = (Style)Window.FindResource("Dim"), TextWrapping = TextWrapping.Wrap });
+                var row = new DockPanel { Margin = new Thickness(0, 9, 10, 9) };
+                row.Children.Add(control);
+                row.Children.Add(words);
+                rows.Children.Add(row);
+                mark();
+            }
+        }
+        string Tuned() { int n = core.Newest.Options.Changed(settings); return n == 0 ? "Defaults" : n + " changed"; }
+
 #if TEST
-        internal void Show(string iso) { original = iso; folder = Path.GetDirectoryName(iso); before = Copies(Game.ByKey("F1"))[0]; said = "MHF1X_v1.22.1.iso passed every check. Load your save in the game, not a savestate."; Find<CheckBox>("BoxOld").IsChecked = true; Box("plan"); }
+        internal void Show(string iso) { core.Newest.Options = Options.Read(File.ReadAllText(Environment.GetEnvironmentVariable("MHX_OPTIONS")), core.Newest.Name); settings = core.Newest.Options.From(null); original = iso; folder = Path.GetDirectoryName(iso); before = Copies(Game.ByKey("F1"))[0]; said = "MHF1X_v1.22.1.iso passed every check. Load your save in the game, not a savestate."; Find<CheckBox>("BoxOld").IsChecked = true; Box("plan"); }
 #endif
         internal void Box(string to)
         {
@@ -276,16 +333,31 @@ namespace Mhx
             if (to == "") { Find<Button>("Play").Focus(); return; }
             bool run = to == "run", over = to == "good" || to == "bad";
             Find<StackPanel>("BoxPlan").Visibility = to == "plan" ? Visibility.Visible : Visibility.Collapsed;
+            bool tune = to == "tune";
+            Find<Grid>("BoxTune").Visibility = Find<Button>("TuneReset").Visibility = tune ? Visibility.Visible : Visibility.Collapsed;
+            Find<Button>("BoxClose").Visibility = tune ? Visibility.Collapsed : Visibility.Visible;
+            if (!tune) Text("TuneSum").Text = "";
+            Find<Cord>("BoxCord").Width = tune ? 800 : 620;
             Find<Grid>("BoxRun").Visibility = run || over ? Visibility.Visible : Visibility.Collapsed;
             Find<Button>("BoxClose").Content = run ? "Stop" : over ? "Close" : "Cancel";
             Find<Button>("BoxGo").Visibility = run ? Visibility.Collapsed : Visibility.Visible;
-            Find<Button>("BoxGo").Content = to == "plan" ? "Start" : to == "delete" ? "Delete" : to == "good" ? "Play now" : "Try again";
-            Text("BoxSay").Text = over ? said : to != "delete" ? "" : Path.GetFileName(doomed.File) + "\nin " + Path.GetDirectoryName(doomed.File) + "\n\nYour saves stay" + (Copies(Seen).Any(Patch.Fits) ? ", and so does your original. You can make it again here." : ". Without your original ISO you cannot make it again here.");
+            Find<Button>("BoxGo").Content = to == "plan" ? "Start" : tune ? "Done" : to == "delete" ? "Delete" : to == "good" ? "Play now" : "Try again";
+            Text("BoxSay").Text = over ? said : to != "delete" ? "" : Path.GetFileName(doomed.File) + "\nin " + Path.GetDirectoryName(doomed.File) + "\n\nYour saves stay" + (Copies(Seen).Any(Patch.Fits) ? ", and so does your original. You can make it again here." : ". Without an ISO of the game you cannot make it again here.");
             Text("BoxSay").Visibility = Text("BoxSay").Text == "" ? Visibility.Collapsed : Visibility.Visible;
             if (to == "plan")
             {
                 bool again = File.Exists(Path.Combine(folder, core.Newest.File));
                 Text("BoxTitle").Text = again ? "Patch it again" : before != null ? "Update your game" : "Patch your game";
+                var from = Mhx.Copy.Read(original);
+                Text("BoxFromIs").Text = from != null && from.Made ? from.Mod.Replace("MHF1X ", "Has MHF1X ") : "The original game";
+                Find<DockPanel>("BoxSet").Visibility = settings == null ? Visibility.Collapsed : Visibility.Visible;
+                if (settings != null)
+                {
+                    bool mine = core.Newest.Options.Changed(settings) > 0;
+                    Text("BoxSettings").Text = "Settings: " + Tuned();
+                    Text("BoxSettings").Foreground = mine ? amber : bone;
+                    Text("BoxSettingsAre").Text = mine ? "They replace what you have set in the game." : "What you have set in the game stays.";
+                }
                 Text("BoxFrom").Text = Path.GetFileName(original); Text("BoxTo").Text = core.Newest.File; Text("BoxFolder").Text = folder;
                 Text("BoxAgain").Text = "The " + core.Newest.File + " that is there now is replaced.";
                 Text("BoxAgain").Visibility = again ? Visibility.Visible : Visibility.Collapsed;
@@ -293,6 +365,7 @@ namespace Mhx
                 if (before != null) Find<CheckBox>("BoxOld").Content = "Delete " + Path.GetFileName(before.File) + " when the new one is ready";
             }
             else if (to == "delete") Text("BoxTitle").Text = "Delete this game?";
+            else if (tune) { Text("BoxTitle").Text = "Settings"; Tune(); }
             else
             {
                 double share = over ? 1 : core.Doing == "load" ? 0 : Math.Max(0, core.Making);
@@ -317,6 +390,7 @@ namespace Mhx
         void CloseBox()
         {
             if (box == "run") { core.StopMaking = true; return; }
+            if (box == "tune") { Box("plan"); return; }
             Box("");
             Draw();
         }
@@ -324,7 +398,7 @@ namespace Mhx
         async void GoOn()
         {
             if (box == "good") { Box(""); Draw(); Go(true); return; }
-            if (box == "bad") { Box("plan"); return; }
+            if (box == "bad" || box == "tune") { Box("plan"); return; }
             if (box == "delete")
             {
                 var gone = doomed;
@@ -335,13 +409,14 @@ namespace Mhx
                 return;
             }
             if (box != "plan" || core.Making >= 0) return;
+            var chosen = settings == null ? null : (int[])settings.Clone();
             string iso = original, into = folder, old = before != null && Find<CheckBox>("BoxOld").IsChecked == true ? before.File : null;
             core.Making = 0; core.Doing = "load";
             Box("run");
             string how = "bad";
             try
             {
-                var made = await Task.Run(() => core.Make(iso, into, old));
+                var made = await Task.Run(() => core.Make(iso, into, old, chosen));
                 seen = Game.ByKey("F1");
                 said = Path.GetFileName(made) + " passed every check. Load your save in the game, not a savestate.";
                 how = "good";
@@ -757,7 +832,7 @@ namespace Mhx
             Find<Button>("GetApp").Visibility = core.Old ? Visibility.Visible : Visibility.Collapsed;
             Text("GetAppName").Text = "MHX " + core.NewestApp + " is out";
             Text("AppAbout").Text = core.Checking ? "Asking the website." : core.NewestApp == null ? "The website does not answer." : core.Old ? "MHX " + core.NewestApp + " is out." : "You have the newest.";
-            Text("ForgeAbout").Text = newest == null ? (core.Checking ? "Asking for the newest patch." : "The website does not answer.") : !wanted ? "You have the newest, " + newest.Name + "." : copies.Any(Patch.Fits) ? "Made from your original ISO." : "Choose your original ISO, USA.";
+            Text("ForgeAbout").Text = newest == null ? (core.Checking ? "Asking for the newest patch." : "The website does not answer.") : !wanted ? "You have the newest, " + newest.Name + "." : copies.Any(Patch.Fits) ? "Made from your original ISO." : copies.Any(Patch.Again) ? "Made from the game you have." : "Choose your ISO, USA: the original or one with MHF1X.";
             Find<Button>("DeleteFile").Visibility = chosen != null && chosen.Made ? Visibility.Visible : Visibility.Collapsed;
             if (box == "run") Box("run");
             Text("CoverName").Text = row.Title;

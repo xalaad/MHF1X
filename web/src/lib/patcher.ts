@@ -1,4 +1,5 @@
 import words from "#locale/patcher.json" with { type: "json" };
+import { chosen } from "./options.ts";
 import { fillIn } from "./text.ts";
 
 const texts = words.isoCheck;
@@ -54,8 +55,14 @@ async function findFile(iso: Blob, path: string[]): Promise<Place | null> {
   return place;
 }
 
-/** Throws a PatchError that says what is wrong if this isn't the game we need. */
-export async function identify(iso: Blob): Promise<void> {
+/** The mod in a game that was patched before, and the settings chosen then. Both null for the original. */
+export interface Found {
+  mod: string | null;
+  settings: number[] | null;
+}
+
+/** Throws a PatchError that says what is wrong if this isn't a game we can patch: the original, or one with any version of the mod. */
+export async function identify(iso: Blob): Promise<Found> {
   const magic = text(await bytes(iso, 0, 4));
   if (magic === "CISO" || magic === "ZISO") {
     throw new PatchError(texts.thisIsACompressedCopy);
@@ -79,16 +86,12 @@ export async function identify(iso: Blob): Promise<void> {
 
   const boot = await findFile(iso, BOOT_FILE);
   const program = boot ? await bytes(iso, boot.offset, boot.size) : new Uint8Array();
-  if (text(program.subarray(1, 4)) === "ELF") {
-    // The original's is encrypted, so somebody has replaced it.
-    const mod = text(program).match(/(?:MHF1 HUD|Freedom Reforged|MHF1X) (\d[\w.-]*)/);
-    throw new PatchError(mod
-      ? fillIn(texts.thisIsoAlreadyHasThe, { mod: mod[1] })
-      : texts.thisIsoHasAlreadyBeen);
-  }
-  if (iso.size !== ISO_SIZE) {
-    throw new PatchError(texts.thisIsTheRightGame);
-  }
+  // The original's is encrypted, so a plain one was put there by somebody
+  const plain = text(program.subarray(1, 4)) === "ELF" ? text(program) : null;
+  const mod = plain?.match(/MHF1X (\d+(?:\.\d+)+)/)?.[1] ?? null;
+  if (plain && !mod) throw new PatchError(texts.thisIsoHasAlreadyBeen);
+  if (iso.size !== ISO_SIZE) throw new PatchError(texts.thisIsTheRightGame);
+  return { mod, settings: plain ? chosen(plain) : null };
 }
 
 function adler32(data: Uint8Array, check: number) {
@@ -137,10 +140,12 @@ const COPY = 19;
 
 /**
  * Returns the patched ISO, or hands it to write piece by piece and returns null. Every part of it is checked
- * against the checksums in the patch, so a damaged or modified original is always noticed.
+ * against the checksums in the patch, so a damaged or modified game is always noticed. The patch fits the original and every game
+ * with the mod. change: other bytes for one place of the result, with the same 8 in front as are there.
  */
 export async function applyPatch(
   iso: Blob, patch: Bytes, progress: (share: number) => void = () => {}, write?: (piece: Bytes) => Promise<void>,
+  change?: { at: number; data: Uint8Array },
 ): Promise<Blob | null> {
   const damaged = () => new PatchError(texts.thePatchDidNotArrive);
   if (patch[0] !== 0xd6 || patch[1] !== 0xc3 || patch[2] !== 0xc4 || patch[3] || patch[4]) throw damaged();
@@ -170,22 +175,29 @@ export async function applyPatch(
       const instruction = code.byte();
       const size = code.number();
       let piece: Bytes;
+      let slice: Blob | null = null; // of the game itself: nothing to keep in memory
       if (instruction === COPY) {
         const offset = address.number();
         if (offset + size > segment) throw damaged();
-        const slice = iso.slice(start + offset, start + offset + size);
-        if (!write) parts.push(slice);
+        slice = iso.slice(start + offset, start + offset + size);
         piece = new Uint8Array(await slice.arrayBuffer());
       } else if (instruction === ADD) {
         piece = patch.slice(data, (data += size));
-        if (!write) parts.push(piece);
       } else if (instruction === RUN) {
         piece = new Uint8Array(size).fill(patch[data++]);
-        if (!write) parts.push(piece);
       } else {
         throw damaged();
       }
       check = adler32(piece, check);
+      const place = change ? change.at - done - made : 0;
+      if (change && place < piece.length && place + change.data.length > 0) {
+        for (let i = Math.max(0, -place); i < change.data.length && place + i < piece.length; i++) {
+          if (i < 8 && piece[place + i] !== change.data[i]) throw damaged();
+          piece[place + i] = change.data[i];
+        }
+        slice = null;
+      }
+      if (!write) parts.push(slice ?? piece);
       if (write) {
         await written;
         written = write(piece);

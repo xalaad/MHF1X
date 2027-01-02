@@ -60,7 +60,7 @@ final class Say {
                             Patch.check(f.getChannel());
                             double[] share = { 0 };
                             if (Json.get(q, "cut") == Boolean.TRUE) what = java.util.Arrays.copyOf(what, what.length / 2);
-                            Patch.apply(f.getChannel(), what, out, s -> share[0] = s);
+                            Patch.apply(f.getChannel(), what, out, null, 0, s -> share[0] = s);
                             a = Json.of("version", patch.name, "share", share[0]);
                         } catch (Patch.Refused e) { a = Json.of("refused", e.getMessage()); }
                         break;

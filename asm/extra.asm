@@ -7,19 +7,26 @@
 .include "late.asm"
 .include "figures.asm"
 .include "options.asm"
+.include "title.asm"
 .include "report.asm"
 .include "posted.asm"
 .include "board.asm"
 .include "private.asm"
 .include "menu.asm"
 .include "toast.asm"
+.include "rejoin.asm"
+.include "hall_log.asm"
 .include "village.asm"
 .include "files.asm"
 .include "combine.asm"
+.include "box_combine.asm"
+.include "rewards.asm"
 .include "gather.asm"
+.include "confirm.asm"
 .if DEBUG_BUILD
 .include "debug.asm"
 .include "inputs.asm"
+.include "bugs.asm"
 .endif
 
 .if TEST_MEMORY
@@ -112,7 +119,9 @@ ExtraEnd:
 .definelabel SmallIn, BoneNext + MATRICES_MOST*4             ; small.asm
 .definelabel RpIn, SmallIn + SMALL_IN*SMALL_IN_SIZE          ; report.asm
 .definelabel BoardKept, RpIn + RP_IN_ROOM                    ; board.asm
-.definelabel ExtraFree, BoardKept + BOARD_KEPT
+.definelabel BoxList, BoardKept + BOARD_KEPT                 ; box_combine.asm
+.definelabel BoxCounts, BoxList + RECIPES*BE_SIZE
+.definelabel ExtraFree, BoxCounts + (ITEMS*2 + 15)/16*16
 .if ExtraFree > EXTRA_START + EXTRA_SIZE
     .error "the extra memory is full"
 .endif

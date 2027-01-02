@@ -11,6 +11,7 @@ ISO_MD5 = "7c29d81c4fc05002527ffe7dc95b2ba0"  # ULUS-10084, v1.01
 BOOT = "PSP_GAME/SYSDIR/BOOT.BIN"  # the decrypted executable; the game itself starts EBOOT.BIN
 EBOOT = "PSP_GAME/SYSDIR/EBOOT.BIN"
 DATABIN = "PSP_GAME/USRDIR/DATA.BIN"
+SFO = "PSP_GAME/PARAM.SFO"
 
 
 class Iso:

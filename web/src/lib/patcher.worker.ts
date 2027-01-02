@@ -1,4 +1,5 @@
 // Patches beside the page, so that it stays smooth. The ISO is only read here, on the visitor's own device.
+import { block, PLACE } from "./options";
 import { applyPatch, identify, PatchError } from "./patcher";
 import words from "#locale/patcher.json" with { type: "json" };
 
@@ -9,6 +10,8 @@ export interface PatchJob {
   /** The address of the patch and its size, to notice if it didn't arrive whole. */
   patch: string;
   size: number;
+  /** Every setting, by its number. */
+  settings: number[];
   /** Where to write the result. Without it, the result comes back for the Save button. */
   target?: FileSystemFileHandle;
 }
@@ -27,12 +30,13 @@ async function load({ patch, size }: PatchJob) {
 async function work(job: PatchJob) {
   await identify(job.iso);
   const patch = await load(job);
+  const change = { at: PLACE, data: block(job.settings) };
   const progress = (share: number) => tell({ step: "progress", share });
-  if (!job.target) return applyPatch(job.iso, patch, progress);
+  if (!job.target) return applyPatch(job.iso, patch, progress, undefined, change);
   // The browser keeps what is written aside until close, so a failure leaves no broken file
   const file = await job.target.createWritable();
   try {
-    await applyPatch(job.iso, patch, progress, (piece) => file.write(piece));
+    await applyPatch(job.iso, patch, progress, (piece) => file.write(piece), change);
     await file.close();
   } catch (error) {
     await file.abort().catch(() => {});

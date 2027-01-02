@@ -12,6 +12,21 @@ CB_ICON_ASK     equ 33                  ; the question mark
 CB_MOST         equ 99                  ; combinations in one go
 BAR_HEIGHTS     equ 13                  ; in BarHeights
 CB_RISES        equ 6                   ; in CombineRises
+HINT_X          equ 405
+HINT_Y          equ 171
+HINT_W          equ 74
+HINT_H          equ 28
+HINT_STEP       equ 16667               ; microseconds
+HINT_STEPS      equ 12
+HINT_DOWN       equ 6                   ; steps in which its button is down
+HINT_GONE       equ 150000              ; not drawn for so long: the bar was closed
+BUTTON_R_SPRITE equ 0x37                ; beside the game's L of the closed bar
+; CombineHinted
+HT_LAST         equ 0                   ; when it was drawn last,
+HT_OPENED       equ 4                   ; opened,
+HT_TURNED       equ 8                   ; and got another word
+HT_WORD         equ 12
+HT_BEFORE       equ 16
 ; Combine
 CB_ON           equ 0                   ; 1: the bar shows results
 CB_ASK          equ 4                   ; 1: R was pressed, the next step answers
@@ -22,6 +37,8 @@ CB_LAST         equ 20                  ; the two items combined last: u16, u16
 CB_SAVED_PLACE  equ 24
 CB_TOWN         equ 28                  ; 1: in a town, and no window is open
 CB_RISE         equ 32                  ; frames left in which the bar rises from the edge of the screen
+CB_KNOWS        equ 36                  ; 1: the bar was open in the last step, and CB_COUNT is right
+CB_BYTES        equ 40
 ; CombineList: an entry for each place of the bar
 CE_FIRST        equ 0                   ; u16 the two items
 CE_SECOND       equ 2
@@ -219,11 +236,21 @@ CombineStep:
     lw      v1, CB_ASK(s1)
     sw      zero, CB_ON(s1)
     sw      zero, CB_ASK(s1)
+    sw      zero, CB_KNOWS(s1)
     jal     BarStep
     move    a0, s0
     b       @@return
     nop
 @@open:
+    lw      v0, CB_KNOWS(s1)
+    bnez    v0, @@known
+    sw      v1, 0x10(sp)
+    li      v0, 1                       ; just opened: is there anything to combine? For the hint
+    sw      v0, CB_KNOWS(s1)
+    jal     CombineFill
+    move    a0, s0
+@@known:
+    lw      v1, 0x10(sp)
     beqz    v1, @@asked
     sw      zero, CB_ASK(s1)
     jal     MenuSound
@@ -528,8 +555,12 @@ CombineIn:
 ; (a0 = hunter): everything as it was before CombineIn
 CombineOut:
     li      t9, Combine
-    li      t0, CombineList + CE_SIZE
     lw      t2, CB_COUNT(t9)
+    li      v0, CE_SIZE                 ; the last one first: two may make the same item
+    mult    t2, v0
+    mflo    v0
+    li      t0, CombineList - CE_SIZE
+    addu    t0, t0, v0
 @@entry:
     addiu   t2, t2, -1
     blez    t2, @@records
@@ -547,7 +578,7 @@ CombineOut:
     sb      v1, ITEM_CARRY(t4)
 @@next:
     b       @@entry
-    addiu   t0, t0, CE_SIZE
+    addiu   t0, t0, -CE_SIZE
 @@records:
     li      t0, ITEM_RECORDS + CB_NOTHING*ITEM_SIZE
     li      t1, CombineRecords
@@ -748,6 +779,8 @@ CombineDraw:
     lbu     s4, 0(v1)
     sb      zero, HUD_AMMO_SLIDE(s0)    ; the game keeps places from that, which would be wrong later
 @@shown:
+    jal     CombineHint
+    nop
     jal     CombineShown
     move    a0, s2
     bnez    v0, @@results
@@ -858,6 +891,165 @@ CombineDraw:
     jr      ra
     addiu   sp, sp, 0x40
 
+; What R does now, in a small box at the right end of the open bar: it comes up from behind the bar, and its word turns over when
+; it changes. By the clock, so that it is the same at 30 and 60 pictures a second. s0 = hud, s1 = font, s2 = hunter
+CombineHint:
+    addiu   sp, sp, -0x30
+    sw      ra, 0x2C(sp)
+    beqz    s1, @@return
+    lui     v0, hi(PAD_HELD)            ; gone at once with L, also if the bar still closes
+    lhu     v0, lo(PAD_HELD)(v0)
+    andi    v0, v0, BUTTON_L
+    beqz    v0, @@return
+    lw      v0, HUNTER_BARS(s2)
+    andi    v0, v0, BAR_ITEMS
+    beqz    v0, @@return
+    lw      v0, 4(s2)
+    andi    v0, v0, 1
+    beqz    v0, @@return
+    lbu     v0, HUD_HIDDEN(s0)
+    bnez    v0, @@return
+    nop
+    jal     SystemTimeLow
+    nop
+    li      t0, Combine
+    li      t1, CombineHinted
+    lw      t2, CB_ON(t0)
+    lw      v1, CB_TOWN(t0)
+    beqz    t2, @@word
+    nop
+    beqz    v1, @@word
+    nop
+    li      t2, 2
+@@word:                                 ; 0 Combo, 1 Items, 2 Close
+    lw      v1, HT_LAST(t1)
+    sw      v0, HT_LAST(t1)
+    subu    v1, v0, v1
+    li      t3, HINT_GONE
+    sltu    v1, v1, t3
+    bnez    v1, @@there
+    lw      t4, HT_WORD(t1)
+    sw      v0, HT_OPENED(t1)           ; it was closed until now
+    subu    v1, v0, t3
+    sw      v1, HT_TURNED(t1)
+    sw      t2, HT_WORD(t1)
+    sw      t2, HT_BEFORE(t1)
+    b       @@same
+    nop
+@@there:
+    beq     t2, t4, @@same
+    nop
+    sw      v0, HT_TURNED(t1)
+    sw      t4, HT_BEFORE(t1)
+    sw      t2, HT_WORD(t1)
+@@same:
+    ; Its height above the bar
+    lw      a0, HT_OPENED(t1)
+    subu    a0, v0, a0
+    jal     HintStep
+    sw      v0, 0x20(sp)
+    li      v1, HintRises
+    addu    v1, v1, v0
+    lbu     v1, 0(v1)
+    addiu   v1, v1, HINT_Y
+    sw      v1, 0x1C(sp)
+    move    a0, s0
+    li      a1, HINT_X
+    move    a2, v1
+    li      a3, HINT_W
+    li      t0, HINT_H
+    jal     DrawHudBox
+    li      t1, 0xFF
+    li      t1, CombineHinted
+    lw      a0, HT_TURNED(t1)
+    lw      v0, 0x20(sp)
+    jal     HintStep
+    subu    a0, v0, a0
+    sw      v0, 0x18(sp)
+    ; The button, down for a moment
+    sltiu   v0, v0, HINT_DOWN
+    lw      a2, 0x1C(sp)
+    addu    a2, a2, v0
+    addiu   a2, a2, (HINT_H - 16)/2
+    move    a0, s0
+    li      a1, HINT_X + 9
+    jal     DrawSprite
+    li      a3, BUTTON_R_SPRITE
+    ; The word: the old one closes, then the new one opens
+    lw      v0, 0x18(sp)
+    li      t1, CombineHinted
+    sltiu   v1, v0, HINT_STEPS/2
+    beqz    v1, @@opens
+    lw      t2, HT_WORD(t1)
+    lw      t2, HT_BEFORE(t1)
+@@opens:
+    li      v1, HintTurns
+    addu    v1, v1, v0
+    lbu     a1, 0(v1)
+    beqz    a1, @@return
+    sw      a1, 0x14(sp)
+    sll     t2, t2, 3
+    li      v1, HintWords
+    addu    v1, v1, t2
+    sw      v1, 0x10(sp)
+    jal     SetTextSize
+    li      a0, 12
+    li      v0, CombineHinted
+    lw      v0, HT_WORD(v0)
+    li      a1, 0                       ; white
+    bnez    v0, @@colour
+    nop
+    li      v0, Combine
+    lw      v0, CB_COUNT(v0)
+    addiu   v0, v0, -1
+    bnez    v0, @@colour
+    nop
+    li      a1, 10                      ; gray: there is nothing to combine
+@@colour:
+    jal     SetFontColour
+    move    a0, s1
+    lw      a2, 0x1C(sp)
+    lw      v1, 0x14(sp)
+    srl     v1, v1, 1
+    subu    a2, a2, v1
+    addiu   a2, a2, HINT_H/2
+    move    a0, s1
+    li      a1, HINT_X + 36
+    jal     DrawText
+    lw      a3, 0x10(sp)
+    move    a0, s1
+    jal     SetFontColour
+    li      a1, 0
+@@return:
+    lw      ra, 0x2C(sp)
+    jr      ra
+    addiu   sp, sp, 0x30
+
+; (a0 = microseconds): v0 = the step of it, HINT_STEPS - 1 when it is over. Keeps t0 to t2
+HintStep:
+    li      v1, HINT_STEP
+    divu    a0, v1
+    mflo    v0
+    sltiu   v1, v0, HINT_STEPS
+    bnez    v1, @@return
+    nop
+    li      v0, HINT_STEPS - 1
+@@return:
+    jr      ra
+    nop
+
+.align 4
+CombineHinted:  .word 0, 0, 0, 0, 0
+HintWords:      .asciiz "Combo"
+                .byte 0, 0
+                .asciiz "Items"
+                .byte 0, 0
+                .asciiz "Close"
+                .byte 0, 0
+HintRises:      .byte 28, 21, 14, 10, 7, 5, 3, 2, 1, 1, 0, 0
+HintTurns:      .byte 14, 13, 10, 7, 3, 0, 0, 5, 9, 13, 15, 14
+.align 4
+
 ; (a0 = hud, a1 = x, a2 = y, a3 = item): a slot with it: the bar's own pictures, smaller. As the game's DrawItemIcon, which
 ; takes other ones for small icons
 CombineSlot:
@@ -960,7 +1152,7 @@ BarHeights:     .word BAR_PLACES + 2*1, BAR_PLACES + 2*5, BAR_PLACES + 2*10, BAR
                 .word BAR_PLACES + 2*37, BAR_NAME_Y, BAR_NUMBER_Y
 CombineRises:   .byte 2, 7, 16, 30, 52, 88  ; the last is the first
 .align 4
-Combine:        .fill 36
+Combine:        .fill CB_BYTES
 CombineRecords: .fill 2*ITEM_SIZE
 CombinePouch:   .fill 4*CB_SLOTS
 CombineList:    .fill CE_SIZE*CB_SLOTS

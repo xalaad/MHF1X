@@ -103,8 +103,9 @@ OPT_TURN        equ 36
 OPT_COMBINE     equ 37
 OPT_RING        equ 38
 OPT_NODES       equ 39
-OPT_DEBUG       equ 40              ; only in builds made with --debug
-SETTING_COUNT   equ (40 + DEBUG_BUILD)
+OPT_CONFIRM     equ 40
+OPT_DEBUG       equ 41              ; only in builds made with --debug
+SETTING_COUNT   equ (41 + DEBUG_BUILD)
 
 ; One entry of Groups
 GROUP_NAME      equ 0
@@ -131,3 +132,10 @@ FARM_BOMB_AT    equ (FARM_PAID_AT + 12)
 FARM_TOTAL_AT   equ (FARM_PAID_AT + 16)
 FARM_FULL_AT    equ (FARM_PAID_AT + 20)
 FARM_BYTES      equ (FARM_PAID_AT + 24)
+
+; HookFrames: a call from the game to us that is on its way (bugs_gate.asm)
+HF_TARGET       equ 0                   ; which function
+HF_SP           equ 4
+HF_RA           equ 8
+HF_SAVED        equ 12                  ; s0 to s7, fp, gp
+HF_SIZE         equ 52

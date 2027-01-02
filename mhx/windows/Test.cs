@@ -85,7 +85,7 @@ namespace Mhx
                 case "search": { var c = System.Diagnostics.Stopwatch.StartNew(); core.SearchLocal().Wait(); return new { ms = c.ElapsedMilliseconds, found = core.Local.Select(Tell) }; }
                 case "patch": // the newest mod, made from an ISO
                     core.Newest = Patch.Newest();
-                    { double share = 0; core.Changed += () => share = Math.Max(share, core.Making); return new { newest = core.Newest.Name, file = core.Make(get("file"), get("folder"), get("old")), share, chosen = core.Store.Game, there = core.Games.Any(g => g.File == core.Store.Game && g.Mod == "MHF1X " + core.Newest.Name) }; }
+                    { double share = 0; core.Changed += () => share = Math.Max(share, core.Making); return new { newest = core.Newest.Name, file = core.Make(get("file"), get("folder"), get("old"), get("settings") == "" ? null : get("settings").Split(',').Select(int.Parse).ToArray()), share, chosen = core.Store.Game, there = core.Games.Any(g => g.File == core.Store.Game && g.Mod == "MHF1X " + core.Newest.Name) }; }
                 case "app": core.NewestApp = null; core.AskPatch(); return new { own = Core.Own.ToString(), newest = core.NewestApp == null ? null : core.NewestApp.ToString(), old = core.Old, silent = core.Silent };
                 case "delete": Patch.Delete(Copy.Read(get("file"))); return new { gone = !File.Exists(get("file")) };
                 case "sos-watch": Task.Run(async () => { while (true) await Task.Delay(Math.Min(300, await core.Sos.Listen(CancellationToken.None))); }); core.Sos.New += f => { lock (news) news.Add(f.Id); }; return new { };
@@ -136,7 +136,7 @@ namespace Mhx
                 server("psi-hate.com", "Psi-Hate", "Minnesota USA", 189, all(none, none, none)),
                 server("sayaakanlawan.my.id", "SayaAkanLawan!", "Indonesia", 261, all(none, none, none)) };
             core.Public[4].Custom = true;
-            core.Newest = new Patch { Name = "1.22.1", Number = new Version(1, 22, 1) };
+            core.Newest = new Patch { Name = Environment.GetEnvironmentVariable("MHX_VERSION") ?? "1.22.1", Number = new Version(Environment.GetEnvironmentVariable("MHX_VERSION") ?? "1.22.1") };
             core.Local = new[] { new Server { Host = "192.168.1.34", Local = true, Ms = 3, Found = "192.168.1.50", Reports = true, Halls = all(new[] { hall("Public, Hall C", new[] { "Pip" }) }, none, none) } };
             core.Store.Server = "socom.cc";
             core.Store.Hosting = core.Store.Tell = true;
@@ -193,6 +193,7 @@ namespace Mhx
             core.Hotspot.On = false; core.Shut = new string[0]; view.Draw();
             tabs.SelectedIndex = 0;
             view.Show(@"C:\Games\PSP\Monster Hunter Freedom.iso"); shoot("plan");
+            view.Box("tune"); shoot("tune"); ((ListBox)window.FindName("TuneGroups")).SelectedIndex = 2; shoot("tune-camera"); view.Box("plan");
             core.Making = .57; core.Doing = "write"; view.Box("run"); shoot("making"); core.Making = -1; view.Box("good"); shoot("made"); view.Box("bad"); shoot("failed"); view.Box(""); view.Draw();
             ((ListBox)window.FindName("Library")).SelectedIndex = 3;
             shoot("missing");

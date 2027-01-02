@@ -38,7 +38,13 @@ ExtraPad:
 .if DEBUG_BUILD
     jal     DebugFlush
     nop
+    jal     BugFrame
+    nop
 .endif
+    lw      a0, 0x08(sp)
+    lw      ra, 0x0C(sp)
+    j       ConfirmPad
+    addiu   sp, sp, 0x10
 @@done:
     lw      a0, 0x08(sp)
     lw      ra, 0x0C(sp)

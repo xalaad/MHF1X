@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "groups": [
   {
    "id": "start",
@@ -59,6 +59,10 @@
      "version": "1.25.0",
      "date": "2027-01-01",
      "on": "pc"
+    },
+    {
+     "id": "title",
+     "status": "open"
     },
     {
      "id": "off",
@@ -244,6 +248,20 @@
      "on": "pc"
     },
     {
+     "id": "combine",
+     "status": "passed",
+     "version": "1.26.1",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "rewards",
+     "status": "passed",
+     "version": "1.26.1",
+     "date": "2027-01-02",
+     "on": "pc"
+    },
+    {
      "id": "pages",
      "status": "open"
     },
@@ -396,6 +414,13 @@
      "on": "both"
     },
     {
+     "id": "back",
+     "status": "passed",
+     "version": "1.26.1",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
      "id": "two",
      "status": "passed",
      "version": "1.24.0",
@@ -410,14 +435,28 @@
      "on": "both"
     },
     {
+     "id": "areas",
+     "status": "passed",
+     "version": "1.26.1",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
      "id": "four",
      "status": "open"
     },
     {
      "id": "gear",
      "status": "passed",
-     "version": "1.23.0",
-     "date": "2026-12-31",
+     "version": "1.26.1",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "gear-all",
+     "status": "passed",
+     "version": "1.26.1",
+     "date": "2027-01-01",
      "on": "pc"
     },
     {
@@ -454,7 +493,21 @@
     {
      "id": "middle",
      "status": "passed",
-     "version": "1.25.0",
+     "version": "1.26.1",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "middle-two",
+     "status": "passed",
+     "version": "1.26.1",
+     "date": "2027-01-01",
+     "on": "pc"
+    },
+    {
+     "id": "middle-faint",
+     "status": "passed",
+     "version": "1.26.1",
      "date": "2027-01-01",
      "on": "pc"
     },
@@ -573,6 +626,10 @@
      "version": "1.4",
      "date": "2027-01-01",
      "on": "phone"
+    },
+    {
+     "id": "patch-again",
+     "status": "open"
     },
     {
      "id": "phone-play",

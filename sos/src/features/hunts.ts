@@ -38,10 +38,20 @@ export class Hunts implements Feature {
     for (const { place, hunt } of this.core.sql.exec<{ place: string; hunt: string }>("SELECT place, hunt FROM posted WHERE who = ?", who).toArray()) this.endHunt(place, JSON.parse(hunt) as Hunt);
   }
 
+  /** Where that quest is kept. Who posted one can leave it and post another while the others hunt on: both have its mark, so the second
+   * one is kept by who reports it. One waits and one runs, else it is the same quest with a new leader. */
+  private placeOf({ game, server, hall, mark }: ReturnType<typeof readHunt>["place"], by: string | null, stage: string | null) {
+    const place = `${game} ${server} ${hall} ${mark}`, own = `${place} ${by}`, now = Date.now();
+    const at = (where: string) => this.core.sql.exec<{ hunt: string; by: string }>("SELECT hunt, by FROM posted WHERE place = ? AND until > ?", where, now).toArray()[0];
+    if (by === null) return place;
+    const row = at(place);
+    return at(own) || (stage && row && row.by !== by && (JSON.parse(row.hunt) as Hunt).stage !== stage) ? own : place;
+  }
+
   /** What a game says about its own quest. When its first hunter leaves, the game of the next one goes on with the same mark. */
-  report({ place: { game, server, hall, mark }, by, news }: ReturnType<typeof readHunt>, ip: string) {
+  report({ place: at, by, news }: ReturnType<typeof readHunt>, ip: string) {
     return this.core.answer(async () => {
-      const who = await this.core.who(ip), now = Date.now(), place = `${game} ${server} ${hall} ${mark}`, until = now + this.core.silence();
+      const who = await this.core.who(ip), now = Date.now(), place = this.placeOf(at, by, news?.hunt.stage ?? null), until = now + this.core.silence();
       this.core.checkBlocked(who, now, "You cannot do that at the moment.");
       const row = this.core.sql.exec<{ hunt: string; by: string; before: string | null; taken: number; until: number; flare: string | null }>("SELECT hunt, by, before, taken, until, flare FROM posted WHERE place = ? AND until > ?", place, now).toArray()[0];
       let old = row && JSON.parse(row.hunt) as Hunt;
@@ -88,9 +98,9 @@ export class Hunts implements Feature {
     this.tell({ type: "hunt-over", id: hunt.id }, hunt);
   }
   /** Any hunter of a quest that is on the list can call for help from inside the game, and end that call. */
-  flare({ place: { game, server, hall, mark }, flare }: ReturnType<typeof readFlare>, ip: string) {
+  flare({ place: at, by, flare }: ReturnType<typeof readFlare>, ip: string) {
     return this.core.answer(async () => {
-      const who = await this.core.who(ip), now = Date.now(), place = `${game} ${server} ${hall} ${mark}`;
+      const who = await this.core.who(ip), now = Date.now(), place = this.placeOf(at, by, null);
       this.core.checkBlocked(who, now, "You cannot call for help at the moment.");
       const row = this.core.sql.exec<{ hunt: string; until: number; flare: string | null }>("SELECT hunt, until, flare FROM posted WHERE place = ? AND until > ?", place, now).toArray()[0];
       if (!row) throw new Refused(404, "gone", "This quest is not on the list.");

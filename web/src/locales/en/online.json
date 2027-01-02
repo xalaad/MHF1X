@@ -90,7 +90,7 @@
     "openItInPpsspp": "Open it in PPSSPP",
     "putFileBesideYourOther": "Put <strong>{file}</strong> beside your other PSP games and start it from there.",
     "loadYourSaveInThe": "Load your save in the game",
-    "yourOldSaveGoesOn": "Your old save goes on. Don't load an old savestate: it holds the old game's code and turns the mod off.",
+    "yourOldSaveGoesOn": "Your old save goes on. Don't load an old savestate: it holds the old version's code, and the game can crash.",
     "pressStartThenMhf1xOptions": "Press START, then MHF1X Options",
     "almostEverythingIsOnAlready": "Almost everything is on already. Here you switch it, in towns and in quests.",
     "seeWhatIsNewIn": "See what is new in your game",

@@ -1,10 +1,12 @@
 "use client";
 
 import { type DragEvent, useEffect, useRef, useState } from "react";
-import { identify, PatchError } from "@/lib/patcher";
+import { DEFAULTS } from "@/lib/options";
+import { type Found, identify, PatchError } from "@/lib/patcher";
 import type { PatchJob, PatchNews } from "@/lib/patcher.worker";
 import { asset, PATCH_SIZE, VERSION } from "@/lib/site";
 import { Icon } from "./icons";
+import { PatchSettings } from "./patch-settings";
 import { PlayGuide } from "./play-guide";
 import words from "#locale/patcher.json" with { type: "json" };
 import { fillIn } from "@/lib/text";
@@ -13,12 +15,13 @@ const texts = words.patcher;
 
 const RESULT = fillIn(texts.mhf1xVVersionIso, { version: VERSION });
 const STEPS = [[texts.choose, texts.yourOwnIso], [texts.patch, texts.takesSeconds], [texts.play, texts.aloneOrOnline]];
+const named = (iso: File) => iso.name === RESULT ? RESULT.replace(".iso", "_new.iso") : RESULT;
 const size = (bytes: number) => `${Math.round(bytes / 2 ** 20)} MB`;
 
 type State =
   | { step: "ready" }
-  | { step: "checked"; iso: File }
-  | { step: "working"; iso: File; share: number }
+  | { step: "checked"; iso: File; found: Found }
+  | { step: "working"; iso: File; found: Found; share: number }
   | { step: "done"; url: string | null }
   | { step: "failed"; reason: string };
 
@@ -32,6 +35,8 @@ declare global {
 export function Patcher() {
   const [state, setState] = useState<State>({ step: "ready" });
   const [over, setOver] = useState(false);
+  const [settings, setSettings] = useState<readonly number[]>(DEFAULTS);
+  const [choosing, setChoosing] = useState(false);
   const [guide, setGuide] = useState(false); // somebody who has patched before looks at the last step
   const input = useRef<HTMLInputElement>(null);
   const worker = useRef<Worker>(null);
@@ -46,18 +51,19 @@ export function Patcher() {
     if (!iso || state.step === "working") return;
     setGuide(false);
     try {
-      await identify(iso);
-      if (typeof window.showSaveFilePicker === "function") setState({ step: "checked", iso });
-      else patch(iso);
+      const found = await identify(iso);
+      if (found.settings) setSettings(found.settings); // they were chosen for this very game
+      setState({ step: "checked", iso, found });
     } catch (error) {
       setState({ step: "failed", reason: error instanceof PatchError ? error.message : texts.theBrowserCouldNotRead });
     }
   }
 
-  async function save(iso: File) {
+  async function save(iso: File, found: Found) {
+    if (typeof window.showSaveFilePicker !== "function") return patch(iso, found);
     let target: FileSystemFileHandle;
     try {
-      target = await window.showSaveFilePicker!({ suggestedName: RESULT, types: [{ accept: { "application/octet-stream": [".iso"] } }] });
+      target = await window.showSaveFilePicker!({ suggestedName: named(iso), types: [{ accept: { "application/octet-stream": [".iso"] } }] });
     } catch {
       return; // closed without a choice
     }
@@ -66,21 +72,21 @@ export function Patcher() {
       setState({ step: "failed", reason: texts.thatIsYourOriginalIso });
       return;
     }
-    patch(iso, target);
+    patch(iso, found, target);
   }
 
-  function patch(iso: File, target?: FileSystemFileHandle) {
-    setState({ step: "working", iso, share: 0 });
+  function patch(iso: File, found: Found, target?: FileSystemFileHandle) {
+    setState({ step: "working", iso, found, share: 0 });
     worker.current?.terminate();
     const made = new Worker(new URL("../lib/patcher.worker.ts", import.meta.url), { type: "module" });
     worker.current = made;
     made.onmessage = ({ data }: MessageEvent<PatchNews>) => {
-      if (data.step === "progress") setState({ step: "working", iso, share: data.share });
+      if (data.step === "progress") setState({ step: "working", iso, found, share: data.share });
       else if (data.step === "failed") setState(data);
       else setState({ step: "done", url: data.result && URL.createObjectURL(data.result) });
     };
     made.onerror = () => setState({ step: "failed", reason: texts.thePatcherCouldNotStart });
-    made.postMessage({ iso, target, patch: new URL(asset("/patch/mhf1x.xdelta"), location.href).href, size: PATCH_SIZE } satisfies PatchJob);
+    made.postMessage({ iso, target, settings: [...settings], patch: new URL(asset("/patch/mhf1x.xdelta"), location.href).href, size: PATCH_SIZE } satisfies PatchJob);
   }
 
   function drop(event: DragEvent) {
@@ -89,7 +95,8 @@ export function Patcher() {
     choose(event.dataTransfer.files[0]);
   }
 
-  const iso = state.step === "checked" || state.step === "working" ? state.iso : null;
+  const { iso, found } = state.step === "checked" || state.step === "working" ? state : { iso: null, found: null };
+  const mine = settings.filter((value, id) => value !== DEFAULTS[id]).length;
   const share = state.step === "working" ? state.share : 0;
   return (
     <div className="anvil" onDrop={drop} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}>
@@ -117,16 +124,20 @@ export function Patcher() {
             </ul>
           </>
         )}
-        {at === 1 && iso && (
+        {at === 1 && iso && found && (
           <>
             <div className="anvil-files">
-              <p><small>{texts.yourIso}</small><strong className="break-all">{iso.name}</strong><span className="text-jade">{fillIn(texts.sizeTheRightGame, { size: size(iso.size) })}</span></p>
+              <p><small>{texts.yourIso}</small><strong className="break-all">{iso.name}</strong><span className="text-jade">{found.mod ? fillIn(texts.hasTheMod, { mod: found.mod }) : fillIn(texts.sizeTheRightGame, { size: size(iso.size) })}</span></p>
               <Icon name="next" className="size-8 text-note" />
-              <p className="new"><small>{texts.newBesideIt}</small><strong className="break-all">{RESULT}</strong><span className="text-dust">{texts.yourOriginalStaysAsIt}</span></p>
+              <p className="new"><small>{texts.newBesideIt}</small><strong className="break-all">{named(iso)}</strong><span className="text-dust">{found.mod === VERSION ? texts.sameVersion : found.mod ? fillIn(texts.updateTo, { version: VERSION }) : texts.yourOriginalStaysAsIt}</span></p>
             </div>
             {state.step === "checked" ? (
               <>
-                <button type="button" className="button anvil-go" onClick={() => save(iso)}>{texts.patchAndSave}</button>
+                <div className="anvil-settings">
+                  <p><strong>{texts.settings}: <span className={mine ? "text-note" : "text-jade"}>{mine ? fillIn(texts.yourChoices, { count: mine }) : texts.theDefaults}</span></strong><small>{mine ? texts.newInGame : texts.keepInGame}</small></p>
+                  <button type="button" className="button quiet" onClick={() => setChoosing(true)}>{texts.changeSettings}</button>
+                </div>
+                <button type="button" className="button anvil-go" onClick={() => save(iso, found)}>{texts.patchAndSave}</button>
                 <p className="mt-2 text-center text-dust">{texts.youChooseWhereTheNew}</p>
               </>
             ) : (
@@ -152,6 +163,7 @@ export function Patcher() {
         {now > 0 && state.step !== "working" && !guide && <button type="button" className="link mt-4 min-h-11" onClick={() => input.current?.click()}>{texts.chooseAnotherIso}</button>}
       </div>
       <p className="anvil-foot">{fillIn(texts.yourGameNeverLeavesThis, { ceil: Math.ceil(PATCH_SIZE / 1024) })}</p>
+      {choosing && <PatchSettings values={settings} onChange={setSettings} onClose={() => setChoosing(false)} />}
       <input ref={input} type="file" accept=".iso" className="sr-only" tabIndex={-1} aria-label={texts.yourIso} onChange={(event) => { choose(event.target.files?.[0]); event.target.value = ""; }} />
     </div>
   );

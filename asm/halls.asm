@@ -17,6 +17,7 @@ TALK            equ 0x6408              ; in the menu, s8 its step: 0 begins, 1 
 CameraBack      equ 0x088169EC          ; (camera, 0)
 
 ; Cat
+CAT_AGAIN       equ 180                     ; frames after a count until the next one
 C_COUNT         equ 0
 C_ROW           equ 4                   ; the world, or 5: other servers. MoveRow has it behind the count
 C_LEVEL         equ 8                   ; 1: its halls, 2: the code of the private world
@@ -150,6 +151,8 @@ CatLoad:
     nop
     jal     CatView
     nop
+    li      v0, CatKnown
+    sw      zero, 0(v0)
     li      v0, 1
 @@return:
     lw      ra, 0x0C(sp)
@@ -174,6 +177,8 @@ CatScreen:
     li      s2, Net
     jal     NetStep
     nop
+    jal     CatLive
+    nop
     lw      s2, 0x10(sp)
     lui     v0, hi(SAVE_PTR)
     jal     GetButtons
@@ -192,6 +197,58 @@ CatScreen:
     lw      ra, 0x1C(sp)
     jr      ra
     addiu   sp, sp, 0x20
+
+; The hunters are counted again and again while the window is open. What is shown is the last whole count
+CatLive:
+    addiu   sp, sp, -0x10
+    sw      ra, 0x0C(sp)
+    sw      s3, 0x08(sp)
+    lw      s3, N_MINE(s2)
+    li      v0, CatKnown
+    lw      v1, 0(v0)
+    lbu     t0, SV_STATE(s3)
+    xori    t1, t0, ST_DONE
+    beqz    t1, @@copy
+    nop
+    bnez    v1, @@return
+    xori    t1, t0, ST_COUNT
+    beqz    t1, @@copy              ; the first time one hall after the other
+    nop
+    li      a0, CatHalls
+    li      a1, ASK
+    jal     ClearBytes
+    li      a2, WORLD_HALLS
+    b       @@return
+    nop
+@@copy:
+    li      a0, CatHalls
+    addiu   a1, s3, SV_HALLS
+    jal     CopyBytes
+    li      a2, WORLD_HALLS
+    li      a0, CatHunters
+    li      a1, Names
+    jal     CopyBytes
+    li      a2, NAMES_MOST*NAME_SIZE
+    lbu     v0, SV_STATE(s3)
+    li      v1, ST_DONE
+    bne     v0, v1, @@return
+    nop
+    li      v0, CatKnown
+    li      v1, 1
+    sw      v1, 0(v0)
+    jal     TakesTooLong
+    li      a0, CAT_AGAIN
+    beqz    v0, @@return
+    nop
+    jal     ClearNames
+    nop
+    jal     ResetServer
+    nop
+@@return:
+    lw      s3, 0x08(sp)
+    lw      ra, 0x0C(sp)
+    jr      ra
+    addiu   sp, sp, 0x10
 
 ; (a0 = buttons)
 CatInput:
@@ -416,24 +473,22 @@ CatCount:
     sll     v0, v0, 1
     addu    v0, v0, v1
     addu    v0, v0, a0
-    li      v1, Net
-    lw      v1, N_MINE(v1)
+    li      v1, CatHalls
     addu    v0, v0, v1
     jr      ra
-    lbu     v0, SV_HALLS(v0)
+    lbu     v0, 0(v0)
 
 ; (a0 = world): v0 = the hunters in its halls
 CatSum:
     sll     v1, a0, 3
     sll     v0, a0, 1
     addu    v0, v0, v1
-    li      v1, Net
-    lw      v1, N_MINE(v1)
+    li      v1, CatHalls
     addu    t0, v0, v1
     li      t1, 10
     li      v0, 0
 @@hall:
-    lbu     v1, SV_HALLS(t0)
+    lbu     v1, 0(t0)
     xori    t2, v1, ASK
     bnezl   t2, @@next
     addu    v0, v0, v1
@@ -623,11 +678,9 @@ CatDraw:
     nop
     li      a3, TextEmptyWorld
     li      t4, C_GREY
-    li      v0, Net
-    lw      v0, N_MINE(v0)
-    lbu     v0, SV_STATE(v0)
-    sltiu   v0, v0, ST_DONE
-    bnezl   v0, @@some
+    li      v0, CatKnown
+    lw      v0, 0(v0)
+    beqzl   v0, @@some
     addiu   a3, a3, TextCounting - TextEmptyWorld
 @@some:
     jal     BoardText
@@ -798,7 +851,7 @@ CatWho:
     addu    v0, v0, v1
     lw      v1, C_HALL(s3)
     addu    t7, v0, v1              ; as in Names
-    li      t0, Names
+    li      t0, CatHunters
     li      t1, NAMES_MOST
     li      t2, CatLine
     li      t3, CatLine + 34        ; the letters of a line
@@ -1029,6 +1082,11 @@ HallsHere:
     jr      ra
     addiu   sp, sp, 0x10
 
+.align 4
+CatKnown:       .word 0                 ; 1: all halls have been counted once
+CatHalls:       .fill WORLD_HALLS
+.align 4
+CatHunters:     .fill NAMES_MOST*NAME_SIZE
 .align 4
 Cat:            .fill C_LEADS + 4
 CatPeople:      .fill PEOPLE_MOST*PERSON_SIZE

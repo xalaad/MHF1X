@@ -4,6 +4,39 @@ Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters a
 
 [Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [What comes next](docs/ROADMAP.md) · [Technical notes](docs/SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
 
+## [1.26.1](https://github.com/xalaad/MHF1X/releases/tag/v1.26.1): Hunting together without crashes
+
+January 2, 2027
+
+**New**
+
+- Send to Item Box: a second row on the reward screen of every quest, alone and online. X sends the chosen item, triangle sends all of them. What does not fit stays there.
+- Rejoin: who loses the connection in a hunt is asked, and goes back into it without leaving the map. Later the START menu has it too: Rejoin Hunt.
+- Combine in the item box: a row of its own in the box's menu. It uses what is in the box, shows the chance, and makes one or all.
+- MHF1X Options on the title screen, under Options: the same screen as in the game, before you load a save.
+- Choose the settings before you patch: the website and MHX show every option of the mod. Leave them, and what you have set in the game stays.
+- Confirm Button: O to confirm and X to go back, as in the Japanese version. In the options, under System.
+- Map spots show what to do there, and turn gray when they are empty.
+
+**Better**
+
+- News in the hall and in quests, such as a posted quest, a flare or who joined, comes as one small message in the middle of the screen, and every pop-up has the same border.
+- The quest board names the host and shows each quest once, also those of players with the original game until they depart.
+- Change World counts the hunters while it is open, and counts your own hall too.
+- Small monsters follow the same hunter's game for everybody, without jumping, also while somebody joins or leaves.
+- To update, patch the game you have: the website and MHX now take the original or any game with MHF1X from 1.19.0 on. The result is the same.
+- Quick Combine shows what can be made, and a cross over what you have no tool for.
+- The options show with a scroll bar that there is more, and the hall says who departed on a quest.
+
+**Fixed**
+
+- The same quest of the same hunter could stand on the board twice after departing.
+- Changing weapon or armor at the hall's item box could freeze the game for everybody in the hall.
+- Who left a hall and came back could stay invisible to the others. Everybody needs this version for it.
+- Joining a running hunt after somebody had left it, fainting, and changing the area while somebody joins: nobody is stuck any more, and the camera stays with its hunter.
+- "You Entered the Hunt!" is said once, not twice.
+- A savestate from an older version could crash the game, for example on the way into the Gathering Hall. Each version now has its own savestates in PPSSPP, so an old one is no longer offered. Your save is not touched: load it in the game.
+
 ## [1.26.0](https://github.com/xalaad/MHF1X/releases/tag/v1.26.0): Action ring, spots on the map, and quick combine
 
 January 1, 2027

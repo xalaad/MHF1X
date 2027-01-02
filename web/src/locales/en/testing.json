@@ -38,7 +38,7 @@
  "groups": {
   "start": {
    "name": "Patch and start",
-   "needs": "Needs your own unmodified ISO (USA, ULUS-10084).",
+   "needs": "Needs your own ISO (USA, ULUS-10084), the original or one with MHF1X.",
    "tests": {
     "patch": {
      "do": "Patch your original ISO and save the new game.",
@@ -72,6 +72,10 @@
     "kept": {
      "do": "Change two options, close PPSSPP and start the game again.",
      "expect": "They are still changed."
+    },
+    "title": {
+     "do": "On the title screen open Options, go up to MHF1X Options, and change one before you load your save.",
+     "expect": "The screen is the one from the START menu, and the change is there in the game."
     },
     "off": {
      "do": "Switch every option off, one after the other.",
@@ -201,6 +205,14 @@
      "do": "Save the pouch as an item set, use some items, and load the set.",
      "expect": "The pouch is full again, and nothing is lost."
     },
+    "combine": {
+     "do": "At the hall's item box choose Combine and make one, then all.",
+     "expect": "It uses only what is in the box, and the result goes into the box. The pouch stays as it is, and a full box refuses."
+    },
+    "rewards": {
+     "do": "Finish a quest. On the reward screen choose Send to Item Box and send one item with X, then the rest with triangle.",
+     "expect": "The items are in the box, and nothing is lost. With a full box, what does not fit stays on the screen."
+    },
     "pages": {
      "do": "Put items on the last page of the box, save, close the game and load.",
      "expect": "They are still there."
@@ -308,6 +320,10 @@
      "do": "Walk in a circle in the hall.",
      "expect": "The other one sees a circle."
     },
+    "back": {
+     "do": "Leave the hall, look at the list of halls, and come back.",
+     "expect": "The others see you again, and you see them."
+    },
     "two": {
      "do": "Finish a hunt with two hunters, one on a phone and one on a PC.",
      "expect": "Monsters are at the same place on both, and both get the rewards."
@@ -316,6 +332,10 @@
      "do": "Kill a small monster on each device.",
      "expect": "It dies at the same place on both."
     },
+    "areas": {
+     "do": "Three hunters go through all areas of the volcano, together and each alone.",
+     "expect": "Monsters have the same health and lead the same way for everybody, and nobody is stuck between two areas."
+    },
     "four": {
      "do": "Finish a hunt with three or four hunters.",
      "expect": "Everybody sees the same monsters, health and names, and nobody is disconnected."
@@ -323,6 +343,10 @@
     "gear": {
      "do": "Change weapon and armor at the hall's box.",
      "expect": "The others see it a moment later."
+    },
+    "gear-all": {
+     "do": "Three hunters change weapon and armor at the hall's box at the same time, while one leaves the hall and comes back.",
+     "expect": "Nobody's game freezes, and in the end everybody looks the same on every device."
     },
     "original": {
      "do": "Hunt with somebody who has the original game.",
@@ -349,6 +373,14 @@
     "middle": {
      "do": "Join a hunt that is running.",
      "expect": "You start at the camp with the host's time left. Dead monsters are dead, and the others as hurt as they are."
+    },
+    "middle-two": {
+     "do": "Two hunters join a running hunt at the same moment.",
+     "expect": "Both come in, one after the other. The second one needs about half a minute."
+    },
+    "middle-faint": {
+     "do": "Faint while somebody joins, and once more after that.",
+     "expect": "You wake up at the camp, the newcomer comes in, and everybody counts the same faints."
     },
     "middle-four": {
      "do": "With two hunters in the hunt already, a third and a fourth join in the middle.",
@@ -435,6 +467,10 @@
     "phone-patch": {
      "do": "On the phone: open the folder with your original ISO and press Get MHF1X.",
      "expect": "The new game is made beside it, and starts."
+    },
+    "patch-again": {
+     "do": "On the phone or the PC: make the new game from one that has MHF1X already, and change a setting before you start.",
+     "expect": "The game starts with this setting, and what you change in the game later stays."
     },
     "phone-play": {
      "do": "On the phone: choose a server and press Play.",

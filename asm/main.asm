@@ -26,6 +26,27 @@
     jal     NameRow
 .org HOOK_HALL_ROW_2
     jal     NameRow
+.org HOOK_REWARD_KEYS
+    jal     RewardKeysGate          ; the delay slot sets a0
+.org HOOK_REWARD_MOVE
+    jal     RewardMoveGate          ; the delay slot sets a2
+.org HOOK_REWARD_ROWS
+    jal     RewardRowsGate          ; the delay slot sets t1
+.org HOOK_REWARD_GRID
+    jal     RewardGridGate          ; the delay slot sets a2
+.org HOOK_REWARD_HELP
+    jal     RewardHelpGate          ; the delay slot sets a0
+.org HOOK_REWARD_TIME
+    jal     RewardTimeGate          ; the delay slot sets a3
+.org HOOK_GOLD_FRAME                     ; one frame for all boxes
+    j       DrawCardBox
+    nop
+.org HOOK_HALL_LOG
+    jal     HallLogGate             ; the delay slot sets a0
+.org HOOK_BROKE_OFF
+    jal     BrokeOffGate            ; the delay slot sets a2
+.org HOOK_GONE
+    jal     GoneGate
 .org HOOK_ADHOC_INIT
     jal     PingOpen
 .org HOOK_ADHOC_TERM
@@ -60,6 +81,20 @@
     jal     KeyboardWindow
 .org HOOK_SMITH_END
     j       SmithEnd                ; the delay slot restores s0
+.org HOOK_PICTURE
+    jal     PictureGate             ; the delay slot sets a2
+.org HOOK_SAVE_OPENS_1
+    jal     SaveOpens               ; the delay slots set a0, or nothing of use
+.org HOOK_SAVE_OPENS_2
+    jal     SaveOpens
+.org HOOK_MESSAGE_OPENS_1
+    jal     MessageOpens
+.org HOOK_MESSAGE_OPENS_2
+    jal     MessageOpens
+.org HOOK_KEYBOARD_OPENS
+    jal     KeyboardOpens
+.org HOOK_NET_OPENS
+    jal     NetOpens
 .org HOOK_PAD
     jal     ExtraPad                ; the delay slot is of no use
 .org HOOK_QUEST_ROW
@@ -90,7 +125,9 @@
 .org HOOK_BOARD_HINT
     jal     VillageHint             ; the delay slot sets a0
 .org HOOK_TIME_LIMIT
-    jal     TimeGate                ; the delay slot sets a3
+    jal     BeginsGate
+.org HOOK_TIME_LEFT
+    jal     TimeGate
 .org HOOK_VIEW
     jal     CameraGate
 .org HOOK_FILES
@@ -312,11 +349,37 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 .include "net_gate.asm"
 .include "ping_gate.asm"
 .include "small_gate.asm"
+.if DEBUG_BUILD
+.include "bugs_gate.asm"
+.org HOOK_PTP_SEND
+    jal     BugPtpSend
+.org HOOK_PTP_RECV
+    jal     BugPtpRecv
+.org HOOK_PDP_SEND
+    jal     BugPdpSend
+.org HOOK_PDP_RECV
+    jal     BugPdpRecv
+.else
+.org HOOK_PDP_RECV
+    jal     FromPdp
+.endif
+.org HOOK_PTP_ACCEPT
+    jal     FromPtp                 ; ping_gate.asm
 .include "board_gate.asm"
 .include "menu_gate.asm"
 .include "village_gate.asm"
 .include "combine_gate.asm"
 .include "gather_gate.asm"
+.include "confirm_gate.asm"
+.include "title_gate.asm"
+.close
+
+.open TITLE_PATH, TITLE_BASE
+.org HOOK_TITLE_INPUT
+    jal     TitleInputGate
+    nop
+.org HOOK_TITLE_DRAW
+    jal     TitleDrawGate           ; the delay slot sets a0 = task
 .close
 
 .open OVL_PATH, OVL_BASE
@@ -391,6 +454,9 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 .org HOOK_LADY_CAT
     jal     LadyCatHook
 
+.org HOOK_ASK_POSTED
+    jal     AskPostedGate           ; the delay slot sets a0
+
 .org HOOK_BOX_MENU
     jal     BoxMenuHook
 .org HOOK_BOX_INPUT
@@ -413,6 +479,8 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 
 .org HOOK_LOOK
     jal     LookHook                ; the delay slot sets a0 = save
+.org HOOK_LOAD_OWN
+    jal     OwnHook                 ; the delay slot sets a0 = loader
 .org HOOK_LOADED
     jal     LoadedHook              ; the delay slot sets a3
 

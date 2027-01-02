@@ -196,11 +196,14 @@ def flares():
 def patching(iso):
     """The game with the mod from a copy of the original ISO, with the patch in web/public/patch"""
     class Site(http.server.BaseHTTPRequestHandler):
-        broken, app = False, None
+        broken, app, old = False, None, None
         def do_GET(self):
             if self.path == "/download/latest.json":
                 self.send_response(200 if Site.app else 404); self.end_headers(); self.wfile.write((Site.app or "").encode()); return
             b = (ROOT / "web/public/patch" / Path(self.path).name).read_bytes()
+            if Site.old:    # as the website was then, without a list of settings
+                b = (ROOT / f"output/MHF1X_v{Site.old}.xdelta").read_bytes()
+                if "json" in self.path: b = json.dumps({"version": Site.old, "size": len(b), "sha256": hashlib.sha256(b).hexdigest()}).encode()
             self.send_response(200); self.end_headers(); self.wfile.write(b[:-1] + b"x" if Site.broken and "xdelta" in self.path else b)
         def log_message(self, *a): pass
     site = http.server.ThreadingHTTPServer(("127.0.0.1", 27398), Site); threading.Thread(target=site.serve_forever, daemon=True).start()
@@ -211,7 +214,8 @@ def patching(iso):
     games = here / "games"; games.mkdir(); (here / "other").mkdir(); first = games / "Original.iso"; shutil.copy(iso, first)
     version = json.loads((ROOT / "web/public/patch/latest.json").read_text())["version"]; name = f"MHF1X_v{version}.iso"
     def names(folder=games): return sorted(f.name for f in folder.iterdir())
-    def make(old="", folder=games, file=first): return say("patch", file=str(file), folder=str(folder), old=str(old) if old else "")
+    def make(old="", folder=games, file=first, settings=""): return say("patch", file=str(file), folder=str(folder), old=str(old) if old else "", settings=",".join(map(str, settings)))
+    def sum_of(file): return hashlib.file_digest(open(file, "rb"), "md5").hexdigest()
     m = make(); assert m["file"] == str(games / name) and m["there"] and names() == [name, "Original.iso"], m
     good = hashlib.file_digest(open(games / name, "rb"), "md5").hexdigest(); built = ROOT / f"output/MHF1X_v{version}.iso"
     if built.exists(): assert good == hashlib.file_digest(open(built, "rb"), "md5").hexdigest()
@@ -222,6 +226,23 @@ def patching(iso):
     assert names() == [older.name, "Original.iso"]
     assert make(older)["there"] and names() == [name, "Original.iso"], "the old one went"
     assert make(folder=here / "other")["there"] and names(here / "other") == [name]
+    shutil.rmtree(here / "other"); (here / "other").mkdir()
+    # Games with the mod are patched again: the same version in its place, with other settings, and back
+    options = json.loads((ROOT / "web/public/patch/options.json").read_text()); mine = list(options["values"]); mine[0], mine[30] = 0, 1
+    assert make(file=games / name, settings=mine)["there"] and names() == [name, "Original.iso"]
+    with open(games / name, "rb") as f: f.seek(options["at"]); b = f.read(72)
+    stamp = 0x811C9DC5
+    for v in mine: stamp = (stamp ^ v) * 0x01000193 & 0xFFFFFFFF
+    assert b == b"SETSMH1X" + bytes(mine) + (stamp | 1).to_bytes(4, "little") and sum_of(games / name) != good
+    assert make(file=games / name, settings=options["values"])["there"] and sum_of(games / name) == good, "and back"
+    if (ROOT / "output/MHF1X_v1.25.1.xdelta").exists():
+        Site.old = "1.25.1"; old = Path(make(folder=here / "other")["file"]); Site.old = None
+        assert old.name == "MHF1X_v1.25.1.iso" and sum_of(old) != good
+        assert make(old, folder=here / "other", file=old)["there"] and names(here / "other") == [name] and sum_of(here / "other" / name) == good, "an older version is updated"
+    bad = here / "other" / "bad.iso"; shutil.copy(games / name, bad)
+    with open(bad, "r+b") as f: f.seek(400_000_000); b = f.read(1); f.seek(400_000_000); f.write(bytes([b[0] ^ 1]))
+    assert "data is different" in make(folder=here / "other", file=bad)["error"] and bad.exists()
+    print("patching again fine")
     assert "name of the new game" in make(first)["error"] and first.exists()
     assert "only games" in say("delete", file=str(first))["error"] and first.exists()
     assert say("delete", file=str(games / name))["gone"] and names() == ["Original.iso"]

@@ -20,6 +20,14 @@ PEER_TIMES      equ 16                  ; the last 4 answers took so long, in mi
 PEER_SIZE       equ 32
 PEERS_MOST           equ 8
 
+.if DEBUG_BUILD                         ; bugs.asm keeps the last messages
+SendPing        equ BugSendPing
+TakePing        equ BugTakePing
+.else
+SendPing        equ PdpSend          ; (channel, address, port, data, length, 0, 1)
+TakePing        equ FromPdp
+.endif
+
 .align 4
 PingName:       .asciiz "mhf1x_ping"
 .align 4
@@ -105,7 +113,7 @@ PingThread:
     li      a2, PingFromPort
     li      a3, PingIn
     li      t1, 0
-    jal     PdpRecv
+    jal     TakePing
     li      t2, 1
     li      v1, WOULD_BLOCK
     bltz    v0, @@nothing
@@ -160,9 +168,13 @@ PingThread:
     li      a2, PING_PORT
     li      t0, PING_SIZE
     li      t1, 0
-    jal     PdpSend
+    jal     SendPing
     li      t2, 1
 @@asked:
+.if DEBUG_BUILD
+    jal     BugWatch
+    nop
+.endif
     li      a0, 4000
     jal     DelayThread
     nop
@@ -219,11 +231,17 @@ PingTake:
     move    a3, s0
     li      t0, PING_SIZE
     li      t1, 0
-    jal     PdpSend
+    jal     SendPing
     li      t2, 1
     b       @@return
     nop
 @@small:
+.if DEBUG_BUILD
+    jal     BugTake                 ; bugs.asm
+    nop
+    li      t0, PingLength
+    lw      v0, 0(t0)
+.endif
     jal     SmallTake               ; small.asm
     nop
     jal     LateTake                ; late.asm

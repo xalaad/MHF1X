@@ -53,6 +53,9 @@ ShowHunters:
 @@remove:
     sw      zero, 0(s4)
     sw      zero, 4(s4)
+    li      a0, 4
+    jal     CancelLoad              ; one who waits to be loaded would come and stay
+    subu    a0, a0, s3
 @@checked:
     addiu   s3, s3, -1
     bnez    s3, @@check

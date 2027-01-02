@@ -104,6 +104,7 @@ final class Core {
             try { newest = Patch.newest(Patch.SITE); silent = false; } catch (IOException | RuntimeException e) { silent = true; }
             if (!silent) try { newestApp = Patch.app(Patch.APPS); } catch (IOException | RuntimeException e) { /* the patch is what counts */ }
             checking = false;
+            options();
             tell();
             if (told) note(silent ? "The website does not answer. Is this phone online?" : (newerApp().isEmpty() ? "" : "New: MHX " + newerApp() + ". ") + (had != null && !had.name.equals(newest.name) ? "New: MHF1X " + newest.name + "." : "The newest mod is MHF1X " + newest.name + "."), silent);
         });
@@ -364,6 +365,8 @@ final class Core {
     }
 
     private Files.Copy original() { for (Files.Copy c : files.copies) if (c.original) return c; return null; }
+    /** What the new game is made from, if nothing else is chosen: the original, or the newest game with the mod. */
+    private Files.Copy source() { Files.Copy o = original(); if (o == null) for (Files.Copy c : files.copies) if (c.again) return c; return o; }
     private Files.Copy copy(String uri) { for (Files.Copy c : files.copies) if (c.uri.equals(uri)) return c; return null; }
 
     /** The open folder that new games go to, or null for the one of the original. */
@@ -371,13 +374,13 @@ final class Core {
 
     private void step(String name, int percent) { making = percent; doing = name; Screen s = screen; if (s != null) s.show("making", Json.of("step", name, "percent", percent)); }
 
-    /** The game with the newest mod, from the original in one of the folders. old = the version it takes the place of, or "". */
-    private void make(String old) {
+    /** The game with the newest mod, from a game in one of the folders. old = the version it takes the place of, or "". settings: every one by its number, or null. */
+    private void make(String old, String source, List<?> settings) {
         Patch patch = newest;
-        Files.Copy from = original(), before = copy(old);
+        Files.Copy from = copy(source), before = copy(old);
         if (making >= 0) return;
         if (patch == null) { over(false, "The website does not answer. Is this phone online?"); return; }
-        if (from == null) { over(false, "Open the folder with your original Monster Hunter Freedom, USA, as an ISO."); return; }
+        if (from == null || !from.original && !from.again) { over(false, "Open the folder with Monster Hunter Freedom, USA, as an ISO: the original, or one with MHF1X."); return; }
         stop = false;
         step("load", 0);
         tell();
@@ -387,8 +390,8 @@ final class Core {
             try {
                 byte[] what = patch.load(Patch.SITE);
                 Uri chosen = into();
-                files.make(from, chosen == null ? from.folder : chosen, patch, what, before == null ? Collections.emptyList() : Collections.singletonList(before), share -> {
-                    if (stop) throw new Patch.Refused("Stopped. Your original is as it was.");
+                files.make(from, chosen == null ? from.folder : chosen, patch, what, settings, before == null ? Collections.emptyList() : Collections.singletonList(before), share -> {
+                    if (stop) throw new Patch.Refused("Stopped. Your own file is as it was.");
                     int now = (int) (share * 100);
                     if (now != making || !doing.equals("write")) step("write", now);
                 });
@@ -434,7 +437,7 @@ final class Core {
             case "add": work.execute(() -> add(v)); break;
             case "remove": remove(v); break;
             case "forget": close(v); break;
-            case "make": inTurn.execute(() -> make(v)); break;
+            case "make": { Object all = Json.get(q, "settings"); inTurn.execute(() -> make(v, Json.text(q, "from"), all instanceof List ? (List<?>) all : null)); break; }
             case "stop": stop = true; break;
             case "delete": inTurn.execute(() -> delete(v)); break;
             case "into": keep("into", v); tell(); break;
@@ -444,7 +447,7 @@ final class Core {
             case "join": inTurn.execute(() -> join(v)); break;
             default:
                 Screen page = screen;
-                if (page != null) page.show("quests", quests);
+                if (page != null) { page.show("quests", quests); options(); }
                 tell();
                 String flare = asked;
                 asked = "";
@@ -452,6 +455,10 @@ final class Core {
                 else if (page != null && !flare.isEmpty()) inTurn.execute(() -> page.show("flare", flare));
         }
     }
+
+    /** The settings that can be chosen before a game is made, once the website has told them. */
+    private void options() { Screen s = screen; Patch p = newest; if (s != null && p != null) s.show("options", p.options == null ? null : p.options.shown); }
+    private static List<Object> list(int[] values) { List<Object> all = new ArrayList<>(); for (int v : values) all.add(v); return all; }
 
     private void tell() {
         if (screen == null) return;
@@ -463,21 +470,21 @@ final class Core {
             for (Game g : Game.ALL) {
                 Files.Copy c = chosen(g);
                 List<Object> copies = new ArrayList<>();
-                for (Files.Copy o : files.copies) if (o.game == g) copies.add(Json.of("uri", o.uri, "title", o.mod.isEmpty() ? "Original" : o.mod, "file", o.name, "place", Files.place(o.folder), "original", o.original, "made", o.made));
+                for (Files.Copy o : files.copies) if (o.game == g) copies.add(Json.of("uri", o.uri, "title", o.mod.isEmpty() ? "Original" : o.mod, "file", o.name, "place", Files.place(o.folder), "original", o.original, "made", o.made, "again", o.again, "settings", o.settings == null ? null : list(o.settings)));
                 games.add(Json.of("key", g.key, "name", g.name, "title", g.title, "copies", copies, "copy", c == null ? null : c.uri));
             }
             for (List<Server> some : new List[] { around, servers }) for (Server o : some) all.add(Json.of("host", o.host, "name", o.name, "place", o.place, "ms", o.ms, "local", o.local, "custom", o.custom, "halls", o.show()));
             for (Host.Person p : host.people()) people.add(Json.of("name", p.name, "game", p.game == null ? "" : p.game.name, "hall", p.hall, "direct", p.direct));
             for (Net.Address a : networks) nets.add(Json.of("name", a.name, "ip", a.toString(), "open", host.open().contains(a.toString())));
             for (Uri t : trees()) { String[] way = String.valueOf(t.getLastPathSegment()).split(":"); folders.add(Json.of("uri", t.toString(), "name", way.length > 1 ? way[1] : "The whole storage")); }
-            Files.Copy original = original();
+            Files.Copy original = original(), source = source();
             Uri into = into();
             List<Object> burning = new ArrayList<>();
             for (Sos.Flare f : sos.flares) burning.add(f.show());
             List<Object> hunts = new ArrayList<>();
             for (Sos.Flare f : sos.hunts) hunts.add(f.show());
             Object calls = Json.of("live", sos.live, "flares", burning, "hunts", hunts, "tell", kept("tell", "").equals("yes"), "rank", kept("tellRank", ""));
-            s.show("state", Json.of("sos", calls, "newest", newest == null ? "" : newest.name, "checking", checking, "original", original == null ? "" : original.uri, "into", into == null ? "" : kept("into", ""), "making", making, "step", doing, "name", kept("name", ""), "game", chosen.key, "server", kept("server", ""), "games", games, "servers", all, "asking", asking, "searching", searching,
+            s.show("state", Json.of("sos", calls, "newest", newest == null ? "" : newest.name, "checking", checking, "original", original == null ? "" : original.uri, "source", source == null ? "" : source.uri, "into", into == null ? "" : kept("into", ""), "making", making, "step", doing, "name", kept("name", ""), "game", chosen.key, "server", kept("server", ""), "games", games, "servers", all, "asking", asking, "searching", searching,
                 "hosting", serving, "problem", host.problem(), "networks", nets, "people", people, "folders", folders, "ppsspp", program() != null, "settings", !files.settings.isEmpty(), "version", version(), "app", newerApp()));
         });
     }

@@ -61,9 +61,10 @@ def main():
         for iso in [x for x in sys.argv[1:] if not x.startswith("--")]:
             folders(t, Path(iso).resolve())
         try:
-            newer(say)
-            flares(say, service)
-            tests(say)
+            if "--folders" not in sys.argv: # only the games, to run both halves at once
+                newer(say)
+                flares(say, service)
+                tests(say)
         finally:
             app.stdin.close()
             app.wait(10)
@@ -80,8 +81,9 @@ def folders(t, iso):
     subprocess.run([shutil.which("javac"), "-nowarn", "--release", "17", "-encoding", "utf-8", "-d", str(out), *map(str, (SRC / f"{n}.java" for n in "Json Game Host Relay Net Server Ini Disc Patch Files".split())),
                     str(test / "Folders.java"), *map(str, (test / "fake").rglob("*.java"))], check=True)
     version = json.loads((ROOT / "web/src/data/patch.json").read_text())["version"]
+    before = ROOT / "output/MHF1X_v1.25.1.xdelta"
     with tempfile.TemporaryDirectory(dir=iso.parent / "output" if (iso.parent / "output").is_dir() else iso.parent) as work:
-        failed += subprocess.run([shutil.which("java"), "-cp", str(out), "app.mhf1x.mhx.Folders", str(iso), str(ROOT / "web/public/patch/mhf1x.xdelta"), version, work]).returncode
+        failed += subprocess.run([shutil.which("java"), "-cp", str(out), "app.mhf1x.mhx.Folders", str(iso), str(ROOT / "web/public/patch/mhf1x.xdelta"), version, work, str(ROOT / "web/public/patch/options.json"), *([str(before)] if before.exists() else [])]).returncode
 
 
 def flares(say, service):

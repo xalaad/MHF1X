@@ -33,16 +33,50 @@ VillageHint:
     j       IsOnlineToo
     nop
 
-; In place of the call that writes "Time limit": (a0 = quest, a1 = to, a2 = text, a3 = minutes)
+; In place of the calls that show the time of a quest, at its start and later: (a0 = hud, a1 = text, on the stack)
+BeginsGate:
+    li      v0, ExtraState
+    lw      v0, 0(v0)
+    bgez    v0, @@game
+    nop
+    j       ToastBegins
+    nop
+@@game:
+    j       ShowCopy
+    nop
 TimeGate:
     li      v0, ExtraState
     lw      v0, 0(v0)
     bgez    v0, @@game
     nop
-    j       LateTimeText
+    j       ToastTime
     nop
 @@game:
-    j       QuestPrint
+    j       ShowCopy
+    nop
+
+; In place of the game's line that somebody broke off from the group: our pop-up has told it ten seconds before (toast.asm)
+BrokeOffGate:
+    li      v0, ExtraState
+    lw      v0, 0(v0)
+    bltz    v0, @@told
+    nop
+    j       AddMessage
+    nop
+@@told:
+    jr      ra
+    nop
+
+; In place of LinkGone: (link, places)
+GoneGate:
+    li      v0, ExtraState
+    lw      v0, 0(v0)
+    bgez    v0, @@game
+    nop
+    j       LateGossip
+    nop
+@@game:
+    j       LinkGone
     nop
 
 ; In place of the queue's turn in each frame: (a0 = queue)
@@ -67,5 +101,100 @@ CameraGate:
     nop
 @@none:
     jr      ra
+    nop
+.endarea
+
+.org GAPS + 73*512
+.area GAP_SIZE
+; In place of GameHallLog: (hud)
+HallLogGate:
+    li      v0, ExtraState
+    lw      v0, 0(v0)
+    bgez    v0, @@game
+    nop
+    j       HallLog
+    nop
+@@game:
+    j       GameHallLog
+    nop
+.endarea
+
+.org GAPS + 74*512
+.area GAP_SIZE
+; In place of GameAskPosted: (network)
+AskPostedGate:
+    li      v0, ExtraState
+    lw      v0, 0(v0)
+    bgez    v0, @@game
+    nop
+    j       PostedAsk
+    nop
+@@game:
+    j       GameAskPosted
+    nop
+.endarea
+
+.org GAPS + 75*512
+.area GAP_SIZE
+; The screen with the rewards (rewards.asm)
+RewardKeysGate:
+    li      v0, ExtraState
+    lw      v0, 0(v0)
+    bgez    v0, @@game
+    nop
+    j       RewardButtons
+    nop
+@@game:
+    j       GetButtons
+    nop
+RewardMoveGate:
+    li      v0, ExtraState
+    lw      v0, 0(v0)
+    bgez    v0, @@game
+    nop
+    j       RewardMove
+    nop
+@@game:
+    j       MoveRow
+    nop
+RewardRowsGate:
+    li      v0, ExtraState
+    lw      v0, 0(v0)
+    bgez    v0, @@game
+    nop
+    j       RewardWindow
+    nop
+@@game:
+    j       DrawHallWindow
+    nop
+RewardGridGate:
+    li      v0, ExtraState
+    lw      v0, 0(v0)
+    bgez    v0, @@game
+    nop
+    j       RewardGrid
+    nop
+@@game:
+    j       DrawRewards
+    nop
+RewardHelpGate:
+    li      v0, ExtraState
+    lw      v0, 0(v0)
+    bgez    v0, @@game
+    nop
+    j       RewardHelp
+    nop
+@@game:
+    j       DrawHelp
+    nop
+RewardTimeGate:
+    li      v0, ExtraState
+    lw      v0, 0(v0)
+    bgez    v0, @@game
+    nop
+    j       RewardTime
+    nop
+@@game:
+    j       DrawBox
     nop
 .endarea

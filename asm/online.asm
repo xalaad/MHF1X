@@ -126,11 +126,103 @@ ReceiveHook:
     b       @@done
     nop
 @@drawn:
-    lui     v0, hi(LOADER_PTR)
-    lw      a0, lo(LOADER_PTR)(v0)
-    move    a1, s0
-    jal     LoadPlayer              ; the game's own way to draw a player who joined
-    move    a2, s2
+    move    a0, s0
+    jal     LoadAgain
+    move    a1, s2
 @@done:
     j       RECEIVE_DONE
     nop
+
+; (a0 = slot, a1 = look): a hunter who is drawn is taken away first. Loaded over the files that are being drawn, the game stands still.
+LoadAgain:
+    addiu   sp, sp, -0x10
+    sw      ra, 0x0C(sp)
+    sw      a0, 0x08(sp)
+    jal     CancelLoad
+    sw      a1, 0x04(sp)
+    lui     v0, hi(LOADER_PTR)
+    lw      a0, lo(LOADER_PTR)(v0)
+    jal     UnloadPlayer
+    lw      a1, 0x08(sp)
+    lui     v0, hi(LOADER_PTR)
+    lw      a0, lo(LOADER_PTR)(v0)
+    lw      a1, 0x08(sp)
+    jal     LoadPlayer              ; the game's own way to draw a player who joined
+    lw      a2, 0x04(sp)
+    lw      ra, 0x0C(sp)
+    jr      ra
+    addiu   sp, sp, 0x10
+
+; (a0 = slot): its loads that did not begin yet are forgotten
+CancelLoad:
+    lui     v0, hi(LOADER_PTR)
+    lw      t0, lo(LOADER_PTR)(v0)
+    li      t1, LOADER_JOBS - 1     ; jobs to look at
+    addiu   t0, t0, LOADER_JOB
+@@job:
+    lw      v0, 0(t0)
+    li      v1, 1
+    bne     v0, v1, @@next
+    lw      v0, 4(t0)
+    bne     v0, a0, @@next
+    move    t2, t0
+    li      t3, LOADER_JOB/4        ; the later ones move up
+    mult    t3, t1
+    mflo    t3
+    addiu   t3, t3, -LOADER_JOB/4
+@@word:
+    blez    t3, @@last
+    lw      v0, LOADER_JOB(t2)
+    sw      v0, 0(t2)
+    addiu   t3, t3, -1
+    b       @@word
+    addiu   t2, t2, 4
+@@last:
+    sw      zero, 0(t2)
+    addiu   t1, t1, -1
+    bnez    t1, @@job               ; the one that moved here
+    nop
+    jr      ra
+    nop
+@@next:
+    addiu   t1, t1, -1
+    bnez    t1, @@job
+    addiu   t0, t0, LOADER_JOB
+    jr      ra
+    nop
+
+; In place of the call that queues our own hunter after a change of equipment: (a0 = loader). The game puts the new files together in
+; slot 1 and empties it, as nobody else is in one's house. In a hall the hunter of that slot is taken away first, and comes back after.
+OwnHook:
+    addiu   sp, sp, -0x10
+    sw      ra, 0x0C(sp)
+    sw      a0, 0x08(sp)
+    jal     CancelLoad
+    li      a0, 1
+    lw      a0, 0x08(sp)
+    jal     UnloadPlayer
+    li      a1, 1
+    jal     LoadOwn
+    lw      a0, 0x08(sp)
+    lui     v0, hi(SCENE_PTR)
+    lw      a1, lo(SCENE_PTR)(v0)
+    beqz    a1, @@return
+    lui     v0, hi(NETWORK_PTR)
+    lw      a0, lo(NETWORK_PTR)(v0)
+    beqz    a0, @@return
+    lw      v0, SCENE_HUNTERS + 8(a1)
+    lhu     v1, SCENE_HUNTERS + 12(a1)
+    or      v0, v0, v1
+    beqz    v0, @@return            ; nobody there
+    nop
+    jal     FindMember
+    addiu   a1, a1, SCENE_HUNTERS + 8
+    beqz    v0, @@return
+    addiu   a2, v0, MEMBER_LOOK
+    lw      a0, 0x08(sp)
+    jal     LoadPlayer
+    li      a1, 1
+@@return:
+    lw      ra, 0x0C(sp)
+    jr      ra
+    addiu   sp, sp, 0x10

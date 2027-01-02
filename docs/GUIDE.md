@@ -30,6 +30,9 @@ world are shown only to those who have set its code.
 **Joining a running hunt**: you start at the camp with the host's time left. Monsters are as hurt as they were. The last 10
 minutes of a quest are closed.
 
+**Lost the connection in a hunt?** The game asks whether to go back, and you return without leaving the map. If you say no,
+the START menu has **Rejoin Hunt** for later.
+
 **Change World**: the Felyne beside the hall's quest board shows who is in which world and hall, takes you there without
 going back to the village, and changes your secret code.
 
@@ -59,6 +62,8 @@ quests from the boards, and a flare is always your own choice. How the service w
 - **Party ping**: signal bars and the ping in milliseconds before each name, in an online quest and in an online hall.
   It is measured between hunters who have the mod; for others it shows a dash. The green line under a name is the health.
 - **Quest time**: how long the quest took, under your money on the screen with the reward.
+- **Send to Item Box**: the second row on that screen opens your rewards, and X sends the chosen one to the box. Triangle
+  sends all of them. What does not fit stays there.
 - **Action ring**: stand where you can gather, mine, catch bugs, fish or carve, and its icon appears in the frame of the game's
   clock. The edge fills until you get the item. At the farm too.
 - **Spots on the map**: gathering, mining, bugs and fishing, as long as there is something left. Without a Map in the pouch,
@@ -160,6 +165,8 @@ The website does the same, with your save if you like: [mix a set by skill](http
 
 - **Bigger boxes**: the item box and the equipment box have three pages instead of one, and each of the two books adds
   another, up to 500 places. A save still opens in the original game, which shows the first 300.
+- **Combine in the item box**: a row of its own in the box's menu. It uses what is in the box, shows the chance, and makes
+  one or all.
 - **Item sets**: five sets for your pouch in the menu of the item box, to register and load.
 - **Item box and kitchen where you need them**: the barrel at the fence beside the village elder, and the box of your
   house beside the shop in the Gathering Hall. At the hall's tables, circle asks whether to sit or to order a meal.
@@ -307,9 +314,9 @@ Portable 3rd. Made by Aoratos.
 3. Enter your name, choose a server and press **Play**. If name or server are new, MHX asks you to close PPSSPP first,
    because PPSSPP reads its settings only when it starts.
 
-**The mod, without a PC**: with your original ISO (USA) in the folder of your games, choose Freedom and press
-**Get MHF1X**. MHX loads the newest patch from the website, makes the new game beside your original or in another open
-folder, and checks every part of it. It needs 750 MB. When a new version is out, the same place says **Update to**,
+**The mod, without a PC**: with the game (USA) in one of your folders, the original or one with MHF1X, choose Freedom and press
+**Get MHF1X**. MHX loads the newest patch from the website, makes the new game beside it or in another open
+folder, and checks every part of it. **Settings** shows every option of the mod, to choose before it is made. It needs 750 MB. When a new version is out, the same place says **Update to**,
 with the newest one **Patch it again**. The round arrow beside it looks for a new patch and a new MHX at once.
 
 **SOS**: all flares and quests to join, live. **Join** sets the server and starts your game. Switch on **Tell me about new flares**
@@ -336,7 +343,8 @@ shows in PPSSPP. How it is built: [mhx/android](../mhx/android/README.md).
    **Version**: the newest mod is on top, your original at the end.
 3. Press **Play**. MHX saves the name and the server in PPSSPP and starts the game.
 
-No MHF1X yet, or an older one? Press **Get MHF1X** beside the picture of the game: MHX makes it from your original ISO.
+No MHF1X yet, or an older one? Press **Get MHF1X** beside the picture of the game: MHX makes it from your original ISO, or from the
+game you have. **Settings**, **Change** shows every option of the mod, to choose before it is made.
 With the newest one there, the same button says **Patch it again**, and the one beside it looks for a new patch and a new MHX. **Delete** removes a version with the mod, never an
 original.
 
@@ -381,7 +389,7 @@ Only devices of the networks you switched on get in. How it is built:
 
 ## Options
 
-START, **MHF1X Options**, the same in towns and in quests. L and R change the group, X or left and right change a setting, and
+START, **MHF1X Options**, the same in towns and in quests, and on the title screen under Options, above Sound. L and R change the group, X or left and right change a setting, and
 square puts it back to its default. An orange mark shows what you have changed. Your choices are kept.
 
 ![MHF1X Options in the START menu](../web/public/screens/live/menu.webp)
@@ -410,6 +418,7 @@ square puts it back to its default. An orange mark shows what you have changed. 
 | Town | Item Box and Kitchen, Item Sets, Farm Menu, Meal Forecast, Felyne Skills, Treasure Hunts | On |
 | System | 60 FPS (test) | Off |
 | System | Drop List, PS2 Bonuses | On |
+| System | Confirm Button: X, or O as in the Japanese version | X |
 
 ## Install
 
@@ -422,7 +431,8 @@ exact addresses in the USA version.
 **A save from the European or Japanese version:** the [save converter](https://mhf1x.vercel.app/save-converter/) takes it over to the USA version, or from
 any version to any other. It runs in your browser. Keep your old save: it is not yet tried in a European or Japanese game.
 
-**On the website:** open the [patcher](https://mhf1x.vercel.app/patcher/), choose your ISO and save the result. Everything happens on your device;
+**On the website:** open the [patcher](https://mhf1x.vercel.app/patcher/), choose your ISO, the original or one that has
+MHF1X already, change the settings if you like, and save the result. Everything happens on your device;
 nothing is uploaded.
 
 **xdelta:** or apply [`mhf1x.xdelta`](../web/public/patch/mhf1x.xdelta) with any xdelta3 tool:
@@ -432,7 +442,8 @@ nothing is uploaded.
 Then play the new ISO with your usual save.
 
 - **Load the in-game save, not an old savestate.** A savestate contains the game's code, so
-  one made without the mod turns the mod off.
+  one made without the mod turns the mod off, and one from an older version can crash the game. Since 1.26.1
+  each version has its own savestates in PPSSPP, so old ones are no longer offered.
 - Tested on PPSSPP for Windows. PPSSPP on Android should work the same. A real PSP needs
   custom firmware, because the patched executable is not signed. Neither has been tested.
 
@@ -442,6 +453,7 @@ Then play the new ISO with your usual save.
 |---|---|
 | The patcher refuses the file | It says why: a compressed copy (CSO, CHD), another version, or an ISO that is already patched. It needs the original |
 | The mod is not there | You loaded a savestate from before. Load your save in the game |
+| The game crashes after an update, often at the Gathering Hall | You loaded a savestate from an older version. Start the game and load your save in the game |
 | The options are back to the start | They are in a file on the memory stick, beside your saves. Use the same PPSSPP folder |
 | 60 FPS stutters | Switch it off in the System group. It is still a test |
 | You want the original back | Play your original ISO. The save works in both |

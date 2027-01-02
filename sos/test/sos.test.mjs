@@ -176,6 +176,21 @@ test("the next hunter goes on with the quest when the first one leaves", async (
   await hunt({ hall: "MHF1X202", stage: "over", by: "77aa" }); assert.equal((await hunts("MHF1X202")).length, 0);
 });
 
+test("who leaves a hunt and posts again has two quests on the list, each with its own news and flare", async () => {
+  const hall = "MHF1X203", list = async () => (await hunts(hall)).sort((a, b) => a.stage.localeCompare(b.stage));
+  await hunt({ hall, stage: "quest", left: 1800, hunters: 3 }); await hunt({ hall, stage: "quest", left: 1800, by: "77aa" }); // the others hunt on
+  await hunt({ hall, hunters: 1 }); let [waits, runs] = await list();
+  assert.deepEqual([waits.stage, waits.hunters, runs.stage, runs.hunters], ["hall", 1, "quest", 2]);
+  await hunt({ hall, stage: "quest", left: 1790, by: "77aa", hunters: 1 }); await hunt({ hall, hunters: 3 });
+  assert.deepEqual((await list()).map((h) => [h.id, h.hunters]), [[waits.id, 3], [runs.id, 1]]);
+  const body = { game: "F1", server: "eahub.eu", hall, mark: "0a1b", by: "0a1b", on: true, name: "Aria" }; assert.equal((await ask("PUT", "/v1/flares", { body })).status, 200);
+  const calls = (await ask("GET", "/v1/calls?game=F1")).calls.filter((c) => c.hall === hall); assert.deepEqual(calls.map((c) => c.id), [waits.id]);
+  await hunt({ hall, stage: "over" }); assert.deepEqual((await list()).map((h) => h.id), [runs.id]);
+  await hunt({ hall, hunters: 1 }); await hunt({ hall, stage: "over", by: "77aa" }); assert.deepEqual((await list()).map((h) => h.stage), ["hall"]);
+  // The other way round: the poster is back before the next one has spoken
+  await hunt({ hall, stage: "over" }); await hunt({ hall }); await hunt({ hall, stage: "quest", left: 1800, by: "77aa" }); assert.equal((await list()).length, 2);
+});
+
 test("wrong quests are refused, and one address has four at most", async () => {
   for (const [more, code] of [[{ hall: "ZABC01" }, "wrong-hall"], [{ hall: "Zabcde01" }, "wrong-hall"], [{ locked: 1 }, "wrong-locked"], [{ server: "192.168.1.13" }, "wrong-server"], [{ mark: "xyz" }, "wrong-mark"], [{ by: null }, "wrong-mark"], [{ quest: 7777 }, "wrong-quest"], [{ hunters: 5 }, "wrong-hunters"], [{ size: 1 }, "wrong-hunters"],
     [{ stage: "x" }, "wrong-stage"], [{ stage: "quest" }, "wrong-left"], [{ stage: "quest", left: 9999 }, "wrong-left"]]) assert.equal((await hunt(more)).error, code, JSON.stringify(more));

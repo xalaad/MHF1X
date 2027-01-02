@@ -14,7 +14,7 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyDescription("Monster Hunter on the PSP, online from one window")]
 [assembly: AssemblyCompany("Aoratos")]
 [assembly: AssemblyCopyright("Made by Aoratos, MIT License. https://github.com/xalaad/MHF1X")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
 
 namespace Mhx
 {

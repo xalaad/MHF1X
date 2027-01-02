@@ -175,6 +175,16 @@ MenuSteps:
     b       @@return
     li      v0, 1
 @@quest:
+    lw      v0, M_SLOT(s3)
+    li      v1, SLOT_SOS
+    bne     v0, v1, @@lists
+    nop
+    jal     RejoinGo
+    nop
+    li      v1, BUTTON_CIRCLE
+    b       @@return
+    li      v0, 1
+@@lists:
     li      a0, 0
     jal     OpenScreens
     li      a1, IN_QUEST
@@ -281,6 +291,17 @@ MenuSos:
     sw      a1, 0x0C(sp)
     li      s0, Report
     sw      zero, RP_SOS_MODE(s0)
+    bnez    a1, @@flare
+    nop
+    li      v1, Rejoin
+    lw      v0, RJ_FOUND(v1)
+    beqz    v0, @@flare
+    li      v1, C_ORANGE
+    li      t9, HelpRejoin
+    li      v0, TextRejoin
+    b       @@return
+    nop
+@@flare:
     lui     v0, hi(SAVE_PTR)
     lw      s2, lo(SAVE_PTR)(v0)
     li      v1, PingGate
@@ -464,6 +485,17 @@ MenuBox:
 
 ; The help below: ours while the cursor is on one of our rows
 QuestMenuHelp:
+    lui     t0, hi(HUD_PTR)
+    lw      t0, lo(HUD_PTR)(t0)
+    lbu     v0, HUD_MENU_DEPTH(t0)
+    li      v1, REJOIN_DEPTH
+    bne     v0, v1, @@list
+    li      v0, 400                 ; only the question is to be seen: the caller's window goes below the screen, without a text
+    sh      v0, 0x1E(sp)
+    li      v0, TextRejoinNone
+    jr      ra
+    nop
+@@list:
     li      t0, Menu
     lw      v0, M_SLOT(t0)
     lw      v1, M_TIME(t0)
@@ -587,6 +619,46 @@ ListsScreen:
     jr      ra
     addiu   sp, sp, 0x10
 
+; The screens in the quest's room are over once the hunter is in another place, also if the game took their menu away,
+; as when the connection is lost: what they ran may be overwritten by then. s2 = Board
+ScreensForget:
+    lui     v0, hi(SAVE_PTR)
+    lw      v0, lo(SAVE_PTR)(v0)
+    beqz    v0, @@return
+    nop
+    li      t0, ScreensRoom
+    lbu     v0, SAVE_ROOM(v0)
+    lw      v1, 0(t0)
+    bne     v0, v1, ScreensClose
+    sw      v0, 0(t0)
+@@return:
+    jr      ra
+    nop
+ScreensClose:
+    sw      zero, B_OPEN(s2)
+    sw      zero, B_AUTO(s2)
+    sw      zero, B_ASK(s2)
+    sw      zero, B_KEYS(s2)
+    li      t0, ScreensOpen
+    lw      v0, 0(t0)
+    li      v1, IN_QUEST            ; quests look after theirs by themselves
+    bnel    v0, v1, @@drops
+    sw      zero, 0(t0)
+@@drops:
+    li      t0, DropsOpen
+    lw      v0, D_OPEN(t0)
+    li      v1, AT_COUNTER
+    beql    v0, v1, @@net
+    sw      zero, D_OPEN(t0)
+@@net:
+    li      t0, NetOpen
+    sw      zero, 0(t0)
+    li      t0, Menu
+    sw      zero, M_NEXT(t0)
+@@return:
+    jr      ra
+    nop
+
 ; ---- The notice
 
 ; A new list from the service: which flares were not there before? They are counted too
@@ -664,7 +736,10 @@ MenuNews:
     sw      v0, M_TURN(s1)
     li      v0, 0
 @@count:
-    lw      v1, M_PLACE(s1)         ; one that has ended is forgotten, so it is told again when it goes up again
+    lw      v1, M_PLACE(s1)
+    sltiu   t1, v1, SEEN_MOST
+    beqz    t1, @@next
+    nop                             ; one that has ended is forgotten, so it is told again when it goes up again
     sll     t1, v1, 2
     li      t2, MenuSeenNew
     addu    t1, t1, t2

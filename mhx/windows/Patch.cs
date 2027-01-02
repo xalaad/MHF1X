@@ -11,6 +11,66 @@ using System.Web.Script.Serialization;
 
 namespace Mhx
 {
+    /// The settings of the mod, which can be chosen before the game is made: scripts/options.py says how they stand on the disc.
+    class Options
+    {
+        public class Setting { public int Id; public string Name, Help; public string[] Choices; }
+        public class Group { public string Name, About; public Setting[] Settings; }
+        public const string Sign = "SETSMH1X";
+        public const int Room = 60;
+        public int At;                          // where they are in the finished game
+        public int[] Values;                    // as the mod comes
+        public Group[] Groups;
+
+        /// Throws if it is anything else, or of another version.
+        public static Options Read(string text, string version)
+        {
+            var said = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(text);
+            if ((string)said["version"] != version) throw new InvalidDataException();
+            Func<object, object[]> list = o => (object[])o;
+            var all = new Options
+            {
+                At = (int)said["at"],
+                Values = list(said["values"]).Select(v => (int)v).ToArray(),
+                Groups = list(said["groups"]).Cast<Dictionary<string, object>>().Select(g => new Group
+                {
+                    Name = (string)g["name"], About = (string)g["about"],
+                    Settings = list(g["settings"]).Cast<Dictionary<string, object>>().Select(s => new Setting { Id = (int)s["id"], Name = (string)s["name"], Help = (string)s["help"], Choices = list(s["options"]).Cast<string>().ToArray() }).ToArray()
+                }).ToArray()
+            };
+            if (all.At < 0 || all.At > Patch.Size - 72 || all.Values.Length != Room || all.Values.Any(v => v < 0 || v > 255) || all.Groups.Length == 0) throw new InvalidDataException();
+            if (all.Groups.SelectMany(g => g.Settings).Any(s => s.Id < 0 || s.Id >= Room || all.Values[s.Id] >= s.Choices.Length)) throw new InvalidDataException();
+            return all;
+        }
+
+        /// What is in a game's program behind the mark: the settings and their stamp, if somebody has chosen them.
+        public static byte[] Chosen(byte[] program, int at)
+        {
+            if (at < 0 || at + 72 > program.Length || BitConverter.ToInt32(program, at + 8 + Room) == 0) return null;
+            return program.Skip(at + 8).Take(Room).ToArray();
+        }
+
+        /// The values to begin with: those of the game that is patched again, or as the mod comes.
+        public int[] From(Copy c)
+        {
+            var values = (int[])Values.Clone();
+            if (c != null && c.Settings != null) foreach (var s in Groups.SelectMany(g => g.Settings)) if (c.Settings[s.Id] < s.Choices.Length) values[s.Id] = c.Settings[s.Id];
+            return values;
+        }
+        public int Changed(int[] values) { return Values.Where((v, i) => v != values[i]).Count(); }
+
+        /// The block for the disc. Its stamp tells the game that these are newer than what it has kept. 0 = as the mod comes.
+        public byte[] Block(int[] values)
+        {
+            var b = new byte[72];
+            Encoding.ASCII.GetBytes(Sign).CopyTo(b, 0);
+            uint stamp = 0x811C9DC5;
+            for (int i = 0; i < Room; i++) { b[8 + i] = (byte)values[i]; unchecked { stamp = (stamp ^ b[8 + i]) * 0x01000193; } }
+            if (Changed(values) > 0) BitConverter.GetBytes(stamp | 1).CopyTo(b, 8 + Room);
+            return b;
+        }
+    }
+
     /// The newest patch, as the website says it.
     class Patch
     {
@@ -24,6 +84,7 @@ namespace Mhx
         const int Most = 16 << 20, Piece = 1 << 20;
         public string Name;                     // 1.22.0
         public Version Number;
+        public Options Options;                 // null = the website does not have them
         int size;
         string sum;
 
@@ -36,6 +97,7 @@ namespace Mhx
             var p = new Patch { Name = (string)said["version"], size = (int)said["size"], sum = (string)said["sha256"] };
             if (!Regex.IsMatch(p.Name, @"\A\d{1,3}(\.\d{1,3}){2}\z") || p.size < 1 || p.size > Most) throw new InvalidDataException();
             p.Number = new Version(p.Name);
+            try { p.Options = Options.Read(Encoding.UTF8.GetString(Fetch(From + "options.json", 1 << 16)), p.Name); } catch (Exception) { } // the game can be made without
             return p;
         }
 
@@ -71,6 +133,12 @@ namespace Mhx
             if (c.Original == null) c.Original = Untouched(c);
             return c.Original == true;
         }
+        /// Or a game with any version of the mod, which can be patched again?
+        public static bool Again(Copy c)
+        {
+            try { return c.Made && c.File.EndsWith(".iso", StringComparison.OrdinalIgnoreCase) && new FileInfo(c.File).Length == Size; }
+            catch (Exception) { return false; }
+        }
         static bool Untouched(Copy c)
         {
             try { return c.Id == Id && c.Mod == "" && c.File.EndsWith(".iso", StringComparison.OrdinalIgnoreCase) && new FileInfo(c.File).Length == Size && !Changed(c.File); }
@@ -86,19 +154,21 @@ namespace Mhx
             if (c == null || c.Game.Key != "F1") throw new Problem("That is not Monster Hunter Freedom. The mod needs the USA version, ULUS-10084.");
             if (!iso.EndsWith(".iso", StringComparison.OrdinalIgnoreCase)) throw new Problem("That is a packed copy. Turn it into an ISO first.");
             if (c.Id != Id) throw new Problem("That is the version of " + c.Region + " (" + c.Id + "). The mod needs the USA version, ULUS-10084.");
-            if (Changed(iso)) throw new Problem("That ISO has been changed already. Choose your original one.");
+            if (!c.Made && Changed(iso)) throw new Problem("That ISO has another change in it, not MHF1X. Choose your original, or a game with MHF1X.");
             if (new FileInfo(iso).Length != Size) throw new Problem("That is the right game, but not a complete copy: its size is different.");
         }
 
         /// Writes the new game into the folder and returns its file. It gets its name when every part of it is checked, and only then the
-        /// old ones go: the one with the same name, and old, if there is one. Only without room for both they go before.
-        public string Make(string iso, string folder, string old, Action<string, double> step)
+        /// old ones go: the one with the same name, and old, if there is one. Only without room for both they go before. The ISO itself can be
+        /// one of them if it is a game with the mod, but it always goes last. settings: every one by its number, or null.
+        public string Make(string iso, string folder, string old, int[] settings, Action<string, double> step)
         {
             step("load", 0);
             Check(iso);
             string to = Path.GetFullPath(Path.Combine(folder, File)), part = to + ".part";
             var away = new[] { to, old }.Where(f => !string.IsNullOrEmpty(f) && System.IO.File.Exists(f)).Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-            if (away.Contains(Path.GetFullPath(iso), StringComparer.OrdinalIgnoreCase)) throw new Problem("Your original has the name of the new game. Give it another one first.");
+            iso = Path.GetFullPath(iso);
+            if (away.Contains(iso, StringComparer.OrdinalIgnoreCase) && !Copy.Read(iso).Made) throw new Problem("Your original has the name of the new game. Give it another one first.");
             foreach (var f in away) Free(f);
             byte[] patch;
             try { patch = Fetch(From + "mhf1x.xdelta", Most); }
@@ -107,15 +177,15 @@ namespace Mhx
                 if (patch.Length != size || BitConverter.ToString(sha.ComputeHash(patch)).Replace("-", "").ToLowerInvariant() != sum) throw new Problem("The patch did not arrive in one piece. Try again.");
             if (System.IO.File.Exists(part)) System.IO.File.Delete(part); // one that was left behind
             var drive = new DriveInfo(Path.GetPathRoot(to));
-            long room = drive.AvailableFreeSpace, gain = away.Where(f => Path.GetPathRoot(f).Equals(Path.GetPathRoot(to), StringComparison.OrdinalIgnoreCase)).Sum(f => new FileInfo(f).Length);
+            long room = drive.AvailableFreeSpace, gain = away.Where(f => !f.Equals(iso, StringComparison.OrdinalIgnoreCase) && Path.GetPathRoot(f).Equals(Path.GetPathRoot(to), StringComparison.OrdinalIgnoreCase)).Sum(f => new FileInfo(f).Length);
             if (room + gain < Size + Most) throw new Problem("There is not enough free space. The new game needs 750 MB.");
             try
             {
                 using (var from = new FileStream(iso, FileMode.Open, FileAccess.Read, FileShare.Read, Piece))
                 using (var into = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, Piece))
                 {
-                    if (room < Size + Most) foreach (var f in away) System.IO.File.Delete(f);
-                    Apply(from, patch, into, share => step("write", share));
+                    if (room < Size + Most) foreach (var f in away) if (!f.Equals(iso, StringComparison.OrdinalIgnoreCase)) System.IO.File.Delete(f);
+                    Apply(from, patch, into, Options == null || settings == null ? null : Options.Block(settings), Options == null ? 0 : Options.At, share => step("write", share));
                 }
                 step("end", 1);
                 foreach (var f in away) if (System.IO.File.Exists(f)) { Free(f); System.IO.File.Delete(f); }
@@ -141,7 +211,8 @@ namespace Mhx
         }
 
         /// xdelta (VCDIFF, RFC 3284), the part of it that scripts/vcdiff.py writes, like web/src/lib/patcher.ts.
-        static void Apply(Stream iso, byte[] patch, Stream to, Action<double> progress)
+        /// block: other bytes for one place of the result, whose first 8 have to be there already.
+        static void Apply(Stream iso, byte[] patch, Stream to, byte[] block, long place, Action<double> progress)
         {
             var broken = new Problem("The patch did not arrive in one piece. Try again.");
             int at = 5;
@@ -188,12 +259,15 @@ namespace Mhx
                         if (what == 19) { n = iso.Read(piece, 0, n); if (n < 1) throw new Problem("The ISO ends too early. Make a new one from your disc."); }
                         else if (what == 1) { Array.Copy(patch, data, piece, 0, n); data += n; }
                         for (int i = 0; i < n;) { for (int stop = Math.Min(i + 3800, n); i < stop; i++) { a += piece[i]; b += a; } a %= 65521; b %= 65521; }
+                        long first = place - done - made; // of the block, in this piece
+                        if (block != null && first < n && first + block.Length > 0)
+                            for (int i = (int)Math.Max(0, -first); i < block.Length && first + i < n; i++) { if (i < 8 && piece[first + i] != block[i]) throw broken; piece[first + i] = block[i]; }
                         to.Write(piece, 0, n);
                         left -= n; made += n;
                         progress((done + made) / (double)Size);
                     }
                 }
-                if (made != total || (b << 16 | a) != expected) throw new Problem("That is the right game, but not a clean copy: some of its data is different. Make a new ISO from your disc.");
+                if (made != total || (b << 16 | a) != expected) throw new Problem("That is the right game, but some of its data is different from the original and from MHF1X. Choose another copy, or make a new ISO from your disc.");
                 done += total;
                 at = next;
             }

@@ -139,12 +139,12 @@ const modOf = (mod: unknown): string | null => {
 
 /** A hunter of a reported quest asks for help from inside the game. The quest itself says how many places are free. */
 export type Flare = Pick<Call, "name" | "mod">;
-export function readFlare(body: Record<string, unknown>): { place: Pick<Hunt, "game" | "server" | "hall" | "mark">; flare: Flare | null } {
-  const { game, server, hall, mark, on, name, mod = null } = body;
+export function readFlare(body: Record<string, unknown>): { place: Pick<Hunt, "game" | "server" | "hall" | "mark">; by: string | null; flare: Flare | null } {
+  const { game, server, hall, mark, by, on, name, mod = null } = body;
   if (!isGame(game)) throw wrong("game", "This game has no SOS yet.");
   const place = { game, server: serverOf(server), hall: hallOf(game, hall), mark: markOf(mark) };
   if (typeof on !== "boolean") throw wrong("on", "On is true or false.");
-  return { place, flare: on ? { name: nameOf(name), mod: modOf(mod) } : null };
+  return { place, by: by === undefined ? null : markOf(by), flare: on ? { name: nameOf(name), mod: modOf(mod) } : null };
 }
 
 /** Takes only what is known and checked. Everything else in the message is dropped. */

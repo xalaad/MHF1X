@@ -13,7 +13,7 @@ ACTIONS_FREE    equ 4                   ; of class 0 below this: stands or walks
 GiveBuffered:
     addiu   sp, sp, -0x10
     sw      ra, 0x0C(sp)
-    jal     GiveButtons
+    jal     GiveActions
     sw      a0, 0x08(sp)
     lw      a0, 0x08(sp)
     lw      ra, 0x0C(sp)
