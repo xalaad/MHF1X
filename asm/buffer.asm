@@ -4,7 +4,8 @@
 ; without a weapon that is for items and people. Steps are 30 a second, also with 60 FPS.
 BUFFER_BOTH     equ (BUTTON_TRIANGLE | BUTTON_CIRCLE)
 BUFFER_KEYS     equ (BUFFER_BOTH | BUTTON_X)
-BUFFER_FROM     equ 3                   ; until then the game may still answer to the press itself
+BUFFER_FROM     equ 2                   ; until then the press itself may still be answered: PressDecide takes one step
+BUFFER_PAIR     equ 3                   ; so many steps triangle and circle are still one press
 MOVES_ARMED     equ 1000                ; movements from here on are those with a drawn weapon
 ACTION_ROLL     equ 28                  ; of class 0
 ACTIONS_FREE    equ 4                   ; of class 0 below this: stands or walks
@@ -19,6 +20,7 @@ GiveBuffered:
     lw      ra, 0x0C(sp)
     addiu   sp, sp, 0x10
     li      t0, BufferKept
+    sw      zero, 12(t0)
     li      v0, SettingValues
     lbu     v0, OPT_BUFFER(v0)
     beqz    v0, @@forget
@@ -59,7 +61,7 @@ GiveBuffered:
     andi    v0, t1, BUFFER_BOTH
     beqz    v0, @@keep
     andi    v0, t2, BUFFER_BOTH
-    sltiu   v1, t3, BUFFER_FROM
+    sltiu   v1, t3, BUFFER_PAIR
     bnezl   v1, @@keep
     or      t1, t1, v0
 @@keep:
@@ -83,6 +85,7 @@ GiveBuffered:
     beqz    t1, @@forget            ; the game holds the buttons back: a menu, or a scene
     nop
 @@give:
+    sw      a0, 12(t0)
     lw      v0, HUNTER_HELD+4(a0)
     or      v0, v0, t2
     sw      v0, HUNTER_HELD+4(a0)
@@ -99,7 +102,7 @@ GiveBuffered:
     nop
 
 .align 4
-BufferKept:     .word 0, 0, 0           ; the buttons, how many steps ago, what the hunter did in the last step
+BufferKept:     .word 0, 0, 0, 0        ; the buttons, how many steps ago, what the hunter did in the last step, who got them in this one
 BufferSteps:    .byte 0, 6, 10, 15
 .align 4
 

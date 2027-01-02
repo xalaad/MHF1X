@@ -1,6 +1,6 @@
 # Features
 
-All 56 features of MHF1X 1.26.1 and of MHX, its app for Android and Windows, as [on the site](https://mhf1x.vercel.app/features/). How to use them is in [the guide](GUIDE.md).
+All 56 features of MHF1X 1.26.2 and of MHX, its app for Android and Windows, as [on the site](https://mhf1x.vercel.app/features/). How to use them is in [the guide](GUIDE.md).
 
 [SOS Flares](#sos-flares) 5 · [Hunt](#hunt) 12 · [Drops](#drops) 4 · [Smith](#smith) 4 · [Town](#town) 9 · [Online](#online) 5 · [MHX Connect](#mhx-connect) 8 · [Feel](#feel) 9
 

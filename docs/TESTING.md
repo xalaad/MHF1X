@@ -1,6 +1,6 @@
 # Testing
 
-Everything MHF1X does, from patching the game to hunting together: **65 of 96** tests passed. Last change on January 2, 2027.
+Everything MHF1X does, from patching the game to hunting together: **67 of 96** tests passed. Last change on January 2, 2027.
 
 [As a page to tick off](https://mhf1x.vercel.app/testing/) · [Something does not work](https://github.com/xalaad/MHF1X/issues) · [Patch your game](https://mhf1x.vercel.app/patcher/) · [What comes next](ROADMAP.md) · [Changelog](../CHANGELOG.md)
 
@@ -9,7 +9,7 @@ Everything MHF1X does, from patching the game to hunting together: **65 of 96** 
 | [Patch and start](#patch-and-start) | 4 of 4 | Offline |
 | [MHF1X Options](#mhf1x-options) | 3 of 5 | Offline |
 | [In a hunt](#in-a-hunt) | 8 of 12 | Offline |
-| [Controls, camera and 60 FPS](#controls-camera-and-60-fps) | 5 of 8 | Offline |
+| [Controls, camera and 60 FPS](#controls-camera-and-60-fps) | 7 of 8 | Offline |
 | [Drop list](#drop-list) | 2 of 4 | Offline |
 | [Village and hall](#village-and-hall) | 7 of 8 | Offline |
 | [Kokoto Farm](#kokoto-farm) | 3 of 3 | Offline |
@@ -104,20 +104,20 @@ Everything MHF1X does, from patching the game to hunting together: **65 of 96** 
 
 ### Controls, camera and 60 FPS
 
-5 of 8 passed.
+7 of 8 passed.
 
 - [x] **1. Press the next attack or a roll while the last move still runs.**<br>
   It follows by itself when the move ends.<br>
   <sub>Passed with 1.25.0 (PC), January 1, 2027 · [`feel-buffer`](https://mhf1x.vercel.app/testing/#feel)</sub>
-- [ ] **2. The same with every kind of weapon, also the bowguns.**<br>
+- [x] **2. The same with every kind of weapon, also the bowguns.**<br>
   It follows with each of them, and nothing happens that you did not press.<br>
-  <sub>To test · [`feel-buffer-weapons`](https://mhf1x.vercel.app/testing/#feel)</sub>
-- [ ] **3. The same with 60 FPS off.**<br>
+  <sub>Passed with 1.26.2 (PC), January 2, 2027 · [`feel-buffer-weapons`](https://mhf1x.vercel.app/testing/#feel)</sub>
+- [x] **3. The same with 60 FPS off.**<br>
   It works as well as with 60 FPS.<br>
-  <sub>To test · [`feel-buffer-30`](https://mhf1x.vercel.app/testing/#feel)</sub>
+  <sub>Passed with 1.26.2 (PC), January 2, 2027 · [`feel-buffer-30`](https://mhf1x.vercel.app/testing/#feel)</sub>
 - [x] **4. Tap triangle and circle quickly, many times, with the weapon out.**<br>
   Every tap counts. Both together are still their own move.<br>
-  <sub>Passed with 1.25.0 (PC), January 1, 2027 · [`feel-taps`](https://mhf1x.vercel.app/testing/#feel)</sub>
+  <sub>Passed with 1.26.2 (PC), January 2, 2027 · [`feel-taps`](https://mhf1x.vercel.app/testing/#feel)</sub>
 - [x] **5. Change distance, height, angle and speed of the camera.**<br>
   It changes at once and stays for the next quest.<br>
   <sub>Passed with 1.25.0 (PC), January 1, 2027 · [`feel-camera`](https://mhf1x.vercel.app/testing/#feel)</sub>

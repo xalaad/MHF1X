@@ -220,6 +220,9 @@ press is remembered for a moment and comes as soon as the game allows it. Nothin
 | Normal | 0.33 s |
 | Long | 0.50 s |
 
+**Triangle and circle**: every quick tap counts, and the attack starts after 67 ms each time. The original takes 67 or 100 ms, and
+forgets about one in three very quick taps. Both buttons together work as before. This needs no setting.
+
 **Camera**: as in the original until you change it.
 
 - **Camera Distance**: Close, Normal, Far and Farther, up to half as far again. Walls still bring it closer.

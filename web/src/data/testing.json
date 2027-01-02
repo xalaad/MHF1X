@@ -161,17 +161,23 @@
     },
     {
      "id": "buffer-weapons",
-     "status": "open"
+     "status": "passed",
+     "version": "1.26.2",
+     "date": "2027-01-02",
+     "on": "pc"
     },
     {
      "id": "buffer-30",
-     "status": "open"
+     "status": "passed",
+     "version": "1.26.2",
+     "date": "2027-01-02",
+     "on": "pc"
     },
     {
      "id": "taps",
      "status": "passed",
-     "version": "1.25.0",
-     "date": "2027-01-01",
+     "version": "1.26.2",
+     "date": "2027-01-02",
      "on": "pc"
     },
     {

@@ -61,8 +61,7 @@ GetNetworkAddress equ 0x088B081C    ; (u8 *6 bytes), sceWlanGetEtherAddr
 HOOK_CARD       equ 0x08847E74      ; lbu v0, 0x295(a0), on updating the guild card
 HOOK_GARUGA     equ 0x099D70C0      ; lh v0, SAVE_GARUGA_HP(v0); bnez v0, GARUGA_CAME_BACK; nop
 GARUGA_CAME_BACK equ 0x099D70EC
-HOOK_PRESS      equ 0x098DC19C      ; beql v1, zero, ...; sw zero, 0x1108(a0)
-PRESS_REMEMBERED equ 0x098DC1C4
+HOOK_PRESS      equ 0x098D928C      ; jal 0x098DC0C8, its choice between triangle, circle and both; the delay slot sets a0 = hunter
 
 ; The kitchen (game_sub.ovl), in the village and the Gathering Hall
 HOOK_MEAL       equ 0x09A5C2D8      ; jal DrawBox, for the box of meal A; s3 = menu
@@ -680,6 +679,9 @@ CAMERA_ENTRIES  equ 0xC0            ; bytes, 32 each
 HOOK_TURN       equ 0x0886AE14      ; jal CameraWay, then li v1, -0x47E and li v1, 0x47E
 CameraWay       equ 0x088193A4
 HOOK_BUTTONS    equ 0x088AC150      ; jal GiveButtons, once a step
+HUNTER_DECIDED  equ 0x1100          ; 1 circle, 2 triangle, 3 both, for this step
+HUNTER_WAITS    equ 0x1108          ; 1: a press waits for the other button,
+HUNTER_WAITED   equ 0x110C          ; this one
 GiveButtons     equ 0x088A7F28      ; (hunter): from the pad to HUNTER_HELD
 HOOK_ANGLE_1    equ 0x08816038      ; v0 = a float: the angle, in radians
 HOOK_ANGLE_2    equ 0x088161D4

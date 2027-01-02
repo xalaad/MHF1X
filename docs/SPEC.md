@@ -85,7 +85,7 @@ Core Features
 • START menu in towns: menu state at HUD object +0x99E (depth, +4 item), input 0x08837EB8, drawing 0x0883777C. Options: drawn by 0x088404C0, input at 0x088384E8, one option at HUD object +0x2D3. Our hooks are listed in asm/game.asm.
 • Button glyphs in texts: ~B00 circle, ~B01 cross, ~B02 triangle, ~B03 square, ~B04 L, ~B05 R.
 • Buttons: 0x088589E4 reads one sample a frame (sceCtrlReadBufferPositive) and compares it with the last frame's, 0x0897A6B4. With two refreshes per frame every other sample was never seen; PadSamples (smith.asm) reads up to four.
-• Dropped presses: 0x098DC0C8 (game_task.ovl) holds triangle and circle back for two frames, for the move of both together. State at hunter +0x1100 (result), +0x1104 (frames), +0x1108 (waiting), +0x110C (the press). Released on the second frame, the press was thrown away; now the remembered one counts. Freedom DX instead inverts the branch at 0x098DC1BC.
+• Dropped presses: 0x098DC0C8 (game_task.ovl) holds triangle and circle back for two steps, for the move of both together. State at hunter +0x1100 (result), +0x1104 (steps), +0x1108 (waiting), +0x110C (the press). Let go in the second step, the press was thrown away: 35 of 100 taps of 17 to 100 ms. Freedom DX inverts the branch at 0x098DC1BC: one step sooner, but what is let go in the first step is lost. PressDecide (press.asm, in place of the call at 0x098D928C) waits one step, never forgets a press, and takes one from the input buffer at once.
 • Yian Garuga: quests 10509 and 10510 keep its HP (save +0x471C, s16) and broken parts (+0x4718) for the next try, by design. On arrival (0x099D70C0) only 0 meant a new one, so HP left below 0 by the last hit came back dead every time. Now 0 and below do. Freedom DX instead sets such HP to 1 when a quest starts.
 • Guild Card: network address at save +0x4710, only written on creating the hunter. 0x08863FF0 compares a friend's card with the real address before friendship grows. Now refreshed with the rest of the card (0x08847E54), on entering a town.
 • "The Rage of Yian Garuga" exploit: players report a nearly dead Garuga after letting the time run out. Its cause is not known and Freedom DX doesn't fix it. A candidate: at the end of the time, HP of 0 is kept as 100 (0x0885D498). Left alone, as keeping the damage is the quest's design.
@@ -171,7 +171,7 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 • Whetstone (whetstone.vallode.com, source github.com/vallode/mhfu-blacksmith) by Vallode: MHFU, MIT license. The inspiration for this mod, with thanks. Has monster health and damage numbers; design reference only, its addresses do not apply here.
 • mhfu_damage_numbers (github.com/pggkun/mhfu_damage_numbers): MHFU, no license; learn from only.
 
-6. Known Limits (1.26.1)
+6. Known Limits (1.26.2)
 
 • Tested online: two players, on one PC and with a second device. Each sees only their own damage numbers. Not yet tested in the running game: more than two players, the bug fixes and the event quests.
 • Small monsters are shared only between hunters with 1.24.0 or newer. With others they walk and die in different places on each device, as in the original: a species is shared only if byte 0x5C of its entry (400 bytes each, from 0x099FF0D0) has bit 0, read by 0x0990CFF8: all large monsters, no small ones. For the others the game starts actions without sending them, and each device picks its own with its own random numbers (0x08870F00). Between two devices with the mod the same animal is a step or two behind on the one that follows, plus half the ping.
@@ -179,7 +179,7 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 • Action Ring: the time of a carve and of an egg nest is from the code, not measured in play. The map also lists the spots of an area that the volcano's map does not draw.
 • SOS flares, quest boards and joining a running hunt need 1.25.0 on all sides and the internet. Played with two hunters; not yet with three or four. The first hunter's game must be reachable: a quest without a sign of life for 3 minutes leaves the boards.
 • Flares reach hunters on other servers, but changing the server is still a step in PPSSPP (or a button in MHX).
-• Input Buffer: played with a Long Sword at 60 FPS; not yet with the other weapons or at 30 FPS.
+• Input Buffer and PressDecide: measured with seven kinds of weapon at 30 and 60 FPS, 100 presses each, and in a hunt with the original game.
 • The hall's item box can be walked through.
 • To play on another server, its address has to be entered in PPSSPP once: the game can show servers, but not switch PPSSPP to one.
 • The search in the Wi-Fi covers networks 192.168.x.x and the iPhone's hotspot (172.20.10.x), and the last number of the address only.
@@ -210,7 +210,7 @@ Testing rule: a PPSSPP savestate contains the game code, so loading one made on 
 • 1.26.1, same address, other hunter: PPSSPP finds the sender of an ad hoc message by its internet address and takes the latest login it knows. The online screen logs in a second time from the same address, so a hunter who came back to a hall was a stranger to those who knew them. That login now has the hunter's own network address with bit 0 of the first byte set, and FromPdp / FromPtp (ping_gate.asm) take it out at the game's only calls of sceNetAdhocPdpRecv (0x0888C194) and PtpAccept (0x0888BBA0).
 • 1.26.1, equipment in the hall: the game loads a hunter over the files that are being drawn, and its own after a change through slot 1, where another hunter stands online. LoadAgain and OwnHook (online.asm) take the hunter away first and forget loads that did not begin.
 • 1.26.1, Combine in the item box (box_combine.asm): a row of the box's menu, with the game's own chances, amounts and skills. Box items only.
-• 1.26.1, debug builds (bugs.asm, bugs_gate.asm) write down the first failure of 14 kinds with registers and the last 100 messages, also to PSP/SAVEDATA/MHF1XBUG.BIN. python tests/run.py catch proves each kind.
+• 1.26.1, debug builds (bugs.asm, bugs_gate.asm) write down the first failure of 14 kinds with registers and the last 100 messages, also to PSP/SAVEDATA/MHF1XBUG.BIN. The developer's own tests prove each kind.
 • 1.26.1, options on the title screen (title.asm, title_gate.asm in option_task.ovl): a row above SOUND opens the same window. OptionsShift moves everything that OptionsDraw draws into the middle; it is 0 in the game. What more a list has is shown by a scroll bar (DrawScroll).
 • 1.26.1, Confirm Button (confirm.asm): X and O change places for menus at the pad, and back for the 21 places where the Japanese game does not change them, found by comparing both programs.
 • 1.26.1, patching again: the patch never copies a word of the disc that any released version has changed (scripts/changed.json), but brings it. So one patch gives the same game from the original and from every MHF1X since 1.19.0. Each window's Adler-32 is still checked, so any other change is noticed.

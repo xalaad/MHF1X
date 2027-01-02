@@ -1,6 +1,6 @@
 ; Only in builds made with --debug: catches what goes wrong online in the moment it does, and keeps the first of each kind with the last
 ; messages before it. The games tell each other twice a second what they think (BUG_MARK), and each compares that with its own.
-; Read by tests/bench/bugs.py from the memory, and from ms0:/PSP/SAVEDATA/MHF1XBUG.BIN of any device.
+; Read from the memory, and from ms0:/PSP/SAVEDATA/MHF1XBUG.BIN of any device.
 
 BUG_MARK        equ 0x4358484D          ; "MHXC"
 BUG_ZERO        equ 1                   ; the kinds, as in BugNames. The hunter is at 0,0

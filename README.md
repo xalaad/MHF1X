@@ -9,7 +9,7 @@ A free mod for Monster Hunter Freedom 1 on the PSP (USA, ULUS-10084), for PPSSPP
 Inspired by [Whetstone](https://whetstone.vallode.com/), the mod for Freedom Unite
 
 [![Website](https://img.shields.io/badge/website-mhf1x.vercel.app-24b152?style=for-the-badge)](https://mhf1x.vercel.app)
-[![Version](https://img.shields.io/badge/version-1.26.1-e3c33a?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.26.2-e3c33a?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-7a5243?style=for-the-badge)](LICENSE)
 
 [**Patch your game**](https://mhf1x.vercel.app/patcher/) · [**MHX for Android**](https://mhf1x.vercel.app/download/MHX.apk) · [**MHX for Windows**](https://mhf1x.vercel.app/download/MHX.zip) 

@@ -4,6 +4,15 @@ Every version of [MHF1X](https://mhf1x.vercel.app), newest first. With filters a
 
 [Patch your game](https://mhf1x.vercel.app/patcher/) · [Releases](https://github.com/xalaad/MHF1X/releases) · [What comes next](docs/ROADMAP.md) · [Technical notes](docs/SPEC.md) · [Feed](https://mhf1x.vercel.app/changelog/feed.xml)
 
+## [1.26.2](https://github.com/xalaad/MHF1X/releases/tag/v1.26.2): Quicker buttons
+
+January 2, 2027
+
+**Better**
+
+- Triangle and circle start their attack after 67 ms every time, and every quick tap counts. The original takes 67 or 100 ms, and loses about one in three very quick taps.
+- Input Buffer: a press that was remembered comes without waiting once more. [Input buffer](https://mhf1x.vercel.app/features/#input-buffer)
+
 ## [1.26.1](https://github.com/xalaad/MHF1X/releases/tag/v1.26.1): Hunting together without crashes
 
 January 2, 2027

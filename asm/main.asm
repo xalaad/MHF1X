@@ -371,6 +371,7 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
 .include "combine_gate.asm"
 .include "gather_gate.asm"
 .include "confirm_gate.asm"
+.include "press.asm"
 .include "title_gate.asm"
 .close
 
@@ -429,11 +430,8 @@ WaysCode:       .fill WAYS_CODE         ; filled at the end
     nop
     bnez    v0, GARUGA_CAME_BACK    ; the delay slot does no harm: a0 is set again there
 
-; Triangle and circle wait two frames for each other, as both together are a move of their own.
-; One let go on the last of these frames was dropped. Now it counts, like one let go before.
 .org HOOK_PRESS
-    beqz    v1, PRESS_REMEMBERED
-    li      a2, 1
+    jal     PressDecide             ; press.asm
 
 .close
 

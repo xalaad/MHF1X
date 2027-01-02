@@ -113,6 +113,7 @@ To see what the game does while it runs: [debug builds and live reading](DEBUGGI
 | `build_patch.py` | assembles the mod and patches a copy of the ISO, with `vcdiff.py` for the patch |
 | `live.py`, `read_log.py`, `motions.py` | [read the running game](DEBUGGING.md), its log, and every movement in the ISO |
 | `board.py`, `village_board.py`, `chest.py` | the signs of the quest boards, the village's board and the hall's item box, from your disc |
+| `options.py` | the settings of the mod, for choosing them before the game is patched |
 | `events.py` | the event quests and their English texts |
 | `drops.py`, `materials.py`, `weakness.py` | where the quests are on the disc, where every item comes from, the monsters' weaknesses and drawings |
 | `gamefiles.py`, `gamedata.py` | read the disc and the game's tables, for all others |

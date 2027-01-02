@@ -1,5 +1,25 @@
 [
  {
+  "version": "1.26.2",
+  "date": "2027-01-02",
+  "title": "Quicker buttons",
+  "source": "/releases/tag/v1.26.2",
+  "changes": [
+   {
+    "kind": "better",
+    "text": "Triangle and circle start their attack after 67 ms every time, and every quick tap counts. The original takes 67 or 100 ms, and loses about one in three very quick taps."
+   },
+   {
+    "kind": "better",
+    "text": "Input Buffer: a press that was remembered comes without waiting once more.",
+    "link": {
+     "href": "/features/#input-buffer",
+     "name": "Input buffer"
+    }
+   }
+  ]
+ },
+ {
   "version": "1.26.1",
   "date": "2027-01-02",
   "title": "Hunting together without crashes",

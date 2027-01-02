@@ -35,6 +35,8 @@ node_modules/
 
 # Tests and notes for them, only on the developer's computer
 /TESTING_OLD.md
+/tests/
+/.playwright-mcp/
 /web/test/
 /web/scripts/check-links.mjs
 
